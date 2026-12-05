@@ -1,0 +1,24 @@
+# Ключи, пароли и настройки
+.env
+*.env
+
+# Виртуальное окружение Python
+venv/
+.venv/
+env/
+
+# Кэш и временные файлы Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Бэкапы и локальные базы данных
+*.bak
+*.db
+*.sqlite3
+
+# Служебные папки редакторов и ОС
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
