@@ -1,0 +1,911 @@
+﻿
+--- C:\Projects\ai_helper\ai_client.py ---
+
+from pydantic import BaseModel
+import ollama
+
+
+class FileEdit(BaseModel):
+    file_path: str
+    search_block: str
+    replace_block: str
+    explanation: str
+
+
+class AIResponse(BaseModel):
+    summary: str
+    edits: list[FileEdit]
+
+
+def ask_ai(model_name: str, project_code: str, user_task: str) -> AIResponse:
+    model = model_name.strip() or "qwen2.5-coder:7b"
+
+    system_prompt = (
+        "РўС‹ РѕРїС‹С‚РЅС‹Р№ СЂР°Р·СЂР°Р±РѕС‚С‡РёРє. РўРµР±Рµ РїРµСЂРµРґР°РЅ РєРѕРґ РїСЂРѕРµРєС‚Р°. "
+        "РџСЂРµРґР»РѕР¶Рё С‚РѕС‡РµС‡РЅС‹Рµ РїСЂР°РІРєРё РїРѕРґ Р·Р°РґР°С‡Сѓ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ. "
+        "РЈРєР°Р¶Рё С‚РѕС‡РЅС‹Р№ file_path (РёР· Р·Р°РіРѕР»РѕРІРєР° === FILE: ... ===), "
+        "С‚РѕС‡РЅС‹Р№ СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ С„СЂР°РіРјРµРЅС‚ search_block (СЃРёРјРІРѕР» РІ СЃРёРјРІРѕР») Рё РЅРѕРІС‹Р№ replace_block. "
+        "Р”Р»СЏ РЅРѕРІРѕРіРѕ С„Р°Р№Р»Р° РѕСЃС‚Р°РІСЊ search_block РїСѓСЃС‚С‹Рј."
+    )
+
+    response = ollama.chat(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": f"Р—РђР”РђР§Рђ:\n{user_task}\n\nРљРћР” РџР РћР•РљРўРђ:\n{project_code}"},
+        ],
+        format=AIResponse.model_json_schema(),
+        options={"temperature": 0.2, "num_ctx": 16384},
+    )
+
+    return AIResponse.model_validate_json(response.message.content)
+
+
+--- C:\Projects\ai_helper\assistant.py ---
+
+import os, json, shutil, ast
+from pathlib import Path
+from flask import Flask, request, jsonify, render_template_string
+from openai import OpenAI
+from dotenv import load_dotenv
+
+load_dotenv()
+app = Flask(__name__)
+
+client = OpenAI(
+    base_url="https://openrouter.ai",
+    api_key=os.getenv("OPENROUTER_KEY"),
+)
+
+ALLOWED_EXT = {".py", ".gd", ".html", ".css", ".js", ".json"}
+IGNORE_DIRS = {".git", ".godot", ".idea", "venv", ".venv", "__pycache__", ".backup"}
+
+HTML_PAGE = """
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Р›РѕРєР°Р»СЊРЅС‹Р№ AI-СЂРµРґР°РєС‚РѕСЂ РїСЂРѕРµРєС‚РѕРІ</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #12141a; color: #e6e8ee; max-width: 760px; margin: 30px auto; padding: 0 16px; }
+  input, textarea, button { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 12px; border-radius: 8px; border: 1px solid #2d3240; background: #1b1e26; color: #fff; font-size: 15px; }
+  button { background: #3b82f6; border: none; font-weight: bold; cursor: pointer; margin-top: 12px; }
+  button:hover { background: #2563eb; }
+  #recBtn { background: #ef4444; }
+  #recBtn.recording { background: #10b981; }
+  pre { background: #0d0f14; padding: 14px; border-radius: 8px; white-space: pre-wrap; border: 1px solid #262a36; }
+</style>
+</head>
+<body>
+  <h2>вљЎ Р›РѕРєР°Р»СЊРЅС‹Р№ AI-СЂРµРґР°РєС‚РѕСЂ РїСЂРѕРµРєС‚РѕРІ (Claude)</h2>
+  <label>РџСѓС‚СЊ Рє РїР°РїРєРµ РїСЂРѕРµРєС‚Р°:</label>
+  <input id="projPath" value="C:\\Projects\\chaosvale-3dddd">
+
+  <label>Р—Р°РґР°С‡Р° (РЅР°РїРёС€Рё РёР»Рё РЅР°РґРёРєС‚СѓР№ РіРѕР»РѕСЃРѕРј):</label>
+  <textarea id="prompt" rows="4" placeholder="РќР°РїСЂРёРјРµСЂ: РЈРІРµР»РёС‡СЊ СЃРєРѕСЂРѕСЃС‚СЊ СЂС‹РІРєР° РёРіСЂРѕРєР° РІ 1.5 СЂР°Р·Р°"></textarea>
+
+  <button id="recBtn" onclick="toggleRec()">рџЋ™ Р’РєР»СЋС‡РёС‚СЊ РјРёРєСЂРѕС„РѕРЅ (РґРёРєС‚РѕРІРєР°)</button>
+  <button onclick="runTask()">рџљЂ Р’С‹РїРѕР»РЅРёС‚СЊ Рё Р·Р°РјРµРЅРёС‚СЊ С„Р°Р№Р»С‹</button>
+
+  <h3>Р РµР·СѓР»СЊС‚Р°С‚:</h3>
+  <pre id="log">Р“РѕС‚РѕРІ Рє СЂР°Р±РѕС‚Рµ...</pre>
+
+<script>
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null, isRec = false;
+
+if (SpeechRec) {
+  recognition = new SpeechRec();
+  recognition.lang = 'ru-RU';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onresult = (e) => {
+    let text = '';
+    for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+    document.getElementById('prompt').value = text;
+  };
+  recognition.onerror = (e) => {
+    document.getElementById('log').innerText = "вљ пёЏ РћС€РёР±РєР° РјРёРєСЂРѕС„РѕРЅР°: " + e.error;
+  };
+}
+
+function toggleRec() {
+  if (!recognition) {
+    alert("Р’Р°С€ Р±СЂР°СѓР·РµСЂ РЅРµ РїРѕРґРґРµСЂР¶РёРІР°РµС‚ РіРѕР»РѕСЃРѕРІРѕР№ РІРІРѕРґ. РСЃРїРѕР»СЊР·СѓР№С‚Рµ Google Chrome.");
+    return;
+  }
+  const btn = document.getElementById('recBtn');
+  if (!isRec) {
+    recognition.start();
+    isRec = true;
+    btn.innerText = "вЏ№ РћСЃС‚Р°РЅРѕРІРёС‚СЊ РґРёРєС‚РѕРІРєСѓ";
+    btn.classList.add('recording');
+    document.getElementById('log').innerText = "рџЋ™ Р“РѕРІРѕСЂРёС‚Рµ Р·Р°РґР°С‡Сѓ РІ РјРёРєСЂРѕС„РѕРЅ...";
+  } else {
+    recognition.stop();
+    isRec = false;
+    btn.innerText = "рџЋ™ Р’РєР»СЋС‡РёС‚СЊ РјРёРєСЂРѕС„РѕРЅ (РґРёРєС‚РѕРІРєР°)";
+    btn.classList.remove('recording');
+    document.getElementById('log').innerText = "вњ… РўРµРєСЃС‚ Р·Р°РїРёСЃР°РЅ. РџСЂРѕРІРµСЂСЊ Рё РЅР°Р¶РјРё В«Р’С‹РїРѕР»РЅРёС‚СЊВ»!";
+  }
+}
+
+async function runTask() {
+  const log = document.getElementById('log');
+  log.innerText = "рџ§  РћС‚РїСЂР°РІР»СЏСЋ С„Р°Р№Р»С‹ РІ Claude Рё РїСЂРёРјРµРЅСЏСЋ РїСЂР°РІРєРё...";
+  const res = await fetch('/edit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      project_dir: document.getElementById('projPath').value,
+      task: document.getElementById('prompt').value
+    })
+  });
+  const data = await res.json();
+  log.innerText = data.status;
+}
+</script>
+</body>
+</html>
+"""
+
+def collect_files(root_dir: Path) -> dict:
+    files = {}
+    for p in root_dir.rglob("*"):
+        if any(part in IGNORE_DIRS for part in p.parts):
+            continue
+        if p.is_file() and p.suffix.lower() in ALLOWED_EXT:
+            rel = p.relative_to(root_dir).as_posix()
+            files[rel] = p.read_text(encoding="utf-8", errors="ignore")
+    return files
+
+@app.route("/")
+def index():
+    return render_template_string(HTML_PAGE)
+
+@app.route("/edit", methods=["POST"])
+def edit():
+    data = request.json
+    root = Path(data["project_dir"])
+    task = data["task"].strip()
+    if not root.exists():
+        return jsonify({"status": "вќЊ РџР°РїРєР° РїСЂРѕРµРєС‚Р° РЅРµ РЅР°Р№РґРµРЅР°!"})
+    if not task:
+        return jsonify({"status": "вќЊ Р’РІРµРґРёС‚Рµ РёР»Рё РЅР°РґРёРєС‚СѓР№С‚Рµ Р·Р°РґР°С‡Сѓ!"})
+
+    files = collect_files(root)
+    sys_prompt = (
+        "РўС‹ РѕРїС‹С‚РЅС‹Р№ СЂР°Р·СЂР°Р±РѕС‚С‡РёРє. РўРµР±Рµ РїРµСЂРµРґР°РЅ СЃР»РѕРІР°СЂСЊ С„Р°Р№Р»РѕРІ РїСЂРѕРµРєС‚Р° Рё Р·Р°РґР°С‡Р° РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ. "
+        "Р’РµСЂРЅРё РЎРўР РћР“Рћ РІР°Р»РёРґРЅС‹Р№ JSON С„РѕСЂРјР°С‚Р°: "
+        '{"summary": "РєСЂР°С‚РєРѕ С‡С‚Рѕ СЃРґРµР»Р°РЅРѕ", "files": {"РїСѓС‚СЊ/Рє/С„Р°Р№Р»Сѓ": "РџРћР›РќР«Р™ РѕР±РЅРѕРІР»РµРЅРЅС‹Р№ РєРѕРґ С„Р°Р№Р»Р°"}}. '
+        "Р’РєР»СЋС‡Р°Р№ РІ JSON РўРћР›Р¬РљРћ РёР·РјРµРЅС‘РЅРЅС‹Рµ РёР»Рё РЅРѕРІС‹Рµ С„Р°Р№Р»С‹. РќРёРєР°РєРёС… СЃРѕРєСЂР°С‰РµРЅРёР№ Рё РєРѕРјРјРµРЅС‚Р°СЂРёРµРІ РІРёРґР° '...РѕСЃС‚Р°Р»СЊРЅРѕР№ РєРѕРґ...'!"
+    )
+
+    try:
+        resp = client.chat.completions.create(
+            model="anthropic/claude-3.7-sonnet",
+            messages=[
+                {"role": "system", "content": sys_prompt},
+                {"role": "user", "content": f"Р—Р°РґР°С‡Р°: {task}\n\nР¤Р°Р№Р»С‹ РїСЂРѕРµРєС‚Р°:\n{json.dumps(files, ensure_ascii=False)}"}
+            ],
+            response_format={"type": "json_object"}
+        )
+        result = json.loads(resp.choices[0].message.content)
+    except Exception as e:
+        return jsonify({"status": f"вќЊ РћС€РёР±РєР° Р·Р°РїСЂРѕСЃР° Рє API: {e}"})
+
+    # РџСЂРѕРІРµСЂРєР° СЃРёРЅС‚Р°РєСЃРёСЃР° РґР»СЏ Python-С„Р°Р№Р»РѕРІ РїРµСЂРµРґ Р·Р°РїРёСЃСЊСЋ
+    for rel_path, new_code in result.get("files", {}).items():
+        if rel_path.endswith(".py"):
+            try:
+                ast.parse(new_code)
+            except SyntaxError as se:
+                return jsonify({"status": f"вќЊ Claude РІС‹РґР°Р» СЃРёРЅС‚Р°РєСЃРёС‡РµСЃРєСѓСЋ РѕС€РёР±РєСѓ РІ {rel_path} (СЃС‚СЂРѕРєР° {se.lineno}): {se.msg}. Р¤Р°Р№Р»С‹ РЅРµ С‚СЂРѕРЅСѓС‚С‹!"})
+
+    backup_dir = root / ".backup"
+    backup_dir.mkdir(exist_ok=True)
+
+    changed = []
+    for rel_path, new_code in result.get("files", {}).items():
+        target = root / rel_path
+        if target.exists():
+            shutil.copy2(target, backup_dir / target.name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(new_code, encoding="utf-8")
+        changed.append(rel_path)
+
+    return jsonify({"status": f"вњ… Р“РѕС‚РѕРІРѕ! {result.get('summary', '')}\nРћР±РЅРѕРІР»РµРЅС‹ С„Р°Р№Р»С‹: {', '.join(changed)}\n(Р‘СЌРєР°РїС‹ СЃРѕС…СЂР°РЅРµРЅС‹ РІ .backup)"})
+
+if __name__ == "__main__":
+    app.run(port=5050, debug=False)
+
+
+--- C:\Projects\ai_helper\auto_bot.py ---
+
+import ctypes
+from ctypes import wintypes
+import re, shutil, time
+from pathlib import Path
+from bot_actions import send_to_chat, launch_game
+
+PROJECT_DIR = Path(r"C:\Projects\Swordtest")
+IGNORE_DIRS = {".godot", ".git", "_backups", ".backup"}
+MAX_LINES = 150
+
+u32 = ctypes.WinDLL("user32", use_last_error=True)
+k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+u32.OpenClipboard.argtypes, u32.OpenClipboard.restype = [wintypes.HWND], wintypes.BOOL
+u32.GetClipboardData.argtypes, u32.GetClipboardData.restype = [wintypes.UINT], wintypes.HANDLE
+u32.SetClipboardData.argtypes, u32.SetClipboardData.restype = [wintypes.UINT, wintypes.HANDLE], wintypes.HANDLE
+k32.GlobalAlloc.argtypes, k32.GlobalAlloc.restype = [wintypes.UINT, ctypes.c_size_t], wintypes.HGLOBAL
+k32.GlobalLock.argtypes, k32.GlobalLock.restype = [wintypes.HGLOBAL], ctypes.c_void_p
+k32.GlobalUnlock.argtypes, k32.GlobalUnlock.restype = [wintypes.HGLOBAL], wintypes.BOOL
+
+
+def get_clip() -> str:
+    if not u32.OpenClipboard(None):
+        return ""
+    try:
+        h = u32.GetClipboardData(13)
+        ptr = k32.GlobalLock(h) if h else None
+        if not ptr:
+            return ""
+        try:
+            return ctypes.wstring_at(ptr)
+        finally:
+            k32.GlobalUnlock(h)
+    finally:
+        u32.CloseClipboard()
+
+
+def set_clip(text: str) -> None:
+    if not u32.OpenClipboard(None):
+        return
+    try:
+        u32.EmptyClipboard()
+        data = text.encode("utf-16-le") + b"\x00\x00"
+        h = k32.GlobalAlloc(0x0002, len(data))
+        ptr = k32.GlobalLock(h) if h else None
+        if ptr:
+            ctypes.memmove(ptr, data, len(data))
+            k32.GlobalUnlock(h)
+            u32.SetClipboardData(13, h)
+    finally:
+        u32.CloseClipboard()
+
+
+def _get_gd_files() -> list[Path]:
+    return [f for f in sorted(PROJECT_DIR.rglob("*.gd")) if not any(p in IGNORE_DIRS for p in f.parts)]
+
+
+def build_index() -> str:
+    lines = [f"- {f.relative_to(PROJECT_DIR).as_posix()} ({len(f.read_text('utf-8').splitlines())} СЃС‚СЂРѕРє)" for f in _get_gd_files()]
+    hdr = f"РџР РђР’РР›Рћ Р”Р›РЇ РР: СЃС‚СЂРѕРіРѕ 1 С„Р°Р№Р» Р·Р° РѕС‚РІРµС‚, РјР°РєСЃРёРјСѓРј {MAX_LINES} СЃС‚СЂРѕРє РєРѕРґР°! Р•СЃР»Рё РєРѕРґ РґР»РёРЅРЅРµРµ вЂ” РІС‹РЅРµСЃРё С‡Р°СЃС‚СЊ РІ РЅРѕРІС‹Р№ РѕС‚РґРµР»СЊРЅС‹Р№ СЃРєСЂРёРїС‚.\nР•СЃР»Рё РЅСѓР¶РµРЅ РєРѕРґ РєРѕРЅРєСЂРµС‚РЅС‹С… С„Р°Р№Р»РѕРІ вЂ” РЅР°РїРёС€Рё: CMD: READ С„Р°Р№Р»1.gd С„Р°Р№Р»2.gd\n\nРЎРўР РЈРљРўРЈР Рђ РџР РћР•РљРўРђ:\n"
+    return hdr + "\n".join(lines)
+
+
+def build_all(only_names: list[str] | None = None) -> int:
+    files = _get_gd_files()
+    if only_names:
+        wanted = {n.strip().lower() for n in only_names}
+        files = [f for f in files if f.name.lower() in wanted or f.relative_to(PROJECT_DIR).as_posix().lower() in wanted]
+    blocks = [f"=== READ: {f.relative_to(PROJECT_DIR).as_posix()} ===\n{f.read_text('utf-8')}\n=== END ===" for f in files]
+    hdr = f"РџР РђР’РР›Рћ Р”Р›РЇ РР: СЃС‚СЂРѕРіРѕ 1 С„Р°Р№Р» Р·Р° РѕС‚РІРµС‚, РјР°РєСЃРёРјСѓРј {MAX_LINES} СЃС‚СЂРѕРє РєРѕРґР°! Р•СЃР»Рё РєРѕРґ РґР»РёРЅРЅРµРµ вЂ” РІС‹РЅРµСЃРё С‡Р°СЃС‚СЊ РІ РЅРѕРІС‹Р№ РѕС‚РґРµР»СЊРЅС‹Р№ СЃРєСЂРёРїС‚.\n\n"
+    (PROJECT_DIR / "all_code.txt").write_text(hdr + "\n\n".join(blocks), encoding="utf-8")
+    return len(blocks)
+
+
+def process(raw: str) -> str:
+    norm = raw.replace("\r\n", "\n")
+    if re.search(r"===\s*(CREATE|UPDATE|DELETE):", norm) and "=== END ===" not in norm:
+        return "TRUNCATED"
+    pat = re.compile(r"===\s*(CREATE|UPDATE|DELETE):\s*([^|\n]+?)(?:\s*\|\s*(.+?))?\s*===\s*\n(.*?)\n===\s*END\s*===", re.DOTALL)
+    matches = pat.findall(norm)
+    if not matches:
+        return ""
+    for act, rel, _, code in matches:
+        clean = re.sub(r"^```[a-zA-Z]*\n|```$", "", code.strip()).strip()
+        if len(clean.splitlines()) > MAX_LINES:
+            return f"TOO_LONG:{len(clean.splitlines())}"
+        tgt = PROJECT_DIR / rel.strip()
+        if act == "DELETE" and tgt.exists():
+            shutil.copy2(tgt, tgt.with_suffix(tgt.suffix + ".bak"))
+            tgt.unlink()
+            continue
+        tgt.parent.mkdir(parents=True, exist_ok=True)
+        if tgt.exists():
+            shutil.copy2(tgt, tgt.with_suffix(tgt.suffix + ".bak"))
+        tgt.write_text(clean + "\n", encoding="utf-8")
+        print(f"вњЏпёЏ {act}: {rel.strip()}")
+    build_all()
+    nm = re.search(r"===\s*NEXT:\s*(.+?)\s*===", norm)
+    return "NEXT" if (nm and "РґР°Р»СЊС€Рµ" in nm.group(1).lower()) else "DONE"
+
+
+def main() -> None:
+    print(f"рџ¤– Р‘РѕС‚ Р·Р°РїСѓС‰РµРЅ ({build_all()} С„Р°Р№Р»РѕРІ, Р»РёРјРёС‚ {MAX_LINES} СЃС‚СЂРѕРє). Р–РґСѓ РєРѕРјР°РЅРґСѓ...")
+    last = get_clip()
+    while True:
+        time.sleep(0.35)
+        cur = get_clip()
+        if cur == last or not cur.strip():
+            continue
+        last = cur
+        cmd = cur.strip()
+        if cmd == "CMD: LIST":
+            set_clip(build_index())
+            last = get_clip()
+            print("рџ“‹ РЎРєРѕРїРёСЂРѕРІР°Р» РѕРіР»Р°РІР»РµРЅРёРµ РїСЂРѕРµРєС‚Р°!")
+            continue
+        if cmd.startswith("CMD: READ"):
+            names = cmd[9:].replace(",", " ").split()
+            cnt = build_all(names if names else None)
+            set_clip((PROJECT_DIR / "all_code.txt").read_text("utf-8"))
+            last = get_clip()
+            print(f"рџ“¦ РЈРїР°РєРѕРІР°Р» {cnt} С„Р°Р№Р»РѕРІ!")
+            continue
+        st = process(cur)
+        if st == "TRUNCATED":
+            send_to_chat(f"РљРѕРґ РѕР±СЂРµР·Р°Р»СЃСЏ! Р’С‹РЅРµСЃРё С‡Р°СЃС‚СЊ Р»РѕРіРёРєРё РІ РЅРѕРІС‹Р№ РѕС‚РґРµР»СЊРЅС‹Р№ СЃРєСЂРёРїС‚ (РґРѕ {MAX_LINES} СЃС‚СЂРѕРє) Рё РїСЂРёС€Р»Рё Р·Р°РЅРѕРІРѕ.", set_clip)
+        elif st.startswith("TOO_LONG:"):
+            lines = st.split(":")[1]
+            send_to_chat(f"РЎР»РёС€РєРѕРј РґР»РёРЅРЅРѕ ({lines} СЃС‚СЂРѕРє)! Р’С‹РЅРµСЃРё С‡Р°СЃС‚СЊ Р»РѕРіРёРєРё РІ РЅРѕРІС‹Р№ РѕС‚РґРµР»СЊРЅС‹Р№ СЃРєСЂРёРїС‚ (РјР°РєСЃРёРјСѓРј {MAX_LINES} СЃС‚СЂРѕРє) Рё РїСЂРёС€Р»Рё Р·Р°РЅРѕРІРѕ.", set_clip)
+        elif st == "NEXT":
+            send_to_chat(f"РґР°Р»СЊС€Рµ (СЃС‚СЂРѕРіРѕ 1 С„Р°Р№Р», РјР°РєСЃРёРјСѓРј {MAX_LINES} СЃС‚СЂРѕРє!)", set_clip)
+        elif st == "DONE":
+            launch_game(PROJECT_DIR)
+        last = get_clip()
+
+
+if __name__ == "__main__":
+    main()
+
+
+--- C:\Projects\ai_helper\bot_actions.py ---
+
+import ctypes
+from ctypes import wintypes
+import re, subprocess, time
+from pathlib import Path
+
+u32 = ctypes.WinDLL("user32", use_last_error=True)
+u32.GetForegroundWindow.restype = wintypes.HWND
+u32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+u32.GetCursorPos.argtypes = [ctypes.POINTER(wintypes.POINT)]
+WNDENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+
+def is_failsafe() -> bool:
+    pt = wintypes.POINT()
+    u32.GetCursorPos(ctypes.byref(pt))
+    return pt.x < 10 and pt.y < 10
+
+
+def _key(vk: int) -> None:
+    scan = u32.MapVirtualKeyW(vk, 0)
+    u32.keybd_event(vk, scan, 0, 0); time.sleep(0.03); u32.keybd_event(vk, scan, 0x0002, 0)
+
+
+def _combo(mod: int, vk: int) -> None:
+    u32.keybd_event(mod, 0, 0, 0); _key(vk); u32.keybd_event(mod, 0, 0x0002, 0)
+
+
+def _click_win(hwnd: int, rx: float, ry: float, bottom_px: int = 0) -> None:
+    r = wintypes.RECT()
+    if hwnd and u32.GetWindowRect(hwnd, ctypes.byref(r)):
+        cx = int(r.left + (r.right - r.left) * rx)
+        cy = int(r.bottom - bottom_px) if bottom_px else int(r.top + (r.bottom - r.top) * ry)
+    else:
+        cx, cy = int(u32.GetSystemMetrics(0) * 0.2), int(u32.GetSystemMetrics(1) * 0.9)
+    u32.SetCursorPos(cx, cy); time.sleep(0.04)
+    u32.mouse_event(0x0002, 0, 0, 0, 0); time.sleep(0.02); u32.mouse_event(0x0004, 0, 0, 0, 0)
+
+
+def grab_page_text(get_clip_fn, set_clip_fn) -> str:
+    bw = u32.GetForegroundWindow()
+    _click_win(bw, 0.08, 0.0, 260); time.sleep(0.06); _key(0x23); time.sleep(0.12)
+    set_clip_fn(""); _combo(0x11, 0x41); time.sleep(0.06); _combo(0x11, 0x43); time.sleep(0.1)
+    _click_win(bw, 0.5, 0.0, 85)
+    return get_clip_fn()
+
+
+def send_to_chat(text: str, set_clip_fn) -> None:
+    bw = u32.GetForegroundWindow()
+    time.sleep(0.25); set_clip_fn(text); time.sleep(0.06)
+    _click_win(bw, 0.5, 0.0, 85); time.sleep(0.08); _combo(0x11, 0x56); time.sleep(0.12); _key(0x0D)
+    print(f"рџ’¬ РћС‚РїСЂР°РІР»РµРЅРѕ РІ С‡Р°С‚: {text}")
+
+
+def _find_godot_hwnd() -> int:
+    found = []
+    def cb(hwnd, _):
+        if u32.IsWindowVisible(hwnd):
+            buf = ctypes.create_unicode_buffer(256)
+            u32.GetWindowTextW(hwnd, buf, 256)
+            if "Godot" in buf.value and "Swordtest" in buf.value: found.append(hwnd)
+        return True
+    u32.EnumWindows(WNDENUMPROC(cb), 0)
+    return found[0] if found else 0
+
+
+def launch_game(project_dir: Path) -> None:
+    hwnd = _find_godot_hwnd()
+    if hwnd:
+        _key(0x12); u32.ShowWindow(hwnd, 9); u32.SetForegroundWindow(hwnd); time.sleep(0.15)
+        _click_win(hwnd, 0.5, 0.06); time.sleep(0.15); _key(0x77); time.sleep(0.25); _key(0x74)
+        print("рџЋ® РџРµСЂРµРєР»СЋС‡РёР»СЃСЏ РЅР° Godot Рё РЅР°Р¶Р°Р» F5!"); return
+    for fname in ("_godot_paths.txt", "_godot_dir.txt", "_run.bat"):
+        f = project_dir / fname
+        if f.exists():
+            txt = f.read_bytes().replace(b"\x00", b"").decode("utf-8", errors="ignore")
+            for m in re.findall(r'[A-Za-z]:[\\/][^"\'\r\n]+?\.exe', txt, re.I):
+                if "godot" in m.lower() and Path(m).exists():
+                    subprocess.Popen([m, "--path", str(project_dir)], cwd=str(project_dir))
+                    print(f"рџЋ® Р—Р°РїСѓСЃС‚РёР» Godot: {m}"); return
+    print("вљ пёЏ РќРµ РЅР°С€С‘Р» РѕРєРЅРѕ Godot Рё РїСѓС‚СЊ Рє exe. Р—Р°РїСѓСЃС‚Рё F5 РІСЂСѓС‡РЅСѓСЋ!")
+
+
+--- C:\Projects\ai_helper\bridge.py ---
+
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+PROJECT_DIR = Path(r"C:\Projects\Swordtest")
+IGNORE_DIRS = {".godot", ".git", "_backups", ".backup"}
+
+
+def get_clipboard() -> str:
+    res = subprocess.run(
+        ["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="ignore",
+    )
+    return res.stdout or ""
+
+
+def set_clipboard(text: str) -> None:
+    subprocess.run(
+        ["powershell", "-NoProfile", "-Command", "$input | Set-Clipboard"],
+        input=text,
+        text=True,
+        encoding="utf-8",
+    )
+
+
+def apply_protocol() -> None:
+    raw = get_clipboard()
+    pattern = re.compile(
+        r"===\s*(CREATE|UPDATE|DELETE):\s*([^|\n]+?)(?:\s*\|\s*(.+?))?\s*===\s*\n(.*?)\n===\s*END\s*===",
+        re.DOTALL,
+    )
+    matches = pattern.findall(raw)
+    next_match = re.search(r"===\s*NEXT:\s*(.+?)\s*===", raw)
+
+    if not matches:
+        print("вљ пёЏ Р’ Р±СѓС„РµСЂРµ РЅРµ РЅР°Р№РґРµРЅР° РєРѕРґРёСЂРѕРІРєР° '=== CREATE / UPDATE / DELETE: С„Р°Р№Р» ==='.")
+        return
+
+    logs = []
+    for action, rel_path, desc, code in matches:
+        target = PROJECT_DIR / rel_path.strip()
+        note = f" ({desc.strip()})" if desc.strip() else ""
+
+        if action == "DELETE":
+            if target.exists():
+                shutil.copy2(target, target.with_suffix(target.suffix + ".bak"))
+                target.unlink()
+                logs.append(f"рџ—‘пёЏ DELETE: {rel_path.strip()}{note}")
+            else:
+                logs.append(f"вљ пёЏ РќРµ РЅР°Р№РґРµРЅ: {rel_path.strip()}")
+            continue
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            shutil.copy2(target, target.with_suffix(target.suffix + ".bak"))
+
+        clean_code = re.sub(r"^```[a-zA-Z]*\n|```$", "", code.strip()).strip() + "\n"
+        target.write_text(clean_code, encoding="utf-8")
+        icon = "рџ†•" if action == "CREATE" else "вњЏпёЏ"
+        logs.append(f"{icon} {action}: {rel_path.strip()}{note}")
+
+    summary = "\n".join(logs)
+    print("\n" + summary)
+
+    report = f"РћС‚С‡С‘С‚ bridge.py:\n{summary}"
+    if next_match:
+        step = next_match.group(1).strip()
+        print(f"\nвћЎпёЏ Р”Р°Р»СЊС€Рµ: {step}")
+        report += f"\nРЎР»РµРґСѓСЋС‰РёР№ С€Р°Рі: {step}"
+
+    set_clipboard(report)
+    print("рџ“‹ РћС‚С‡С‘С‚ СЃРєРѕРїРёСЂРѕРІР°РЅ РІ Р±СѓС„РµСЂ вЂ” Р¶РјРё Ctrl+V РІ С‡Р°С‚!")
+
+
+def export_gd_files() -> None:
+    blocks = []
+    for gd_file in sorted(PROJECT_DIR.rglob("*.gd")):
+        if any(part in IGNORE_DIRS for part in gd_file.parts):
+            continue
+        rel = gd_file.relative_to(PROJECT_DIR).as_posix()
+        blocks.append(f"=== READ: {rel} ===\n{gd_file.read_text(encoding='utf-8')}\n=== END ===")
+
+    if not blocks:
+        print(f"вљ пёЏ Р’ РїР°РїРєРµ {PROJECT_DIR} РЅРµ РЅР°Р№РґРµРЅРѕ РЅРё РѕРґРЅРѕРіРѕ .gd С„Р°Р№Р»Р°!")
+        return
+
+    full_text = "РўРµРєСѓС‰РёРµ СЃРєСЂРёРїС‚С‹ РёРіСЂС‹:\n\n" + "\n\n".join(blocks)
+    set_clipboard(full_text)
+    print(f"рџ“‹ РЎРєРѕРїРёСЂРѕРІР°Р» {len(blocks)} С„Р°Р№Р»РѕРІ РІ Р±СѓС„РµСЂ вЂ” Р¶РјРё Ctrl+V РІ С‡Р°С‚!")
+
+
+def main() -> None:
+    print(f"рџ”— РњРѕСЃС‚ Р·Р°РїСѓС‰РµРЅ РґР»СЏ: {PROJECT_DIR}")
+    print("РљРѕРјР°РЅРґС‹:\n  [Enter] вЂ” РїСЂРёРјРµРЅРёС‚СЊ РєРѕРґ РёР· Р±СѓС„РµСЂР°\n  read    вЂ” СЃРѕР±СЂР°С‚СЊ РІСЃРµ .gd С„Р°Р№Р»С‹ РёРіСЂС‹ РІ Р±СѓС„РµСЂ\n  exit    вЂ” РІС‹С…РѕРґ")
+    while True:
+        cmd = input("\nрџ‘‰ Р”РµР№СЃС‚РІРёРµ [Enter / read / exit]: ").strip().lower()
+        if cmd == "exit":
+            break
+        elif cmd == "read":
+            export_gd_files()
+        else:
+            apply_protocol()
+
+
+if __name__ == "__main__":
+    main()
+
+
+--- C:\Projects\ai_helper\clipboard_utils.py ---
+
+import tkinter as tk
+
+
+def setup_windows_hotkeys(root: tk.Misc) -> None:
+    """Р¤РёРєСЃ Ctrl+C / Ctrl+V / Ctrl+X / Ctrl+A РґР»СЏ СЂСѓСЃСЃРєРѕР№ СЂР°СЃРєР»Р°РґРєРё РЅР° Windows."""
+    root.bind_all("<Control-KeyPress>", lambda e: _on_ctrl_keypress(root, e), add="+")
+
+
+def _on_ctrl_keypress(root: tk.Misc, event: tk.Event) -> str | None:
+    if event.state & 0x20000:  # РРіРЅРѕСЂРёСЂСѓРµРј AltGr
+        return None
+    widget = root.focus_get()
+    if not widget:
+        return None
+
+    # Р¤РёР·РёС‡РµСЃРєРёРµ keycode РєР»Р°РІРёС€ РЅР° Windows: A=65, C=67, V=86, X=88
+    if event.keycode == 86:
+        widget.event_generate("<<Paste>>")
+        return "break"
+    if event.keycode == 67:
+        widget.event_generate("<<Copy>>")
+        return "break"
+    if event.keycode == 88:
+        widget.event_generate("<<Cut>>")
+        return "break"
+    if event.keycode == 65:
+        select_all(widget)
+        return "break"
+    return None
+
+
+def select_all(widget: tk.Widget) -> None:
+    if isinstance(widget, tk.Text):
+        widget.tag_add("sel", "1.0", "end")
+    elif isinstance(widget, tk.Entry):
+        widget.select_range(0, "end")
+        widget.icursor("end")
+
+
+def attach_context_menu(ctk_widget) -> None:
+    """Р”РѕР±Р°РІР»СЏРµС‚ РјРµРЅСЋ РїСЂР°РІРѕР№ РєРЅРѕРїРєРё РјС‹С€Рё (Р’СЃС‚Р°РІРёС‚СЊ/РљРѕРїРёСЂРѕРІР°С‚СЊ/Р’С‹СЂРµР·Р°С‚СЊ) Рє РІРёРґР¶РµС‚Сѓ CTk."""
+    inner = getattr(ctk_widget, "_textbox", None) or getattr(ctk_widget, "_entry", None) or ctk_widget
+
+    menu = tk.Menu(
+        inner,
+        tearoff=0,
+        bg="#1f232d",
+        fg="white",
+        activebackground="#3b82f6",
+        activeforeground="white",
+    )
+    menu.add_command(label="рџ“‹ Р’СЃС‚Р°РІРёС‚СЊ", command=lambda: inner.event_generate("<<Paste>>"))
+    menu.add_command(label="рџ“„ РљРѕРїРёСЂРѕРІР°С‚СЊ", command=lambda: inner.event_generate("<<Copy>>"))
+    menu.add_command(label="вњ‚пёЏ Р’С‹СЂРµР·Р°С‚СЊ", command=lambda: inner.event_generate("<<Cut>>"))
+    menu.add_separator()
+    menu.add_command(label="рџ” Р’С‹РґРµР»РёС‚СЊ РІСЃС‘", command=lambda: select_all(inner))
+
+    def show_menu(event: tk.Event) -> None:
+        inner.focus_set()
+        menu.tk_popup(event.x_root, event.y_root)
+
+    inner.bind("<Button-3>", show_menu)
+
+
+--- C:\Projects\ai_helper\config_manager.py ---
+
+import json
+from pathlib import Path
+
+CONFIG_FILE = Path(__file__).parent / "config.json"
+
+DEFAULT_CONFIG = {
+    "project_path": "",
+    "model": "qwen2.5-coder:7b",
+    "ext": ".gd, .py, .tscn, .json",
+    "ignore": ".godot, .git, venv, .venv, env, __pycache__, all_code.txt",
+}
+
+
+def load_config() -> dict:
+    if not CONFIG_FILE.exists():
+        return DEFAULT_CONFIG.copy()
+    try:
+        data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        return {**DEFAULT_CONFIG, **data}
+    except Exception:
+        return DEFAULT_CONFIG.copy()
+
+
+def save_config(data: dict) -> None:
+    CONFIG_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+--- C:\Projects\ai_helper\main.py ---
+
+import threading
+import tkinter as tk
+from pathlib import Path
+import customtkinter as ctk
+from tkinter import filedialog, messagebox
+
+from scanner import collect_project_code, apply_edits_to_disk
+from ai_client import ask_ai, AIResponse
+from clipboard_utils import setup_windows_hotkeys, attach_context_menu
+from config_manager import load_config, save_config
+
+ctk.set_appearance_mode("Dark")
+ctk.set_default_color_theme("blue")
+
+
+class AICoderApp(ctk.CTk):
+    def __init__(self):
+        super().__init__()
+        self.title("AI Project Assistant (Ollama + Qwen)")
+        self.geometry("1050x700")
+        self.project_path: Path | None = None
+        self.pending_edits = []
+
+        setup_windows_hotkeys(self)
+        self._build_ui()
+        self._apply_saved_config()
+
+    def _build_ui(self):
+        self.grid_columnconfigure(1, weight=1)
+        self.grid_rowconfigure(0, weight=1)
+
+        # Р›РµРІР°СЏ РїР°РЅРµР»СЊ РЅР°СЃС‚СЂРѕРµРє
+        left = ctk.CTkFrame(self, width=280)
+        left.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
+
+        ctk.CTkLabel(left, text="1. РќР°СЃС‚СЂРѕР№РєРё", font=("Arial", 16, "bold")).pack(pady=(15, 10))
+        ctk.CTkButton(left, text="Р’С‹Р±СЂР°С‚СЊ РїР°РїРєСѓ РїСЂРѕРµРєС‚Р°", command=self.select_folder).pack(padx=15, pady=5, fill="x")
+
+        self.lbl_folder = ctk.CTkLabel(left, text="РџР°РїРєР° РЅРµ РІС‹Р±СЂР°РЅР°", text_color="gray", wraplength=250)
+        self.lbl_folder.pack(padx=15, pady=(0, 15))
+
+        self.entry_model = self._make_labeled_entry(left, "РњРѕРґРµР»СЊ Ollama:")
+        self.entry_ext = self._make_labeled_entry(left, "Р Р°СЃС€РёСЂРµРЅРёСЏ С„Р°Р№Р»РѕРІ:")
+        self.entry_ignore = self._make_labeled_entry(left, "РРіРЅРѕСЂРёСЂРѕРІР°С‚СЊ:")
+
+        ctk.CTkButton(left, text="РџСЂРѕРІРµСЂРёС‚СЊ С„Р°Р№Р»С‹", fg_color="gray30", command=self.preview_scan).pack(padx=15, pady=10, fill="x")
+        self.lbl_stats = ctk.CTkLabel(left, text="Р¤Р°Р№Р»РѕРІ: 0 | РЎРёРјРІРѕР»РѕРІ: 0", text_color="lightblue")
+        self.lbl_stats.pack(padx=15)
+
+        # РџСЂР°РІР°СЏ РїР°РЅРµР»СЊ СЂР°Р±РѕС‚С‹ СЃ Р·Р°РґР°С‡РµР№
+        right = ctk.CTkFrame(self)
+        right.grid(row=0, column=1, padx=(0, 10), pady=10, sticky="nsew")
+        right.grid_rowconfigure(3, weight=1)
+        right.grid_columnconfigure(0, weight=1)
+
+        header = ctk.CTkFrame(right, fg_color="transparent")
+        header.grid(row=0, column=0, padx=15, pady=(15, 5), sticky="ew")
+        ctk.CTkLabel(header, text="2. Р—Р°РґР°С‡Р° РґР»СЏ Qwen", font=("Arial", 16, "bold")).pack(side="left")
+        ctk.CTkButton(header, text="рџ“‹ Р’СЃС‚Р°РІРёС‚СЊ РёР· Р±СѓС„РµСЂР°", width=160, height=28, fg_color="gray30", command=self._paste_to_prompt).pack(side="right")
+
+        self.txt_prompt = ctk.CTkTextbox(right, height=110, font=("Consolas", 13))
+        self.txt_prompt.grid(row=1, column=0, padx=15, pady=5, sticky="ew")
+        attach_context_menu(self.txt_prompt)
+
+        self.btn_send = ctk.CTkButton(right, text="РђРЅР°Р»РёР·РёСЂРѕРІР°С‚СЊ РїСЂРѕРµРєС‚", height=40, command=self.start_analysis)
+        self.btn_send.grid(row=2, column=0, padx=15, pady=10, sticky="ew")
+
+        self.txt_output = ctk.CTkTextbox(right, font=("Consolas", 13))
+        self.txt_output.grid(row=3, column=0, padx=15, pady=5, sticky="nsew")
+        attach_context_menu(self.txt_output)
+
+        self.btn_apply = ctk.CTkButton(
+            right,
+            text="вњ… РџСЂРёРјРµРЅРёС‚СЊ РїСЂР°РІРєРё (СЃ .bak Р±СЌРєР°РїРѕРј)",
+            height=40,
+            fg_color="green",
+            state="disabled",
+            command=self.apply_changes,
+        )
+        self.btn_apply.grid(row=4, column=0, padx=15, pady=15, sticky="ew")
+
+    def _make_labeled_entry(self, parent, label_text: str) -> ctk.CTkEntry:
+        ctk.CTkLabel(parent, text=label_text).pack(anchor="w", padx=15)
+        entry = ctk.CTkEntry(parent)
+        entry.pack(padx=15, pady=(2, 15), fill="x")
+        attach_context_menu(entry)
+        return entry
+
+    def _paste_to_prompt(self):
+        try:
+            self.txt_prompt.insert("insert", self.clipboard_get())
+        except tk.TclError:
+            pass
+
+    def _apply_saved_config(self):
+        cfg = load_config()
+        self.entry_model.insert(0, cfg["model"])
+        self.entry_ext.insert(0, cfg["ext"])
+        self.entry_ignore.insert(0, cfg["ignore"])
+
+        saved_path = Path(cfg["project_path"]) if cfg["project_path"] else None
+        if saved_path and saved_path.exists():
+            self.project_path = saved_path
+            self.lbl_folder.configure(text=str(self.project_path), text_color="white")
+            self.preview_scan()
+
+    def _persist_config(self):
+        save_config({
+            "project_path": str(self.project_path) if self.project_path else "",
+            "model": self.entry_model.get().strip(),
+            "ext": self.entry_ext.get().strip(),
+            "ignore": self.entry_ignore.get().strip(),
+        })
+
+    def select_folder(self):
+        folder = filedialog.askdirectory()
+        if folder:
+            self.project_path = Path(folder)
+            self.lbl_folder.configure(text=str(self.project_path), text_color="white")
+            self._persist_config()
+            self.preview_scan()
+
+    def preview_scan(self):
+        if not self.project_path:
+            return
+        self._persist_config()
+        code, count = collect_project_code(self.project_path, self.entry_ext.get(), self.entry_ignore.get())
+        self.lbl_stats.configure(text=f"Р¤Р°Р№Р»РѕРІ: {count} | РЎРёРјРІРѕР»РѕРІ: {len(code):,}")
+        self.txt_output.delete("1.0", "end")
+        self.txt_output.insert("end", f"РЎРѕР±СЂР°РЅРѕ С„Р°Р№Р»РѕРІ: {count} ({len(code):,} СЃРёРјРІРѕР»РѕРІ).\n")
+
+    def start_analysis(self):
+        if not self.project_path:
+            messagebox.showwarning("РћС€РёР±РєР°", "РЎРЅР°С‡Р°Р»Р° РІС‹Р±РµСЂРё РїР°РїРєСѓ РїСЂРѕРµРєС‚Р°!")
+            return
+        task = self.txt_prompt.get("1.0", "end").strip()
+        if not task:
+            messagebox.showwarning("РћС€РёР±РєР°", "РќР°РїРёС€Рё Р·Р°РґР°С‡Сѓ РґР»СЏ РЅРµР№СЂРѕСЃРµС‚Рё!")
+            return
+
+        self._persist_config()
+        code, count = collect_project_code(self.project_path, self.entry_ext.get(), self.entry_ignore.get())
+        if count == 0:
+            messagebox.showwarning("РћС€РёР±РєР°", "Р¤Р°Р№Р»С‹ РїРѕ С„РёР»СЊС‚СЂР°Рј РЅРµ РЅР°Р№РґРµРЅС‹!")
+            return
+
+        model = self.entry_model.get().strip()
+        self.btn_send.configure(state="disabled", text="Qwen Р°РЅР°Р»РёР·РёСЂСѓРµС‚ РїСЂРѕРµРєС‚...")
+        self.btn_apply.configure(state="disabled")
+        self.txt_output.delete("1.0", "end")
+        self.txt_output.insert("end", f"РћС‚РїСЂР°РІР»СЏСЋ {count} С„Р°Р№Р»РѕРІ ({len(code):,} СЃРёРјРІРѕР»РѕРІ) РІ {model}...\n")
+
+        threading.Thread(target=self._worker, args=(model, code, task), daemon=True).start()
+
+    def _worker(self, model: str, code: str, task: str):
+        try:
+            parsed = ask_ai(model, code, task)
+            self.pending_edits = parsed.edits
+            self.after(0, self._show_result, parsed)
+        except Exception as e:
+            self.after(0, self._show_error, str(e))
+
+    def _show_result(self, parsed: AIResponse):
+        self.btn_send.configure(state="normal", text="РђРЅР°Р»РёР·РёСЂРѕРІР°С‚СЊ РїСЂРѕРµРєС‚")
+        self.txt_output.delete("1.0", "end")
+        self.txt_output.insert("end", f"Р Р•Р—Р®РњР•:\n{parsed.summary}\n{'='*50}\n\n")
+
+        for i, edit in enumerate(parsed.edits, 1):
+            self.txt_output.insert("end", f"[{i}] {edit.file_path} вЂ” {edit.explanation}\n")
+            self.txt_output.insert("end", f"--- Р‘Р«Р›Рћ ---\n{edit.search_block}\n+++ РЎРўРђРќР•Рў +++\n{edit.replace_block}\n\n")
+
+        if parsed.edits:
+            self.btn_apply.configure(state="normal")
+
+    def _show_error(self, msg: str):
+        self.btn_send.configure(state="normal", text="РђРЅР°Р»РёР·РёСЂРѕРІР°С‚СЊ РїСЂРѕРµРєС‚")
+        self.txt_output.insert("end", f"\nвќЊ РћРЁРР‘РљРђ:\n{msg}\n")
+
+    def apply_changes(self):
+        if not self.project_path or not self.pending_edits:
+            return
+        applied, errors = apply_edits_to_disk(self.project_path, self.pending_edits)
+        self.btn_apply.configure(state="disabled")
+        report = f"РћР±РЅРѕРІР»РµРЅРѕ С„Р°Р№Р»РѕРІ: {applied}."
+        if errors:
+            report += "\nРћС€РёР±РєРё:\n" + "\n".join(errors)
+        messagebox.showinfo("Р“РѕС‚РѕРІРѕ", report)
+
+
+if __name__ == "__main__":
+    AICoderApp().mainloop()
+
+
+--- C:\Projects\ai_helper\scanner.py ---
+
+import shutil
+from pathlib import Path
+
+
+def collect_project_code(project_path: Path, exts_str: str, ignore_str: str) -> tuple[str, int]:
+    allowed_exts = {e.strip().lower() for e in exts_str.split(",") if e.strip()}
+    ignored_names = {i.strip() for i in ignore_str.split(",") if i.strip()}
+
+    chunks = []
+    file_count = 0
+
+    for path in project_path.rglob("*"):
+        if not path.is_file():
+            continue
+        if any(part in ignored_names for part in path.relative_to(project_path).parts):
+            continue
+        if path.suffix.lower() not in allowed_exts:
+            continue
+
+        try:
+            content = path.read_text(encoding="utf-8")
+            rel_path = path.relative_to(project_path).as_posix()
+            chunks.append(f"=== FILE: {rel_path} ===\n{content}\n")
+            file_count += 1
+        except Exception:
+            pass
+
+    return "\n".join(chunks), file_count
+
+
+def apply_edits_to_disk(project_path: Path, edits: list) -> tuple[int, list[str]]:
+    applied = 0
+    errors = []
+
+    for edit in edits:
+        target = project_path / edit.file_path
+
+        if not edit.search_block.strip():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(edit.replace_block, encoding="utf-8")
+            applied += 1
+            continue
+
+        if not target.exists():
+            errors.append(f"Р¤Р°Р№Р» РЅРµ РЅР°Р№РґРµРЅ: {edit.file_path}")
+            continue
+
+        content = target.read_text(encoding="utf-8")
+        if edit.search_block not in content:
+            errors.append(f"Р¤СЂР°РіРјРµРЅС‚ РЅРµ РЅР°Р№РґРµРЅ РІ {edit.file_path}")
+            continue
+
+        shutil.copy2(target, target.with_suffix(target.suffix + ".bak"))
+        target.write_text(content.replace(edit.search_block, edit.replace_block, 1), encoding="utf-8")
+        applied += 1
+
+    return applied, errors
+
