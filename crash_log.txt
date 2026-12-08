@@ -500,3 +500,6 @@ remote: Creat
 [17:55:26] ▶️ [ai_helper] Старт: Обнови engine.py через PATCH: вызывай git_push_repo(proj) сразу при завершении каждой задачи (=== DONE ===) и логируй результат пуша, а также улучши _resolve_target_project с re.IGNORECASE и поддержкой дефисов
 [17:55:35] ✅ Сохранен: engine.py
 [17:55:35] 🏁 Готово: Обнови engine.py через PATCH: вызывай git_push_repo(proj) сразу при завершении каждой задачи (=== DONE ===) и логируй результат пуша, а также улучши _resolve_target_project с re.IGNORECASE и поддержкой дефисов
+[17:55:35] ▶️ [ai_helper] Старт: Обнови git_export.py через PATCH: перед git push делай git pull --rebase origin main (если origin существует), чтобы избежать конфликтов при обновлении репозиториев
+[17:55:43] ✅ Сохранен: git_export.py
+[17:55:43] 🏁 Готово: Обнови git_export.py через PATCH: перед git push делай git pull --rebase origin main (если origin существует), чтобы избежать конфликтов при обновлении репозиториев

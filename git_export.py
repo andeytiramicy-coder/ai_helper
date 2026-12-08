@@ -36,6 +36,7 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
         if not has_origin:
             return f"✅ [{proj.name}] Локальный commit готов (для первого выклада нажми 'Publish Branch' в VS Code)"
 
+        subprocess.run(["git", "pull", "--rebase", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
         res = subprocess.run(["git", "push", "-u", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
         if res.returncode == 0:
             return f"✅ [{proj.name}] Закоммичено и отправлено на GitHub!"

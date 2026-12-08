@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-08 17:55:35
+ОБНОВЛЕНО: 2026-12-08 17:55:43
 ФАЙЛЫ (21):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1720,6 +1720,7 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
         if not has_origin:
             return f"✅ [{proj.name}] Локальный commit готов (для первого выклада нажми 'Publish Branch' в VS Code)"
 
+        subprocess.run(["git", "pull", "--rebase", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
         res = subprocess.run(["git", "push", "-u", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
         if res.returncode == 0:
             return f"✅ [{proj.name}] Закоммичено и отправлено на GitHub!"

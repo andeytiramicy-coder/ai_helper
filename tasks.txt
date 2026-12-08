@@ -1,2 +1,2 @@
 [DONE] Обнови engine.py через PATCH: вызывай git_push_repo(proj) сразу при завершении каждой задачи (=== DONE ===) и логируй результат пуша, а также улучши _resolve_target_project с re.IGNORECASE и поддержкой дефисов
-Обнови git_export.py через PATCH: перед git push делай git pull --rebase origin main (если origin существует), чтобы избежать конфликтов при обновлении репозиториев
+[DONE] Обнови git_export.py через PATCH: перед git push делай git pull --rebase origin main (если origin существует), чтобы избежать конфликтов при обновлении репозиториев
