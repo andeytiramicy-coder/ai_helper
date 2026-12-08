@@ -2,7 +2,7 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 from api_actions import dispatch_post
-from engine import LOGS, PROJECTS_ROOT, STATE, get_project_dir, log
+from engine import LOGS, PROJECTS_ROOT, STATE, _get_projects_tree, get_project_dir, log
 from file_ops import CODE_EXTS
 from git_export import build_project_zip
 from mini_control import start_control_window
@@ -67,6 +67,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send_raw(html.encode("utf-8"), "text/html; charset=utf-8")
         elif path == "/screen":
             self._send_raw(SCREEN_HTML.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/api/tree":
+            self._send_raw(_get_projects_tree().encode("utf-8"), "text/plain; charset=utf-8")
         elif path == "/api/shot":
             self._send_raw(capture_jpeg(), "image/jpeg")
         elif path == "/api/zip":
