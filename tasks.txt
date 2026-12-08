@@ -1,12 +1,1 @@
-[DONE] Обнови git_export.py через PATCH: после успешного git push вызывай gh repo edit --description (беря краткое описание из README.md) и --add-topic для автоматического заполнения описания и тегов репозитория на GitHub
-[DONE] В проекте Hunterjob проверь README.md (удали лишние временные файлы gitignore.txt и README_HUNTER.md если остались) и убедись что README.md актуален
-[DONE] В проекте godot_souls проверь README.md (удали лишние временные файлы README_SOULS.md и README_GODOT.md если остались) и убедись что README.md актуален
-[DONE] В проекте Verblume прочитай основные файлы и обнови README.md с подробным описанием PWA-платформы, GigaChat API и запуска
-[DONE] В проекте chaosvale-3d прочитай project.godot и основные скрипты, затем обнови README.md с подробным описанием процедурных чанков и физики фехтования
-[DONE] В проекте godot_souls прочитай player.gd и добавь механику идеального парирования щитом (окно 0.22 сек после нажатия блока: полное поглощение урона, восстановление 25 выносливости и оглушение атакующего)
-[DONE] В проекте godot_souls прочитай rpg_hud.gd и добавь отображение всплывающего баннера при парировании, получении душ и победе над боссом
-[DONE] В проекте godot_souls создай наглядный файл REPORT_UPDATE.html с подробным отчётом о проверке всех README.md и всех внесённых апгрейдах в godot_souls
-[DONE] Обнови engine.py через PATCH: добавь функцию _get_projects_tree() (список всех папок и ключевых файлов в C:\Projects) и включай её в start_task_prompt, а в _resolve_target_project если в задаче упомянут проект, которого нет на диске — помечай задачу как [SKIPPED] и сразу переходи к следующей
-[DONE] Обнови autopilot.py через PATCH: добавь эндпоинт GET /api/tree, который возвращает полную карту папок и файлов C:\Projects в текстовом виде для удобного просмотра
-[DONE] Прочитай mini_control.py и api_actions.py, затем обнови их через PATCH, чтобы при рестарте сервера плавающее окно управления не пропадало (запускалось отдельным фоновым процессом или корректно перезапускалось через run_factory.bat)
-[DONE] Прочитай git_export.py и file_ops.py, затем обнови git_export.py через PATCH: определяй текущую ветку через git branch --show-current (вместо жесткого main), делай git add -A, безопасный git pull --rebase и git push -u origin <текущая_ветка> с подробным логированием ошибок
+[DONE] В проекте ai_helper прочитай crash_log.txt и browser_driver.py через READ для диагностики работы автопилота
