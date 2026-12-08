@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-08 18:34:04
+ОБНОВЛЕНО: 2026-12-08 18:34:28
 ФАЙЛЫ (21):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1770,9 +1770,18 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
         if not (proj / ".git").exists():
             subprocess.run(["git", "init"], cwd=proj, capture_output=True)
         _ensure_gitignore(proj)
-        subprocess.run(["git", "branch", "-M", "main"], cwd=proj, capture_output=True)
-        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
-        subprocess.run(["git", "commit", "-m", "feat: project update"], cwd=proj, capture_output=True)
+
+        br_res = subprocess.run(["git", "branch", "--show-current"], cwd=proj, capture_output=True, text=True)
+        branch = br_res.stdout.strip() or "main"
+        if not br_res.stdout.strip():
+            subprocess.run(["git", "branch", "-M", branch], cwd=proj, capture_output=True)
+
+        subprocess.run(["git", "add", "-A"], cwd=proj, capture_output=True)
+        st_res = subprocess.run(["git", "status", "--porcelain"], cwd=proj, capture_output=True, text=True)
+        if st_res.stdout.strip():
+            cm_res = subprocess.run(["git", "commit", "-m", "feat: project update"], cwd=proj, capture_output=True, text=True)
+            if cm_res.returncode != 0:
+                return f"⚠️ [{proj.name}] Ошибка Git Commit: {(cm_res.stderr or cm_res.stdout).strip()[:160]}"
 
         if remote_url.strip():
             subprocess.run(["git", "remote", "remove", "origin"], cwd=proj, capture_output=True)
@@ -1780,14 +1789,17 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
 
         has_origin = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True).returncode == 0
         if not has_origin:
-            return f"✅ [{proj.name}] Локальный commit готов (для первого выклада нажми 'Publish Branch' в VS Code)"
+            return f"✅ [{proj.name}] Локальный commit готов (ветка {branch}, не привязан origin)"
 
-        subprocess.run(["git", "pull", "--rebase", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
-        res = subprocess.run(["git", "push", "-u", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
+        pull_res = subprocess.run(["git", "pull", "--rebase", "origin", branch], cwd=proj, capture_output=True, text=True, timeout=25)
+        if pull_res.returncode != 0 and "couldn't find remote ref" not in (pull_res.stderr or "").lower():
+            subprocess.run(["git", "rebase", "--abort"], cwd=proj, capture_output=True)
+
+        res = subprocess.run(["git", "push", "-u", "origin", branch], cwd=proj, capture_output=True, text=True, timeout=25)
         if res.returncode == 0:
             _sync_github_meta(proj)
-            return f"✅ [{proj.name}] Закоммичено и отправлено на GitHub!"
-        return f"⚠️ [{proj.name}] Ошибка Git Push: {(res.stderr or res.stdout).strip()[:160]}"
+            return f"✅ [{proj.name}] Закоммичено и отправлено на GitHub ({branch})!"
+        return f"⚠️ [{proj.name}] Ошибка Git Push ({branch}): {(res.stderr or res.stdout).strip()[:160]}"
     except Exception as e:
         return f"💥 [{proj.name}] Сбой Git: {e}"
 

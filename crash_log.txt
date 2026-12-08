@@ -583,3 +583,8 @@ remote: Creat
 [18:33:55] 📖 Читаю api_actions.py...
 [18:34:04] ✅ Сохранен: api_actions.py
 [18:34:04] 🏁 Готово: Прочитай mini_control.py и api_actions.py, затем обнови их через PATCH, чтобы при рестарте сервера плавающее окно управления не пропадало (запускалось отдельным фоновым процессом или корректно перезапускалось через run_factory.bat)
+[18:34:08] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub!
+[18:34:08] ▶️ [ai_helper] Старт: Прочитай git_export.py и file_ops.py, затем обнови git_export.py через PATCH: определяй текущую ветку через git branch --show-current (вместо жесткого main), делай git add -A, безопасный git pull --rebase и git push -u origin <текущая_ветка> с подробным логированием ошибок
+[18:34:16] 📖 Читаю git_export.py...
+[18:34:28] ✅ Сохранен: git_export.py
+[18:34:28] 🏁 Готово: Прочитай git_export.py и file_ops.py, затем обнови git_export.py через PATCH: определяй текущую ветку через git branch --show-current (вместо жесткого main), делай git add -A, безопасный git pull --rebase и git push -u origin <текущая_ветка> с подробным логированием ошибок
