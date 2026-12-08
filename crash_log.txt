@@ -343,3 +343,6 @@
 [17:30:17] 📖 Читаю panel_ui.py...
 [17:30:53] ✅ Сохранен: panel_ui.py
 [17:30:53] 🏁 Готово: Прочитай api_actions.py и panel_ui.py в ai_helper через READ и обнови через PATCH: в api_actions.py импортируй git_push_all_projects из git_export и добавь POST-эндпоинт /api/git_push_all, вызывающий log(git_push_all_projects(PROJECTS_ROOT)), а в panel_ui.py добавь рядом с кнопкой Git Push кнопку "🚀 Закоммитить ВСЁ" (onclick="api('git_push_all')").
+[17:31:23] ⏸ ПАУЗА (включена через мини-окно)
+[17:31:34] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[17:31:35] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
