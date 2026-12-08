@@ -70,7 +70,7 @@ def get_next_task(proj: Path) -> str | None:
         return None
     for line in tf.read_text("utf-8").splitlines():
         s = line.strip()
-        if s and not s.startswith(("[DONE]", "[FAILED]", "#")):
+        if s and not s.startswith(("[DONE]", "[FAILED]", "[SKIPPED]", "#")):
             return s
     return None
 
@@ -99,7 +99,24 @@ def _list_project_files(proj: Path) -> str:
     return ", ".join(files[:40]) or "пока пусто"
 
 
-def _resolve_target_project(default_proj: Path, task: str) -> Path:
+def _get_projects_tree() -> str:
+    if not PROJECTS_ROOT.exists():
+        return "пусто"
+    skip = {".git", ".venv", "venv", ".idea", "__pycache__", ".godot", ".backups"}
+    lines: list[str] = []
+    for d in sorted(PROJECTS_ROOT.iterdir()):
+        if d.is_dir() and d.name not in skip:
+            files = [
+                f.relative_to(d).as_posix()
+                for f in sorted(d.rglob("*"))
+                if f.is_file() and not any(part in skip for part in f.parts)
+            ]
+            preview = ", ".join(files[:12]) + (" ..." if len(files) > 12 else "")
+            lines.append(f"- {d.name}/ ({len(files)} файлов): {preview}")
+    return "\n".join(lines) or "пусто"
+
+
+def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
     if PROJECTS_ROOT.exists():
         skip = {".git", ".venv", "venv", ".idea", "__pycache__"}
         dirs = sorted(
@@ -112,15 +129,26 @@ def _resolve_target_project(default_proj: Path, task: str) -> Path:
                 if d.name != default_proj.name:
                     log(f"🔀 Автопереключение на проект: {d.name}")
                 return d
+    m_named = re.search(r"(?:В\s+проекте|Проект[:\s]+)\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
+    if m_named:
+        wanted = m_named.group(1)
+        if not (PROJECTS_ROOT / wanted).exists():
+            return None
     return default_proj
 
 
-def start_task_prompt(proj: Path, task: str) -> dict:
-    proj = _resolve_target_project(proj, task)
+def start_task_prompt(base_proj: Path, task: str) -> dict:
+    proj = _resolve_target_project(base_proj, task)
+    if proj is None:
+        log(f"⏭️ Пропуск задачи (папка проекта не найдена в C:\\Projects): {task}")
+        mark_task(base_proj, task, "SKIPPED", "папка не найдена")
+        nxt = get_next_task(base_proj)
+        return start_task_prompt(base_proj, nxt) if nxt else {"action": "idle"}
     STATE["current_task"], STATE["retries"], STATE["task_proj"] = task, 0, str(proj)
     log(f"▶️ [{proj.name}] Старт: {task}")
     prompt = (
         f"ПРОЕКТ: {proj.name} | СТЕК: {detect_stack(proj)}\n"
+        f"АРХИТЕКТУРА C:\\Projects:\n{_get_projects_tree()}\n"
         f"ФАЙЛЫ В ПРОЕКТЕ: {_list_project_files(proj)}\n"
         f"ЗАДАЧА: {task}\n"
         "ПРАВИЛА: Отвечай строго 1 командой в блоке ```python ... ``` (пути пиши относительно корня проекта, без имени папки проекта в начале!):\n"
