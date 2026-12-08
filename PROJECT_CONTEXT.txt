@@ -1,0 +1,2165 @@
+ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
+ОБНОВЛЕНО: 2026-12-08 15:57:42
+ФАЙЛЫ (21):
+- _archive/ai_client.py
+- _archive/assistant.py
+- _archive/auto_bot.py
+- _archive/bot_actions.py
+- _archive/bridge.py
+- _archive/clipboard_utils.py
+- _archive/config.json
+- _archive/config_manager.py
+- _archive/main.py
+- _archive/scanner.py
+- api_actions.py
+- autopilot.py
+- browser_driver.py
+- engine.py
+- file_ops.py
+- git_export.py
+- mini_control.py
+- panel_ui.py
+- remote_bridge.py
+- remote_screen.py
+- validator.py
+
+==================================================
+ФАЙЛ: _archive/ai_client.py
+==================================================
+from pydantic import BaseModel
+import ollama
+
+
+class FileEdit(BaseModel):
+    file_path: str
+    search_block: str
+    replace_block: str
+    explanation: str
+
+
+class AIResponse(BaseModel):
+    summary: str
+    edits: list[FileEdit]
+
+
+def ask_ai(model_name: str, project_code: str, user_task: str) -> AIResponse:
+    model = model_name.strip() or "qwen2.5-coder:7b"
+
+    system_prompt = (
+        "Ты опытный разработчик. Тебе передан код проекта. "
+        "Предложи точечные правки под задачу пользователя. "
+        "Укажи точный file_path (из заголовка === FILE: ... ===), "
+        "точный существующий фрагмент search_block (символ в символ) и новый replace_block. "
+        "Для нового файла оставь search_block пустым."
+    )
+
+    response = ollama.chat(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": f"ЗАДАЧА:\n{user_task}\n\nКОД ПРОЕКТА:\n{project_code}"},
+        ],
+        format=AIResponse.model_json_schema(),
+        options={"temperature": 0.2, "num_ctx": 16384},
+    )
+
+    return AIResponse.model_validate_json(response.message.content)
+
+
+==================================================
+ФАЙЛ: _archive/assistant.py
+==================================================
+import os, json, shutil, ast
+from pathlib import Path
+from flask import Flask, request, jsonify, render_template_string
+from openai import OpenAI
+from dotenv import load_dotenv
+
+load_dotenv()
+app = Flask(__name__)
+
+client = OpenAI(
+    base_url="https://openrouter.ai",
+    api_key=os.getenv("OPENROUTER_KEY"),
+)
+
+ALLOWED_EXT = {".py", ".gd", ".html", ".css", ".js", ".json"}
+IGNORE_DIRS = {".git", ".godot", ".idea", "venv", ".venv", "__pycache__", ".backup"}
+
+HTML_PAGE = """
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Локальный AI-редактор проектов</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #12141a; color: #e6e8ee; max-width: 760px; margin: 30px auto; padding: 0 16px; }
+  input, textarea, button { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 12px; border-radius: 8px; border: 1px solid #2d3240; background: #1b1e26; color: #fff; font-size: 15px; }
+  button { background: #3b82f6; border: none; font-weight: bold; cursor: pointer; margin-top: 12px; }
+  button:hover { background: #2563eb; }
+  #recBtn { background: #ef4444; }
+  #recBtn.recording { background: #10b981; }
+  pre { background: #0d0f14; padding: 14px; border-radius: 8px; white-space: pre-wrap; border: 1px solid #262a36; }
+</style>
+</head>
+<body>
+  <h2>⚡ Локальный AI-редактор проектов (Claude)</h2>
+  <label>Путь к папке проекта:</label>
+  <input id="projPath" value="C:\\Projects\\chaosvale-3dddd">
+
+  <label>Задача (напиши или надиктуй голосом):</label>
+  <textarea id="prompt" rows="4" placeholder="Например: Увеличь скорость рывка игрока в 1.5 раза"></textarea>
+
+  <button id="recBtn" onclick="toggleRec()">🎙 Включить микрофон (диктовка)</button>
+  <button onclick="runTask()">🚀 Выполнить и заменить файлы</button>
+
+  <h3>Результат:</h3>
+  <pre id="log">Готов к работе...</pre>
+
+<script>
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null, isRec = false;
+
+if (SpeechRec) {
+  recognition = new SpeechRec();
+  recognition.lang = 'ru-RU';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onresult = (e) => {
+    let text = '';
+    for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+    document.getElementById('prompt').value = text;
+  };
+  recognition.onerror = (e) => {
+    document.getElementById('log').innerText = "⚠️ Ошибка микрофона: " + e.error;
+  };
+}
+
+function toggleRec() {
+  if (!recognition) {
+    alert("Ваш браузер не поддерживает голосовой ввод. Используйте Google Chrome.");
+    return;
+  }
+  const btn = document.getElementById('recBtn');
+  if (!isRec) {
+    recognition.start();
+    isRec = true;
+    btn.innerText = "⏹ Остановить диктовку";
+    btn.classList.add('recording');
+    document.getElementById('log').innerText = "🎙 Говорите задачу в микрофон...";
+  } else {
+    recognition.stop();
+    isRec = false;
+    btn.innerText = "🎙 Включить микрофон (диктовка)";
+    btn.classList.remove('recording');
+    document.getElementById('log').innerText = "✅ Текст записан. Проверь и нажми «Выполнить»!";
+  }
+}
+
+async function runTask() {
+  const log = document.getElementById('log');
+  log.innerText = "🧠 Отправляю файлы в Claude и применяю правки...";
+  const res = await fetch('/edit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      project_dir: document.getElementById('projPath').value,
+      task: document.getElementById('prompt').value
+    })
+  });
+  const data = await res.json();
+  log.innerText = data.status;
+}
+</script>
+</body>
+</html>
+"""
+
+def collect_files(root_dir: Path) -> dict:
+    files = {}
+    for p in root_dir.rglob("*"):
+        if any(part in IGNORE_DIRS for part in p.parts):
+            continue
+        if p.is_file() and p.suffix.lower() in ALLOWED_EXT:
+            rel = p.relative_to(root_dir).as_posix()
+            files[rel] = p.read_text(encoding="utf-8", errors="ignore")
+    return files
+
+@app.route("/")
+def index():
+    return render_template_string(HTML_PAGE)
+
+@app.route("/edit", methods=["POST"])
+def edit():
+    data = request.json
+    root = Path(data["project_dir"])
+    task = data["task"].strip()
+    if not root.exists():
+        return jsonify({"status": "❌ Папка проекта не найдена!"})
+    if not task:
+        return jsonify({"status": "❌ Введите или надиктуйте задачу!"})
+
+    files = collect_files(root)
+    sys_prompt = (
+        "Ты опытный разработчик. Тебе передан словарь файлов проекта и задача пользователя. "
+        "Верни СТРОГО валидный JSON формата: "
+        '{"summary": "кратко что сделано", "files": {"путь/к/файлу": "ПОЛНЫЙ обновленный код файла"}}. '
+        "Включай в JSON ТОЛЬКО изменённые или новые файлы. Никаких сокращений и комментариев вида '...остальной код...'!"
+    )
+
+    try:
+        resp = client.chat.completions.create(
+            model="anthropic/claude-3.7-sonnet",
+            messages=[
+                {"role": "system", "content": sys_prompt},
+                {"role": "user", "content": f"Задача: {task}\n\nФайлы проекта:\n{json.dumps(files, ensure_ascii=False)}"}
+            ],
+            response_format={"type": "json_object"}
+        )
+        result = json.loads(resp.choices[0].message.content)
+    except Exception as e:
+        return jsonify({"status": f"❌ Ошибка запроса к API: {e}"})
+
+    # Проверка синтаксиса для Python-файлов перед записью
+    for rel_path, new_code in result.get("files", {}).items():
+        if rel_path.endswith(".py"):
+            try:
+                ast.parse(new_code)
+            except SyntaxError as se:
+                return jsonify({"status": f"❌ Claude выдал синтаксическую ошибку в {rel_path} (строка {se.lineno}): {se.msg}. Файлы не тронуты!"})
+
+    backup_dir = root / ".backup"
+    backup_dir.mkdir(exist_ok=True)
+
+    changed = []
+    for rel_path, new_code in result.get("files", {}).items():
+        target = root / rel_path
+        if target.exists():
+            shutil.copy2(target, backup_dir / target.name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(new_code, encoding="utf-8")
+        changed.append(rel_path)
+
+    return jsonify({"status": f"✅ Готово! {result.get('summary', '')}\nОбновлены файлы: {', '.join(changed)}\n(Бэкапы сохранены в .backup)"})
+
+if __name__ == "__main__":
+    app.run(port=5050, debug=False)
+
+
+==================================================
+ФАЙЛ: _archive/auto_bot.py
+==================================================
+import ctypes
+from ctypes import wintypes
+import re, shutil, time
+from pathlib import Path
+from ai_helper._archive.bot_actions import send_to_chat, launch_game
+
+PROJECT_DIR = Path(r"C:\Projects\Swordtest")
+IGNORE_DIRS = {".godot", ".git", "_backups", ".backup"}
+MAX_LINES = 150
+
+u32 = ctypes.WinDLL("user32", use_last_error=True)
+k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+u32.OpenClipboard.argtypes, u32.OpenClipboard.restype = [wintypes.HWND], wintypes.BOOL
+u32.GetClipboardData.argtypes, u32.GetClipboardData.restype = [wintypes.UINT], wintypes.HANDLE
+u32.SetClipboardData.argtypes, u32.SetClipboardData.restype = [wintypes.UINT, wintypes.HANDLE], wintypes.HANDLE
+k32.GlobalAlloc.argtypes, k32.GlobalAlloc.restype = [wintypes.UINT, ctypes.c_size_t], wintypes.HGLOBAL
+k32.GlobalLock.argtypes, k32.GlobalLock.restype = [wintypes.HGLOBAL], ctypes.c_void_p
+k32.GlobalUnlock.argtypes, k32.GlobalUnlock.restype = [wintypes.HGLOBAL], wintypes.BOOL
+
+
+def get_clip() -> str:
+    if not u32.OpenClipboard(None):
+        return ""
+    try:
+        h = u32.GetClipboardData(13)
+        ptr = k32.GlobalLock(h) if h else None
+        if not ptr:
+            return ""
+        try:
+            return ctypes.wstring_at(ptr)
+        finally:
+            k32.GlobalUnlock(h)
+    finally:
+        u32.CloseClipboard()
+
+
+def set_clip(text: str) -> None:
+    if not u32.OpenClipboard(None):
+        return
+    try:
+        u32.EmptyClipboard()
+        data = text.encode("utf-16-le") + b"\x00\x00"
+        h = k32.GlobalAlloc(0x0002, len(data))
+        ptr = k32.GlobalLock(h) if h else None
+        if ptr:
+            ctypes.memmove(ptr, data, len(data))
+            k32.GlobalUnlock(h)
+            u32.SetClipboardData(13, h)
+    finally:
+        u32.CloseClipboard()
+
+
+def _get_gd_files() -> list[Path]:
+    return [f for f in sorted(PROJECT_DIR.rglob("*.gd")) if not any(p in IGNORE_DIRS for p in f.parts)]
+
+
+def build_index() -> str:
+    lines = [f"- {f.relative_to(PROJECT_DIR).as_posix()} ({len(f.read_text('utf-8').splitlines())} строк)" for f in _get_gd_files()]
+    hdr = f"ПРАВИЛО ДЛЯ ИИ: строго 1 файл за ответ, максимум {MAX_LINES} строк кода! Если код длиннее — вынеси часть в новый отдельный скрипт.\nЕсли нужен код конкретных файлов — напиши: CMD: READ файл1.gd файл2.gd\n\nСТРУКТУРА ПРОЕКТА:\n"
+    return hdr + "\n".join(lines)
+
+
+def build_all(only_names: list[str] | None = None) -> int:
+    files = _get_gd_files()
+    if only_names:
+        wanted = {n.strip().lower() for n in only_names}
+        files = [f for f in files if f.name.lower() in wanted or f.relative_to(PROJECT_DIR).as_posix().lower() in wanted]
+    blocks = [f"=== READ: {f.relative_to(PROJECT_DIR).as_posix()} ===\n{f.read_text('utf-8')}\n=== END ===" for f in files]
+    hdr = f"ПРАВИЛО ДЛЯ ИИ: строго 1 файл за ответ, максимум {MAX_LINES} строк кода! Если код длиннее — вынеси часть в новый отдельный скрипт.\n\n"
+    (PROJECT_DIR / "all_code.txt").write_text(hdr + "\n\n".join(blocks), encoding="utf-8")
+    return len(blocks)
+
+
+def process(raw: str) -> str:
+    norm = raw.replace("\r\n", "\n")
+    if re.search(r"===\s*(CREATE|UPDATE|DELETE):", norm) and "=== END ===" not in norm:
+        return "TRUNCATED"
+    pat = re.compile(r"===\s*(CREATE|UPDATE|DELETE):\s*([^|\n]+?)(?:\s*\|\s*(.+?))?\s*===\s*\n(.*?)\n===\s*END\s*===", re.DOTALL)
+    matches = pat.findall(norm)
+    if not matches:
+        return ""
+    for act, rel, _, code in matches:
+        clean = re.sub(r"^```[a-zA-Z]*\n|```$", "", code.strip()).strip()
+        if len(clean.splitlines()) > MAX_LINES:
+            return f"TOO_LONG:{len(clean.splitlines())}"
+        tgt = PROJECT_DIR / rel.strip()
+        if act == "DELETE" and tgt.exists():
+            shutil.copy2(tgt, tgt.with_suffix(tgt.suffix + ".bak"))
+            tgt.unlink()
+            continue
+        tgt.parent.mkdir(parents=True, exist_ok=True)
+        if tgt.exists():
+            shutil.copy2(tgt, tgt.with_suffix(tgt.suffix + ".bak"))
+        tgt.write_text(clean + "\n", encoding="utf-8")
+        print(f"✏️ {act}: {rel.strip()}")
+    build_all()
+    nm = re.search(r"===\s*NEXT:\s*(.+?)\s*===", norm)
+    return "NEXT" if (nm and "дальше" in nm.group(1).lower()) else "DONE"
+
+
+def main() -> None:
+    print(f"🤖 Бот запущен ({build_all()} файлов, лимит {MAX_LINES} строк). Жду команду...")
+    last = get_clip()
+    while True:
+        time.sleep(0.35)
+        cur = get_clip()
+        if cur == last or not cur.strip():
+            continue
+        last = cur
+        cmd = cur.strip()
+        if cmd == "CMD: LIST":
+            set_clip(build_index())
+            last = get_clip()
+            print("📋 Скопировал оглавление проекта!")
+            continue
+        if cmd.startswith("CMD: READ"):
+            names = cmd[9:].replace(",", " ").split()
+            cnt = build_all(names if names else None)
+            set_clip((PROJECT_DIR / "all_code.txt").read_text("utf-8"))
+            last = get_clip()
+            print(f"📦 Упаковал {cnt} файлов!")
+            continue
+        st = process(cur)
+        if st == "TRUNCATED":
+            send_to_chat(f"Код обрезался! Вынеси часть логики в новый отдельный скрипт (до {MAX_LINES} строк) и пришли заново.", set_clip)
+        elif st.startswith("TOO_LONG:"):
+            lines = st.split(":")[1]
+            send_to_chat(f"Слишком длинно ({lines} строк)! Вынеси часть логики в новый отдельный скрипт (максимум {MAX_LINES} строк) и пришли заново.", set_clip)
+        elif st == "NEXT":
+            send_to_chat(f"дальше (строго 1 файл, максимум {MAX_LINES} строк!)", set_clip)
+        elif st == "DONE":
+            launch_game(PROJECT_DIR)
+        last = get_clip()
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================================================
+ФАЙЛ: _archive/bot_actions.py
+==================================================
+import ctypes
+from ctypes import wintypes
+import re, subprocess, time
+from pathlib import Path
+
+u32 = ctypes.WinDLL("user32", use_last_error=True)
+u32.GetForegroundWindow.restype = wintypes.HWND
+u32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+u32.GetCursorPos.argtypes = [ctypes.POINTER(wintypes.POINT)]
+WNDENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+
+def is_failsafe() -> bool:
+    pt = wintypes.POINT()
+    u32.GetCursorPos(ctypes.byref(pt))
+    return pt.x < 10 and pt.y < 10
+
+
+def _key(vk: int) -> None:
+    scan = u32.MapVirtualKeyW(vk, 0)
+    u32.keybd_event(vk, scan, 0, 0); time.sleep(0.03); u32.keybd_event(vk, scan, 0x0002, 0)
+
+
+def _combo(mod: int, vk: int) -> None:
+    u32.keybd_event(mod, 0, 0, 0); _key(vk); u32.keybd_event(mod, 0, 0x0002, 0)
+
+
+def _click_win(hwnd: int, rx: float, ry: float, bottom_px: int = 0) -> None:
+    r = wintypes.RECT()
+    if hwnd and u32.GetWindowRect(hwnd, ctypes.byref(r)):
+        cx = int(r.left + (r.right - r.left) * rx)
+        cy = int(r.bottom - bottom_px) if bottom_px else int(r.top + (r.bottom - r.top) * ry)
+    else:
+        cx, cy = int(u32.GetSystemMetrics(0) * 0.2), int(u32.GetSystemMetrics(1) * 0.9)
+    u32.SetCursorPos(cx, cy); time.sleep(0.04)
+    u32.mouse_event(0x0002, 0, 0, 0, 0); time.sleep(0.02); u32.mouse_event(0x0004, 0, 0, 0, 0)
+
+
+def grab_page_text(get_clip_fn, set_clip_fn) -> str:
+    bw = u32.GetForegroundWindow()
+    _click_win(bw, 0.08, 0.0, 260); time.sleep(0.06); _key(0x23); time.sleep(0.12)
+    set_clip_fn(""); _combo(0x11, 0x41); time.sleep(0.06); _combo(0x11, 0x43); time.sleep(0.1)
+    _click_win(bw, 0.5, 0.0, 85)
+    return get_clip_fn()
+
+
+def send_to_chat(text: str, set_clip_fn) -> None:
+    bw = u32.GetForegroundWindow()
+    time.sleep(0.25); set_clip_fn(text); time.sleep(0.06)
+    _click_win(bw, 0.5, 0.0, 85); time.sleep(0.08); _combo(0x11, 0x56); time.sleep(0.12); _key(0x0D)
+    print(f"💬 Отправлено в чат: {text}")
+
+
+def _find_godot_hwnd() -> int:
+    found = []
+    def cb(hwnd, _):
+        if u32.IsWindowVisible(hwnd):
+            buf = ctypes.create_unicode_buffer(256)
+            u32.GetWindowTextW(hwnd, buf, 256)
+            if "Godot" in buf.value and "Swordtest" in buf.value: found.append(hwnd)
+        return True
+    u32.EnumWindows(WNDENUMPROC(cb), 0)
+    return found[0] if found else 0
+
+
+def launch_game(project_dir: Path) -> None:
+    hwnd = _find_godot_hwnd()
+    if hwnd:
+        _key(0x12); u32.ShowWindow(hwnd, 9); u32.SetForegroundWindow(hwnd); time.sleep(0.15)
+        _click_win(hwnd, 0.5, 0.06); time.sleep(0.15); _key(0x77); time.sleep(0.25); _key(0x74)
+        print("🎮 Переключился на Godot и нажал F5!"); return
+    for fname in ("_godot_paths.txt", "_godot_dir.txt", "_run.bat"):
+        f = project_dir / fname
+        if f.exists():
+            txt = f.read_bytes().replace(b"\x00", b"").decode("utf-8", errors="ignore")
+            for m in re.findall(r'[A-Za-z]:[\\/][^"\'\r\n]+?\.exe', txt, re.I):
+                if "godot" in m.lower() and Path(m).exists():
+                    subprocess.Popen([m, "--path", str(project_dir)], cwd=str(project_dir))
+                    print(f"🎮 Запустил Godot: {m}"); return
+    print("⚠️ Не нашёл окно Godot и путь к exe. Запусти F5 вручную!")
+
+
+==================================================
+ФАЙЛ: _archive/bridge.py
+==================================================
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+PROJECT_DIR = Path(r"C:\Projects\Swordtest")
+IGNORE_DIRS = {".godot", ".git", "_backups", ".backup"}
+
+
+def get_clipboard() -> str:
+    res = subprocess.run(
+        ["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="ignore",
+    )
+    return res.stdout or ""
+
+
+def set_clipboard(text: str) -> None:
+    subprocess.run(
+        ["powershell", "-NoProfile", "-Command", "$input | Set-Clipboard"],
+        input=text,
+        text=True,
+        encoding="utf-8",
+    )
+
+
+def apply_protocol() -> None:
+    raw = get_clipboard()
+    pattern = re.compile(
+        r"===\s*(CREATE|UPDATE|DELETE):\s*([^|\n]+?)(?:\s*\|\s*(.+?))?\s*===\s*\n(.*?)\n===\s*END\s*===",
+        re.DOTALL,
+    )
+    matches = pattern.findall(raw)
+    next_match = re.search(r"===\s*NEXT:\s*(.+?)\s*===", raw)
+
+    if not matches:
+        print("⚠️ В буфере не найдена кодировка '=== CREATE / UPDATE / DELETE: файл ==='.")
+        return
+
+    logs = []
+    for action, rel_path, desc, code in matches:
+        target = PROJECT_DIR / rel_path.strip()
+        note = f" ({desc.strip()})" if desc.strip() else ""
+
+        if action == "DELETE":
+            if target.exists():
+                shutil.copy2(target, target.with_suffix(target.suffix + ".bak"))
+                target.unlink()
+                logs.append(f"🗑️ DELETE: {rel_path.strip()}{note}")
+            else:
+                logs.append(f"⚠️ Не найден: {rel_path.strip()}")
+            continue
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            shutil.copy2(target, target.with_suffix(target.suffix + ".bak"))
+
+        clean_code = re.sub(r"^```[a-zA-Z]*\n|```$", "", code.strip()).strip() + "\n"
+        target.write_text(clean_code, encoding="utf-8")
+        icon = "🆕" if action == "CREATE" else "✏️"
+        logs.append(f"{icon} {action}: {rel_path.strip()}{note}")
+
+    summary = "\n".join(logs)
+    print("\n" + summary)
+
+    report = f"Отчёт bridge.py:\n{summary}"
+    if next_match:
+        step = next_match.group(1).strip()
+        print(f"\n➡️ Дальше: {step}")
+        report += f"\nСледующий шаг: {step}"
+
+    set_clipboard(report)
+    print("📋 Отчёт скопирован в буфер — жми Ctrl+V в чат!")
+
+
+def export_gd_files() -> None:
+    blocks = []
+    for gd_file in sorted(PROJECT_DIR.rglob("*.gd")):
+        if any(part in IGNORE_DIRS for part in gd_file.parts):
+            continue
+        rel = gd_file.relative_to(PROJECT_DIR).as_posix()
+        blocks.append(f"=== READ: {rel} ===\n{gd_file.read_text(encoding='utf-8')}\n=== END ===")
+
+    if not blocks:
+        print(f"⚠️ В папке {PROJECT_DIR} не найдено ни одного .gd файла!")
+        return
+
+    full_text = "Текущие скрипты игры:\n\n" + "\n\n".join(blocks)
+    set_clipboard(full_text)
+    print(f"📋 Скопировал {len(blocks)} файлов в буфер — жми Ctrl+V в чат!")
+
+
+def main() -> None:
+    print(f"🔗 Мост запущен для: {PROJECT_DIR}")
+    print("Команды:\n  [Enter] — применить код из буфера\n  read    — собрать все .gd файлы игры в буфер\n  exit    — выход")
+    while True:
+        cmd = input("\n👉 Действие [Enter / read / exit]: ").strip().lower()
+        if cmd == "exit":
+            break
+        elif cmd == "read":
+            export_gd_files()
+        else:
+            apply_protocol()
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================================================
+ФАЙЛ: _archive/clipboard_utils.py
+==================================================
+import tkinter as tk
+
+
+def setup_windows_hotkeys(root: tk.Misc) -> None:
+    """Фикс Ctrl+C / Ctrl+V / Ctrl+X / Ctrl+A для русской раскладки на Windows."""
+    root.bind_all("<Control-KeyPress>", lambda e: _on_ctrl_keypress(root, e), add="+")
+
+
+def _on_ctrl_keypress(root: tk.Misc, event: tk.Event) -> str | None:
+    if event.state & 0x20000:  # Игнорируем AltGr
+        return None
+    widget = root.focus_get()
+    if not widget:
+        return None
+
+    # Физические keycode клавиш на Windows: A=65, C=67, V=86, X=88
+    if event.keycode == 86:
+        widget.event_generate("<<Paste>>")
+        return "break"
+    if event.keycode == 67:
+        widget.event_generate("<<Copy>>")
+        return "break"
+    if event.keycode == 88:
+        widget.event_generate("<<Cut>>")
+        return "break"
+    if event.keycode == 65:
+        select_all(widget)
+        return "break"
+    return None
+
+
+def select_all(widget: tk.Widget) -> None:
+    if isinstance(widget, tk.Text):
+        widget.tag_add("sel", "1.0", "end")
+    elif isinstance(widget, tk.Entry):
+        widget.select_range(0, "end")
+        widget.icursor("end")
+
+
+def attach_context_menu(ctk_widget) -> None:
+    """Добавляет меню правой кнопки мыши (Вставить/Копировать/Вырезать) к виджету CTk."""
+    inner = getattr(ctk_widget, "_textbox", None) or getattr(ctk_widget, "_entry", None) or ctk_widget
+
+    menu = tk.Menu(
+        inner,
+        tearoff=0,
+        bg="#1f232d",
+        fg="white",
+        activebackground="#3b82f6",
+        activeforeground="white",
+    )
+    menu.add_command(label="📋 Вставить", command=lambda: inner.event_generate("<<Paste>>"))
+    menu.add_command(label="📄 Копировать", command=lambda: inner.event_generate("<<Copy>>"))
+    menu.add_command(label="✂️ Вырезать", command=lambda: inner.event_generate("<<Cut>>"))
+    menu.add_separator()
+    menu.add_command(label="🔘 Выделить всё", command=lambda: select_all(inner))
+
+    def show_menu(event: tk.Event) -> None:
+        inner.focus_set()
+        menu.tk_popup(event.x_root, event.y_root)
+
+    inner.bind("<Button-3>", show_menu)
+
+
+==================================================
+ФАЙЛ: _archive/config.json
+==================================================
+{
+  "project_path": "C:\\Projects\\chaosvale",
+  "model": "qwen2.5-coder:7b",
+  "ext": ".gd, .py, .tscn, .json",
+  "ignore": ".godot, .git, venv, .venv, env, __pycache__, all_code.txt"
+}
+
+==================================================
+ФАЙЛ: _archive/config_manager.py
+==================================================
+import json
+from pathlib import Path
+
+CONFIG_FILE = Path(__file__).parent / "config.json"
+
+DEFAULT_CONFIG = {
+    "project_path": "",
+    "model": "qwen2.5-coder:7b",
+    "ext": ".gd, .py, .tscn, .json",
+    "ignore": ".godot, .git, venv, .venv, env, __pycache__, all_code.txt",
+}
+
+
+def load_config() -> dict:
+    if not CONFIG_FILE.exists():
+        return DEFAULT_CONFIG.copy()
+    try:
+        data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        return {**DEFAULT_CONFIG, **data}
+    except Exception:
+        return DEFAULT_CONFIG.copy()
+
+
+def save_config(data: dict) -> None:
+    CONFIG_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+==================================================
+ФАЙЛ: _archive/main.py
+==================================================
+import threading
+import tkinter as tk
+from pathlib import Path
+import customtkinter as ctk
+from tkinter import filedialog, messagebox
+
+from ai_helper._archive.scanner import collect_project_code, apply_edits_to_disk
+from ai_helper._archive.ai_client import ask_ai, AIResponse
+from ai_helper._archive.clipboard_utils import setup_windows_hotkeys, attach_context_menu
+from ai_helper._archive.config_manager import load_config, save_config
+
+ctk.set_appearance_mode("Dark")
+ctk.set_default_color_theme("blue")
+
+
+class AICoderApp(ctk.CTk):
+    def __init__(self):
+        super().__init__()
+        self.title("AI Project Assistant (Ollama + Qwen)")
+        self.geometry("1050x700")
+        self.project_path: Path | None = None
+        self.pending_edits = []
+
+        setup_windows_hotkeys(self)
+        self._build_ui()
+        self._apply_saved_config()
+
+    def _build_ui(self):
+        self.grid_columnconfigure(1, weight=1)
+        self.grid_rowconfigure(0, weight=1)
+
+        # Левая панель настроек
+        left = ctk.CTkFrame(self, width=280)
+        left.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
+
+        ctk.CTkLabel(left, text="1. Настройки", font=("Arial", 16, "bold")).pack(pady=(15, 10))
+        ctk.CTkButton(left, text="Выбрать папку проекта", command=self.select_folder).pack(padx=15, pady=5, fill="x")
+
+        self.lbl_folder = ctk.CTkLabel(left, text="Папка не выбрана", text_color="gray", wraplength=250)
+        self.lbl_folder.pack(padx=15, pady=(0, 15))
+
+        self.entry_model = self._make_labeled_entry(left, "Модель Ollama:")
+        self.entry_ext = self._make_labeled_entry(left, "Расширения файлов:")
+        self.entry_ignore = self._make_labeled_entry(left, "Игнорировать:")
+
+        ctk.CTkButton(left, text="Проверить файлы", fg_color="gray30", command=self.preview_scan).pack(padx=15, pady=10, fill="x")
+        self.lbl_stats = ctk.CTkLabel(left, text="Файлов: 0 | Символов: 0", text_color="lightblue")
+        self.lbl_stats.pack(padx=15)
+
+        # Правая панель работы с задачей
+        right = ctk.CTkFrame(self)
+        right.grid(row=0, column=1, padx=(0, 10), pady=10, sticky="nsew")
+        right.grid_rowconfigure(3, weight=1)
+        right.grid_columnconfigure(0, weight=1)
+
+        header = ctk.CTkFrame(right, fg_color="transparent")
+        header.grid(row=0, column=0, padx=15, pady=(15, 5), sticky="ew")
+        ctk.CTkLabel(header, text="2. Задача для Qwen", font=("Arial", 16, "bold")).pack(side="left")
+        ctk.CTkButton(header, text="📋 Вставить из буфера", width=160, height=28, fg_color="gray30", command=self._paste_to_prompt).pack(side="right")
+
+        self.txt_prompt = ctk.CTkTextbox(right, height=110, font=("Consolas", 13))
+        self.txt_prompt.grid(row=1, column=0, padx=15, pady=5, sticky="ew")
+        attach_context_menu(self.txt_prompt)
+
+        self.btn_send = ctk.CTkButton(right, text="Анализировать проект", height=40, command=self.start_analysis)
+        self.btn_send.grid(row=2, column=0, padx=15, pady=10, sticky="ew")
+
+        self.txt_output = ctk.CTkTextbox(right, font=("Consolas", 13))
+        self.txt_output.grid(row=3, column=0, padx=15, pady=5, sticky="nsew")
+        attach_context_menu(self.txt_output)
+
+        self.btn_apply = ctk.CTkButton(
+            right,
+            text="✅ Применить правки (с .bak бэкапом)",
+            height=40,
+            fg_color="green",
+            state="disabled",
+            command=self.apply_changes,
+        )
+        self.btn_apply.grid(row=4, column=0, padx=15, pady=15, sticky="ew")
+
+    def _make_labeled_entry(self, parent, label_text: str) -> ctk.CTkEntry:
+        ctk.CTkLabel(parent, text=label_text).pack(anchor="w", padx=15)
+        entry = ctk.CTkEntry(parent)
+        entry.pack(padx=15, pady=(2, 15), fill="x")
+        attach_context_menu(entry)
+        return entry
+
+    def _paste_to_prompt(self):
+        try:
+            self.txt_prompt.insert("insert", self.clipboard_get())
+        except tk.TclError:
+            pass
+
+    def _apply_saved_config(self):
+        cfg = load_config()
+        self.entry_model.insert(0, cfg["model"])
+        self.entry_ext.insert(0, cfg["ext"])
+        self.entry_ignore.insert(0, cfg["ignore"])
+
+        saved_path = Path(cfg["project_path"]) if cfg["project_path"] else None
+        if saved_path and saved_path.exists():
+            self.project_path = saved_path
+            self.lbl_folder.configure(text=str(self.project_path), text_color="white")
+            self.preview_scan()
+
+    def _persist_config(self):
+        save_config({
+            "project_path": str(self.project_path) if self.project_path else "",
+            "model": self.entry_model.get().strip(),
+            "ext": self.entry_ext.get().strip(),
+            "ignore": self.entry_ignore.get().strip(),
+        })
+
+    def select_folder(self):
+        folder = filedialog.askdirectory()
+        if folder:
+            self.project_path = Path(folder)
+            self.lbl_folder.configure(text=str(self.project_path), text_color="white")
+            self._persist_config()
+            self.preview_scan()
+
+    def preview_scan(self):
+        if not self.project_path:
+            return
+        self._persist_config()
+        code, count = collect_project_code(self.project_path, self.entry_ext.get(), self.entry_ignore.get())
+        self.lbl_stats.configure(text=f"Файлов: {count} | Символов: {len(code):,}")
+        self.txt_output.delete("1.0", "end")
+        self.txt_output.insert("end", f"Собрано файлов: {count} ({len(code):,} символов).\n")
+
+    def start_analysis(self):
+        if not self.project_path:
+            messagebox.showwarning("Ошибка", "Сначала выбери папку проекта!")
+            return
+        task = self.txt_prompt.get("1.0", "end").strip()
+        if not task:
+            messagebox.showwarning("Ошибка", "Напиши задачу для нейросети!")
+            return
+
+        self._persist_config()
+        code, count = collect_project_code(self.project_path, self.entry_ext.get(), self.entry_ignore.get())
+        if count == 0:
+            messagebox.showwarning("Ошибка", "Файлы по фильтрам не найдены!")
+            return
+
+        model = self.entry_model.get().strip()
+        self.btn_send.configure(state="disabled", text="Qwen анализирует проект...")
+        self.btn_apply.configure(state="disabled")
+        self.txt_output.delete("1.0", "end")
+        self.txt_output.insert("end", f"Отправляю {count} файлов ({len(code):,} символов) в {model}...\n")
+
+        threading.Thread(target=self._worker, args=(model, code, task), daemon=True).start()
+
+    def _worker(self, model: str, code: str, task: str):
+        try:
+            parsed = ask_ai(model, code, task)
+            self.pending_edits = parsed.edits
+            self.after(0, self._show_result, parsed)
+        except Exception as e:
+            self.after(0, self._show_error, str(e))
+
+    def _show_result(self, parsed: AIResponse):
+        self.btn_send.configure(state="normal", text="Анализировать проект")
+        self.txt_output.delete("1.0", "end")
+        self.txt_output.insert("end", f"РЕЗЮМЕ:\n{parsed.summary}\n{'='*50}\n\n")
+
+        for i, edit in enumerate(parsed.edits, 1):
+            self.txt_output.insert("end", f"[{i}] {edit.file_path} — {edit.explanation}\n")
+            self.txt_output.insert("end", f"--- БЫЛО ---\n{edit.search_block}\n+++ СТАНЕТ +++\n{edit.replace_block}\n\n")
+
+        if parsed.edits:
+            self.btn_apply.configure(state="normal")
+
+    def _show_error(self, msg: str):
+        self.btn_send.configure(state="normal", text="Анализировать проект")
+        self.txt_output.insert("end", f"\n❌ ОШИБКА:\n{msg}\n")
+
+    def apply_changes(self):
+        if not self.project_path or not self.pending_edits:
+            return
+        applied, errors = apply_edits_to_disk(self.project_path, self.pending_edits)
+        self.btn_apply.configure(state="disabled")
+        report = f"Обновлено файлов: {applied}."
+        if errors:
+            report += "\nОшибки:\n" + "\n".join(errors)
+        messagebox.showinfo("Готово", report)
+
+
+if __name__ == "__main__":
+    AICoderApp().mainloop()
+
+
+==================================================
+ФАЙЛ: _archive/scanner.py
+==================================================
+import shutil
+from pathlib import Path
+
+
+def collect_project_code(project_path: Path, exts_str: str, ignore_str: str) -> tuple[str, int]:
+    allowed_exts = {e.strip().lower() for e in exts_str.split(",") if e.strip()}
+    ignored_names = {i.strip() for i in ignore_str.split(",") if i.strip()}
+
+    chunks = []
+    file_count = 0
+
+    for path in project_path.rglob("*"):
+        if not path.is_file():
+            continue
+        if any(part in ignored_names for part in path.relative_to(project_path).parts):
+            continue
+        if path.suffix.lower() not in allowed_exts:
+            continue
+
+        try:
+            content = path.read_text(encoding="utf-8")
+            rel_path = path.relative_to(project_path).as_posix()
+            chunks.append(f"=== FILE: {rel_path} ===\n{content}\n")
+            file_count += 1
+        except Exception:
+            pass
+
+    return "\n".join(chunks), file_count
+
+
+def apply_edits_to_disk(project_path: Path, edits: list) -> tuple[int, list[str]]:
+    applied = 0
+    errors = []
+
+    for edit in edits:
+        target = project_path / edit.file_path
+
+        if not edit.search_block.strip():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(edit.replace_block, encoding="utf-8")
+            applied += 1
+            continue
+
+        if not target.exists():
+            errors.append(f"Файл не найден: {edit.file_path}")
+            continue
+
+        content = target.read_text(encoding="utf-8")
+        if edit.search_block not in content:
+            errors.append(f"Фрагмент не найден в {edit.file_path}")
+            continue
+
+        shutil.copy2(target, target.with_suffix(target.suffix + ".bak"))
+        target.write_text(content.replace(edit.search_block, edit.replace_block, 1), encoding="utf-8")
+        applied += 1
+
+    return applied, errors
+
+
+==================================================
+ФАЙЛ: api_actions.py
+==================================================
+import json
+import os
+import re
+import subprocess
+import traceback
+from engine import (
+    ACTIVE_FILE,
+    PROJECTS_ROOT,
+    STATE,
+    get_project_dir,
+    handle_step,
+    log,
+)
+from file_ops import export_context_doc
+from git_export import git_push_repo
+from remote_bridge import DEVICE_FILE, is_local_req
+from remote_screen import handle_input
+
+
+def dispatch_post(path: str, data: dict, handler) -> dict:
+    proj = get_project_dir()
+
+    if path == "/api/input":
+        handle_input(data)
+        return {"ok": True}
+    if path == "/api/pause":
+        STATE["paused"] = True
+        log("⏸ Пауза")
+        return {"ok": True}
+    if path == "/api/resume":
+        STATE["paused"] = False
+        log("▶️ Запуск")
+        return {"ok": True}
+    if path == "/api/reset_task":
+        STATE["current_task"], STATE["retries"] = None, 0
+        log("🔄 Сброс шага")
+        return {"ok": True}
+    if path == "/api/restart":
+        log("🔄 Рестарт ядра...")
+        os._exit(42)
+    if path == "/api/reset_device" and is_local_req(handler):
+        if DEVICE_FILE.exists():
+            DEVICE_FILE.unlink()
+        log("🔓 Привязка телефона сброшена!")
+        return {"ok": True}
+    if path == "/api/switch_proj":
+        ACTIVE_FILE.write_text(str(PROJECTS_ROOT / data["name"]), encoding="utf-8")
+        get_project_dir()
+        log(f"📂 Проект: {data['name']}")
+        return {"ok": True}
+    if path == "/api/create_proj":
+        n = re.sub(r"[^a-zA-Z0-9_-]", "_", data["name"])
+        ACTIVE_FILE.write_text(str(PROJECTS_ROOT / n), encoding="utf-8")
+        get_project_dir()
+        log(f"🆕 Проект: {n}")
+        return {"ok": True}
+    if path == "/api/save_tasks":
+        (proj / "tasks.txt").write_text(data.get("tasks", "").strip() + "\n", encoding="utf-8")
+        log("💾 Очередь сохранена")
+        return {"ok": True}
+    if path == "/api/git_push":
+        log(git_push_repo(proj, data.get("remote", "")))
+        return {"ok": True}
+    if path == "/api/ask_manager":
+        STATE["manager_req"] = data["text"]
+        log("💬 Задача передана ИИ-Менеджеру")
+        return {"ok": True}
+    if path == "/api/improve_file":
+        f_rel, note = data["file"], data["note"]
+        tf = proj / "tasks.txt"
+        tf.write_text(
+            f"Сначала прочитай {f_rel} через READ, затем полностью очисти и перепиши его ({note}) через REPLACE_ALL\n"
+            + (tf.read_text("utf-8") if tf.exists() else ""),
+            encoding="utf-8",
+        )
+        log(f"♻️ Оптимизация: {f_rel}")
+        return {"ok": True}
+    if path == "/api/read_file":
+        f = (proj / data["file"]).resolve()
+        return {"content": f.read_text("utf-8") if f.is_relative_to(proj.resolve()) and f.exists() else ""}
+    if path == "/api/write_file":
+        f = (proj / data["file"]).resolve()
+        if f.is_relative_to(proj.resolve()):
+            f.write_text(data["content"], encoding="utf-8")
+            export_context_doc(proj)
+            log(f"✏️ Вручную сохранен: {data['file']}")
+        return {"ok": True}
+    if path == "/api/git_undo":
+        subprocess.run(["git", "reset", "--hard", "HEAD~1"], cwd=proj, capture_output=True)
+        export_context_doc(proj)
+        log("↩️ Откат Git")
+        return {"ok": True}
+
+    try:
+        return handle_step(data)
+    except Exception:
+        log(f"💥 ОШИБКА:\n{traceback.format_exc()}")
+        return {"action": "wait"}
+
+
+==================================================
+ФАЙЛ: autopilot.py
+==================================================
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+from api_actions import dispatch_post
+from engine import LOGS, PROJECTS_ROOT, STATE, get_project_dir, log
+from file_ops import CODE_EXTS
+from git_export import build_project_zip
+from mini_control import start_control_window
+from panel_ui import PANEL_HTML
+from remote_bridge import DEVICE_FILE, PIN_HTML, is_allowed_req, try_bind_device
+from remote_screen import SCREEN_HTML, capture_jpeg
+
+SCREEN_BTN = '<a href="/screen" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#238636;color:#fff;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.5)">🖥️ Экран ПК</a>'
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def _cors(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Dev-Token")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+
+    def _send_raw(self, raw_bytes: bytes, content_type: str):
+        self.send_response(200)
+        self._cors()
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(raw_bytes)))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(raw_bytes)
+
+    def _json(self, obj: dict):
+        self._send_raw(json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+    def do_OPTIONS(self):
+        self.send_response(204); self._cors(); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
+
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path == "/favicon.ico":
+            self.send_response(204); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
+            return
+        if path == "/manifest.json":
+            dev = DEVICE_FILE.read_text("utf-8").strip() if DEVICE_FILE.exists() else ""
+            self._json({"name": "AI Code Factory", "short_name": "AI Factory", "start_url": f"/panel?dev={dev}" if dev else "/panel", "display": "standalone", "background_color": "#0f1115", "theme_color": "#0f1115"})
+            return
+
+        if not is_allowed_req(self):
+            new_dev = try_bind_device(self, log)
+            if new_dev:
+                self.send_response(302)
+                self.send_header("Set-Cookie", f"dev_id={new_dev}; Path=/; Max-Age=31536000; SameSite=Lax")
+                self.send_header("Location", f"/panel?dev={new_dev}")
+                self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
+            elif not DEVICE_FILE.exists():
+                self._send_raw(PIN_HTML.encode("utf-8"), "text/html; charset=utf-8")
+            else:
+                msg = "403 Доступ разрешён только привязанному iPhone".encode("utf-8")
+                self.send_response(403); self.send_header("Content-Type", "text/plain; charset=utf-8"); self.send_header("Content-Length", str(len(msg))); self.send_header("Connection", "close"); self.end_headers(); self.wfile.write(msg)
+            return
+
+        proj = get_project_dir()
+        if path in ("/", "/panel"):
+            html = PANEL_HTML.replace("</body>", SCREEN_BTN + "</body>") if "</body>" in PANEL_HTML else PANEL_HTML + SCREEN_BTN
+            self._send_raw(html.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/screen":
+            self._send_raw(SCREEN_HTML.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/api/shot":
+            self._send_raw(capture_jpeg(), "image/jpeg")
+        elif path == "/api/zip":
+            zdata = build_project_zip(proj)
+            self.send_response(200); self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Disposition", f'attachment; filename="{proj.name}.zip"')
+            self.send_header("Content-Length", str(len(zdata))); self.send_header("Connection", "close"); self.end_headers()
+            self.wfile.write(zdata)
+        elif path == "/api/state":
+            PROJECTS_ROOT.mkdir(parents=True, exist_ok=True)
+            skip = {".git", ".venv", "venv", "idea", ".idea", "__pycache__"}
+            projs = [d.name for d in sorted(PROJECTS_ROOT.iterdir()) if d.is_dir() and d.name not in skip]
+            if proj.name not in projs: projs.append(proj.name)
+            files = [f.relative_to(proj).as_posix() for f in sorted(proj.rglob("*")) if f.is_file() and f.suffix in CODE_EXTS and ".backups" not in f.parts and f.name != "PROJECT_CONTEXT.txt"]
+            tf = proj / "tasks.txt"
+            self._json({"active": proj.name, "projects": projs, "files": files, "tasks": tf.read_text("utf-8") if tf.exists() else "", "paused": STATE["paused"], "current_task": STATE["current_task"], "manager_ans": STATE.get("manager_ans", ""), "logs": LOGS[-40:]})
+        else:
+            self.send_response(404); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
+
+    def do_POST(self):
+        if not is_allowed_req(self):
+            self.send_response(403); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers(); return
+        path = urlparse(self.path).path
+        length = int(self.headers.get("Content-Length", 0))
+        data = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+        self._json(dispatch_post(path, data, self))
+
+    def log_message(self, *args): pass
+
+
+if __name__ == "__main__":
+    start_control_window()
+    p = get_project_dir()
+    log(f"🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: {p.name}")
+    ThreadingHTTPServer(("0.0.0.0", 8765), Handler).serve_forever()
+
+
+==================================================
+ФАЙЛ: browser_driver.py
+==================================================
+import ctypes, time
+from ctypes import wintypes
+
+u32, k32 = ctypes.WinDLL("user32", use_last_error=True), ctypes.WinDLL("kernel32", use_last_error=True)
+u32.OpenClipboard.argtypes, u32.OpenClipboard.restype = [wintypes.HWND], wintypes.BOOL
+u32.GetClipboardData.argtypes, u32.GetClipboardData.restype = [wintypes.UINT], wintypes.HANDLE
+u32.SetClipboardData.argtypes, u32.SetClipboardData.restype = [wintypes.UINT, wintypes.HANDLE], wintypes.HANDLE
+u32.GetForegroundWindow.restype = wintypes.HWND
+u32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+u32.GetCursorPos.argtypes = [ctypes.POINTER(wintypes.POINT)]
+k32.GlobalAlloc.argtypes, k32.GlobalAlloc.restype = [wintypes.UINT, ctypes.c_size_t], wintypes.HGLOBAL
+k32.GlobalLock.argtypes, k32.GlobalLock.restype = [wintypes.HGLOBAL], ctypes.c_void_p
+k32.GlobalUnlock.argtypes, k32.GlobalUnlock.restype = [wintypes.HGLOBAL], wintypes.BOOL
+
+
+def is_failsafe() -> bool:
+    """Аварийная остановка: уведи мышку в самый левый верхний угол экрана (0, 0)."""
+    pt = wintypes.POINT()
+    u32.GetCursorPos(ctypes.byref(pt))
+    return pt.x < 10 and pt.y < 10
+
+
+def get_clip() -> str:
+    if not u32.OpenClipboard(None): return ""
+    try:
+        h = u32.GetClipboardData(13)
+        ptr = k32.GlobalLock(h) if h else None
+        if not ptr: return ""
+        try: return ctypes.wstring_at(ptr)
+        finally: k32.GlobalUnlock(h)
+    finally: u32.CloseClipboard()
+
+
+def set_clip(text: str) -> None:
+    if not u32.OpenClipboard(None): return
+    try:
+        u32.EmptyClipboard()
+        data = text.encode("utf-16-le") + b"\x00\x00"
+        h = k32.GlobalAlloc(0x0002, len(data))
+        ptr = k32.GlobalLock(h) if h else None
+        if ptr:
+            ctypes.memmove(ptr, data, len(data))
+            k32.GlobalUnlock(h)
+            u32.SetClipboardData(13, h)
+    finally: u32.CloseClipboard()
+
+
+def _key(vk: int) -> None:
+    scan = u32.MapVirtualKeyW(vk, 0)
+    u32.keybd_event(vk, scan, 0, 0); time.sleep(0.03); u32.keybd_event(vk, scan, 0x0002, 0)
+
+
+def _combo(mod: int, vk: int) -> None:
+    u32.keybd_event(mod, 0, 0, 0); _key(vk); u32.keybd_event(mod, 0, 0x0002, 0)
+
+
+def _click_win(hwnd: int, rx: float, bottom_px: int) -> None:
+    r = wintypes.RECT()
+    if hwnd and u32.GetWindowRect(hwnd, ctypes.byref(r)):
+        cx = int(r.left + (r.right - r.left) * rx)
+        cy = int(r.bottom - bottom_px)
+    else:
+        cx, cy = int(u32.GetSystemMetrics(0) * 0.2), int(u32.GetSystemMetrics(1) * 0.9)
+    u32.SetCursorPos(cx, cy); time.sleep(0.04)
+    u32.mouse_event(0x0002, 0, 0, 0, 0); time.sleep(0.02); u32.mouse_event(0x0004, 0, 0, 0, 0)
+
+
+def read_browser_page(hwnd: int) -> str:
+    """Сам выделяет текст открытой страницы чата и возвращает его."""
+    _click_win(hwnd, 0.08, 260); time.sleep(0.05)
+    _key(0x23); time.sleep(0.1)  # End (прокрутка в самый низ)
+    set_clip("")
+    _combo(0x11, 0x41); time.sleep(0.06)  # Ctrl+A
+    _combo(0x11, 0x43); time.sleep(0.12)  # Ctrl+C
+    _click_win(hwnd, 0.5, 85)  # Снимаем выделение кликом в поле ввода
+    return get_clip()
+
+
+def send_message(hwnd: int, text: str) -> None:
+    """Сам вставляет команду/пинок в поле ввода чата и жмет Enter."""
+    set_clip(text); time.sleep(0.06)
+    _click_win(hwnd, 0.5, 85); time.sleep(0.08)
+    _combo(0x11, 0x56); time.sleep(0.12)  # Ctrl+V
+    _key(0x0D)  # Enter
+    print(f"💬 Отправил в чат: {text}")
+
+
+==================================================
+ФАЙЛ: engine.py
+==================================================
+from datetime import datetime
+from pathlib import Path
+import re
+import winsound
+from file_ops import (
+    CODE_EXTS,
+    apply_patch,
+    detect_stack,
+    export_context_doc,
+    git_commit,
+    init_git_repo,
+    write_with_backup,
+)
+from validator import clean_markdown, validate_code
+
+HELPER_DIR = Path(__file__).parent
+ACTIVE_FILE = HELPER_DIR / "active_project.txt"
+PROJECTS_ROOT = Path(r"C:\Projects")
+DEFAULT_PROJECT = PROJECTS_ROOT / "godot_souls"
+CRASH_LOG = HELPER_DIR / "crash_log.txt"
+MAX_LINES, MAX_RETRIES = 99999, 3
+
+BLOCK_RE = re.compile(
+    r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):\s*([a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+)\s*===\s*\n((?:(?!===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):).)*?)\n===\s*END\s*===",
+    re.DOTALL,
+)
+
+PROCESSED = set()
+LOGS: list[str] = []
+STATE = {
+    "current_task": None,
+    "retries": 0,
+    "last_proj": None,
+    "paused": False,
+    "manager_req": None,
+    "manager_ans": "",
+}
+
+
+def log(msg: str) -> None:
+    line = f"[{datetime.now().strftime('%H:%M:%S')}] {msg}"
+    print(line, flush=True)
+    LOGS.append(line)
+    if len(LOGS) > 120:
+        LOGS.pop(0)
+    with open(CRASH_LOG, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def get_project_dir() -> Path:
+    if not ACTIVE_FILE.exists():
+        ACTIVE_FILE.write_text(str(DEFAULT_PROJECT), encoding="utf-8")
+    raw = ACTIVE_FILE.read_text("utf-8").strip()
+    p = Path(raw) if raw else DEFAULT_PROJECT
+    p.mkdir(parents=True, exist_ok=True)
+    if STATE["last_proj"] != str(p):
+        STATE["last_proj"] = str(p)
+        STATE["current_task"], STATE["retries"] = None, 0
+        if init_git_repo(p):
+            log(f"📦 Git инициализирован в {p.name}")
+        export_context_doc(p)
+    return p
+
+
+def get_next_task(proj: Path) -> str | None:
+    tf = proj / "tasks.txt"
+    if not tf.exists():
+        tf.write_text("# Очередь задач\n", encoding="utf-8")
+        return None
+    for line in tf.read_text("utf-8").splitlines():
+        s = line.strip()
+        if s and not s.startswith(("[DONE]", "[FAILED]", "#")):
+            return s
+    return None
+
+
+def mark_task(proj: Path, task: str, status: str, reason: str = "") -> None:
+    tf = proj / "tasks.txt"
+    lines = tf.read_text("utf-8").splitlines()
+    for i, line in enumerate(lines):
+        if line.strip() == task:
+            lines[i] = f"[{status}] {task}" + (f" ({reason})" if reason else "")
+            break
+    tf.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    STATE["current_task"], STATE["retries"] = None, 0
+
+
+def _list_project_files(proj: Path) -> str:
+    skip = {".git", ".venv", "venv", ".backups", "__pycache__", ".godot"}
+    files = [
+        f.relative_to(proj).as_posix()
+        for f in sorted(proj.rglob("*"))
+        if f.is_file()
+        and not any(part in skip for part in f.parts)
+        and f.suffix in CODE_EXTS
+        and f.name != "PROJECT_CONTEXT.txt"
+    ]
+    return ", ".join(files[:40]) or "пока пусто"
+
+
+def _resolve_target_project(default_proj: Path, task: str) -> Path:
+    if PROJECTS_ROOT.exists():
+        skip = {".git", ".venv", "venv", ".idea", "__pycache__"}
+        for d in sorted(PROJECTS_ROOT.iterdir()):
+            if d.is_dir() and d.name not in skip and d.name != default_proj.name:
+                if re.search(rf"\b{re.escape(d.name)}\b", task):
+                    log(f"🔀 Автопереключение на проект: {d.name}")
+                    return d
+    return default_proj
+
+
+def start_task_prompt(proj: Path, task: str) -> dict:
+    proj = _resolve_target_project(proj, task)
+    STATE["current_task"], STATE["retries"], STATE["task_proj"] = task, 0, str(proj)
+    log(f"▶️ [{proj.name}] Старт: {task}")
+    prompt = (
+        f"ПРОЕКТ: {proj.name} | СТЕК: {detect_stack(proj)}\n"
+        f"ФАЙЛЫ В ПРОЕКТЕ: {_list_project_files(proj)}\n"
+        f"ЗАДАЧА: {task}\n"
+        "ПРАВИЛА: Отвечай строго 1 командой в блоке ```python ... ``` (пути пиши относительно корня проекта, без имени папки проекта в начале!):\n"
+        "=== READ: файл.ext ===\nпусто\n=== END ===\n"
+        "=== CREATE: файл.ext ===\nкод\n=== END ===\n"
+        "=== REPLACE_ALL: файл.ext ===\nполный новый код файла\n=== END ===\n"
+        "=== APPEND: файл.ext ===\nпродолжение\n=== END ===\n"
+        "=== PATCH: файл.ext ===\n<<< FIND\nстарое\n=== REPLACE\nновое\n>>> END\n=== END ===\n"
+        "Совет: для правки существующего файла надёжнее сначала сделать READ, а затем REPLACE_ALL.\n"
+        "В конце ответа ставь === NEXT: дальше === или === DONE ===."
+    )
+    return {"action": "reply", "text": prompt}
+
+
+def handle_step(payload: dict) -> dict:
+    base_proj = get_project_dir()
+    proj = Path(STATE["task_proj"]) if STATE.get("task_proj") else base_proj
+    source = (
+        (payload.get("codeBlock") or "")
+        .replace("\xa0", " ")
+        .replace("\(\r\\)n", "\n")
+    )
+
+    if "=== MANAGER_REPLY ===" in source and "=== END ===" in source:
+        m = re.search(
+            r"===\s*MANAGER_REPLY\s*===\s*\n(.*?)\n===\s*END\s*===",
+            source,
+            re.DOTALL,
+        )
+        if m:
+            STATE["manager_ans"] = m.group(1).strip()
+            STATE["manager_req"] = None
+            log("💬 ИИ-Менеджер подготовил ответ клиенту!")
+            return {"action": "wait"}
+
+    if STATE["manager_req"]:
+        req = STATE["manager_req"]
+        STATE["manager_req"] = None
+        log("📨 Запрашиваю ответ у ИИ-Менеджера...")
+        prompt = (
+            f"Ты ИИ-менеджер IT-студии. Сообщение/ТЗ клиента:\n{req}\n\n"
+            "Выдай строго в едином блоке ```python ... ```:\n"
+            "=== MANAGER_REPLY ===\n"
+            "1) ОТВЕТ КЛИЕНТУ:\n(вежливый, уверенный текст отклика без воды)\n\n"
+            "2) 3 УТОЧНЯЮЩИХ ВОПРОСА:\n...\n\n"
+            "3) ЗАДАЧИ ДЛЯ ОЧЕРЕДИ:\n(список коротких задач по 1 на строку)\n"
+            "=== END ==="
+        )
+        return {"action": "reply", "text": prompt}
+
+    if STATE["paused"]:
+        return {"action": "idle"}
+    if not STATE["current_task"]:
+        nxt = get_next_task(base_proj)
+        if nxt:
+            return start_task_prompt(base_proj, nxt)
+        if STATE.get("task_proj"):
+            STATE["task_proj"] = None
+            log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
+            try:
+                winsound.MessageBeep()
+            except Exception:
+                pass
+            return {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}
+        return {"action": "idle"}
+
+    matches = BLOCK_RE.findall(source)
+    if not matches:
+        return {"action": "wait"}
+
+    act, rel, code = matches[-1]
+    rel_clean = rel.strip()
+    if rel_clean.startswith(f"{proj.name}/"):
+        rel_clean = rel_clean[len(proj.name) + 1 :]
+
+    sig = hash((str(proj), STATE["current_task"], act, rel_clean, code.strip()))
+    if sig in PROCESSED:
+        return {"action": "wait"}
+    PROCESSED.add(sig)
+
+    tgt = proj / rel_clean
+    if act == "READ":
+        if not tgt.exists():
+            return {
+                "action": "reply",
+                "text": (
+                    f"Файл {rel_clean} не найден. Доступные файлы:"
+                    f" {_list_project_files(proj)}"
+                ),
+            }
+        log(f"📖 Читаю {rel_clean}...")
+        return {
+            "action": "reply",
+            "text": (
+                f"Содержимое {rel_clean}:\n```text\n{tgt.read_text('utf-8')}\n```\n"
+                f"Теперь выполни задачу и обнови {rel_clean} через REPLACE_ALL или PATCH, в конце поставь === DONE ===."
+            ),
+        }
+
+    if act == "DELETE" and tgt.exists():
+        tgt.unlink()
+        export_context_doc(proj)
+        log(f"🗑️ Удален: {rel_clean}")
+    elif act == "APPEND":
+        tgt.parent.mkdir(parents=True, exist_ok=True)
+        prev = tgt.read_text("utf-8") if tgt.exists() else ""
+        tgt.write_text(
+            prev.rstrip("\n") + "\n\n" + clean_markdown(code) + "\n",
+            encoding="utf-8",
+        )
+        export_context_doc(proj)
+        log(f"➕ Дописан: {rel_clean}")
+    else:
+        if act == "PATCH":
+            ok_p, res_p = apply_patch(tgt, code)
+            if not ok_p:
+                STATE["retries"] += 1
+                if STATE["retries"] >= MAX_RETRIES:
+                    mark_task(
+                        proj, STATE["current_task"], "FAILED", "ошибка PATCH"
+                    )
+                    return handle_step(payload)
+                return {"action": "reply", "text": res_p}
+            clean = res_p.strip()
+        else:
+            clean = clean_markdown(code)
+
+        if "=== NEXT: дальше ===" not in source[source.rfind(code) :]:
+            ok, err = validate_code(rel_clean, clean, MAX_LINES)
+            if not ok:
+                STATE["retries"] += 1
+                log(
+                    f"⚠️ Валидация ({STATE['retries']}/{MAX_RETRIES}): {err}"
+                )
+                if STATE["retries"] >= MAX_RETRIES:
+                    mark_task(
+                        base_proj,
+                        STATE["current_task"],
+                        "FAILED",
+                        "ошибка валидации",
+                    )
+                    STATE["task_proj"] = None
+                    return handle_step(payload)
+                return {"action": "reply", "text": err}
+
+        write_with_backup(proj, tgt, clean)
+        log(
+            f"{'♻️ Переписан' if act in ('REPLACE_ALL', 'OVERWRITE') else '✅ Сохранен'}:"
+            f" {rel_clean}"
+        )
+
+    tail = source[source.rfind(code) :] if code else source
+    if "=== NEXT: дальше ===" in tail:
+        return {
+            "action": "reply",
+            "text": (
+                "дальше (продолжай через APPEND! В конце === NEXT: дальше ==="
+                " или === DONE ===)"
+            ),
+        }
+    if "=== DONE ===" in tail:
+        done_t = STATE["current_task"]
+        log(f"🏁 Готово: {done_t}")
+        mark_task(proj, done_t, "DONE")
+        git_commit(proj, f"feat: {done_t}")
+        nxt = get_next_task(proj)
+        return start_task_prompt(proj, nxt) if nxt else {"action": "idle"}
+    return {"action": "wait"}
+
+
+==================================================
+ФАЙЛ: file_ops.py
+==================================================
+import re, shutil, subprocess
+from datetime import datetime
+from pathlib import Path
+
+CODE_EXTS = {".py", ".gd", ".cs", ".shader", ".tscn", ".godot", ".html", ".css", ".js", ".json", ".sql", ".cpp", ".c", ".h", ".hpp", ".cmake"}
+PATCH_PART_RE = re.compile(r"<<<\s*FIND\s*(.*?)\n===\s*REPLACE\s*(.*?)\n>>>\s*END", re.DOTALL)
+
+
+def init_git_repo(proj: Path) -> bool:
+    if (proj / ".git").exists():
+        return False
+    try:
+        (proj / ".gitignore").write_text(".backups/\n.godot/\nLibrary/\nTemp/\nLogs/\nobj/\nbuild/\n__pycache__/\n", encoding="utf-8")
+        subprocess.run(["git", "init"], cwd=proj, capture_output=True)
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "init: project created"], cwd=proj, capture_output=True)
+        return True
+    except Exception:
+        return False
+
+
+def git_commit(proj: Path, msg: str) -> None:
+    try:
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
+        subprocess.run(["git", "commit", "-m", msg[:72]], cwd=proj, capture_output=True)
+    except Exception:
+        pass
+
+
+def detect_stack(proj: Path) -> str:
+    if (proj / "Assets").exists():
+        return "Unity (C# / XR, складывай скрипты в Assets/Scripts/)"
+    if (proj / "project.godot").exists():
+        return "Godot 4 (GDScript со строгой типизацией)"
+    if (proj / "CMakeLists.txt").exists() or any(proj.rglob("*.cpp")) or any(proj.rglob("*.hpp")):
+        return "C++ (современный C++17/20, разделяй на .hpp и .cpp)"
+    if any(proj.glob("*.html")):
+        return "Web (HTML / CSS / JS / Python)"
+    return "Python (чистый модульный код)"
+
+
+def export_context_doc(proj: Path) -> None:
+    files_list, blocks = [], []
+    skip_dirs = {".backups", ".godot", "Library", "Temp", "Logs", "obj", "build", "__pycache__", ".git", ".venv"}
+    for f in sorted(proj.rglob("*")):
+        if not f.is_file() or any(part in skip_dirs for part in f.parts):
+            continue
+        if f.suffix in CODE_EXTS and f.name not in {"PROJECT_CONTEXT.txt", "study_code.txt", "ALL_CODE.txt"}:
+            rel = f.relative_to(proj).as_posix()
+            files_list.append(f"- {rel}")
+            blocks.append(f"{'='*50}\nФАЙЛ: {rel}\n{'='*50}\n{f.read_text('utf-8', errors='ignore')}")
+    header = (
+        f"ПРОЕКТ: {proj} | СТЕК: {detect_stack(proj)}\n"
+        f"ОБНОВЛЕНО: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+        f"ФАЙЛЫ ({len(files_list)}):\n" + "\n".join(files_list) + "\n\n"
+    )
+    (proj / "PROJECT_CONTEXT.txt").write_text(header + "\n\n".join(blocks), encoding="utf-8")
+
+
+def apply_patch(tgt: Path, raw_patch: str) -> tuple[bool, str]:
+    if not tgt.exists():
+        return False, f"Файл {tgt.name} не найден. Создай его через === CREATE: {tgt.as_posix()} ===."
+    content = tgt.read_text("utf-8").replace("\(\r\\)n", "\n").replace("\t", "    ")
+    parts = PATCH_PART_RE.findall(raw_patch.replace("\xa0", " ").replace("\(\r\\)n", "\n").replace("\t", "    "))
+    if not parts:
+        return False, "Неверный формат PATCH. Используй <<< FIND ... === REPLACE ... >>> END."
+    for old_chunk, new_chunk in parts:
+        if old_chunk not in content:
+            return False, f"Фрагмент не найден в {tgt.name}. Актуальный текст:\n```text\n{content}\n```\nПовтори PATCH."
+        content = content.replace(old_chunk, new_chunk, 1)
+    return True, content
+
+
+def write_with_backup(proj: Path, tgt: Path, clean_code: str) -> None:
+    tgt.parent.mkdir(parents=True, exist_ok=True)
+    if tgt.exists():
+        bak_dir = proj / ".backups"
+        bak_dir.mkdir(exist_ok=True)
+        shutil.copy2(tgt, bak_dir / f"{tgt.name}.{datetime.now().strftime('%H%M%S')}.bak")
+        tgt.write_text("", encoding="utf-8")
+    tgt.write_text(clean_code + "\n", encoding="utf-8")
+    export_context_doc(proj)
+
+
+==================================================
+ФАЙЛ: git_export.py
+==================================================
+import io, subprocess, zipfile
+from pathlib import Path
+
+SKIP_DIRS = {".backups", ".godot", "Library", "Temp", "Logs", "obj", "__pycache__", ".git", ".venv"}
+
+def git_push_repo(proj: Path, remote_url: str = "") -> str:
+    try:
+        if remote_url.strip():
+            subprocess.run(["git", "remote", "remove", "origin"], cwd=proj, capture_output=True)
+            subprocess.run(["git", "remote", "add", "origin", remote_url.strip()], cwd=proj, capture_output=True)
+        subprocess.run(["git", "branch", "-M", "main"], cwd=proj, capture_output=True)
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "mobile studio update"], cwd=proj, capture_output=True)
+        res = subprocess.run(["git", "push", "-u", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
+        if res.returncode == 0:
+            return "✅ Успешно отправлено на GitHub (origin/main)!"
+        return f"⚠️ Ошибка Git Push: {(res.stderr or res.stdout).strip()[:220]}"
+    except Exception as e:
+        return f"💥 Сбой Git Push: {e}"
+
+def build_project_zip(proj: Path) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for f in sorted(proj.rglob("*")):
+            if not f.is_file() or any(part in SKIP_DIRS for part in f.parts):
+                continue
+            if f.name in {"PROJECT_CONTEXT.txt", "tasks.txt"}:
+                continue
+            zf.write(f, arcname=f"{proj.name}/{f.relative_to(proj).as_posix()}")
+    return buf.getvalue()
+
+
+==================================================
+ФАЙЛ: mini_control.py
+==================================================
+from pathlib import Path
+import threading
+import tkinter as tk
+import webbrowser
+from engine import STATE, get_project_dir, log
+
+PAUSE_FLAG = Path(__file__).parent / "paused.flag"
+
+
+def sync_pause_file():
+    if PAUSE_FLAG.exists() and not STATE["paused"]:
+        STATE["paused"] = True
+    elif not PAUSE_FLAG.exists() and STATE["paused"]:
+        STATE["paused"] = False
+
+
+def set_paused(val: bool):
+    STATE["paused"] = val
+    if val:
+        PAUSE_FLAG.write_text("1", encoding="utf-8")
+        log("⏸ ПАУЗА (включена через мини-окно)")
+    else:
+        if PAUSE_FLAG.exists():
+            PAUSE_FLAG.unlink()
+        log("▶️ ЗАПУСК (возобновлено через мини-окно)")
+
+
+def _run_window():
+    root = tk.Tk()
+    root.title("AI Factory")
+    root.geometry("250x132+20+20")
+    root.attributes("-topmost", True)
+    root.resizable(False, False)
+    root.configure(bg="#0f1115")
+
+    lbl_proj = tk.Label(
+        root,
+        text="",
+        bg="#0f1115",
+        fg="#8b949e",
+        font=("Segoe UI", 9),
+    )
+    lbl_proj.pack(pady=(8, 0))
+
+    lbl_state = tk.Label(
+        root,
+        text="",
+        bg="#0f1115",
+        fg="#3fb950",
+        font=("Segoe UI", 11, "bold"),
+    )
+    lbl_state.pack(pady=(2, 8))
+
+    btn_row = tk.Frame(root, bg="#0f1115")
+    btn_row.pack(fill="x", padx=12)
+
+    btn_toggle = tk.Button(
+        btn_row,
+        text="",
+        command=lambda: set_paused(not STATE["paused"]),
+        font=("Segoe UI", 10, "bold"),
+        fg="#ffffff",
+        relief="flat",
+        cursor="hand2",
+        pady=6,
+    )
+    btn_toggle.pack(side="left", fill="x", expand=True, padx=(0, 6))
+
+    btn_web = tk.Button(
+        btn_row,
+        text="🌐",
+        command=lambda: webbrowser.open("http://localhost:8765/panel"),
+        bg="#21262d",
+        fg="#e6edf3",
+        font=("Segoe UI", 10, "bold"),
+        relief="flat",
+        cursor="hand2",
+        width=3,
+        pady=6,
+    )
+    btn_web.pack(side="right")
+
+    def tick():
+        proj_name = get_project_dir().name
+        lbl_proj.config(text=f"Проект: {proj_name}")
+        if STATE["paused"]:
+            lbl_state.config(text="⏸ ОСТАНОВЛЕН", fg="#f85149")
+            btn_toggle.config(text="▶ Запустить", bg="#238636")
+        else:
+            lbl_state.config(text="🟢 РАБОТАЕТ", fg="#3fb950")
+            btn_toggle.config(text="⏸ Стоп", bg="#da3633")
+        root.after(400, tick)
+
+    # При закрытии крестиком просто сворачиваем на панель задач, не убивая сервер
+    root.protocol("WM_DELETE_WINDOW", root.iconify)
+    tick()
+    root.mainloop()
+
+
+def start_control_window():
+    sync_pause_file()
+    threading.Thread(target=_run_window, daemon=True).start()
+
+
+==================================================
+ФАЙЛ: panel_ui.py
+==================================================
+PANEL_HTML = """<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1115"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json"><title>AI Code Factory</title>
+<style>
+body{background:#0f1115;color:#e6edf3;font-family:system-ui,sans-serif;margin:0;padding:12px;max-width:960px;margin:auto}
+h2{margin:0 0 10px;color:#58a6ff;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+select,input,textarea,button{background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:8px 11px;font-size:13.5px}
+textarea{width:100%;box-sizing:border-box;font-family:monospace;line-height:1.4}
+button{cursor:pointer;font-weight:600}
+.btn-go{background:#238636;border-color:#2ea043}.btn-stop{background:#da3633;border-color:#f85149}
+.btn-blue{background:#1f6feb;border-color:#388bfd}.btn-warn{background:#9e6a03;border-color:#d29922}
+.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:11px;margin-bottom:10px}
+.logs{background:#090b0e;border:1px solid #21262d;border-radius:8px;padding:10px;height:190px;overflow-y:auto;font-family:monospace;font-size:12px;white-space:pre-wrap;color:#7ee787}
+.badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+</style></head><body>
+<h2>🏭 AI Code Factory v20 — Мобильная студия</h2>
+<div class="card">
+  <div class="row">
+    <select id="projSelect" onchange="switchProj()"></select>
+    <input id="newProjName" placeholder="Новый проект..." style="flex:1;min-width:120px">
+    <button class="btn-blue" onclick="createProj()">+ Создать</button>
+  </div>
+  <div class="row">
+    <span id="statusBadge" class="badge">...</span>
+    <button class="btn-go" onclick="api('resume')">▶️ Старт</button>
+    <button class="btn-stop" onclick="api('pause')">⏸ Пауза</button>
+    <button class="btn-warn" onclick="api('reset_task')">🔄 Сброс</button>
+    <button onclick="api('git_undo')">↩️ Откат</button>
+    <button onclick="api('restart')">⚡ Рестарт</button>
+    <button onclick="api('reset_device')" title="Сбросить привязку iPhone">🔓 Сброс iPhone</button>
+  </div>
+  <div class="row">
+    <input id="gitRemote" placeholder="GitHub URL (один раз для нового репо)..." style="flex:2;min-width:160px">
+    <button class="btn-blue" onclick="gitPush()">☁️ Git Push</button>
+    <a id="zipLink" href="/api/zip" style="text-decoration:none"><button type="button" class="btn-go">📦 ZIP клиенту</button></a>
+  </div>
+  <div id="curTask" style="font-size:12.5px;color:#ffa657;margin-top:4px"></div>
+</div>
+
+<div class="card">
+  <div style="margin-bottom:6px;font-weight:600">💬 ИИ-Менеджер клиентов (ответы + план задач):</div>
+  <textarea id="clientMsg" rows="3" placeholder="Вставь сюда сообщение или ТЗ от клиента..."></textarea>
+  <div class="row" style="margin-top:6px">
+    <button class="btn-blue" onclick="askManager()">✨ Сгенерировать ответ и план</button>
+    <button onclick="copyManager()">📋 Скопировать ответ</button>
+  </div>
+  <textarea id="managerOut" rows="5" placeholder="Здесь появится готовый ответ клиенту и список задач..." style="margin-top:6px;color:#a5d6ff"></textarea>
+</div>
+
+<div class="card">
+  <div style="margin-bottom:6px;font-weight:600">📋 Очередь задач (по 1 на строку):</div>
+  <textarea id="tasksBox" rows="5" placeholder="Впиши задачи..."></textarea>
+  <div class="row" style="margin-top:8px">
+    <button class="btn-go" onclick="saveTasks()">💾 Сохранить очередь</button>
+    <button class="btn-blue" onclick="loadState()">🔃 Обновить</button>
+  </div>
+</div>
+
+<div class="card">
+  <div style="margin-bottom:6px;font-weight:600">♻️ Оптимизация / Ручная правка файла:</div>
+  <div class="row">
+    <select id="fileSelect" style="flex:1;min-width:150px"></select>
+    <button class="btn-blue" onclick="openFile()">👁 Код</button>
+    <input id="improveNote" placeholder="Что оптимизировать..." style="flex:2;min-width:150px">
+    <button class="btn-warn" onclick="queueImprove()">♻️ Переписать ИИ</button>
+  </div>
+  <div id="editorWrap" style="display:none;margin-top:8px">
+    <textarea id="fileEditor" rows="9"></textarea>
+    <div class="row" style="margin-top:6px">
+      <button class="btn-go" onclick="saveFile()">💾 Сохранить файл</button>
+      <button onclick="document.getElementById('editorWrap').style.display='none'">✖ Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="margin-bottom:6px;font-weight:600">📟 Логи выполнения:</div>
+  <div id="logsBox" class="logs"></div>
+</div>
+
+<script>
+const DEV = new URLSearchParams(location.search).get('dev') || '';
+if (DEV) document.getElementById('zipLink').href = '/api/zip?dev=' + encodeURIComponent(DEV);
+function hdrs(){ return {'Content-Type':'application/json', 'X-Dev-Token': DEV}; }
+async function api(act, body={}) {
+  const r = await fetch('/api/' + act, {method:'POST', headers:hdrs(), body:JSON.stringify(body)});
+  loadState(); return r.json();
+}
+async function loadState() {
+  const r = await fetch('/api/state', {headers:{'X-Dev-Token': DEV}}); if(!r.ok) return;
+  const d = await r.json();
+  const ps = document.getElementById('projSelect');
+  ps.innerHTML = d.projects.map(p => `<option value="${p}" ${p===d.active?'selected':''}>📂 ${p}</option>`).join('');
+  const fs = document.getElementById('fileSelect'); const curF = fs.value;
+  fs.innerHTML = d.files.map(f => `<option value="${f}" ${f===curF?'selected':''}>${f}</option>`).join('');
+  const tb = document.getElementById('tasksBox');
+  if (document.activeElement !== tb) tb.value = d.tasks;
+  const mo = document.getElementById('managerOut');
+  if (d.manager_ans && document.activeElement !== mo) mo.value = d.manager_ans;
+  const sb = document.getElementById('statusBadge');
+  sb.textContent = d.paused ? '⏸ ПАУЗА' : (d.current_task ? '⚡ РАБОТАЕТ' : '🟢 ГОТОВ');
+  sb.style.background = d.paused ? '#da3633' : (d.current_task ? '#1f6feb' : '#238636');
+  document.getElementById('curTask').textContent = d.current_task ? 'В работе: ' + d.current_task : 'Очередь свободна';
+  const lb = document.getElementById('logsBox');
+  lb.textContent = d.logs.join('\\n'); lb.scrollTop = lb.scrollHeight;
+}
+function switchProj(){ api('switch_proj', {name: document.getElementById('projSelect').value}); }
+function createProj(){ const n = document.getElementById('newProjName').value.trim(); if(n){ api('create_proj', {name: n}); document.getElementById('newProjName').value=''; } }
+function saveTasks(){ api('save_tasks', {tasks: document.getElementById('tasksBox').value}); }
+function gitPush(){ api('git_push', {remote: document.getElementById('gitRemote').value}); }
+function askManager(){ const t = document.getElementById('clientMsg').value.trim(); if(t){ api('ask_manager', {text: t}); } }
+function copyManager(){ navigator.clipboard.writeText(document.getElementById('managerOut').value); }
+function queueImprove(){
+  const f = document.getElementById('fileSelect').value;
+  const note = document.getElementById('improveNote').value.trim() || 'оптимизируй код, убери дублирование, ускорь работу и сделай чище';
+  if(f){ api('improve_file', {file: f, note: note}); document.getElementById('improveNote').value=''; }
+}
+async function openFile(){
+  const f = document.getElementById('fileSelect').value; if(!f) return;
+  const d = await api('read_file', {file: f});
+  if(d.content !== undefined){ document.getElementById('fileEditor').value = d.content; document.getElementById('editorWrap').style.display='block'; }
+}
+async function saveFile(){ await api('write_file', {file: document.getElementById('fileSelect').value, content: document.getElementById('fileEditor').value}); }
+loadState(); setInterval(loadState, 2000);
+</script></body></html>"""
+
+
+==================================================
+ФАЙЛ: remote_bridge.py
+==================================================
+import secrets
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+HELPER_DIR = Path(__file__).parent
+DEVICE_FILE = HELPER_DIR / "device_lock.txt"
+PAIR_PIN = "9517"
+
+PIN_HTML = """<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вход в AI Factory</title><style>body{background:#0f1115;color:#e6edf3;font-family:system-ui;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
+form{background:#161b22;border:1px solid #30363d;padding:24px;border-radius:12px;text-align:center;width:280px}
+input,button{width:100%;box-sizing:border-box;padding:12px;margin-top:10px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#fff;font-size:18px;text-align:center}
+button{background:#238636;border:none;font-weight:700;cursor:pointer}</style></head>
+<body><form method="GET" action="/panel"><h3>🔒 Привязка iPhone</h3><input name="pin" type="password" inputmode="numeric" placeholder="Введите PIN" autofocus><button type="submit">Войти и привязать</button></form></body></html>"""
+
+
+def start_public_tunnel(log_fn) -> None:
+    pass
+
+
+def is_local_req(handler) -> bool:
+    proxy_headers = ("X-Forwarded-For", "X-Forwarded-Host", "Cf-Connecting-Ip")
+    return not any(h in handler.headers for h in proxy_headers) and handler.client_address[0] in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+
+
+def is_allowed_req(handler) -> bool:
+    if is_local_req(handler):
+        return True
+    if not DEVICE_FILE.exists():
+        return False
+    saved = DEVICE_FILE.read_text("utf-8").strip()
+    qs = parse_qs(urlparse(handler.path).query)
+    cookie = handler.headers.get("Cookie", "")
+    hdr_dev = handler.headers.get("X-Dev-Token", "")
+    return saved in (qs.get("dev", [""])[0], hdr_dev) or f"dev_id={saved}" in cookie
+
+
+def try_bind_device(handler, log_fn) -> str | None:
+    if DEVICE_FILE.exists():
+        return None
+    qs = parse_qs(urlparse(handler.path).query)
+    if qs.get("pin", [""])[0] == PAIR_PIN:
+        new_dev = secrets.token_hex(32)
+        DEVICE_FILE.write_text(new_dev, encoding="utf-8")
+        log_fn("🔒 iPhone привязан! Другие устройства заблокированы.")
+        return new_dev
+    return None
+
+
+==================================================
+ФАЙЛ: remote_screen.py
+==================================================
+import ctypes, io, time
+from PIL import Image, ImageGrab
+
+user32 = ctypes.windll.user32
+user32.SetProcessDPIAware()
+
+VK_MAP = {
+    "ESC": 0x1B, "ENTER": 0x0D, "SPACE": 0x20, "TAB": 0x09, "BACK": 0x08,
+    "UP": 0x26, "DOWN": 0x28, "LEFT": 0x25, "RIGHT": 0x27,
+    "W": 0x57, "A": 0x41, "S": 0x53, "D": 0x44, "E": 0x45, "F": 0x46, "R": 0x52,
+}
+
+SCREEN_HTML = """<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Экран ПК — AI Factory</title><style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}
+body{background:#0d1117;color:#e6edf3;font-family:system-ui;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:8px 10px;background:#161b22;border-bottom:1px solid #30363d;z-index:10}
+.top a,.btn{background:#21262d;color:#e6edf3;border:1px solid #30363d;padding:6px 9px;border-radius:8px;text-decoration:none;font-size:13px;cursor:pointer;font-weight:600}
+.btn:active,.btn.on{background:#238636;border-color:#2ea043}
+.zoom-grp{display:flex;align-items:center;gap:4px}
+.view{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;position:relative;touch-action:none}
+#scr{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform;pointer-events:none}
+.dot{position:fixed;width:18px;height:18px;border:2px solid #2ea043;background:rgba(46,160,67,.35);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:20;animation:pop .35s ease-out forwards}
+@keyframes pop{to{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+.pad{background:#161b22;border-top:1px solid #30363d;padding:8px;display:flex;flex-direction:column;gap:6px;z-index:10}
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+input{flex:1;background:#0d1117;border:1px solid #30363d;color:#fff;padding:8px;border-radius:8px;font-size:14px;-webkit-user-select:text;user-select:text}
+</style></head><body>
+<div class="top">
+  <a href="/panel">←</a>
+  <div class="zoom-grp">
+    <button class="btn" onclick="stepZoom(-0.5)">🔍−</button>
+    <button class="btn" id="zlbl" onclick="resetZoom()">1.0x</button>
+    <button class="btn" onclick="stepZoom(0.5)">🔍+</button>
+  </div>
+  <div class="zoom-grp">
+    <button class="btn on" id="hdBtn" onclick="toggleHd()">HD</button>
+    <button class="btn" id="rmb" onclick="toggleRmb()">ЛКМ</button>
+  </div>
+</div>
+<div class="view" id="view"><img id="scr" src="/api/shot?hd=1" alt="screen"></div>
+<div class="pad">
+  <div class="row">
+    <button class="btn" onclick="act({type:'dbl'})">2x</button>
+    <button class="btn" onclick="act({type:'key',k:'W'})">W</button>
+    <button class="btn" onclick="act({type:'key',k:'A'})">A</button>
+    <button class="btn" onclick="act({type:'key',k:'S'})">S</button>
+    <button class="btn" onclick="act({type:'key',k:'D'})">D</button>
+    <button class="btn" onclick="act({type:'key',k:'SPACE'})">Space</button>
+    <button class="btn" onclick="act({type:'key',k:'ENTER'})">Enter</button>
+    <button class="btn" onclick="act({type:'key',k:'ESC'})">Esc</button>
+  </div>
+  <div class="row">
+    <input id="txt" placeholder="Ввести текст на ПК..." onkeydown="if(event.key==='Enter')sendTxt()">
+    <button class="btn" onclick="sendTxt()">Отправить</button>
+  </div>
+</div>
+<script>
+let rightMode=false, hdMode=true, scale=1, tx=0, ty=0;
+const img=document.getElementById('scr'), view=document.getElementById('view'), zlbl=document.getElementById('zlbl');
+
+function applyTransform(){
+  if(scale<=1){scale=1;tx=0;ty=0;}
+  img.style.transform=`translate(${tx}px, ${ty}px) scale(${scale})`;
+  zlbl.textContent=scale.toFixed(1)+'x';
+}
+function stepZoom(d){scale=Math.max(1,Math.min(5,scale+d));applyTransform();}
+function resetZoom(){scale=1;tx=0;ty=0;applyTransform();}
+function toggleRmb(){rightMode=!rightMode;const b=document.getElementById('rmb');b.textContent=rightMode?'ПКМ':'ЛКМ';b.classList.toggle('on',rightMode);}
+function toggleHd(){hdMode=!hdMode;const b=document.getElementById('hdBtn');b.textContent=hdMode?'HD':'Эконом';b.classList.toggle('on',hdMode);}
+
+function nextFrame(){
+  const n=new Image();
+  n.onload=()=>{img.src=n.src;setTimeout(nextFrame,220)};
+  n.onerror=()=>setTimeout(nextFrame,1000);
+  n.src=`/api/shot?hd=${hdMode?1:0}&t=${Date.now()}`;
+}
+setTimeout(nextFrame,250);
+
+function showDot(x,y){
+  const d=document.createElement('div');d.className='dot';d.style.left=x+'px';d.style.top=y+'px';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),360);
+}
+
+function sendTap(cx,cy){
+  const r=img.getBoundingClientRect();
+  if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return;
+  showDot(cx,cy);
+  act({type:rightMode?'rclick':'click',x:(cx-r.left)/r.width,y:(cy-r.top)/r.height});
+}
+
+let pStart=null, moved=false, pinchDist=0, pinchScale=1;
+view.addEventListener('touchstart',e=>{
+  if(e.touches.length===2){
+    pinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    pinchScale=scale; moved=true;
+  }else if(e.touches.length===1){
+    pStart={x:e.touches[0].clientX,y:e.touches[0].clientY,tx,ty};
+    moved=false;
+  }
+},{passive:false});
+
+view.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(e.touches.length===2 && pinchDist>0){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    scale=Math.max(1,Math.min(5,pinchScale*(d/pinchDist)));
+    applyTransform(); moved=true;
+  }else if(e.touches.length===1 && pStart){
+    const dx=e.touches[0].clientX-pStart.x, dy=e.touches[0].clientY-pStart.y;
+    if(Math.hypot(dx,dy)>8) moved=true;
+    if(scale>1 && moved){tx=pStart.tx+dx; ty=pStart.ty+dy; applyTransform();}
+  }
+},{passive:false});
+
+view.addEventListener('touchend',e=>{
+  if(e.touches.length===0 && pStart && !moved){
+    sendTap(pStart.x,pStart.y);
+  }
+  if(e.touches.length<2) pinchDist=0;
+  if(e.touches.length===0) pStart=null;
+});
+
+function act(payload){fetch('/api/input',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}
+function sendTxt(){const i=document.getElementById('txt');if(!i.value)return;act({type:'text',text:i.value});i.value=''}
+</script></body></html>"""
+
+
+def capture_jpeg(hd: bool = True) -> bytes:
+    im = ImageGrab.grab()
+    w, h = im.size
+    buf = io.BytesIO()
+    if hd:
+        if w > 1920:
+            im = im.resize((1920, int(h * 1920 / w)), Image.Resampling.LANCZOS)
+        im.save(buf, format="JPEG", quality=88, subsampling=0)
+    else:
+        if w > 1152:
+            im = im.resize((1152, int(h * 1152 / w)), Image.Resampling.BILINEAR)
+        im.save(buf, format="JPEG", quality=62, optimize=True)
+    return buf.getvalue()
+
+
+def handle_input(data: dict) -> None:
+    sw, sh = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
+    t = data.get("type", "")
+    if t in ("click", "rclick", "dbl"):
+        x = int(max(0.0, min(1.0, float(data.get("x", 0)))) * sw)
+        y = int(max(0.0, min(1.0, float(data.get("y", 0)))) * sh)
+        user32.SetCursorPos(x, y)
+        time.sleep(0.03)
+        if t == "rclick":
+            user32.mouse_event(0x0008, 0, 0, 0, 0); user32.mouse_event(0x0010, 0, 0, 0, 0)
+        elif t == "dbl":
+            for _ in range(2):
+                user32.mouse_event(0x0002, 0, 0, 0, 0); user32.mouse_event(0x0004, 0, 0, 0, 0); time.sleep(0.05)
+        else:
+            user32.mouse_event(0x0002, 0, 0, 0, 0); user32.mouse_event(0x0004, 0, 0, 0, 0)
+    elif t == "key":
+        vk = VK_MAP.get(data.get("k", "").upper())
+        if vk:
+            user32.keybd_event(vk, 0, 0, 0); time.sleep(0.05); user32.keybd_event(vk, 0, 2, 0)
+    elif t == "text":
+        for ch in data.get("text", ""):
+            code = ord(ch)
+            user32.keybd_event(0, code, 0x0004, 0); user32.keybd_event(0, code, 0x0004 | 2, 0)
+
+
+==================================================
+ФАЙЛ: validator.py
+==================================================
+import ast
+import re
+
+
+def clean_markdown(text: str) -> str:
+    text = text.strip()
+    text = re.sub(r"^```[a-zA-Z0-9_+-]*\s*\n", "", text)
+    text = re.sub(r"\n```\s*$", "", text)
+    return text.strip()
+
+
+def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool, str]:
+    lines = code.splitlines()
+    if not lines or not code.strip():
+        return False, f"Файл {filename} пустой! Пришли полный рабочий код."
+
+    if len(lines) > max_lines:
+        return False, (
+            f"Слишком длинно ({len(lines)} строк, лимит {max_lines})! "
+            f"Разбей {filename} на 2 файла: вынеси часть в новый модуль через === CREATE: helper.gd === "
+            f"и напиши в конце === NEXT: дальше ===, а затем обнови {filename}!"
+        )
+
+    if filename.endswith(".py"):
+        try:
+            ast.parse(code)
+        except SyntaxError as e:
+            return False, f"Синтаксическая ошибка Python в {filename} (строка {e.lineno}): {e.msg}. Исправь и пришли заново."
+
+    return True, ""

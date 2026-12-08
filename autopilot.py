@@ -1,95 +1,104 @@
-import re, shutil, time
-from pathlib import Path
-from browser_driver import u32, is_failsafe, read_browser_page, send_message
-from validator import clean_markdown, validate_code
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+from api_actions import dispatch_post
+from engine import LOGS, PROJECTS_ROOT, STATE, get_project_dir, log
+from file_ops import CODE_EXTS
+from git_export import build_project_zip
+from mini_control import start_control_window
+from panel_ui import PANEL_HTML
+from remote_bridge import DEVICE_FILE, PIN_HTML, is_allowed_req, try_bind_device
+from remote_screen import SCREEN_HTML, capture_jpeg
 
-PROJECT_DIR = Path(r"C:\Projects\my_bot")  # <-- Папка, куда автопилот сложит готовый проект
-MAX_LINES = 150
-BLOCK_RE = re.compile(r"===\s*(CREATE|UPDATE|DELETE):\s*([^|\n]+?)\s*===\s*\n(.*?)\n===\s*END\s*===", re.DOTALL)
-
-
-def export_study_doc() -> None:
-    """Собирает весь готовый проект в один удобный текстовый файл study_code.txt для чтения и изучения."""
-    blocks = []
-    for f in sorted(PROJECT_DIR.rglob("*")):
-        if f.is_file() and f.suffix in {".py", ".gd", ".html", ".js", ".json"} and f.name != "study_code.txt":
-            rel = f.relative_to(PROJECT_DIR).as_posix()
-            blocks.append(f"{'='*40}\nФАЙЛ: {rel}\n{'='*40}\n{f.read_text('utf-8', errors='ignore')}")
-    (PROJECT_DIR / "study_code.txt").write_text("\n\n".join(blocks), encoding="utf-8")
+SCREEN_BTN = '<a href="/screen" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#238636;color:#fff;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.5)">🖥️ Экран ПК</a>'
 
 
-def apply_block(act: str, rel: str, code: str) -> tuple[bool, str]:
-    tgt = PROJECT_DIR / rel.strip()
-    if act == "DELETE":
-        if tgt.exists(): tgt.unlink()
-        return True, f"🗑️ Удален: {rel}"
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
 
-    clean = clean_markdown(code)
-    ok, err = validate_code(rel.strip(), clean, MAX_LINES)
-    if not ok: return False, err
+    def _cors(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Dev-Token")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
 
-    tgt.parent.mkdir(parents=True, exist_ok=True)
-    if tgt.exists(): shutil.copy2(tgt, tgt.with_suffix(tgt.suffix + ".bak"))
-    tgt.write_text(clean + "\n", encoding="utf-8")
-    export_study_doc()
-    return True, f"✅ Сохранен: {rel}"
+    def _send_raw(self, raw_bytes: bytes, content_type: str):
+        self.send_response(200)
+        self._cors()
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(raw_bytes)))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(raw_bytes)
 
+    def _json(self, obj: dict):
+        self._send_raw(json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
 
-def run_autopilot() -> None:
-    PROJECT_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"🚀 АВТОПИЛОТ ГОТОВ! Папка проекта: {PROJECT_DIR}")
-    print("1. Открой окно браузера с этим чатом.")
-    print("2. Нажми Enter здесь, а потом кликни в окно браузера (у тебя 4 секунды).")
-    print("🛑 Аварийная остановка в любой момент: уведи мышку в левый верхний угол экрана!")
-    input("\n👉 Нажми Enter для старта...")
-    time.sleep(4)
+    def do_OPTIONS(self):
+        self.send_response(204); self._cors(); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
 
-    hwnd = u32.GetForegroundWindow()
-    processed_hashes = set()
-    last_text, stable_ticks = "", 0
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path == "/favicon.ico":
+            self.send_response(204); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
+            return
+        if path == "/manifest.json":
+            dev = DEVICE_FILE.read_text("utf-8").strip() if DEVICE_FILE.exists() else ""
+            self._json({"name": "AI Code Factory", "short_name": "AI Factory", "start_url": f"/panel?dev={dev}" if dev else "/panel", "display": "standalone", "background_color": "#0f1115", "theme_color": "#0f1115"})
+            return
 
-    while True:
-        if is_failsafe():
-            print("🛑 Сработала аварийная остановка (угол экрана). Выход.")
-            break
+        if not is_allowed_req(self):
+            new_dev = try_bind_device(self, log)
+            if new_dev:
+                self.send_response(302)
+                self.send_header("Set-Cookie", f"dev_id={new_dev}; Path=/; Max-Age=31536000; SameSite=Lax")
+                self.send_header("Location", f"/panel?dev={new_dev}")
+                self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
+            elif not DEVICE_FILE.exists():
+                self._send_raw(PIN_HTML.encode("utf-8"), "text/html; charset=utf-8")
+            else:
+                msg = "403 Доступ разрешён только привязанному iPhone".encode("utf-8")
+                self.send_response(403); self.send_header("Content-Type", "text/plain; charset=utf-8"); self.send_header("Content-Length", str(len(msg))); self.send_header("Connection", "close"); self.end_headers(); self.wfile.write(msg)
+            return
 
-        time.sleep(1.5)
-        page = read_browser_page(hwnd)
-        if not page: continue
+        proj = get_project_dir()
+        if path in ("/", "/panel"):
+            html = PANEL_HTML.replace("</body>", SCREEN_BTN + "</body>") if "</body>" in PANEL_HTML else PANEL_HTML + SCREEN_BTN
+            self._send_raw(html.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/screen":
+            self._send_raw(SCREEN_HTML.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/api/shot":
+            self._send_raw(capture_jpeg(), "image/jpeg")
+        elif path == "/api/zip":
+            zdata = build_project_zip(proj)
+            self.send_response(200); self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Disposition", f'attachment; filename="{proj.name}.zip"')
+            self.send_header("Content-Length", str(len(zdata))); self.send_header("Connection", "close"); self.end_headers()
+            self.wfile.write(zdata)
+        elif path == "/api/state":
+            PROJECTS_ROOT.mkdir(parents=True, exist_ok=True)
+            skip = {".git", ".venv", "venv", "idea", ".idea", "__pycache__"}
+            projs = [d.name for d in sorted(PROJECTS_ROOT.iterdir()) if d.is_dir() and d.name not in skip]
+            if proj.name not in projs: projs.append(proj.name)
+            files = [f.relative_to(proj).as_posix() for f in sorted(proj.rglob("*")) if f.is_file() and f.suffix in CODE_EXTS and ".backups" not in f.parts and f.name != "PROJECT_CONTEXT.txt"]
+            tf = proj / "tasks.txt"
+            self._json({"active": proj.name, "projects": projs, "files": files, "tasks": tf.read_text("utf-8") if tf.exists() else "", "paused": STATE["paused"], "current_task": STATE["current_task"], "manager_ans": STATE.get("manager_ans", ""), "logs": LOGS[-40:]})
+        else:
+            self.send_response(404); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
 
-        # Ждем, пока нейросеть закончит печатать ответ (текст страницы перестал меняться 2 замера подряд)
-        if page != last_text:
-            last_text, stable_ticks = page, 0
-            continue
-        stable_ticks += 1
-        if stable_ticks < 2: continue
+    def do_POST(self):
+        if not is_allowed_req(self):
+            self.send_response(403); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers(); return
+        path = urlparse(self.path).path
+        length = int(self.headers.get("Content-Length", 0))
+        data = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+        self._json(dispatch_post(path, data, self))
 
-        # Берем самый последний блок кода на странице
-        matches = BLOCK_RE.findall(page)
-        if not matches:
-            # Проверяем, не оборвался ли ответ на середине файла
-            if "=== CREATE:" in page.split("Задача:")[-1] and page.count("=== CREATE:") > page.count("=== END ==="):
-                sig = hash(page[-200:])
-                if sig not in processed_hashes:
-                    processed_hashes.add(sig)
-                    send_message(hwnd, f"Код оборвался до === END ===! Вынеси часть логики в новый файл (до {MAX_LINES} строк) и пришли заново.")
-            continue
-
-        act, rel, code = matches[-1]
-        sig = hash((act, rel.strip(), code.strip()))
-        if sig in processed_hashes: continue
-        processed_hashes.add(sig)
-
-        ok, msg = apply_block(act, rel, code)
-        print(msg)
-        if not ok:
-            send_message(hwnd, msg)
-        elif "=== NEXT: дальше ===" in page[page.rfind(code):]:
-            send_message(hwnd, f"дальше (строго 1 файл до {MAX_LINES} строк! В конце напиши === NEXT: дальше === или === DONE ===)")
-        elif "=== DONE ===" in page[page.rfind(code):]:
-            print(f"🎉 ВСЁ ГОТОВО! Весь код также собран для изучения в: {PROJECT_DIR / 'study_code.txt'}")
-            break
+    def log_message(self, *args): pass
 
 
 if __name__ == "__main__":
-    run_autopilot()
+    start_control_window()
+    p = get_project_dir()
+    log(f"🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: {p.name}")
+    ThreadingHTTPServer(("0.0.0.0", 8765), Handler).serve_forever()

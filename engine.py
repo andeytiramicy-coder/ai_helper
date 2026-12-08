@@ -1,0 +1,285 @@
+from datetime import datetime
+from pathlib import Path
+import re
+import winsound
+from file_ops import (
+    CODE_EXTS,
+    apply_patch,
+    detect_stack,
+    export_context_doc,
+    git_commit,
+    init_git_repo,
+    write_with_backup,
+)
+from validator import clean_markdown, validate_code
+
+HELPER_DIR = Path(__file__).parent
+ACTIVE_FILE = HELPER_DIR / "active_project.txt"
+PROJECTS_ROOT = Path(r"C:\Projects")
+DEFAULT_PROJECT = PROJECTS_ROOT / "godot_souls"
+CRASH_LOG = HELPER_DIR / "crash_log.txt"
+MAX_LINES, MAX_RETRIES = 99999, 3
+
+BLOCK_RE = re.compile(
+    r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):\s*([a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+)\s*===\s*\n((?:(?!===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):).)*?)\n===\s*END\s*===",
+    re.DOTALL,
+)
+
+PROCESSED = set()
+LOGS: list[str] = []
+STATE = {
+    "current_task": None,
+    "retries": 0,
+    "last_proj": None,
+    "paused": False,
+    "manager_req": None,
+    "manager_ans": "",
+}
+
+
+def log(msg: str) -> None:
+    line = f"[{datetime.now().strftime('%H:%M:%S')}] {msg}"
+    print(line, flush=True)
+    LOGS.append(line)
+    if len(LOGS) > 120:
+        LOGS.pop(0)
+    with open(CRASH_LOG, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def get_project_dir() -> Path:
+    if not ACTIVE_FILE.exists():
+        ACTIVE_FILE.write_text(str(DEFAULT_PROJECT), encoding="utf-8")
+    raw = ACTIVE_FILE.read_text("utf-8").strip()
+    p = Path(raw) if raw else DEFAULT_PROJECT
+    p.mkdir(parents=True, exist_ok=True)
+    if STATE["last_proj"] != str(p):
+        STATE["last_proj"] = str(p)
+        STATE["current_task"], STATE["retries"] = None, 0
+        if init_git_repo(p):
+            log(f"📦 Git инициализирован в {p.name}")
+        export_context_doc(p)
+    return p
+
+
+def get_next_task(proj: Path) -> str | None:
+    tf = proj / "tasks.txt"
+    if not tf.exists():
+        tf.write_text("# Очередь задач\n", encoding="utf-8")
+        return None
+    for line in tf.read_text("utf-8").splitlines():
+        s = line.strip()
+        if s and not s.startswith(("[DONE]", "[FAILED]", "#")):
+            return s
+    return None
+
+
+def mark_task(proj: Path, task: str, status: str, reason: str = "") -> None:
+    tf = proj / "tasks.txt"
+    lines = tf.read_text("utf-8").splitlines()
+    for i, line in enumerate(lines):
+        if line.strip() == task:
+            lines[i] = f"[{status}] {task}" + (f" ({reason})" if reason else "")
+            break
+    tf.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    STATE["current_task"], STATE["retries"] = None, 0
+
+
+def _list_project_files(proj: Path) -> str:
+    skip = {".git", ".venv", "venv", ".backups", "__pycache__", ".godot"}
+    files = [
+        f.relative_to(proj).as_posix()
+        for f in sorted(proj.rglob("*"))
+        if f.is_file()
+        and not any(part in skip for part in f.parts)
+        and f.suffix in CODE_EXTS
+        and f.name != "PROJECT_CONTEXT.txt"
+    ]
+    return ", ".join(files[:40]) or "пока пусто"
+
+
+def _resolve_target_project(default_proj: Path, task: str) -> Path:
+    if PROJECTS_ROOT.exists():
+        skip = {".git", ".venv", "venv", ".idea", "__pycache__"}
+        for d in sorted(PROJECTS_ROOT.iterdir()):
+            if d.is_dir() and d.name not in skip and d.name != default_proj.name:
+                if re.search(rf"\b{re.escape(d.name)}\b", task):
+                    log(f"🔀 Автопереключение на проект: {d.name}")
+                    return d
+    return default_proj
+
+
+def start_task_prompt(proj: Path, task: str) -> dict:
+    proj = _resolve_target_project(proj, task)
+    STATE["current_task"], STATE["retries"], STATE["task_proj"] = task, 0, str(proj)
+    log(f"▶️ [{proj.name}] Старт: {task}")
+    prompt = (
+        f"ПРОЕКТ: {proj.name} | СТЕК: {detect_stack(proj)}\n"
+        f"ФАЙЛЫ В ПРОЕКТЕ: {_list_project_files(proj)}\n"
+        f"ЗАДАЧА: {task}\n"
+        "ПРАВИЛА: Отвечай строго 1 командой в блоке ```python ... ``` (пути пиши относительно корня проекта, без имени папки проекта в начале!):\n"
+        "=== READ: файл.ext ===\nпусто\n=== END ===\n"
+        "=== CREATE: файл.ext ===\nкод\n=== END ===\n"
+        "=== REPLACE_ALL: файл.ext ===\nполный новый код файла\n=== END ===\n"
+        "=== APPEND: файл.ext ===\nпродолжение\n=== END ===\n"
+        "=== PATCH: файл.ext ===\n<<< FIND\nстарое\n=== REPLACE\nновое\n>>> END\n=== END ===\n"
+        "Совет: для правки существующего файла надёжнее сначала сделать READ, а затем REPLACE_ALL.\n"
+        "В конце ответа ставь === NEXT: дальше === или === DONE ===."
+    )
+    return {"action": "reply", "text": prompt}
+
+
+def handle_step(payload: dict) -> dict:
+    base_proj = get_project_dir()
+    proj = Path(STATE["task_proj"]) if STATE.get("task_proj") else base_proj
+    source = (
+        (payload.get("codeBlock") or "")
+        .replace("\xa0", " ")
+        .replace("\(\r\\)n", "\n")
+    )
+
+    if "=== MANAGER_REPLY ===" in source and "=== END ===" in source:
+        m = re.search(
+            r"===\s*MANAGER_REPLY\s*===\s*\n(.*?)\n===\s*END\s*===",
+            source,
+            re.DOTALL,
+        )
+        if m:
+            STATE["manager_ans"] = m.group(1).strip()
+            STATE["manager_req"] = None
+            log("💬 ИИ-Менеджер подготовил ответ клиенту!")
+            return {"action": "wait"}
+
+    if STATE["manager_req"]:
+        req = STATE["manager_req"]
+        STATE["manager_req"] = None
+        log("📨 Запрашиваю ответ у ИИ-Менеджера...")
+        prompt = (
+            f"Ты ИИ-менеджер IT-студии. Сообщение/ТЗ клиента:\n{req}\n\n"
+            "Выдай строго в едином блоке ```python ... ```:\n"
+            "=== MANAGER_REPLY ===\n"
+            "1) ОТВЕТ КЛИЕНТУ:\n(вежливый, уверенный текст отклика без воды)\n\n"
+            "2) 3 УТОЧНЯЮЩИХ ВОПРОСА:\n...\n\n"
+            "3) ЗАДАЧИ ДЛЯ ОЧЕРЕДИ:\n(список коротких задач по 1 на строку)\n"
+            "=== END ==="
+        )
+        return {"action": "reply", "text": prompt}
+
+    if STATE["paused"]:
+        return {"action": "idle"}
+    if not STATE["current_task"]:
+        nxt = get_next_task(base_proj)
+        if nxt:
+            return start_task_prompt(base_proj, nxt)
+        if STATE.get("task_proj"):
+            STATE["task_proj"] = None
+            log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
+            try:
+                winsound.MessageBeep()
+            except Exception:
+                pass
+            return {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}
+        return {"action": "idle"}
+
+    matches = BLOCK_RE.findall(source)
+    if not matches:
+        return {"action": "wait"}
+
+    act, rel, code = matches[-1]
+    rel_clean = rel.strip()
+    if rel_clean.startswith(f"{proj.name}/"):
+        rel_clean = rel_clean[len(proj.name) + 1 :]
+
+    sig = hash((str(proj), STATE["current_task"], act, rel_clean, code.strip()))
+    if sig in PROCESSED:
+        return {"action": "wait"}
+    PROCESSED.add(sig)
+
+    tgt = proj / rel_clean
+    if act == "READ":
+        if not tgt.exists():
+            return {
+                "action": "reply",
+                "text": (
+                    f"Файл {rel_clean} не найден. Доступные файлы:"
+                    f" {_list_project_files(proj)}"
+                ),
+            }
+        log(f"📖 Читаю {rel_clean}...")
+        return {
+            "action": "reply",
+            "text": (
+                f"Содержимое {rel_clean}:\n```text\n{tgt.read_text('utf-8')}\n```\n"
+                f"Теперь выполни задачу и обнови {rel_clean} через REPLACE_ALL или PATCH, в конце поставь === DONE ===."
+            ),
+        }
+
+    if act == "DELETE" and tgt.exists():
+        tgt.unlink()
+        export_context_doc(proj)
+        log(f"🗑️ Удален: {rel_clean}")
+    elif act == "APPEND":
+        tgt.parent.mkdir(parents=True, exist_ok=True)
+        prev = tgt.read_text("utf-8") if tgt.exists() else ""
+        tgt.write_text(
+            prev.rstrip("\n") + "\n\n" + clean_markdown(code) + "\n",
+            encoding="utf-8",
+        )
+        export_context_doc(proj)
+        log(f"➕ Дописан: {rel_clean}")
+    else:
+        if act == "PATCH":
+            ok_p, res_p = apply_patch(tgt, code)
+            if not ok_p:
+                STATE["retries"] += 1
+                if STATE["retries"] >= MAX_RETRIES:
+                    mark_task(
+                        proj, STATE["current_task"], "FAILED", "ошибка PATCH"
+                    )
+                    return handle_step(payload)
+                return {"action": "reply", "text": res_p}
+            clean = res_p.strip()
+        else:
+            clean = clean_markdown(code)
+
+        if "=== NEXT: дальше ===" not in source[source.rfind(code) :]:
+            ok, err = validate_code(rel_clean, clean, MAX_LINES)
+            if not ok:
+                STATE["retries"] += 1
+                log(
+                    f"⚠️ Валидация ({STATE['retries']}/{MAX_RETRIES}): {err}"
+                )
+                if STATE["retries"] >= MAX_RETRIES:
+                    mark_task(
+                        base_proj,
+                        STATE["current_task"],
+                        "FAILED",
+                        "ошибка валидации",
+                    )
+                    STATE["task_proj"] = None
+                    return handle_step(payload)
+                return {"action": "reply", "text": err}
+
+        write_with_backup(proj, tgt, clean)
+        log(
+            f"{'♻️ Переписан' if act in ('REPLACE_ALL', 'OVERWRITE') else '✅ Сохранен'}:"
+            f" {rel_clean}"
+        )
+
+    tail = source[source.rfind(code) :] if code else source
+    if "=== NEXT: дальше ===" in tail:
+        return {
+            "action": "reply",
+            "text": (
+                "дальше (продолжай через APPEND! В конце === NEXT: дальше ==="
+                " или === DONE ===)"
+            ),
+        }
+    if "=== DONE ===" in tail:
+        done_t = STATE["current_task"]
+        log(f"🏁 Готово: {done_t}")
+        mark_task(proj, done_t, "DONE")
+        git_commit(proj, f"feat: {done_t}")
+        nxt = get_next_task(proj)
+        return start_task_prompt(proj, nxt) if nxt else {"action": "idle"}
+    return {"action": "wait"}
