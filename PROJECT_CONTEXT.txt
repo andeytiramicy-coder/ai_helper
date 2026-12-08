@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-08 17:50:58
+ОБНОВЛЕНО: 2026-12-08 17:52:28
 ФАЙЛЫ (21):
 - _archive/ai_client.py
 - _archive/assistant.py
