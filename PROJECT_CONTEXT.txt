@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-08 17:57:31
+ОБНОВЛЕНО: 2026-12-08 18:00:44
 ФАЙЛЫ (21):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1744,6 +1744,7 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
         subprocess.run(["git", "pull", "--rebase", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
         res = subprocess.run(["git", "push", "-u", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
         if res.returncode == 0:
+            _sync_github_meta(proj)
             return f"✅ [{proj.name}] Закоммичено и отправлено на GitHub!"
         return f"⚠️ [{proj.name}] Ошибка Git Push: {(res.stderr or res.stdout).strip()[:160]}"
     except Exception as e:
@@ -1758,6 +1759,27 @@ def git_push_all_projects(root_dir: Path) -> str:
         if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
             results.append(git_push_repo(d))
     return " | ".join(results) if results else "Нет проектов для синхронизации"
+
+
+def _sync_github_meta(proj: Path) -> None:
+    try:
+        rm = proj / "README.md"
+        desc = ""
+        if rm.exists():
+            for line in rm.read_text("utf-8", errors="ignore").splitlines():
+                s = line.strip()
+                if s and not s.startswith(("#", "-", "*", "`", "|", ">", "!")):
+                    desc = s[:240]
+                    break
+        topics = ["godot", "gdscript", "gamedev"] if (proj / "project.godot").exists() else ["python", "automation"]
+        cmd = ["gh", "repo", "edit"]
+        if desc:
+            cmd += ["--description", desc]
+        for t in topics:
+            cmd += ["--add-topic", t]
+        subprocess.run(cmd, cwd=proj, capture_output=True, timeout=15)
+    except Exception:
+        pass
 
 
 def build_project_zip(proj: Path) -> bytes:
