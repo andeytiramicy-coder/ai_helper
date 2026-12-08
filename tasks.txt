@@ -1,7 +1,7 @@
 [DONE] Обнови git_export.py через PATCH: после успешного git push вызывай gh repo edit --description (беря краткое описание из README.md) и --add-topic для автоматического заполнения описания и тегов репозитория на GitHub
-В проекте Hunterjob проверь README.md (удали лишние временные файлы gitignore.txt и README_HUNTER.md если остались) и убедись что README.md актуален
-В проекте godot_souls проверь README.md (удали лишние временные файлы README_SOULS.md и README_GODOT.md если остались) и убедись что README.md актуален
-В проекте Verblume прочитай основные файлы и обнови README.md с подробным описанием PWA-платформы, GigaChat API и запуска
+[DONE] В проекте Hunterjob проверь README.md (удали лишние временные файлы gitignore.txt и README_HUNTER.md если остались) и убедись что README.md актуален
+[DONE] В проекте godot_souls проверь README.md (удали лишние временные файлы README_SOULS.md и README_GODOT.md если остались) и убедись что README.md актуален
+[DONE] В проекте Verblume прочитай основные файлы и обнови README.md с подробным описанием PWA-платформы, GigaChat API и запуска
 В проекте chaosvale-3d прочитай project.godot и основные скрипты, затем обнови README.md с подробным описанием процедурных чанков и физики фехтования
 В проекте kufar-telegram-tracker прочитай основные файлы и обнови README.md с подробным описанием мониторинга объявлений и настроек Telegram-бота
 В проекте link прочитай основные файлы и обнови README.md с описанием сервиса и запуска
