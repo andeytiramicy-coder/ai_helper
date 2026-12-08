@@ -36,7 +36,18 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         return {"ok": True}
     if path == "/api/restart":
         log("🔄 Рестарт ядра...")
-        os._exit(42)
+        import sys, threading, time
+        from pathlib import Path
+        def _do_restart():
+            time.sleep(0.25)
+            bat = Path(__file__).parent / "run_factory.bat"
+            if bat.exists():
+                subprocess.Popen(["cmd.exe", "/c", str(bat)], cwd=str(bat.parent), creationflags=subprocess.CREATE_NEW_CONSOLE)
+            else:
+                subprocess.Popen([sys.executable, str(Path(__file__).parent / "autopilot.py")], cwd=str(Path(__file__).parent))
+            os._exit(42)
+        threading.Thread(target=_do_restart, daemon=True).start()
+        return {"ok": True}
     if path == "/api/reset_device" and is_local_req(handler):
         if DEVICE_FILE.exists():
             DEVICE_FILE.unlink()
