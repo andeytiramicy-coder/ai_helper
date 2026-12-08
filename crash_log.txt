@@ -172,3 +172,63 @@
 [16:03:53] 📖 Читаю engine.py...
 [16:04:02] ✅ Сохранен: engine.py
 [16:04:02] 🏁 Готово: Прочитай engine.py в ai_helper через READ и обнови через PATCH: в handle_step перед проверкой matches = BLOCK_RE.findall(source) добавь обработку случая, когда в source есть "=== DONE ===" без файловых блоков — отмечай задачу выполненной через mark_task(base_proj, STATE["current_task"], "DONE"), сбрасывай STATE["task_proj"] = None и запускай следующую задачу или завершай очередь.
+[16:04:08] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:06:05] 💾 Очередь сохранена
+[16:06:05] 🔀 Автопереключение на проект: wb_stocks_service
+[16:06:05] ▶️ [wb_stocks_service] Старт: Прочитай wb_client.py в wb_stocks_service через READ и обнови через PATCH: при ответе 429 обязательно учитывай заголовки WB API 'x-ratelimit-retry' и 'x-ratelimit-reset' (в дополнение к 'Retry-After'), чтобы ждать ровно столько секунд, сколько требует сервер, без ограничения в 30 секунд.
+[16:06:14] 📖 Читаю wb_client.py...
+[16:06:21] ✅ Сохранен: wb_client.py
+[16:06:21] 🏁 Готово: Прочитай wb_client.py в wb_stocks_service через READ и обнови через PATCH: при ответе 429 обязательно учитывай заголовки WB API 'x-ratelimit-retry' и 'x-ratelimit-reset' (в дополнение к 'Retry-After'), чтобы ждать ровно столько секунд, сколько требует сервер, без ограничения в 30 секунд.
+[16:06:21] ▶️ [wb_stocks_service] Старт: Прочитай engine.py через READ и обнови через PATCH: при завершении задачи (=== DONE ===), когда get_next_task(proj) возвращает None, запиши в лог "🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ!", подай системный звуковой сигнал через winsound.MessageBeep() и верни {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}.
+[16:07:14] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:07:14] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:08:30] 💾 Очередь сохранена
+[16:08:34] ▶️ Запуск
+[16:08:36] 🔀 Автопереключение на проект: wb_stocks_service
+[16:08:36] ▶️ [wb_stocks_service] Старт: Прочитай wb_client.py в wb_stocks_service через READ и обнови через REPLACE_ALL: замени get_all_barcodes() на get_barcode_to_chrt_id_map(), который через POST /content/v2/get/cards/list собирает словарь {sku: chrtId} (беря size["chrtID"] для каждого баркода из size["skus"]), обнови update_single_stock(warehouse_id, chrt_id, amount) для отправки {"stocks": [{"chrtId": int(chrt_id), "amount": int(amount)}]}, а также при любом ответе сервера проверяй заголовок x-ratelimit-remaining == "0" и заранее делай паузу на x-ratelimit-reset сек, чтобы не получать бан 429 на 60 секунд.
+[16:08:48] 📖 Читаю wb_client.py...
+[16:09:29] ♻️ Переписан: wb_client.py
+[16:09:29] 🏁 Готово: Прочитай wb_client.py в wb_stocks_service через READ и обнови через REPLACE_ALL: замени get_all_barcodes() на get_barcode_to_chrt_id_map(), который через POST /content/v2/get/cards/list собирает словарь {sku: chrtId} (беря size["chrtID"] для каждого баркода из size["skus"]), обнови update_single_stock(warehouse_id, chrt_id, amount) для отправки {"stocks": [{"chrtId": int(chrt_id), "amount": int(amount)}]}, а также при любом ответе сервера проверяй заголовок x-ratelimit-remaining == "0" и заранее делай паузу на x-ratelimit-reset сек, чтобы не получать бан 429 на 60 секунд.
+[16:09:29] ▶️ [wb_stocks_service] Старт: Прочитай engine.py через READ и обнови через PATCH: при завершении задачи (=== DONE ===), когда get_next_task(proj) возвращает None, запиши в лог "🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ!", подай системный звуковой сигнал через winsound.MessageBeep() и верни {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}.
+[16:09:36] 🏁 Готово: Прочитай engine.py через READ и обнови через PATCH: при завершении задачи (=== DONE ===), когда get_next_task(proj) возвращает None, запиши в лог "🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ!", подай системный звуковой сигнал через winsound.MessageBeep() и верни {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}.
+[16:09:36] 🔀 Автопереключение на проект: wb_stocks_service
+[16:09:36] ▶️ [wb_stocks_service] Старт: Прочитай wb_client.py в wb_stocks_service через READ и обнови через REPLACE_ALL: замени get_all_barcodes() на get_barcode_to_chrt_id_map(), который через POST /content/v2/get/cards/list собирает словарь {sku: chrtId} (беря size["chrtID"] для каждого баркода из size["skus"]), обнови update_single_stock(warehouse_id, chrt_id, amount) для отправки {"stocks": [{"chrtId": int(chrt_id), "amount": int(amount)}]}, а также при любом ответе сервера проверяй заголовок x-ratelimit-remaining == "0" и заранее делай паузу на x-ratelimit-reset сек, чтобы не получать бан 429 на 60 секунд.
+[16:10:04] ⏸ Пауза
+[16:10:05] ▶️ Запуск
+[16:10:07] 🔄 Сброс шага
+[16:10:08] ▶️ Запуск
+[16:10:08] 🔀 Автопереключение на проект: wb_stocks_service
+[16:10:08] ▶️ [wb_stocks_service] Старт: Прочитай wb_client.py в wb_stocks_service через READ и обнови через REPLACE_ALL: замени get_all_barcodes() на get_barcode_to_chrt_id_map(), который через POST /content/v2/get/cards/list собирает словарь {sku: chrtId} (беря size["chrtID"] для каждого баркода из size["skus"]), обнови update_single_stock(warehouse_id, chrt_id, amount) для отправки {"stocks": [{"chrtId": int(chrt_id), "amount": int(amount)}]}, а также при любом ответе сервера проверяй заголовок x-ratelimit-remaining == "0" и заранее делай паузу на x-ratelimit-reset сек, чтобы не получать бан 429 на 60 секунд.
+[16:10:09] ▶️ Запуск
+[16:10:58] 💾 Очередь сохранена
+[16:11:02] 🔄 Сброс шага
+[16:11:03] ▶️ Запуск
+[16:11:04] ▶️ Запуск
+[16:11:05] 🔀 Автопереключение на проект: wb_stocks_service
+[16:11:05] ▶️ [wb_stocks_service] Старт: Прочитай sync_service.py в wb_stocks_service через READ и обнови через REPLACE_ALL: используй barcode_map = await client.get_barcode_to_chrt_id_map(), при is_empty=True обнуляй все товары из barcode_map, иначе для каждого баркода из CSV ищи chrt_id в barcode_map (если не найден — добавляй ошибку "Баркод не найден в карточках WB") и отправляй остаток через client.update_single_stock(warehouse_id, chrt_id, amount), сохраняя логику отчётов в reports/ и прогресса в консоли.
+[16:11:17] 📖 Читаю sync_service.py...
+[16:11:29] ♻️ Переписан: sync_service.py
+[16:11:29] 🏁 Готово: Прочитай sync_service.py в wb_stocks_service через READ и обнови через REPLACE_ALL: используй barcode_map = await client.get_barcode_to_chrt_id_map(), при is_empty=True обнуляй все товары из barcode_map, иначе для каждого баркода из CSV ищи chrt_id в barcode_map (если не найден — добавляй ошибку "Баркод не найден в карточках WB") и отправляй остаток через client.update_single_stock(warehouse_id, chrt_id, amount), сохраняя логику отчётов в reports/ и прогресса в консоли.
+[16:11:29] ▶️ [wb_stocks_service] Старт: Прочитай engine.py через READ и обнови через PATCH: при завершении задачи (=== DONE ===), когда get_next_task(proj) возвращает None, запиши в лог "🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ!", подай системный звуковой сигнал через winsound.MessageBeep() и верни {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}.
+[16:11:38] 🏁 Готово: Прочитай engine.py через READ и обнови через PATCH: при завершении задачи (=== DONE ===), когда get_next_task(proj) возвращает None, запиши в лог "🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ!", подай системный звуковой сигнал через winsound.MessageBeep() и верни {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}.
+[16:11:38] 🔀 Автопереключение на проект: wb_stocks_service
+[16:11:38] ▶️ [wb_stocks_service] Старт: Прочитай sync_service.py в wb_stocks_service через READ и обнови через REPLACE_ALL: используй barcode_map = await client.get_barcode_to_chrt_id_map(), при is_empty=True обнуляй все товары из barcode_map, иначе для каждого баркода из CSV ищи chrt_id в barcode_map (если не найден — добавляй ошибку "Баркод не найден в карточках WB") и отправляй остаток через client.update_single_stock(warehouse_id, chrt_id, amount), сохраняя логику отчётов в reports/ и прогресса в консоли.
+[16:12:21] ⏸ Пауза
+[16:18:28] 💾 Очередь сохранена
+[16:18:30] ▶️ Запуск
+[16:18:38] 🔄 Сброс шага
+[16:18:39] ▶️ Запуск
+[16:18:40] ▶️ Запуск
+[16:18:46] ▶️ Запуск
+[16:18:50] 🔀 Автопереключение на проект: logs
+[16:18:50] ▶️ [logs] Старт: Прочитай git_export.py в ai_helper через READ и обнови через REPLACE_ALL: убери ".git" из SKIP_DIRS, исключи ".env", "venv", "logs", "*.zip" в build_project_zip и сохраняй архив также в файл proj / f"{proj.name}_submit.zip"; в git_push_repo перед git add гарантируй наличие .env и logs/ в .gitignore, а если remote_url пустой и origin не настроен — автоматически создавай репозиторий по имени папки proj.name через subprocess.run(["gh", "repo", "create", proj.name, "--public", "--source=.", "--remote=origin", "--push"]).
+[16:19:08] 🏁 Готово: Прочитай git_export.py в ai_helper через READ и обнови через REPLACE_ALL: убери ".git" из SKIP_DIRS, исключи ".env", "venv", "logs", "*.zip" в build_project_zip и сохраняй архив также в файл proj / f"{proj.name}_submit.zip"; в git_push_repo перед git add гарантируй наличие .env и logs/ в .gitignore, а если remote_url пустой и origin не настроен — автоматически создавай репозиторий по имени папки proj.name через subprocess.run(["gh", "repo", "create", proj.name, "--public", "--source=.", "--remote=origin", "--push"]).
+[16:19:08] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:19:29] 💾 Очередь сохранена
+[16:19:30] 🔀 Автопереключение на проект: logs
+[16:19:30] ▶️ [logs] Старт: Прочитай git_export.py через READ и обнови через REPLACE_ALL: убери ".git" из SKIP_DIRS, исключи ".env", "venv", "logs", "*.zip" в build_project_zip и сохраняй архив также в файл proj / f"{proj.name}_submit.zip"; в git_push_repo перед git add гарантируй наличие .env и logs/ в .gitignore, а если remote_url пустой и origin не настроен — автоматически создавай репозиторий по имени папки proj.name через subprocess.run(["gh", "repo", "create", proj.name, "--public", "--source=.", "--remote=origin", "--push"]).
+[16:19:42] 🏁 Готово: Прочитай git_export.py через READ и обнови через REPLACE_ALL: убери ".git" из SKIP_DIRS, исключи ".env", "venv", "logs", "*.zip" в build_project_zip и сохраняй архив также в файл proj / f"{proj.name}_submit.zip"; в git_push_repo перед git add гарантируй наличие .env и logs/ в .gitignore, а если remote_url пустой и origin не настроен — автоматически создавай репозиторий по имени папки proj.name через subprocess.run(["gh", "repo", "create", proj.name, "--public", "--source=.", "--remote=origin", "--push"]).
+[16:19:42] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:20:24] 💾 Очередь сохранена
+[16:20:27] ▶️ [ai_helper] Старт: Здравствуйте! Заинтересовал ваш проект «Ускорение работы сайта на insales».
+[16:20:38] 🏁 Готово: Здравствуйте! Заинтересовал ваш проект «Ускорение работы сайта на insales».
