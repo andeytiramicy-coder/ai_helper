@@ -1,2 +1,1 @@
-[DONE] Обнови engine.py через PATCH: вызывай git_push_repo(proj) сразу при завершении каждой задачи (=== DONE ===) и логируй результат пуша, а также улучши _resolve_target_project с re.IGNORECASE и поддержкой дефисов
-[DONE] Обнови git_export.py через PATCH: перед git push делай git pull --rebase origin main (если origin существует), чтобы избежать конфликтов при обновлении репозиториев
+[DONE] Добавь в handle_step файла engine.py обработку блока === ADD_TASKS: tasks.txt === в режиме простоя (до проверки if not STATE["current_task"]), чтобы я мог ставить новые задачи в очередь прямо из чата без веб-панели через PATCH
