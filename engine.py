@@ -183,6 +183,21 @@ def handle_step(payload: dict) -> dict:
 
     matches = BLOCK_RE.findall(source)
     if not matches:
+        if "=== DONE ===" in source:
+            done_t = STATE["current_task"]
+            log(f"🏁 Готово: {done_t}")
+            mark_task(base_proj, done_t, "DONE")
+            git_commit(proj, f"feat: {done_t}")
+            nxt = get_next_task(base_proj)
+            if nxt:
+                return start_task_prompt(base_proj, nxt)
+            STATE["task_proj"] = None
+            log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
+            try:
+                winsound.MessageBeep()
+            except Exception:
+                pass
+            return {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}
         return {"action": "wait"}
 
     act, rel, code = matches[-1]
