@@ -1,4 +1,1 @@
-[DONE] Здравствуйте! Заинтересовал ваш проект «Ускорение работы сайта на insales».
-[DONE] Специализируюсь на быстрой сборке рабочих IT-решений на Python (Telegram-боты, парсеры, веб-сервисы на FastAPI/Flask, автоматизация, интеграция AI API). Быстро довожу задачу от идеи до рабочего результата.
-Примеры моих проектов и исходников: https://https://github.comandeytiramicy-coder
-Готов обсудить детали и приступить к задаче. Подскажите, актуально ли еще?
+[DONE] Прочитай api_actions.py и panel_ui.py в ai_helper через READ и обнови через PATCH: в api_actions.py импортируй git_push_all_projects из git_export и добавь POST-эндпоинт /api/git_push_all, вызывающий log(git_push_all_projects(PROJECTS_ROOT)), а в panel_ui.py добавь рядом с кнопкой Git Push кнопку "🚀 Закоммитить ВСЁ" (onclick="api('git_push_all')").

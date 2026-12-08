@@ -1,4 +1,3 @@
-import json
 import os
 import re
 import subprocess
@@ -12,7 +11,7 @@ from engine import (
     log,
 )
 from file_ops import export_context_doc
-from git_export import git_push_repo
+from git_export import git_push_all_projects, git_push_repo
 from remote_bridge import DEVICE_FILE, is_local_req
 from remote_screen import handle_input
 
@@ -60,6 +59,9 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         return {"ok": True}
     if path == "/api/git_push":
         log(git_push_repo(proj, data.get("remote", "")))
+        return {"ok": True}
+    if path == "/api/git_push_all":
+        log(git_push_all_projects(PROJECTS_ROOT))
         return {"ok": True}
     if path == "/api/ask_manager":
         STATE["manager_req"] = data["text"]

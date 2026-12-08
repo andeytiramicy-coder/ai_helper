@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-08 16:07:14
+ОБНОВЛЕНО: 2026-12-08 17:30:53
 ФАЙЛЫ (21):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -956,7 +956,6 @@ def apply_edits_to_disk(project_path: Path, edits: list) -> tuple[int, list[str]
 ==================================================
 ФАЙЛ: api_actions.py
 ==================================================
-import json
 import os
 import re
 import subprocess
@@ -970,7 +969,7 @@ from engine import (
     log,
 )
 from file_ops import export_context_doc
-from git_export import git_push_repo
+from git_export import git_push_all_projects, git_push_repo
 from remote_bridge import DEVICE_FILE, is_local_req
 from remote_screen import handle_input
 
@@ -1018,6 +1017,9 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         return {"ok": True}
     if path == "/api/git_push":
         log(git_push_repo(proj, data.get("remote", "")))
+        return {"ok": True}
+    if path == "/api/git_push_all":
+        log(git_push_all_projects(PROJECTS_ROOT))
         return {"ok": True}
     if path == "/api/ask_manager":
         STATE["manager_req"] = data["text"]
@@ -1271,6 +1273,7 @@ from file_ops import (
     init_git_repo,
     write_with_backup,
 )
+from git_export import git_push_repo
 from validator import clean_markdown, validate_code
 
 HELPER_DIR = Path(__file__).parent
@@ -1432,13 +1435,19 @@ def handle_step(payload: dict) -> dict:
         if nxt:
             return start_task_prompt(base_proj, nxt)
         if STATE.get("task_proj"):
+            finished_proj = Path(STATE["task_proj"])
             STATE["task_proj"] = None
+            res_git = git_push_repo(finished_proj)
+            log(f"☁️ Авто-GitHub ({finished_proj.name}): {res_git}")
             log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
             try:
                 winsound.MessageBeep()
             except Exception:
                 pass
-            return {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}
+            return {
+                "action": "reply",
+                "text": f"✅ Все задачи выполнены! {res_git} (Не забудь проверить README.md и сдачу проекта).",
+            }
         return {"action": "idle"}
 
     matches = BLOCK_RE.findall(source)
@@ -1452,12 +1461,17 @@ def handle_step(payload: dict) -> dict:
             if nxt:
                 return start_task_prompt(base_proj, nxt)
             STATE["task_proj"] = None
+            res_git = git_push_repo(proj)
+            log(f"☁️ Авто-GitHub ({proj.name}): {res_git}")
             log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
             try:
                 winsound.MessageBeep()
             except Exception:
                 pass
-            return {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}
+            return {
+                "action": "reply",
+                "text": f"✅ Все задачи выполнены! {res_git} (Не забудь проверить README.md и сдачу проекта).",
+            }
         return {"action": "wait"}
 
     act, rel, code = matches[-1]
@@ -1650,36 +1664,75 @@ def write_with_backup(proj: Path, tgt: Path, clean_code: str) -> None:
 ==================================================
 ФАЙЛ: git_export.py
 ==================================================
-import io, subprocess, zipfile
+import io
+import subprocess
+import zipfile
 from pathlib import Path
 
-SKIP_DIRS = {".backups", ".godot", "Library", "Temp", "Logs", "obj", "__pycache__", ".git", ".venv"}
+SKIP_DIRS = {".backups", ".godot", "Library", "Temp", "Logs", "obj", "__pycache__", ".venv", "venv", "logs", "reports"}
+SKIP_FILES = {"PROJECT_CONTEXT.txt", "tasks.txt", ".env"}
+IGNORE_PROJECTS = {"logs", "unpack", "Работа", ".vscode", ".venv", "venv"}
+
+
+def _ensure_gitignore(proj: Path) -> None:
+    gi = proj / ".gitignore"
+    required = [".env", ".venv/", "venv/", "__pycache__/", ".backups/", "logs/", "reports/", "tasks.txt", "PROJECT_CONTEXT.txt", "*.zip"]
+    existing = gi.read_text("utf-8").splitlines() if gi.exists() else []
+    merged = list(existing)
+    for item in required:
+        if item not in merged:
+            merged.append(item)
+    gi.write_text("\n".join(merged).strip() + "\n", encoding="utf-8")
+
 
 def git_push_repo(proj: Path, remote_url: str = "") -> str:
     try:
+        if not (proj / ".git").exists():
+            subprocess.run(["git", "init"], cwd=proj, capture_output=True)
+        _ensure_gitignore(proj)
+        subprocess.run(["git", "branch", "-M", "main"], cwd=proj, capture_output=True)
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "feat: project update"], cwd=proj, capture_output=True)
+
         if remote_url.strip():
             subprocess.run(["git", "remote", "remove", "origin"], cwd=proj, capture_output=True)
             subprocess.run(["git", "remote", "add", "origin", remote_url.strip()], cwd=proj, capture_output=True)
-        subprocess.run(["git", "branch", "-M", "main"], cwd=proj, capture_output=True)
-        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
-        subprocess.run(["git", "commit", "-m", "mobile studio update"], cwd=proj, capture_output=True)
+
+        has_origin = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True).returncode == 0
+        if not has_origin:
+            return f"✅ [{proj.name}] Локальный commit готов (для первого выклада нажми 'Publish Branch' в VS Code)"
+
         res = subprocess.run(["git", "push", "-u", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
         if res.returncode == 0:
-            return "✅ Успешно отправлено на GitHub (origin/main)!"
-        return f"⚠️ Ошибка Git Push: {(res.stderr or res.stdout).strip()[:220]}"
+            return f"✅ [{proj.name}] Закоммичено и отправлено на GitHub!"
+        return f"⚠️ [{proj.name}] Ошибка Git Push: {(res.stderr or res.stdout).strip()[:160]}"
     except Exception as e:
-        return f"💥 Сбой Git Push: {e}"
+        return f"💥 [{proj.name}] Сбой Git: {e}"
+
+
+def git_push_all_projects(root_dir: Path) -> str:
+    if not root_dir.exists():
+        return "❌ Папка проектов не найдена"
+    results = []
+    for d in sorted(root_dir.iterdir()):
+        if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
+            results.append(git_push_repo(d))
+    return " | ".join(results) if results else "Нет проектов для синхронизации"
+
 
 def build_project_zip(proj: Path) -> bytes:
+    submit_name = f"{proj.name}_submit.zip"
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(proj.rglob("*")):
             if not f.is_file() or any(part in SKIP_DIRS for part in f.parts):
                 continue
-            if f.name in {"PROJECT_CONTEXT.txt", "tasks.txt"}:
+            if f.name in SKIP_FILES or f.name == submit_name or f.suffix == ".zip":
                 continue
             zf.write(f, arcname=f"{proj.name}/{f.relative_to(proj).as_posix()}")
-    return buf.getvalue()
+    data = buf.getvalue()
+    (proj / submit_name).write_bytes(data)
+    return data
 
 
 ==================================================
@@ -1850,6 +1903,7 @@ button{cursor:pointer;font-weight:600}
   <div class="row">
     <input id="gitRemote" placeholder="GitHub URL (один раз для нового репо)..." style="flex:2;min-width:160px">
     <button class="btn-blue" onclick="gitPush()">☁️ Git Push</button>
+    <button class="btn-warn" onclick="api('git_push_all')">🚀 Закоммитить ВСЁ</button>
     <a id="zipLink" href="/api/zip" style="text-decoration:none"><button type="button" class="btn-go">📦 ZIP клиенту</button></a>
   </div>
   <div id="curTask" style="font-size:12.5px;color:#ffa657;margin-top:4px"></div>

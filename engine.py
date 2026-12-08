@@ -11,6 +11,7 @@ from file_ops import (
     init_git_repo,
     write_with_backup,
 )
+from git_export import git_push_repo
 from validator import clean_markdown, validate_code
 
 HELPER_DIR = Path(__file__).parent
@@ -172,13 +173,19 @@ def handle_step(payload: dict) -> dict:
         if nxt:
             return start_task_prompt(base_proj, nxt)
         if STATE.get("task_proj"):
+            finished_proj = Path(STATE["task_proj"])
             STATE["task_proj"] = None
+            res_git = git_push_repo(finished_proj)
+            log(f"☁️ Авто-GitHub ({finished_proj.name}): {res_git}")
             log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
             try:
                 winsound.MessageBeep()
             except Exception:
                 pass
-            return {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}
+            return {
+                "action": "reply",
+                "text": f"✅ Все задачи выполнены! {res_git} (Не забудь проверить README.md и сдачу проекта).",
+            }
         return {"action": "idle"}
 
     matches = BLOCK_RE.findall(source)
@@ -192,12 +199,17 @@ def handle_step(payload: dict) -> dict:
             if nxt:
                 return start_task_prompt(base_proj, nxt)
             STATE["task_proj"] = None
+            res_git = git_push_repo(proj)
+            log(f"☁️ Авто-GitHub ({proj.name}): {res_git}")
             log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
             try:
                 winsound.MessageBeep()
             except Exception:
                 pass
-            return {"action": "reply", "text": "✅ Все задачи выполнены! Можно проверять результат."}
+            return {
+                "action": "reply",
+                "text": f"✅ Все задачи выполнены! {res_git} (Не забудь проверить README.md и сдачу проекта).",
+            }
         return {"action": "wait"}
 
     act, rel, code = matches[-1]

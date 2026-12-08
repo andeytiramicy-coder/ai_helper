@@ -1,30 +1,69 @@
-import io, subprocess, zipfile
+import io
+import subprocess
+import zipfile
 from pathlib import Path
 
-SKIP_DIRS = {".backups", ".godot", "Library", "Temp", "Logs", "obj", "__pycache__", ".git", ".venv"}
+SKIP_DIRS = {".backups", ".godot", "Library", "Temp", "Logs", "obj", "__pycache__", ".venv", "venv", "logs", "reports"}
+SKIP_FILES = {"PROJECT_CONTEXT.txt", "tasks.txt", ".env"}
+IGNORE_PROJECTS = {"logs", "unpack", "Работа", ".vscode", ".venv", "venv"}
+
+
+def _ensure_gitignore(proj: Path) -> None:
+    gi = proj / ".gitignore"
+    required = [".env", ".venv/", "venv/", "__pycache__/", ".backups/", "logs/", "reports/", "tasks.txt", "PROJECT_CONTEXT.txt", "*.zip"]
+    existing = gi.read_text("utf-8").splitlines() if gi.exists() else []
+    merged = list(existing)
+    for item in required:
+        if item not in merged:
+            merged.append(item)
+    gi.write_text("\n".join(merged).strip() + "\n", encoding="utf-8")
+
 
 def git_push_repo(proj: Path, remote_url: str = "") -> str:
     try:
+        if not (proj / ".git").exists():
+            subprocess.run(["git", "init"], cwd=proj, capture_output=True)
+        _ensure_gitignore(proj)
+        subprocess.run(["git", "branch", "-M", "main"], cwd=proj, capture_output=True)
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "feat: project update"], cwd=proj, capture_output=True)
+
         if remote_url.strip():
             subprocess.run(["git", "remote", "remove", "origin"], cwd=proj, capture_output=True)
             subprocess.run(["git", "remote", "add", "origin", remote_url.strip()], cwd=proj, capture_output=True)
-        subprocess.run(["git", "branch", "-M", "main"], cwd=proj, capture_output=True)
-        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
-        subprocess.run(["git", "commit", "-m", "mobile studio update"], cwd=proj, capture_output=True)
+
+        has_origin = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True).returncode == 0
+        if not has_origin:
+            return f"✅ [{proj.name}] Локальный commit готов (для первого выклада нажми 'Publish Branch' в VS Code)"
+
         res = subprocess.run(["git", "push", "-u", "origin", "main"], cwd=proj, capture_output=True, text=True, timeout=25)
         if res.returncode == 0:
-            return "✅ Успешно отправлено на GitHub (origin/main)!"
-        return f"⚠️ Ошибка Git Push: {(res.stderr or res.stdout).strip()[:220]}"
+            return f"✅ [{proj.name}] Закоммичено и отправлено на GitHub!"
+        return f"⚠️ [{proj.name}] Ошибка Git Push: {(res.stderr or res.stdout).strip()[:160]}"
     except Exception as e:
-        return f"💥 Сбой Git Push: {e}"
+        return f"💥 [{proj.name}] Сбой Git: {e}"
+
+
+def git_push_all_projects(root_dir: Path) -> str:
+    if not root_dir.exists():
+        return "❌ Папка проектов не найдена"
+    results = []
+    for d in sorted(root_dir.iterdir()):
+        if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
+            results.append(git_push_repo(d))
+    return " | ".join(results) if results else "Нет проектов для синхронизации"
+
 
 def build_project_zip(proj: Path) -> bytes:
+    submit_name = f"{proj.name}_submit.zip"
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(proj.rglob("*")):
             if not f.is_file() or any(part in SKIP_DIRS for part in f.parts):
                 continue
-            if f.name in {"PROJECT_CONTEXT.txt", "tasks.txt"}:
+            if f.name in SKIP_FILES or f.name == submit_name or f.suffix == ".zip":
                 continue
             zf.write(f, arcname=f"{proj.name}/{f.relative_to(proj).as_posix()}")
-    return buf.getvalue()
+    data = buf.getvalue()
+    (proj / submit_name).write_bytes(data)
+    return data

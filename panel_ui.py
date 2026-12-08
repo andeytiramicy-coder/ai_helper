@@ -34,6 +34,7 @@ button{cursor:pointer;font-weight:600}
   <div class="row">
     <input id="gitRemote" placeholder="GitHub URL (один раз для нового репо)..." style="flex:2;min-width:160px">
     <button class="btn-blue" onclick="gitPush()">☁️ Git Push</button>
+    <button class="btn-warn" onclick="api('git_push_all')">🚀 Закоммитить ВСЁ</button>
     <a id="zipLink" href="/api/zip" style="text-decoration:none"><button type="button" class="btn-go">📦 ZIP клиенту</button></a>
   </div>
   <div id="curTask" style="font-size:12.5px;color:#ffa657;margin-top:4px"></div>
