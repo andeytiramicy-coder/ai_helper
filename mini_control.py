@@ -1,10 +1,26 @@
+import ctypes
 from pathlib import Path
 import threading
 import tkinter as tk
 import webbrowser
-from engine import STATE, get_project_dir, log
+from engine import STATE, get_next_task, get_project_dir, log
 
 PAUSE_FLAG = Path(__file__).parent / "paused.flag"
+_WINDOW_MUTEX = None
+
+
+def _acquire_window_mutex() -> bool:
+    global _WINDOW_MUTEX
+    if _WINDOW_MUTEX is not None:
+        return True
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    handle = k32.CreateMutexW(None, False, "Local\\AIFactoryMiniControlMutex")
+    if not handle or ctypes.get_last_error() == 183:
+        if handle:
+            k32.CloseHandle(handle)
+        return False
+    _WINDOW_MUTEX = handle
+    return True
 
 
 def sync_pause_file():
@@ -81,13 +97,17 @@ def _run_window():
     btn_web.pack(side="right")
 
     def tick():
-        proj_name = get_project_dir().name
-        lbl_proj.config(text=f"Проект: {proj_name}")
+        proj = get_project_dir()
+        lbl_proj.config(text=f"Проект: {proj.name}")
+        has_work = bool(STATE.get("current_task") or get_next_task(proj))
         if STATE["paused"]:
             lbl_state.config(text="⏸ ОСТАНОВЛЕН", fg="#f85149")
             btn_toggle.config(text="▶ Запустить", bg="#238636")
+        elif has_work:
+            lbl_state.config(text="⚡ ВЫПОЛНЯЕТ ЗАДАЧУ", fg="#58a6ff")
+            btn_toggle.config(text="⏸ Стоп", bg="#da3633")
         else:
-            lbl_state.config(text="🟢 РАБОТАЕТ", fg="#3fb950")
+            lbl_state.config(text="✅ ВСЁ ГОТОВО", fg="#3fb950")
             btn_toggle.config(text="⏸ Стоп", bg="#da3633")
         root.after(400, tick)
 
@@ -99,4 +119,6 @@ def _run_window():
 
 def start_control_window():
     sync_pause_file()
+    if not _acquire_window_mutex():
+        return
     threading.Thread(target=_run_window, daemon=True).start()
