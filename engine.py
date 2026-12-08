@@ -102,11 +102,16 @@ def _list_project_files(proj: Path) -> str:
 def _resolve_target_project(default_proj: Path, task: str) -> Path:
     if PROJECTS_ROOT.exists():
         skip = {".git", ".venv", "venv", ".idea", "__pycache__"}
-        for d in sorted(PROJECTS_ROOT.iterdir()):
-            if d.is_dir() and d.name not in skip and d.name != default_proj.name:
-                if re.search(rf"\b{re.escape(d.name)}\b", task):
+        dirs = sorted(
+            [d for d in PROJECTS_ROOT.iterdir() if d.is_dir() and d.name not in skip],
+            key=lambda p: len(p.name),
+            reverse=True,
+        )
+        for d in dirs:
+            if re.search(rf"(?<![a-zA-Z0-9_-]){re.escape(d.name)}(?![a-zA-Z0-9_-])", task, re.IGNORECASE):
+                if d.name != default_proj.name:
                     log(f"🔀 Автопереключение на проект: {d.name}")
-                    return d
+                return d
     return default_proj
 
 
@@ -307,12 +312,12 @@ def handle_step(payload: dict) -> dict:
         log(f"🏁 Готово: {done_t}")
         mark_task(base_proj, done_t, "DONE")
         git_commit(proj, f"feat: {done_t}")
+        res_git = git_push_repo(proj)
+        log(f"☁️ Авто-GitHub ({proj.name}): {res_git}")
         nxt = get_next_task(base_proj)
         if nxt:
             return start_task_prompt(base_proj, nxt)
         STATE["task_proj"] = None
-        res_git = git_push_repo(proj)
-        log(f"☁️ Авто-GitHub ({proj.name}): {res_git}")
         log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
         try:
             winsound.MessageBeep()
