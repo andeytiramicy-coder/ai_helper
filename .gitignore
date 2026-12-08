@@ -22,3 +22,9 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+.backups/
+logs/
+reports/
+tasks.txt
+PROJECT_CONTEXT.txt
+*.zip
