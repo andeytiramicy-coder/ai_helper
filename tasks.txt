@@ -1,1 +1,2 @@
-[DONE] В проекте ai_helper прочитай crash_log.txt и browser_driver.py через READ для диагностики работы автопилота
+[DONE] В проекте wb_stocks_service дополни ai_session.md через APPEND разделом про финальную отладку 2-го раунда по логам wb_api.log: выявление HTTP 405 (allow: PUT) на эндпоинте /api/v3/orders/{orderId}/meta/sgtin и HTTP 429 (banned for repeated 429) на /api/v3/orders/new, замену метода на PUT и настройку адаптивной паузы 15 секунд
+[DONE] === END ===
