@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-09 16:13:18
+ОБНОВЛЕНО: 2026-12-09 16:22:22
 ФАЙЛЫ (25):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -2169,12 +2169,31 @@ def track_reply(resp: dict, task: str | None) -> dict:
     return resp
 
 
-def maybe_nudge(task: str | None, timeout: float = 12.0, max_nudges: int = 3) -> dict | None:
-    if not task or NUDGE["ts"] <= 0:
+def reset_nudge() -> None:
+    NUDGE["ts"] = 0.0
+    NUDGE["count"] = 0
+    NUDGE["task"] = None
+
+
+def maybe_nudge(task: str | None, timeout: float = 18.0, max_nudges: int = 3) -> dict | None:
+    if not task:
         return None
-    if time.time() - NUDGE["ts"] >= timeout and NUDGE["count"] < max_nudges:
+    now = time.time()
+    if NUDGE["task"] != task:
+        NUDGE["task"] = task
+        NUDGE["count"] = 0
+        NUDGE["ts"] = now
+        return None
+    if NUDGE["ts"] <= 0:
+        NUDGE["ts"] = now
+        return None
+    elapsed = now - NUDGE["ts"]
+    if elapsed > 180.0:
+        NUDGE["ts"] = now
+        return None
+    if elapsed >= timeout and NUDGE["count"] < max_nudges:
         NUDGE["count"] += 1
-        NUDGE["ts"] = time.time()
+        NUDGE["ts"] = now
         return {
             "action": "reply",
             "text": (
