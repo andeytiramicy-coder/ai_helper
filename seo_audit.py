@@ -13,7 +13,7 @@ SKIP_EXT = (
 )
 
 
-async def crawl_site(start_url: str, max_pages: int = 250):
+async def crawl_site(start_url: str, max_pages: int = 200):
     parsed_start = urlparse(start_url)
     base_domain = parsed_start.netloc.lower()
     base_scheme = parsed_start.scheme or "https"
@@ -216,6 +216,6 @@ def build_report(start_url: str, pages_data: list, errors: list, redirects: list
 
 
 if __name__ == "__main__":
-    target = sys.argv[1] if len(sys.argv) > 1 else "https://inuclear.ru"
-    pages, errs, redirs = asyncio.run(crawl_site(target, max_pages=250))
+    target = sys.argv[1] if len(sys.argv) > 1 else "https://inuclear.ru/"
+    pages, errs, redirs = asyncio.run(crawl_site(target, max_pages=200))
     build_report(target, pages, errs, redirs)

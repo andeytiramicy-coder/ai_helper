@@ -1379,3 +1379,7 @@ Changes not staged for commit:
 [16:12:44] ▶️ [ai_helper] Старт: Создать автономный CLI-скрипт seo_audit.py на базе асинхронного клиента httpx и
 [16:12:57] ✅ Сохранен: seo_audit.py
 [16:12:57] 🏁 Готово: Создать автономный CLI-скрипт seo_audit.py на базе асинхронного клиента httpx и
+[16:13:03] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[16:13:03] ▶️ [ai_helper] Старт: Task: Создай новый файл seo_audit.py в корне проекта с асинхронным парсером на httpx и BeautifulSoup4 для проверки https://inuclear.ru/ до 200 страниц, который собирает ошибки 4xx и 5xx, редиректы 301 и 302, дубли или отсутствие title и meta description, ошибки заголовков h1 и сохраняет таблицы в audit_report.md.
+[16:13:18] ♻️ Переписан: seo_audit.py
+[16:13:18] 🏁 Готово: Task: Создай новый файл seo_audit.py в корне проекта с асинхронным парсером на httpx и BeautifulSoup4 для проверки https://inuclear.ru/ до 200 страниц, который собирает ошибки 4xx и 5xx, редиректы 301 и 302, дубли или отсутствие title и meta description, ошибки заголовков h1 и сохраняет таблицы в audit_report.md.
