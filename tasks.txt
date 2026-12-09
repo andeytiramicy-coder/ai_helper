@@ -1,1 +1,2 @@
-[DONE] В проекте ai_helper сделай точечный PATCH в engine.py: импортируй check_stalled_or_broken и note_sent из recovery_guard, оборачивай возврат start_task_prompt в note_sent(...) и вызывай check_stalled_or_broken в handle_step, когда нет matches или команда задублировалась (sig in PROCESSED). (ошибка PATCH)
+[DONE] Создать автономный CLI-скрипт seo_audit.py на базе асинхронного клиента httpx и
+Task: Создай новый файл seo_audit.py в корне проекта с асинхронным парсером на httpx и BeautifulSoup4 для проверки https://inuclear.ru/ до 200 страниц, который собирает ошибки 4xx и 5xx, редиректы 301 и 302, дубли или отсутствие title и meta description, ошибки заголовков h1 и сохраняет таблицы в audit_report.md.
