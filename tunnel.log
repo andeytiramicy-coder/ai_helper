@@ -1,11 +1,8 @@
-Connection to host tunnel relay restored.
-Hosting port: 8765
-Connect via browser: https://pqltl9w4-8765.eun1.devtunnels.ms
-Inspect network activity: https://pqltl9w4-8765-inspect.eun1.devtunnels.ms
-
-Ready to accept connections for tunnel: ai-factory.eun1
-ClientSSH: SshServerSession:12300644: Invalid channel ID 27 in ChannelWindowAdjustMessage(RecipientChannel: 27)(BytesToAdd: 524628)
-ClientSSH: SshServerSession:48500703: Invalid channel ID 1 in ChannelWindowAdjustMessage(RecipientChannel: 1)(BytesToAdd: 524628)
-ClientSSH: SshServerSession:41955558: Invalid channel ID 0 in ChannelWindowAdjustMessage(RecipientChannel: 0)(BytesToAdd: 524628)
-ClientSSH: SshServerSession:48500703: Invalid channel ID 2 in ChannelWindowAdjustMessage(RecipientChannel: 2)(BytesToAdd: 524628)
-ClientSSH: SshServerSession:48500703: Invalid channel ID 3 in ChannelWindowAdjustMessage(RecipientChannel: 3)(BytesToAdd: 524628)
+Tunnel service error: Invalid arguments. Batch update of ports is not supported. Add, update, or delete ports individually instead.
+Request ID: 136e90bb-2dac-48b2-a816-a5031b2cf20b
+Tunnel service error: Invalid arguments. Batch update of ports is not supported. Add, update, or delete ports individually instead.
+Request ID: 7191a14b-37c2-4d6b-b320-28a89a3bd429
+Tunnel service error: Invalid arguments. Batch update of ports is not supported. Add, update, or delete ports individually instead.
+Request ID: 2f2c3b26-ce1c-41ab-92b4-3eda3397276e
+Tunnel service error: Invalid arguments. Batch update of ports is not supported. Add, update, or delete ports individually instead.
+Request ID: 9e06a656-3c25-4916-b8c4-f4fc9d4eb14d

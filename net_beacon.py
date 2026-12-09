@@ -55,7 +55,7 @@ def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
         log_path = proj_dir / "tunnel.log"
         log_path.write_text("", encoding="utf-8")
         proc = subprocess.Popen(
-            [str(exe), "host", "ai-factory", "-p", "8765", "--allow-anonymous"],
+            [str(exe), "host", "ai-factory"],
             cwd=str(proj_dir),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,

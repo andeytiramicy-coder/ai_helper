@@ -935,3 +935,58 @@ Changes not staged for commit:
 [12:36:29] 📖 Читаю net_beacon.py...
 [12:36:44] ✅ Сохранен: net_beacon.py
 [12:36:44] 🏁 Готово: В проекте ai_helper прочитай net_beacon.py через READ и обнови _worker() через PATCH: запускай [str(exe), "host", "ai-factory", "-p", "8765", "--allow-anonymous"] с bufsize=1, читай вывод построчно через while True: line = proc.stdout.readline() (чтобы не было буферизации Python), сохраняй весь вывод в tunnel.log и при нахождении https://...devtunnels.ms сразу вызывай _publish_links(proj_dir, m.group(0) + "/panel", local_url, log_fn).
+[12:36:50] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[12:36:50] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[12:37:10] 🔄 Рестарт ядра...
+[12:37:11] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:37:12] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:37:13] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:37:14] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:40:22] 💾 Очередь сохранена
+[12:40:23] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай net_beacon.py через READ и замени через PATCH список аргументов запуска devtunnel.exe на [str(exe), "host", "ai-factory"].
+[12:40:41] 📖 Читаю net_beacon.py...
+[12:42:00] 🔄 Сброс шага
+[12:42:01] ▶️ Запуск
+[12:42:14] ▶️ Запуск
+[12:42:25] 🔄 Сброс шага
+[12:42:27] 🔄 Рестарт ядра...
+[12:42:27] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:42:28] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:42:29] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:42:30] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:42:45] ▶️ Запуск
+[12:43:06] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:07] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:07] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:07] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:07] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:07] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:07] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:08] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:08] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:08] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:09] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:13] ▶️ Запуск
+[12:43:17] 💾 Очередь сохранена
+[12:43:39] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:41] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:41] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:41] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:41] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:41] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:41] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:43:43] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:43] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:43] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:43] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:43] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:43:45] ▶️ Запуск
+[12:44:05] 💾 Очередь сохранена
+[12:44:08] ▶️ Запуск
+[12:44:10] ⏸ ПАУЗА (включена через мини-окно)
+[12:44:10] ▶️ ЗАПУСК (возобновлено через мини-окно)
+[12:44:15] ▶️ Запуск
+[12:44:19] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай net_beacon.py через READ и замени через PATCH список аргументов запуска devtunnel.exe на [str(exe), "host", "ai-factory"].
+[12:44:36] 📖 Читаю net_beacon.py...
+[12:45:08] ✅ Сохранен: net_beacon.py
+[12:45:08] 🏁 Готово: В проекте ai_helper прочитай net_beacon.py через READ и замени через PATCH список аргументов запуска devtunnel.exe на [str(exe), "host", "ai-factory"].
