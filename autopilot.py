@@ -98,17 +98,8 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
 
 
-def _kill_duplicate_instances() -> None:
-    my_pid = os.getpid()
-    ps_cmd = (
-        f"Get-CimInstance Win32_Process | Where-Object {{ $_.ProcessId -ne {my_pid} -and $_.CommandLine -like '*autopilot.py*' }} | "
-        "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
-    )
-    subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], capture_output=True)
-
-
 if __name__ == "__main__":
-    _kill_duplicate_instances()
+    ThreadingHTTPServer.allow_reuse_address = True
     start_control_window()
     p = get_project_dir()
     start_tunnel_and_publish(Path(__file__).parent, log)

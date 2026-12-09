@@ -47,29 +47,29 @@ def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
         exe = proj_dir / "devtunnel.exe"
         if not exe.exists():
             return
-        subprocess.run(["taskkill", "/F", "/IM", "devtunnel.exe"], capture_output=True)
-        for cmd in ([str(exe), "host", "ai-factory", "-p", "8765"], [str(exe), "host", "-p", "8765", "--allow-anonymous"]):
-            proc = subprocess.Popen(
-                cmd,
-                cwd=str(proj_dir),
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                encoding="utf-8",
-                errors="ignore",
-            )
-            atexit.register(proc.kill)
-            if not proc.stdout:
-                continue
-            found = False
-            for line in proc.stdout:
-                m = re.search(r"https://[a-zA-Z0-9.-]+\.devtunnels\.ms(?::\d+)?", line)
-                if m:
-                    _publish_links(proj_dir, m.group(0) + "/panel", local_url, log_fn)
-                    found = True
-                    break
-            if found:
+        pid_file = proj_dir / "tunnel.pid"
+        if pid_file.exists():
+            old_pid = pid_file.read_text("utf-8").strip()
+            if old_pid.isdigit():
+                subprocess.run(["taskkill", "/F", "/PID", old_pid], capture_output=True, creationflags=0x08000000)
+        proc = subprocess.Popen(
+            [str(exe), "host", "-p", "8765", "--allow-anonymous"],
+            cwd=str(proj_dir),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="ignore",
+            creationflags=0x08000000,
+        )
+        pid_file.write_text(str(proc.pid), encoding="utf-8")
+        atexit.register(proc.terminate)
+        if not proc.stdout:
+            return
+        for line in proc.stdout:
+            m = re.search(r"https://[a-zA-Z0-9.-]+\.devtunnels\.ms(?::\d+)?", line)
+            if m:
+                _publish_links(proj_dir, m.group(0) + "/panel", local_url, log_fn)
                 break
-            proc.kill()
 
     threading.Thread(target=_worker, daemon=True).start()

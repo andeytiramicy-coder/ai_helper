@@ -905,3 +905,23 @@ Changes not staged for commit:
 [12:27:33] 📖 Читаю autopilot.py...
 [12:27:48] ✅ Сохранен: autopilot.py
 [12:27:48] 🏁 Готово: В проекте ai_helper прочитай net_beacon.py и autopilot.py через READ и обнови их через PATCH: 1) в net_beacon.py в начале _worker() вызывай subprocess.run(["taskkill", "/F", "/IM", "devtunnel.exe"], capture_output=True) перед запуском нового devtunnel.exe и регистрируй через atexit закрытие этого процесса при выходе из Python; 2) в autopilot.py при старте (в __main__) находи и завершай любые другие старые процессы python, в командной строке которых есть autopilot.py (кроме текущего os.getpid()), чтобы никогда не оставались дубликаты.
+[12:27:54] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[12:27:54] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[12:28:15] 🔄 Рестарт ядра...
+[12:32:33] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:32:33] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:32:34] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:32:34] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:32:44] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:32:46] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:32:46] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:32:46] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:32:47] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:32:47] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:33:24] 💾 Очередь сохранена
+[12:33:24] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай net_beacon.py и autopilot.py через READ и обнови их через PATCH: 1) в net_beacon.py сохраняй PID запущенного devtunnel.exe в файл tunnel.pid и перед новым запуском читай tunnel.pid и завершай строго этот один процесс через subprocess.run(["taskkill", "/F", "/PID", old_pid], capture_output=True); 2) в autopilot.py перед запуском ThreadingHTTPServer установи ThreadingHTTPServer.allow_reuse_address = True без каких-либо вызовов PowerShell или поиска процессов.
+[12:33:41] 📖 Читаю net_beacon.py...
+[12:33:56] ✅ Сохранен: net_beacon.py
+[12:34:09] 📖 Читаю autopilot.py...
+[12:34:24] ✅ Сохранен: autopilot.py
+[12:34:24] 🏁 Готово: В проекте ai_helper прочитай net_beacon.py и autopilot.py через READ и обнови их через PATCH: 1) в net_beacon.py сохраняй PID запущенного devtunnel.exe в файл tunnel.pid и перед новым запуском читай tunnel.pid и завершай строго этот один процесс через subprocess.run(["taskkill", "/F", "/PID", old_pid], capture_output=True); 2) в autopilot.py перед запуском ThreadingHTTPServer установи ThreadingHTTPServer.allow_reuse_address = True без каких-либо вызовов PowerShell или поиска процессов.
