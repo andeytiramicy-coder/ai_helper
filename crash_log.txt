@@ -767,3 +767,11 @@ Changes not staged for commit:
 [11:55:17] 📖 Читаю autopilot.py...
 [11:55:30] ✅ Сохранен: autopilot.py
 [11:55:30] 🏁 Готово: В проекте ai_helper прочитай autopilot.py через READ и добавь через точечный PATCH вызов start_tunnel_and_publish(Path(__file__).parent, log) при старте сервера.
+[11:55:36] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[11:55:36] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[11:58:22] 💾 Очередь сохранена
+[11:58:23] ▶️ Запуск
+[11:58:23] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай net_beacon.py через READ и обнови его через REPLACE_ALL: в _publish_links(proj_dir, public_url, local_url, log_fn) записывай текст с внешней ссылкой и локальным Wi-Fi адресом одновременно в mobile_url.txt, iphone_link.txt и _link_repo/url.txt, а затем в папке _link_repo выполняй git add url.txt, git commit -m "chore: update tunnel url" и git push -u origin HEAD --force.
+[11:58:38] 📖 Читаю net_beacon.py...
+[11:58:54] ♻️ Переписан: net_beacon.py
+[11:58:54] 🏁 Готово: В проекте ai_helper прочитай net_beacon.py через READ и обнови его через REPLACE_ALL: в _publish_links(proj_dir, public_url, local_url, log_fn) записывай текст с внешней ссылкой и локальным Wi-Fi адресом одновременно в mobile_url.txt, iphone_link.txt и _link_repo/url.txt, а затем в папке _link_repo выполняй git add url.txt, git commit -m "chore: update tunnel url" и git push -u origin HEAD --force.

@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-09 11:55:30
+ОБНОВЛЕНО: 2026-12-09 11:58:54
 ФАЙЛЫ (23):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -2071,15 +2071,15 @@ def _publish_links(proj_dir: Path, public_url: str, local_url: str, log_fn) -> N
     (proj_dir / "mobile_url.txt").write_text(text, encoding="utf-8")
     (proj_dir / "iphone_link.txt").write_text(public_url + "\n", encoding="utf-8")
     log_fn(f"🌐 Доступ с телефона: {public_url} | Wi-Fi: {local_url}")
+
     link_repo = proj_dir / "_link_repo"
-    target_dir = link_repo if (link_repo / ".git").exists() else proj_dir
-    if target_dir == link_repo:
-        (link_repo / "mobile_url.txt").write_text(text, encoding="utf-8")
-    has_origin = subprocess.run(["git", "remote", "get-url", "origin"], cwd=target_dir, capture_output=True).returncode == 0
-    if has_origin:
-        subprocess.run(["git", "add", "mobile_url.txt"], cwd=target_dir, capture_output=True)
-        subprocess.run(["git", "commit", "-m", "chore: update mobile tunnel url"], cwd=target_dir, capture_output=True)
-        subprocess.run(["git", "push"], cwd=target_dir, capture_output=True, timeout=20)
+    if (link_repo / ".git").exists():
+        (link_repo / "url.txt").write_text(text, encoding="utf-8")
+        has_origin = subprocess.run(["git", "remote", "get-url", "origin"], cwd=link_repo, capture_output=True).returncode == 0
+        if has_origin:
+            subprocess.run(["git", "add", "url.txt"], cwd=link_repo, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "chore: update tunnel url"], cwd=link_repo, capture_output=True)
+            subprocess.run(["git", "push", "-u", "origin", "HEAD", "--force"], cwd=link_repo, capture_output=True, timeout=20)
 
 
 def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
