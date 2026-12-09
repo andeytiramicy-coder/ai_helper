@@ -793,3 +793,25 @@ Changes not staged for commit:
 [12:02:44] 📖 Читаю remote_bridge.py...
 [12:02:56] ✅ Сохранен: remote_bridge.py
 [12:02:56] 🏁 Готово: В проекте ai_helper прочитай remote_bridge.py через READ и обнови через PATCH: разрешай вход по ?pin=9517 даже если DEVICE_FILE уже существует, обновляя cookie dev_id для iPhone, и показывай PIN_HTML вместо 403 при отсутствии валидного dev_id.
+[12:03:01] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[12:03:01] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[12:03:42] 🔄 Рестарт ядра...
+[12:03:42] 🌐 Доступ с телефона: starting... | Wi-Fi: http://192.168.0.16:8765/panel
+[12:03:43] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:03:44] 🌐 Доступ с телефона: starting... | Wi-Fi: http://192.168.0.16:8765/panel
+[12:03:45] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:03:50] 🌐 Доступ с телефона: https://bt5d40wj-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel
+[12:03:52] 🌐 Доступ с телефона: https://l9xjbb5l-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel
+[12:05:38] 🔓 Привязка телефона сброшена!
+[12:05:49] 🔒 iPhone привязан! Другие устройства заблокированы.
+[12:07:10] 🔓 Привязка телефона сброшена!
+[12:07:16] 🔒 iPhone привязан! Другие устройства заблокированы.
+[12:08:59] 💾 Очередь сохранена
+[12:08:59] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай remote_bridge.py и net_beacon.py через READ и обнови их через PATCH: 1) при запуске сервера генерируй новый 6-значный пароль SESSION_PIN (secrets.randbelow(900000) + 100000) и сохраняй его в session_pin.txt; 2) в net_beacon.py записывай в _link_repo/url.txt и mobile_url.txt сразу ссылку и этот актуальный пароль ("Public: ...\nLocal Wi-Fi: ...\nPIN: <SESSION_PIN>"), и пушь url.txt на GitHub; 3) в remote_bridge.py и autopilot.py убери привязку к устройству (403) — при вводе правильного SESSION_PIN ставь cookie dev_id на 30 дней и пускай на /panel и /screen, а при неверном/пустом всегда показывай форму ввода PIN_HTML.
+[12:09:14] 📖 Читаю remote_bridge.py...
+[12:09:29] ♻️ Переписан: remote_bridge.py
+[12:09:41] 📖 Читаю net_beacon.py...
+[12:09:54] ✅ Сохранен: net_beacon.py
+[12:10:06] 📖 Читаю autopilot.py...
+[12:10:20] ✅ Сохранен: autopilot.py
+[12:10:20] 🏁 Готово: В проекте ai_helper прочитай remote_bridge.py и net_beacon.py через READ и обнови их через PATCH: 1) при запуске сервера генерируй новый 6-значный пароль SESSION_PIN (secrets.randbelow(900000) + 100000) и сохраняй его в session_pin.txt; 2) в net_beacon.py записывай в _link_repo/url.txt и mobile_url.txt сразу ссылку и этот актуальный пароль ("Public: ...\nLocal Wi-Fi: ...\nPIN: <SESSION_PIN>"), и пушь url.txt на GitHub; 3) в remote_bridge.py и autopilot.py убери привязку к устройству (403) — при вводе правильного SESSION_PIN ставь cookie dev_id на 30 дней и пускай на /panel и /screen, а при неверном/пустом всегда показывай форму ввода PIN_HTML.

@@ -53,14 +53,11 @@ class Handler(BaseHTTPRequestHandler):
             new_dev = try_bind_device(self, log)
             if new_dev:
                 self.send_response(302)
-                self.send_header("Set-Cookie", f"dev_id={new_dev}; Path=/; Max-Age=31536000; SameSite=Lax")
+                self.send_header("Set-Cookie", f"dev_id={new_dev}; Path=/; Max-Age=2592000; SameSite=Lax")
                 self.send_header("Location", f"/panel?dev={new_dev}")
                 self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
-            elif not DEVICE_FILE.exists():
-                self._send_raw(PIN_HTML.encode("utf-8"), "text/html; charset=utf-8")
             else:
-                msg = "403 Доступ разрешён только привязанному iPhone".encode("utf-8")
-                self.send_response(403); self.send_header("Content-Type", "text/plain; charset=utf-8"); self.send_header("Content-Length", str(len(msg))); self.send_header("Connection", "close"); self.end_headers(); self.wfile.write(msg)
+                self._send_raw(PIN_HTML.encode("utf-8"), "text/html; charset=utf-8")
             return
 
         proj = get_project_dir()

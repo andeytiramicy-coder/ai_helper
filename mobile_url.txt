@@ -1,2 +1,2 @@
-Public: starting...
+Public: https://l9xjbb5l-8765.eun1.devtunnels.ms/panel
 Local Wi-Fi: http://192.168.0.16:8765/panel

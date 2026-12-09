@@ -17,10 +17,12 @@ def get_local_ip() -> str:
 
 
 def _publish_links(proj_dir: Path, public_url: str, local_url: str, log_fn) -> None:
-    text = f"Public: {public_url}\nLocal Wi-Fi: {local_url}\n"
+    pin_file = proj_dir / "session_pin.txt"
+    pin = pin_file.read_text("utf-8").strip() if pin_file.exists() else "9517"
+    text = f"Public: {public_url}\nLocal Wi-Fi: {local_url}\nPIN: {pin}\n"
     (proj_dir / "mobile_url.txt").write_text(text, encoding="utf-8")
     (proj_dir / "iphone_link.txt").write_text(public_url + "\n", encoding="utf-8")
-    log_fn(f"🌐 Доступ с телефона: {public_url} | Wi-Fi: {local_url}")
+    log_fn(f"🌐 Телефон: {public_url} | Wi-Fi: {local_url} | PIN: {pin}")
 
     link_repo = proj_dir / "_link_repo"
     if (link_repo / ".git").exists():
