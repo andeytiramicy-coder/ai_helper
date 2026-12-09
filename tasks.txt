@@ -1,1 +1,1 @@
-[DONE] В проекте ai_helper прочитай net_beacon.py через READ и замени через PATCH список аргументов запуска devtunnel.exe на [str(exe), "host", "ai-factory"].
+[DONE] В проекте ai_helper прочитай main.py, auto_bot.py и bridge.py через READ: найди цикл, который читает новые ответы из браузера и парсит блок ADD_TASKS.
