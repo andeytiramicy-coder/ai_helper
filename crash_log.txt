@@ -775,3 +775,16 @@ Changes not staged for commit:
 [11:58:38] 📖 Читаю net_beacon.py...
 [11:58:54] ♻️ Переписан: net_beacon.py
 [11:58:54] 🏁 Готово: В проекте ai_helper прочитай net_beacon.py через READ и обнови его через REPLACE_ALL: в _publish_links(proj_dir, public_url, local_url, log_fn) записывай текст с внешней ссылкой и локальным Wi-Fi адресом одновременно в mobile_url.txt, iphone_link.txt и _link_repo/url.txt, а затем в папке _link_repo выполняй git add url.txt, git commit -m "chore: update tunnel url" и git push -u origin HEAD --force.
+[11:58:59] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[11:58:59] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[11:59:26] 🔄 Рестарт ядра...
+[11:59:27] 🌐 Доступ с телефона: starting... | Wi-Fi: http://192.168.0.16:8765/panel
+[11:59:28] 🌐 Доступ с телефона: starting... | Wi-Fi: http://192.168.0.16:8765/panel
+[11:59:29] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[11:59:30] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:01:59] 💾 Очередь сохранена
+[12:02:00] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай net_beacon.py через READ и обнови через PATCH команду запуска devtunnel.exe: сначала пробуй запустить постоянный туннель [str(exe), "host", "ai-factory", "-p", "8765"], а если он не создан — fallback на [str(exe), "host", "-p", "8765", "--allow-anonymous"].
+[12:02:01] ▶️ Запуск
+[12:02:14] 📖 Читаю net_beacon.py...
+[12:02:27] ✅ Сохранен: net_beacon.py
+[12:02:27] 🏁 Готово: В проекте ai_helper прочитай net_beacon.py через READ и обнови через PATCH команду запуска devtunnel.exe: сначала пробуй запустить постоянный туннель [str(exe), "host", "ai-factory", "-p", "8765"], а если он не создан — fallback на [str(exe), "host", "-p", "8765", "--allow-anonymous"].
