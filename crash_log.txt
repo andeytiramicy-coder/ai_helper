@@ -743,3 +743,22 @@ Changes not staged for commit:
 [11:50:09] 📖 Читаю engine.py...
 [11:50:23] ✅ Сохранен: engine.py
 [11:50:35] 🏁 Готово: В проекте ai_helper прочитай engine.py через READ и добавь в него через точечный PATCH (не REPLACE_ALL!) импорт `from nudge_guard import maybe_nudge, track_reply` и вызов `maybe_nudge(STATE["current_task"])` при отсутствии новой команды в `handle_step`, оборачивая ответы `handle_step` в `track_reply(..., STATE["current_task"])`.
+[11:50:40] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[11:50:40] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[11:50:51] 🔄 Рестарт ядра...
+[11:50:51] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[11:50:59] 🔄 Рестарт ядра...
+[11:50:59] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[11:51:01] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[11:53:48] 🔄 Рестарт ядра...
+[11:53:48] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[11:54:20] ▶️ Запуск
+[11:54:24] 🔄 Сброс шага
+[11:54:25] ▶️ Запуск
+[11:54:25] ⏸ Пауза
+[11:54:26] ▶️ Запуск
+[11:54:40] 💾 Очередь сохранена
+[11:54:44] ▶️ [ai_helper] Старт: В проекте ai_helper создай модуль net_beacon.py через CREATE (до 70 строк): реализуй функцию get_local_ip() (определяет локальный Wi-Fi IPv4 компьютера в сети 192.168.x.x через socket), функцию start_tunnel_and_publish(proj_dir, log_fn) которая в фоновом потоке запускает devtunnel.exe host -p 8765 --allow-anonymous (если процесс ещё не запущен), парсит из вывода публичный HTTPS-адрес, формирует текст со свежей внешней ссылкой и локальной ссылкой http://<local_ip>:8765/panel, сохраняет в mobile_url.txt, логирует обе ссылки в консоль и пушит mobile_url.txt в приватный GitHub-репозиторий (если привязан remote).
+[11:54:45] ▶️ Запуск
+[11:55:00] ✅ Сохранен: net_beacon.py
+[11:55:00] 🏁 Готово: В проекте ai_helper создай модуль net_beacon.py через CREATE (до 70 строк): реализуй функцию get_local_ip() (определяет локальный Wi-Fi IPv4 компьютера в сети 192.168.x.x через socket), функцию start_tunnel_and_publish(proj_dir, log_fn) которая в фоновом потоке запускает devtunnel.exe host -p 8765 --allow-anonymous (если процесс ещё не запущен), парсит из вывода публичный HTTPS-адрес, формирует текст со свежей внешней ссылкой и локальной ссылкой http://<local_ip>:8765/panel, сохраняет в mobile_url.txt, логирует обе ссылки в консоль и пушит mobile_url.txt в приватный GitHub-репозиторий (если привязан remote).

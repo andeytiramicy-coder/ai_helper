@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-09 11:50:23
-ФАЙЛЫ (22):
+ОБНОВЛЕНО: 2026-12-09 11:55:00
+ФАЙЛЫ (23):
 - _archive/ai_client.py
 - _archive/assistant.py
 - _archive/auto_bot.py
@@ -18,6 +18,7 @@
 - file_ops.py
 - git_export.py
 - mini_control.py
+- net_beacon.py
 - nudge_guard.py
 - panel_ui.py
 - remote_bridge.py
@@ -2039,6 +2040,75 @@ def start_control_window():
     if not _acquire_window_mutex():
         return
     threading.Thread(target=_run_window, daemon=True).start()
+
+
+==================================================
+ФАЙЛ: net_beacon.py
+==================================================
+import re
+import socket
+import subprocess
+import threading
+from pathlib import Path
+
+_STARTED = False
+
+
+def get_local_ip() -> str:
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except Exception:
+        return "127.0.0.1"
+
+
+def _publish_links(proj_dir: Path, public_url: str, local_url: str, log_fn) -> None:
+    text = f"Public: {public_url}\nLocal Wi-Fi: {local_url}\n"
+    (proj_dir / "mobile_url.txt").write_text(text, encoding="utf-8")
+    (proj_dir / "iphone_link.txt").write_text(public_url + "\n", encoding="utf-8")
+    log_fn(f"🌐 Доступ с телефона: {public_url} | Wi-Fi: {local_url}")
+    link_repo = proj_dir / "_link_repo"
+    target_dir = link_repo if (link_repo / ".git").exists() else proj_dir
+    if target_dir == link_repo:
+        (link_repo / "mobile_url.txt").write_text(text, encoding="utf-8")
+    has_origin = subprocess.run(["git", "remote", "get-url", "origin"], cwd=target_dir, capture_output=True).returncode == 0
+    if has_origin:
+        subprocess.run(["git", "add", "mobile_url.txt"], cwd=target_dir, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "chore: update mobile tunnel url"], cwd=target_dir, capture_output=True)
+        subprocess.run(["git", "push"], cwd=target_dir, capture_output=True, timeout=20)
+
+
+def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
+    global _STARTED
+    if _STARTED:
+        return
+    _STARTED = True
+    local_url = f"http://{get_local_ip()}:8765/panel"
+    _publish_links(proj_dir, "starting...", local_url, log_fn)
+
+    def _worker() -> None:
+        exe = proj_dir / "devtunnel.exe"
+        if not exe.exists():
+            return
+        proc = subprocess.Popen(
+            [str(exe), "host", "-p", "8765", "--allow-anonymous"],
+            cwd=str(proj_dir),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="ignore",
+        )
+        if not proc.stdout:
+            return
+        for line in proc.stdout:
+            m = re.search(r"https://[a-zA-Z0-9.-]+\.devtunnels\.ms(?::\d+)?", line)
+            if m:
+                _publish_links(proj_dir, m.group(0) + "/panel", local_url, log_fn)
+                break
+
+    threading.Thread(target=_worker, daemon=True).start()
 
 
 ==================================================
