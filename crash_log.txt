@@ -820,3 +820,37 @@ Changes not staged for commit:
 [12:10:38] 📖 Читаю remote_screen.py...
 [12:11:08] ✅ Сохранен: remote_screen.py
 [12:11:08] 🏁 Готово: В проекте ai_helper прочитай remote_screen.py через READ и обнови через PATCH: передавай токен DEV из URL во все запросы /api/shot и заголовок X-Dev-Token в fetch('/api/input'), чтобы экран ПК грузился на iPhone без сбоев.
+[12:11:13] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[12:11:13] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[12:14:13] 🔄 Рестарт ядра...
+[12:14:13] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 315339
+[12:14:15] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 591554
+[12:14:16] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:14:17] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:14:22] 🌐 Телефон: https://zgb4fh48-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 591554
+[12:14:23] 🌐 Телефон: https://bjglbnr2-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 591554
+[12:14:31] 🔄 Рестарт ядра...
+[12:14:32] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 129056
+[12:14:34] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 986743
+[12:14:35] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:14:36] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:14:40] 🌐 Телефон: https://8xxh6hvf-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 986743
+[12:14:42] 🌐 Телефон: https://sjshwwfq-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 986743
+[12:15:24] 🔓 Привязка телефона сброшена!
+[12:16:42] 🔄 Рестарт ядра...
+[12:16:42] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 974749
+[12:16:44] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 581380
+[12:16:45] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:16:47] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:16:51] 🌐 Телефон: https://3ld64hbk-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 581380
+[12:16:53] 🌐 Телефон: https://dhvdx53f-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 581380
+[12:17:23] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:17:26] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:19:43] 💾 Очередь сохранена
+[12:19:46] ▶️ Запуск
+[12:19:48] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай remote_bridge.py и autopilot.py через READ и упрости авторизацию через REPLACE_ALL / PATCH: 1) убери генерацию session_pin.txt и device_lock.txt, оставь один постоянный пароль PAIR_PIN = "9517"; 2) в is_allowed_req(handler) разрешай доступ если запрос локальный (127.0.0.1), либо в Cookie есть "auth=9517", либо в URL есть ?pin=9517, либо в заголовке X-Dev-Token передано "9517"; 3) в autopilot.py при заходе с ?pin=9517 ставь Set-Cookie: auth=9517; Path=/; Max-Age=31536000; SameSite=Lax и редиректь на чистый путь без ?pin, а если доступа нет — просто отдавай PIN_HTML без всяких 403.
+[12:20:03] 📖 Читаю remote_bridge.py...
+[12:20:17] ♻️ Переписан: remote_bridge.py
+[12:20:29] 📖 Читаю autopilot.py...
+[12:20:42] ✅ Сохранен: autopilot.py
+[12:20:42] 🏁 Готово: В проекте ai_helper прочитай remote_bridge.py и autopilot.py через READ и упрости авторизацию через REPLACE_ALL / PATCH: 1) убери генерацию session_pin.txt и device_lock.txt, оставь один постоянный пароль PAIR_PIN = "9517"; 2) в is_allowed_req(handler) разрешай доступ если запрос локальный (127.0.0.1), либо в Cookie есть "auth=9517", либо в URL есть ?pin=9517, либо в заголовке X-Dev-Token передано "9517"; 3) в autopilot.py при заходе с ?pin=9517 ставь Set-Cookie: auth=9517; Path=/; Max-Age=31536000; SameSite=Lax и редиректь на чистый путь без ?pin, а если доступа нет — просто отдавай PIN_HTML без всяких 403.

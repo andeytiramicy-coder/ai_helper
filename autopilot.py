@@ -1,7 +1,7 @@
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 from api_actions import dispatch_post
 from engine import LOGS, PROJECTS_ROOT, STATE, _get_projects_tree, get_project_dir, log
 from file_ops import CODE_EXTS
@@ -50,14 +50,15 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if not is_allowed_req(self):
-            new_dev = try_bind_device(self, log)
-            if new_dev:
-                self.send_response(302)
-                self.send_header("Set-Cookie", f"dev_id={new_dev}; Path=/; Max-Age=2592000; SameSite=Lax")
-                self.send_header("Location", f"/panel?dev={new_dev}")
-                self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
-            else:
-                self._send_raw(PIN_HTML.encode("utf-8"), "text/html; charset=utf-8")
+            self._send_raw(PIN_HTML.encode("utf-8"), "text/html; charset=utf-8")
+            return
+        qs = parse_qs(urlparse(self.path).query)
+        if qs.get("pin", [""])[0]:
+            pin_val = qs["pin"][0]
+            self.send_response(302)
+            self.send_header("Set-Cookie", f"auth={pin_val}; Path=/; Max-Age=31536000; SameSite=Lax")
+            self.send_header("Location", path or "/panel")
+            self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
             return
 
         proj = get_project_dir()
