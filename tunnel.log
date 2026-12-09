@@ -1,8 +1,14 @@
-Tunnel service error: Invalid arguments. Batch update of ports is not supported. Add, update, or delete ports individually instead.
-Request ID: 136e90bb-2dac-48b2-a816-a5031b2cf20b
-Tunnel service error: Invalid arguments. Batch update of ports is not supported. Add, update, or delete ports individually instead.
-Request ID: 7191a14b-37c2-4d6b-b320-28a89a3bd429
-Tunnel service error: Invalid arguments. Batch update of ports is not supported. Add, update, or delete ports individually instead.
-Request ID: 2f2c3b26-ce1c-41ab-92b4-3eda3397276e
-Tunnel service error: Invalid arguments. Batch update of ports is not supported. Add, update, or delete ports individually instead.
-Request ID: 9e06a656-3c25-4916-b8c4-f4fc9d4eb14d
+Connection to host tunnel relay restored.
+Hosting port: 8765
+Connect via browser: https://pqltl9w4-8765.eun1.devtunnels.ms
+Inspect network activity: https://pqltl9w4-8765-inspect.eun1.devtunnels.ms
+
+Ready to accept connections for tunnel: ai-factory.eun1
+ClientSSH: PortForwardingService unexpected error forwarding stream: Microsoft.DevTunnels.Ssh.SshConnectionException: Session is disconnected.
+Reason: ConnectionLost
+   at Microsoft.DevTunnels.Ssh.SshSession.SendMessageAsync(SshMessage message, CancellationToken cancellation)
+   at Microsoft.DevTunnels.Ssh.SshChannel.SendAsync(Buffer data, CancellationToken cancellation)
+   at Microsoft.DevTunnels.Ssh.SshStream.WriteAsync(Byte[] buffer, Int32 offset, Int32 count, CancellationToken cancellation)
+   at Microsoft.DevTunnels.Ssh.Tcp.StreamForwarder.ForwardStreamAsync(Stream source, Stream destination, CancellationToken cancellation)
+   at Microsoft.DevTunnels.Ssh.Tcp.StreamForwarder.ForwardStreamAsync(Stream localStream, Stream remoteStream)
+   at Microsoft.DevTunnels.Ssh.Tcp.StreamForwarder.ForwardStreamAsync()

@@ -990,3 +990,9 @@ Changes not staged for commit:
 [12:44:36] 📖 Читаю net_beacon.py...
 [12:45:08] ✅ Сохранен: net_beacon.py
 [12:45:08] 🏁 Готово: В проекте ai_helper прочитай net_beacon.py через READ и замени через PATCH список аргументов запуска devtunnel.exe на [str(exe), "host", "ai-factory"].
+[12:45:13] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[12:45:13] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[12:45:39] 🔄 Рестарт ядра...
+[12:45:40] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:45:41] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:45:45] 🌐 Телефон: https://pqltl9w4-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
