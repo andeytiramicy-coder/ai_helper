@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-09 16:25:54
+ОБНОВЛЕНО: 2026-12-09 16:28:05
 ФАЙЛЫ (27):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1091,8 +1091,10 @@ from git_export import build_project_zip
 from mini_control import start_control_window
 from net_beacon import start_tunnel_and_publish
 from panel_ui import PANEL_HTML
+import threading
 from remote_bridge import DEVICE_FILE, PIN_HTML, is_allowed_req, try_bind_device
 from remote_screen import SCREEN_HTML, capture_jpeg
+from task_watcher import scan_once, watch_loop
 
 SCREEN_BTN = '<a href="/screen" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#238636;color:#fff;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.5)">🖥️ Экран ПК</a>'
 
@@ -1150,6 +1152,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send_raw(_get_projects_tree().encode("utf-8"), "text/plain; charset=utf-8")
         elif path == "/api/shot":
             self._send_raw(capture_jpeg(), "image/jpeg")
+        elif path == "/api/watcher":
+            self._json(scan_once())
         elif path == "/api/zip":
             zdata = build_project_zip(proj)
             self.send_response(200); self.send_header("Content-Type", "application/zip")
@@ -1182,6 +1186,7 @@ if __name__ == "__main__":
     ThreadingHTTPServer.allow_reuse_address = True
     start_control_window()
     p = get_project_dir()
+    threading.Thread(target=watch_loop, daemon=True).start()
     start_tunnel_and_publish(Path(__file__).parent, log)
     log(f"🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: {p.name}")
     ThreadingHTTPServer(("0.0.0.0", 8765), Handler).serve_forever()
