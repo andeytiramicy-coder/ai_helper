@@ -24,9 +24,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Dev-Token")
         self.send_header("Access-Control-Allow-Private-Network", "true")
 
-    def _send_raw(self, raw_bytes: bytes, content_type: str):
+    def _send_raw(self, raw_bytes: bytes, content_type: str, extra_headers: list[tuple[str, str]] | None = None):
         self.send_response(200)
         self._cors()
+        for k, v in (extra_headers or []):
+            self.send_header(k, v)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(raw_bytes)))
         self.send_header("Connection", "close")
@@ -53,18 +55,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send_raw(PIN_HTML.encode("utf-8"), "text/html; charset=utf-8")
             return
         qs = parse_qs(urlparse(self.path).query)
-        if qs.get("pin", [""])[0]:
-            pin_val = qs["pin"][0]
-            self.send_response(302)
-            self.send_header("Set-Cookie", f"auth={pin_val}; Path=/; Max-Age=31536000; SameSite=Lax")
-            self.send_header("Location", path or "/panel")
-            self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
-            return
+        pin_val = qs.get("pin", [""])[0]
+        auth_hdr = [("Set-Cookie", f"auth={pin_val}; Path=/; Max-Age=31536000; SameSite=None; Secure")] if pin_val else None
 
         proj = get_project_dir()
         if path in ("/", "/panel"):
             html = PANEL_HTML.replace("</body>", SCREEN_BTN + "</body>") if "</body>" in PANEL_HTML else PANEL_HTML + SCREEN_BTN
-            self._send_raw(html.encode("utf-8"), "text/html; charset=utf-8")
+            self._send_raw(html.encode("utf-8"), "text/html; charset=utf-8", auth_hdr)
         elif path == "/screen":
             self._send_raw(SCREEN_HTML.encode("utf-8"), "text/html; charset=utf-8")
         elif path == "/api/tree":

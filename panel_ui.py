@@ -82,8 +82,14 @@ button{cursor:pointer;font-weight:600}
 </div>
 
 <script>
-const DEV = new URLSearchParams(location.search).get('dev') || '';
-if (DEV) document.getElementById('zipLink').href = '/api/zip?dev=' + encodeURIComponent(DEV);
+const _p = new URLSearchParams(location.search);
+const _urlPin = _p.get('pin') || _p.get('dev');
+if (_urlPin) localStorage.setItem('auth_pin', _urlPin);
+const DEV = _urlPin || localStorage.getItem('auth_pin') || '';
+if (DEV) {
+  document.getElementById('zipLink').href = '/api/zip?dev=' + encodeURIComponent(DEV);
+  document.querySelectorAll('a[href="/screen"]').forEach(a => a.href = '/screen?dev=' + encodeURIComponent(DEV));
+}
 function hdrs(){ return {'Content-Type':'application/json', 'X-Dev-Token': DEV}; }
 async function api(act, body={}) {
   const r = await fetch('/api/' + act, {method:'POST', headers:hdrs(), body:JSON.stringify(body)});
