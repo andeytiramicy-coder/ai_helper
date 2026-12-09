@@ -92,6 +92,7 @@ ai_helper/
 ├── run_factory.bat
 ├── session_pin.txt
 ├── tunnel.log
+├── tunnel.pid
 ├── tunnel_err.log
 └── validator.py
 ```
