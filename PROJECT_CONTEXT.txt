@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-09 12:34:24
+ОБНОВЛЕНО: 2026-12-09 12:36:44
 ФАЙЛЫ (23):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -2100,12 +2100,15 @@ def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
             old_pid = pid_file.read_text("utf-8").strip()
             if old_pid.isdigit():
                 subprocess.run(["taskkill", "/F", "/PID", old_pid], capture_output=True, creationflags=0x08000000)
+        log_path = proj_dir / "tunnel.log"
+        log_path.write_text("", encoding="utf-8")
         proc = subprocess.Popen(
-            [str(exe), "host", "-p", "8765", "--allow-anonymous"],
+            [str(exe), "host", "ai-factory", "-p", "8765", "--allow-anonymous"],
             cwd=str(proj_dir),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            bufsize=1,
             encoding="utf-8",
             errors="ignore",
             creationflags=0x08000000,
@@ -2114,11 +2117,18 @@ def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
         atexit.register(proc.terminate)
         if not proc.stdout:
             return
-        for line in proc.stdout:
-            m = re.search(r"https://[a-zA-Z0-9.-]+\.devtunnels\.ms(?::\d+)?", line)
-            if m:
-                _publish_links(proj_dir, m.group(0) + "/panel", local_url, log_fn)
+        published = False
+        while True:
+            line = proc.stdout.readline()
+            if not line:
                 break
+            with open(log_path, "a", encoding="utf-8") as lf:
+                lf.write(line)
+            if not published:
+                m = re.search(r"https://[a-zA-Z0-9.-]+\.devtunnels\.ms(?::\d+)?", line)
+                if m:
+                    _publish_links(proj_dir, m.group(0) + "/panel", local_url, log_fn)
+                    published = True
 
     threading.Thread(target=_worker, daemon=True).start()
 
