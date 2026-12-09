@@ -90,6 +90,7 @@ ai_helper/
 ├── remote_bridge.py
 ├── remote_screen.py
 ├── run_factory.bat
+├── session_pin.txt
 ├── tunnel.log
 ├── tunnel_err.log
 └── validator.py
