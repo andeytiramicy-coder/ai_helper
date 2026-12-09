@@ -91,6 +91,7 @@ ai_helper/
 ├── remote_bridge.py
 ├── remote_screen.py
 ├── run_factory.bat
+├── seo_audit.py
 ├── session_pin.txt
 ├── tunnel.log
 ├── tunnel.pid
