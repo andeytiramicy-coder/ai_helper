@@ -36,12 +36,12 @@ def is_allowed_req(handler) -> bool:
 
 
 def try_bind_device(handler, log_fn) -> str | None:
-    if DEVICE_FILE.exists():
-        return None
     qs = parse_qs(urlparse(handler.path).query)
     if qs.get("pin", [""])[0] == PAIR_PIN:
-        new_dev = secrets.token_hex(32)
+        new_dev = DEVICE_FILE.read_text("utf-8").strip() if DEVICE_FILE.exists() else secrets.token_hex(32)
+        if not new_dev:
+            new_dev = secrets.token_hex(32)
         DEVICE_FILE.write_text(new_dev, encoding="utf-8")
-        log_fn("🔒 iPhone привязан! Другие устройства заблокированы.")
+        log_fn("🔒 iPhone авторизован по PIN!")
         return new_dev
     return None

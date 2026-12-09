@@ -788,3 +788,8 @@ Changes not staged for commit:
 [12:02:14] 📖 Читаю net_beacon.py...
 [12:02:27] ✅ Сохранен: net_beacon.py
 [12:02:27] 🏁 Готово: В проекте ai_helper прочитай net_beacon.py через READ и обнови через PATCH команду запуска devtunnel.exe: сначала пробуй запустить постоянный туннель [str(exe), "host", "ai-factory", "-p", "8765"], а если он не создан — fallback на [str(exe), "host", "-p", "8765", "--allow-anonymous"].
+[12:02:32] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[12:02:32] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай remote_bridge.py через READ и обнови через PATCH: разрешай вход по ?pin=9517 даже если DEVICE_FILE уже существует, обновляя cookie dev_id для iPhone, и показывай PIN_HTML вместо 403 при отсутствии валидного dev_id.
+[12:02:44] 📖 Читаю remote_bridge.py...
+[12:02:56] ✅ Сохранен: remote_bridge.py
+[12:02:56] 🏁 Готово: В проекте ai_helper прочитай remote_bridge.py через READ и обнови через PATCH: разрешай вход по ?pin=9517 даже если DEVICE_FILE уже существует, обновляя cookie dev_id для iPhone, и показывай PIN_HTML вместо 403 при отсутствии валидного dev_id.
