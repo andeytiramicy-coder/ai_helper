@@ -13,6 +13,7 @@ from file_ops import (
 )
 from git_export import git_push_repo
 from nudge_guard import maybe_nudge, track_reply
+from recovery_guard import check_stalled_or_broken, note_sent
 from validator import clean_markdown, validate_code
 
 HELPER_DIR = Path(__file__).parent
@@ -161,7 +162,15 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
         "Совет: для правки существующего файла надёжнее сначала сделать READ, а затем REPLACE_ALL.\n"
         "В конце ответа ставь === NEXT: дальше === или === DONE ===."
     )
-    return {"action": "reply", "text": prompt}
+    return note_sent({"action": "reply", "text": prompt}, task)
+
+
+def _fail_and_next(base_proj: Path, reason: str) -> dict:
+    bad_t = STATE["current_task"]
+    log(f"❌ Задача провалена ({reason}): {bad_t}")
+    mark_task(base_proj, bad_t, "FAILED", reason)
+    nxt = get_next_task(base_proj)
+    return start_task_prompt(base_proj, nxt) if nxt else {"action": "idle"}
 
 
 def handle_step(payload: dict) -> dict:
@@ -266,7 +275,11 @@ def handle_step(payload: dict) -> dict:
                 "action": "reply",
                 "text": f"✅ Все задачи выполнены! {res_git} (Не забудь проверить README.md и сдачу проекта).",
             }
-        return {"action": "wait"}
+        rec = check_stalled_or_broken(
+            source, STATE, PROCESSED, MAX_RETRIES, log,
+            lambda r: _fail_and_next(base_proj, r), is_duplicate=False,
+        )
+        return rec if rec else {"action": "wait"}
 
     act, rel, code = matches[-1]
     rel_clean = rel.strip()
@@ -275,7 +288,11 @@ def handle_step(payload: dict) -> dict:
 
     sig = hash((str(proj), STATE["current_task"], act, rel_clean, code.strip()))
     if sig in PROCESSED:
-        return {"action": "wait"}
+        rec = check_stalled_or_broken(
+            source, STATE, PROCESSED, MAX_RETRIES, log,
+            lambda r: _fail_and_next(base_proj, r), is_duplicate=True,
+        )
+        return rec if rec else {"action": "wait"}
     PROCESSED.add(sig)
 
     tgt = proj / rel_clean

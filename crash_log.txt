@@ -1138,3 +1138,10 @@ Changes not staged for commit:
 [13:43:29] ▶️ Запуск
 [13:43:33] ▶️ [ai_helper] Старт: В проекте ai_helper обнови engine.py: подключи nudge_guard (track_reply и maybe_nudge) при active current_task, а также если в ответе ИИ есть признаки команды (=== CREATE, === PATCH, === REPLACE_ALL, === READ, === APPEND или блок кода без === END ===) и BLOCK_RE не нашёл валидный блок — не зависай в wait, а сразу отправляй в чат запрос повторить ответ в строгом формате с === END === (с учётом MAX_RETRIES, после чего помечай задачу FAILED и переходи к следующей).
 [13:43:42] 🏁 Готово: В проекте ai_helper обнови engine.py: подключи nudge_guard (track_reply и maybe_nudge) при active current_task, а также если в ответе ИИ есть признаки команды (=== CREATE, === PATCH, === REPLACE_ALL, === READ, === APPEND или блок кода без === END ===) и BLOCK_RE не нашёл валидный блок — не зависай в wait, а сразу отправляй в чат запрос повторить ответ в строгом формате с === END === (с учётом MAX_RETRIES, после чего помечай задачу FAILED и переходи к следующей).
+[13:43:48] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[13:43:48] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:43:56] 📥 Добавлено задач из чата (пауза снята): 1
+[13:43:56] ▶️ [ai_helper] Старт: В проекте ai_helper сделай точечный PATCH в engine.py: импортируй check_stalled_or_broken и note_sent из recovery_guard, оборачивай возврат start_task_prompt в note_sent(...) и вызывай check_stalled_or_broken в handle_step, когда нет matches или команда задублировалась (sig in PROCESSED).
+[13:44:05] ✅ Сохранен: engine.py
+[13:45:08] 🔄 Сброс шага
+[13:45:12] ▶️ [ai_helper] Старт: В проекте ai_helper сделай точечный PATCH в engine.py: импортируй check_stalled_or_broken и note_sent из recovery_guard, оборачивай возврат start_task_prompt в note_sent(...) и вызывай check_stalled_or_broken в handle_step, когда нет matches или команда задублировалась (sig in PROCESSED).
