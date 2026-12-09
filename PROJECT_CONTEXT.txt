@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-09 11:49:53
+ОБНОВЛЕНО: 2026-12-09 11:50:23
 ФАЙЛЫ (22):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1288,6 +1288,7 @@ from file_ops import (
     write_with_backup,
 )
 from git_export import git_push_repo
+from nudge_guard import maybe_nudge, track_reply
 from validator import clean_markdown, validate_code
 
 HELPER_DIR = Path(__file__).parent

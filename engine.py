@@ -12,6 +12,7 @@ from file_ops import (
     write_with_backup,
 )
 from git_export import git_push_repo
+from nudge_guard import maybe_nudge, track_reply
 from validator import clean_markdown, validate_code
 
 HELPER_DIR = Path(__file__).parent
