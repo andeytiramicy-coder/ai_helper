@@ -199,9 +199,6 @@ def handle_step(payload: dict) -> dict:
         )
         return {"action": "reply", "text": prompt}
 
-    if STATE["paused"]:
-        return {"action": "idle"}
-
     if "=== ADD_TASKS:" in source and "=== END ===" in source:
         m_tasks = re.search(
             r"===\s*ADD_TASKS:\s*([^\n=]+?)\s*===\s*\n(.*?)\n===\s*END\s*===",
@@ -213,14 +210,18 @@ def handle_step(payload: dict) -> dict:
             sig_tasks = hash((str(base_proj), "ADD_TASKS", tuple(raw_lines)))
             if raw_lines and sig_tasks not in PROCESSED:
                 PROCESSED.add(sig_tasks)
+                STATE["paused"] = False
                 tf = base_proj / "tasks.txt"
                 prev = tf.read_text("utf-8").rstrip("\n") if tf.exists() else "# Очередь задач"
                 tf.write_text(prev + "\n" + "\n".join(raw_lines) + "\n", encoding="utf-8")
-                log(f"📥 Добавлено задач из чата: {len(raw_lines)}")
+                log(f"📥 Добавлено задач из чата (пауза снята): {len(raw_lines)}")
                 if not STATE["current_task"]:
                     nxt = get_next_task(base_proj)
                     if nxt:
                         return start_task_prompt(base_proj, nxt)
+
+    if STATE["paused"]:
+        return {"action": "idle"}
 
     if not STATE["current_task"]:
         nxt = get_next_task(base_proj)
