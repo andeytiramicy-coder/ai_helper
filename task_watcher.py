@@ -1,0 +1,244 @@
+import ast
+import json
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+BASE_DIR = Path(__file__).parent
+CONFIG_FILE = BASE_DIR / "watcher_config.json"
+REPORT_FILE = BASE_DIR / "watcher_status.json"
+
+DEFAULT_CONFIG = {
+    "projects_root": r"C:\Projects",
+    "poll_interval_sec": 5,
+    "auto_configure": {
+        "create_env_from_example": True,
+        "auto_install_requirements": True,
+        "init_git_if_missing": True,
+    },
+    "verify_rules": {
+        "syntax_check_py": True,
+        "run_smoke_scripts": True,
+        "smoke_timeout_sec": 20,
+        "ignored_dirs": [
+            ".git", ".venv", "venv", "__pycache__",
+            ".backups", ".godot", "Library", "Temp"
+        ],
+        "smoke_entry_candidates": ["check_api.py", "test.py", "verify.py"],
+    },
+    "watched_projects": [
+        "ai_helper", "Hunterjob", "my_bot", "wb_stocks_service", "Exchange"
+    ],
+}
+
+
+def load_config() -> dict:
+    if not CONFIG_FILE.exists():
+        CONFIG_FILE.write_text(
+            json.dumps(DEFAULT_CONFIG, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        return DEFAULT_CONFIG.copy()
+    try:
+        data = json.loads(CONFIG_FILE.read_text("utf-8"))
+        merged = DEFAULT_CONFIG.copy()
+        merged.update(data)
+        return merged
+    except Exception as e:
+        print(f"[WATCHER] Ошибка чтения {CONFIG_FILE.name}: {e}")
+        return DEFAULT_CONFIG.copy()
+
+
+def autoconfigure_project(proj: Path, cfg: dict) -> list[str]:
+    actions = []
+    ac = cfg.get("auto_configure", {})
+
+    if ac.get("create_env_from_example", True):
+        env_file = proj / ".env"
+        env_example = proj / ".env.example"
+        if not env_file.exists() and env_example.exists():
+            shutil.copy2(env_example, env_file)
+            actions.append("создан .env из .env.example")
+
+    if ac.get("init_git_if_missing", True):
+        if not (proj / ".git").exists():
+            subprocess.run(["git", "init"], cwd=proj, capture_output=True)
+            actions.append("инициализирован git")
+
+    if ac.get("auto_install_requirements", True):
+        req_file = proj / "requirements.txt"
+        marker = proj / ".watcher_req_mtime"
+        if req_file.exists():
+            mtime = str(req_file.stat().st_mtime)
+            prev_mtime = marker.read_text("utf-8").strip() if marker.exists() else ""
+            if mtime != prev_mtime:
+                res = subprocess.run(
+                    [sys.executable, "-m", "pip", "install", "-r", str(req_file), "--quiet"],
+                    cwd=proj,
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                )
+                if res.returncode == 0:
+                    marker.write_text(mtime, encoding="utf-8")
+                    actions.append("установлены зависимости из requirements.txt")
+                else:
+                    actions.append(f"ошибка pip: {res.stderr.strip()[:120]}")
+
+    return actions
+
+
+def verify_project_files(proj: Path, cfg: dict) -> dict:
+    rules = cfg.get("verify_rules", {})
+    ignored = set(rules.get("ignored_dirs", []))
+    py_errors = []
+    checked_count = 0
+
+    if rules.get("syntax_check_py", True):
+        for f in sorted(proj.rglob("*.py")):
+            if any(part in ignored for part in f.parts):
+                continue
+            checked_count += 1
+            try:
+                src = f.read_text("utf-8")
+                ast.parse(src, filename=str(f))
+            except SyntaxError as se:
+                py_errors.append(f"{f.relative_to(proj).as_posix()}: строка {se.lineno} ({se.msg})")
+            except Exception as exc:
+                py_errors.append(f"{f.relative_to(proj).as_posix()}: {exc}")
+
+    smoke_results = []
+    if rules.get("run_smoke_scripts", True) and not py_errors:
+        timeout = rules.get("smoke_timeout_sec", 20)
+        for cand in rules.get("smoke_entry_candidates", []):
+            script = proj / cand
+            if script.exists():
+                try:
+                    proc = subprocess.run(
+                        [sys.executable, str(script)],
+                        cwd=proj,
+                        capture_output=True,
+                        text=True,
+                        timeout=timeout,
+                    )
+                    smoke_results.append({
+                        "script": cand,
+                        "ok": proc.returncode == 0,
+                        "code": proc.returncode,
+                        "tail": (proc.stderr or proc.stdout or "").strip()[-200:],
+                    })
+                except subprocess.TimeoutExpired:
+                    smoke_results.append({
+                        "script": cand,
+                        "ok": False,
+                        "code": -1,
+                        "tail": f"таймаут {timeout}с",
+                    })
+
+    return {
+        "checked_py": checked_count,
+        "syntax_ok": len(py_errors) == 0,
+        "syntax_errors": py_errors,
+        "smoke": smoke_results,
+    }
+
+
+def parse_tasks_summary(proj: Path) -> dict:
+    tf = proj / "tasks.txt"
+    if not tf.exists():
+        return {"pending": 0, "done": 0, "failed": 0, "skipped": 0, "next_task": None}
+
+    pending, done, failed, skipped = [], [], [], []
+    for raw in tf.read_text("utf-8").splitlines():
+        s = raw.strip()
+        if not s or s.startswith("#"):
+            continue
+        if s.startswith("[DONE]"):
+            done.append(s)
+        elif s.startswith("[FAILED]"):
+            failed.append(s)
+        elif s.startswith("[SKIPPED]"):
+            skipped.append(s)
+        else:
+            pending.append(s)
+
+    return {
+        "pending": len(pending),
+        "done": len(done),
+        "failed": len(failed),
+        "skipped": len(skipped),
+        "next_task": pending[0] if pending else None,
+    }
+
+
+def scan_once() -> dict:
+    cfg = load_config()
+    root = Path(cfg.get("projects_root", r"C:\Projects"))
+    watched = cfg.get("watched_projects", [])
+    report = {
+        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "projects": {},
+    }
+
+    for name in watched:
+        proj = root / name
+        if not proj.exists() or not proj.is_dir():
+            report["projects"][name] = {"exists": False}
+            continue
+
+        ac_actions = autoconfigure_project(proj, cfg)
+        tasks_info = parse_tasks_summary(proj)
+        verify_info = verify_project_files(proj, cfg)
+
+        report["projects"][name] = {
+            "exists": True,
+            "autoconfigure": ac_actions,
+            "tasks": tasks_info,
+            "verify": verify_info,
+        }
+
+    REPORT_FILE.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report
+
+
+def watch_loop() -> None:
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] 🔍 Task Watcher запущен по конфигу {CONFIG_FILE.name}")
+    last_snapshot = ""
+    while True:
+        cfg = load_config()
+        interval = max(2, int(cfg.get("poll_interval_sec", 5)))
+        try:
+            rep = scan_once()
+            compact = json.dumps(rep["projects"], ensure_ascii=False, sort_keys=True)
+            if compact != last_snapshot:
+                last_snapshot = compact
+                ts = datetime.now().strftime("%H:%M:%S")
+                for pname, pdata in rep["projects"].items():
+                    if not pdata.get("exists"):
+                        continue
+                    t = pdata["tasks"]
+                    v = pdata["verify"]
+                    ac = pdata["autoconfigure"]
+                    status_icon = "✅" if v["syntax_ok"] and t["failed"] == 0 else "⚠️"
+                    extra = f" | автонастройка: {', '.join(ac)}" if ac else ""
+                    err_txt = f" | ОШИБКИ СИНТАКСИСА: {v['syntax_errors']}" if v["syntax_errors"] else ""
+                    print(
+                        f"[{ts}] {status_icon} [{pname}] В очереди: {t['pending']}, "
+                        f"Готово: {t['done']}, Провалено: {t['failed']} | "
+                        f"Проверено .py: {v['checked_py']}{extra}{err_txt}",
+                        flush=True,
+                    )
+        except Exception as e:
+            print(f"[WATCHER] Ошибка цикла проверки: {e}", flush=True)
+        time.sleep(interval)
+
+
+if __name__ == "__main__":
+    if "--once" in sys.argv:
+        res = scan_once()
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        watch_loop()
