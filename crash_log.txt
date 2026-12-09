@@ -892,3 +892,16 @@ Changes not staged for commit:
 [12:24:00] 📖 Читаю panel_ui.py...
 [12:24:15] ✅ Сохранен: panel_ui.py
 [12:24:15] 🏁 Готово: В проекте ai_helper прочитай autopilot.py и panel_ui.py через READ и обнови их через PATCH: 1) в autopilot.py убери редирект 302 при ?pin= — вместо редиректа ставь Set-Cookie: auth=9517; Path=/; Max-Age=31536000; SameSite=None; Secure и сразу отдавай HTML панели; 2) в panel_ui.py и remote_screen.py сохраняй pin из URL (?pin=...) в localStorage.setItem('auth_pin', pin) и передавай localStorage.getItem('auth_pin') в заголовке X-Dev-Token во всех fetch-запросах и параметре &dev= в /api/shot.
+[12:24:21] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[12:24:21] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[12:24:36] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:24:37] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:24:38] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[12:24:39] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:26:48] 💾 Очередь сохранена
+[12:26:48] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай net_beacon.py и autopilot.py через READ и обнови их через PATCH: 1) в net_beacon.py в начале _worker() вызывай subprocess.run(["taskkill", "/F", "/IM", "devtunnel.exe"], capture_output=True) перед запуском нового devtunnel.exe и регистрируй через atexit закрытие этого процесса при выходе из Python; 2) в autopilot.py при старте (в __main__) находи и завершай любые другие старые процессы python, в командной строке которых есть autopilot.py (кроме текущего os.getpid()), чтобы никогда не оставались дубликаты.
+[12:27:05] 📖 Читаю net_beacon.py...
+[12:27:20] ✅ Сохранен: net_beacon.py
+[12:27:33] 📖 Читаю autopilot.py...
+[12:27:48] ✅ Сохранен: autopilot.py
+[12:27:48] 🏁 Готово: В проекте ai_helper прочитай net_beacon.py и autopilot.py через READ и обнови их через PATCH: 1) в net_beacon.py в начале _worker() вызывай subprocess.run(["taskkill", "/F", "/IM", "devtunnel.exe"], capture_output=True) перед запуском нового devtunnel.exe и регистрируй через atexit закрытие этого процесса при выходе из Python; 2) в autopilot.py при старте (в __main__) находи и завершай любые другие старые процессы python, в командной строке которых есть autopilot.py (кроме текущего os.getpid()), чтобы никогда не оставались дубликаты.

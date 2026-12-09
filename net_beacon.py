@@ -1,3 +1,4 @@
+import atexit
 import re
 import socket
 import subprocess
@@ -46,6 +47,7 @@ def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
         exe = proj_dir / "devtunnel.exe"
         if not exe.exists():
             return
+        subprocess.run(["taskkill", "/F", "/IM", "devtunnel.exe"], capture_output=True)
         for cmd in ([str(exe), "host", "ai-factory", "-p", "8765"], [str(exe), "host", "-p", "8765", "--allow-anonymous"]):
             proc = subprocess.Popen(
                 cmd,
@@ -56,6 +58,7 @@ def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
                 encoding="utf-8",
                 errors="ignore",
             )
+            atexit.register(proc.kill)
             if not proc.stdout:
                 continue
             found = False
@@ -67,5 +70,6 @@ def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
                     break
             if found:
                 break
+            proc.kill()
 
     threading.Thread(target=_worker, daemon=True).start()
