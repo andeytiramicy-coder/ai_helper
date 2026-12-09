@@ -87,6 +87,7 @@ ai_helper/
 ├── nudge_guard.py
 ├── panel_ui.py
 ├── README.md
+├── recovery_guard.py
 ├── remote_bridge.py
 ├── remote_screen.py
 ├── run_factory.bat
