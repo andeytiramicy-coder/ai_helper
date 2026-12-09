@@ -93,8 +93,10 @@ ai_helper/
 ├── run_factory.bat
 ├── seo_audit.py
 ├── session_pin.txt
+├── task_watcher.py
 ├── tunnel.log
 ├── tunnel.pid
 ├── tunnel_err.log
-└── validator.py
+├── validator.py
+└── watcher_config.json
 ```
