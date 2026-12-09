@@ -49,3 +49,48 @@ ai_helper/
 run_factory.bat
 ```
 Веб-панель доступна по адресу: `http://localhost:8765/panel`.
+
+## 📂 Архитектура проекта
+
+```text
+ai_helper/
+├── _archive/
+│   ├── ai_client.py
+│   ├── assistant.py
+│   ├── auto_bot.py
+│   ├── bot_actions.py
+│   ├── bridge.py
+│   ├── clipboard_utils.py
+│   ├── config.json
+│   ├── config_manager.py
+│   ├── main.py
+│   └── scanner.py
+├── _link_repo/
+│   └── url.txt
+├── active_project.txt
+├── api_actions.py
+├── auto_start.vbs
+├── autopilot.py
+├── beacon_url.txt
+├── browser_driver.py
+├── crash_log.txt
+├── device_lock.txt
+├── devtunnel.exe
+├── engine.py
+├── file_ops.py
+├── git_export.py
+├── iphone_link.txt
+├── kvdb_bucket.txt
+├── mini_control.py
+├── mobile_url.txt
+├── net_beacon.py
+├── nudge_guard.py
+├── panel_ui.py
+├── README.md
+├── remote_bridge.py
+├── remote_screen.py
+├── run_factory.bat
+├── tunnel.log
+├── tunnel_err.log
+└── validator.py
+```
