@@ -1145,3 +1145,37 @@ Changes not staged for commit:
 [13:44:05] ✅ Сохранен: engine.py
 [13:45:08] 🔄 Сброс шага
 [13:45:12] ▶️ [ai_helper] Старт: В проекте ai_helper сделай точечный PATCH в engine.py: импортируй check_stalled_or_broken и note_sent из recovery_guard, оборачивай возврат start_task_prompt в note_sent(...) и вызывай check_stalled_or_broken в handle_step, когда нет matches или команда задублировалась (sig in PROCESSED).
+[13:45:44] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[13:45:44] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:46:46] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:46:46] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:46:46] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:46:48] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:46:49] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:46:49] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:46:53] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:46:55] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:46:55] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:46:55] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:46:55] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:46:56] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:46:56] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:46:56] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:47:00] 🌐 Телефон: https://pqltl9w4-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:47:00] 🌐 Телефон: https://pqltl9w4-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:47:10] 💾 Очередь сохранена
+[13:47:11] ▶️ [ai_helper] Старт: В проекте ai_helper сделай точечный PATCH в engine.py: импортируй check_stalled_or_broken и note_sent из recovery_guard, оборачивай возврат start_task_prompt в note_sent(...) и вызывай check_stalled_or_broken в handle_step, когда нет matches или команда задублировалась (sig in PROCESSED). (ошибка PATCH)
+[13:47:28] 🔄 Сброс шага
+[13:47:34] 🔄 Сброс шага
+[13:47:35] ▶️ Запуск
+[13:47:38] ⏸ ПАУЗА (включена через мини-окно)
+[13:47:40] ▶️ ЗАПУСК (возобновлено через мини-окно)
+[13:50:57] 💾 Очередь сохранена
+[13:50:59] 🔄 Сброс шага
+[13:51:01] ▶️ Запуск
+[13:51:04] 🔄 Рестарт ядра...
+[13:51:04] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:51:07] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:51:11] 🌐 Телефон: https://pqltl9w4-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[13:52:17] ▶️ [ai_helper] Старт: В проекте ai_helper сделай точечный PATCH в engine.py: импортируй check_stalled_or_broken и note_sent из recovery_guard, оборачивай возврат start_task_prompt в note_sent(...) и вызывай check_stalled_or_broken в handle_step, когда нет matches или команда задублировалась (sig in PROCESSED). (ошибка PATCH)
+[13:52:24] 🏁 Готово: В проекте ai_helper сделай точечный PATCH в engine.py: импортируй check_stalled_or_broken и note_sent из recovery_guard, оборачивай возврат start_task_prompt в note_sent(...) и вызывай check_stalled_or_broken в handle_step, когда нет matches или команда задублировалась (sig in PROCESSED). (ошибка PATCH)
