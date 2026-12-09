@@ -58,7 +58,13 @@ input{flex:1;background:#0d1117;border:1px solid #30363d;color:#fff;padding:8px;
 </div>
 <script>
 let rightMode=false, hdMode=true, scale=1, tx=0, ty=0;
+const DEV = new URLSearchParams(location.search).get('dev') || (document.cookie.match(/dev_id=([^;]+)/)?.[1] || '');
 const img=document.getElementById('scr'), view=document.getElementById('view'), zlbl=document.getElementById('zlbl');
+if (DEV) {
+  img.src = `/api/shot?hd=1&dev=${encodeURIComponent(DEV)}`;
+  const backLink = document.querySelector('.top a');
+  if (backLink) backLink.href = `/panel?dev=${encodeURIComponent(DEV)}`;
+}
 
 function applyTransform(){
   if(scale<=1){scale=1;tx=0;ty=0;}
@@ -74,7 +80,7 @@ function nextFrame(){
   const n=new Image();
   n.onload=()=>{img.src=n.src;setTimeout(nextFrame,220)};
   n.onerror=()=>setTimeout(nextFrame,1000);
-  n.src=`/api/shot?hd=${hdMode?1:0}&t=${Date.now()}`;
+  n.src=`/api/shot?hd=${hdMode?1:0}&dev=${encodeURIComponent(DEV)}&t=${Date.now()}`;
 }
 setTimeout(nextFrame,250);
 
@@ -122,7 +128,7 @@ view.addEventListener('touchend',e=>{
   if(e.touches.length===0) pStart=null;
 });
 
-function act(payload){fetch('/api/input',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}
+function act(payload){fetch('/api/input',{method:'POST',headers:{'Content-Type':'application/json','X-Dev-Token':DEV},body:JSON.stringify(payload)})}
 function sendTxt(){const i=document.getElementById('txt');if(!i.value)return;act({type:'text',text:i.value});i.value=''}
 </script></body></html>"""
 

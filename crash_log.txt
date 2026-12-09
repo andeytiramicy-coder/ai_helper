@@ -815,3 +815,8 @@ Changes not staged for commit:
 [12:10:06] 📖 Читаю autopilot.py...
 [12:10:20] ✅ Сохранен: autopilot.py
 [12:10:20] 🏁 Готово: В проекте ai_helper прочитай remote_bridge.py и net_beacon.py через READ и обнови их через PATCH: 1) при запуске сервера генерируй новый 6-значный пароль SESSION_PIN (secrets.randbelow(900000) + 100000) и сохраняй его в session_pin.txt; 2) в net_beacon.py записывай в _link_repo/url.txt и mobile_url.txt сразу ссылку и этот актуальный пароль ("Public: ...\nLocal Wi-Fi: ...\nPIN: <SESSION_PIN>"), и пушь url.txt на GitHub; 3) в remote_bridge.py и autopilot.py убери привязку к устройству (403) — при вводе правильного SESSION_PIN ставь cookie dev_id на 30 дней и пускай на /panel и /screen, а при неверном/пустом всегда показывай форму ввода PIN_HTML.
+[12:10:25] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[12:10:25] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай remote_screen.py через READ и обнови через PATCH: передавай токен DEV из URL во все запросы /api/shot и заголовок X-Dev-Token в fetch('/api/input'), чтобы экран ПК грузился на iPhone без сбоев.
+[12:10:38] 📖 Читаю remote_screen.py...
+[12:11:08] ✅ Сохранен: remote_screen.py
+[12:11:08] 🏁 Готово: В проекте ai_helper прочитай remote_screen.py через READ и обнови через PATCH: передавай токен DEV из URL во все запросы /api/shot и заголовок X-Dev-Token в fetch('/api/input'), чтобы экран ПК грузился на iPhone без сбоев.
