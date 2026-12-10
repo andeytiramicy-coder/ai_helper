@@ -34,3 +34,7 @@ ALL_CODE.txt
 study_code.txt
 xyita.html
 affff.html
+.gradle/
+build/
+target/
+out/
