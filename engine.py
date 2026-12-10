@@ -209,13 +209,34 @@ def handle_step(payload: dict) -> dict:
         )
         return {"action": "reply", "text": prompt}
 
-    if "=== ADD_TASKS:" in source and "=== END ===" in source:
-        m_tasks = re.search(
-            r"===\s*ADD_TASKS:\s*([^\n=]+?)\s*===\s*\n(.*?)\n===\s*END\s*===",
+    if "ADD_TASKS:" in source and "END" in source:
+        matches = list(re.finditer(
+            r"={2,3}\s*ADD_TASKS:\s*([^\n=]+?)\s*={2,3}\s*(.*?)\s*={2,3}\s*END\s*={2,3}",
             source,
             re.DOTALL,
-        )
-        if m_tasks:
+        ))
+        if matches:
+            added_total = 0
+            last_target = base_proj
+            for m_tasks in matches:
+                target_name = re.sub(r"[^a-zA-Z0-9_.-]", "", m_tasks.group(1).strip())
+                t_proj = (PROJECTS_ROOT / target_name) if target_name else base_proj
+                t_proj.mkdir(parents=True, exist_ok=True)
+                tf = t_proj / "tasks.txt"
+                existing = tf.read_text("utf-8").splitlines() if tf.exists() else ["# Очередь задач"]
+                raw_lines = [l.strip() for l in m_tasks.group(2).splitlines() if l.strip()]
+                new_lines = [l for l in raw_lines if l not in existing and f"[DONE] {l}" not in existing]
+                if new_lines:
+                    tf.write_text("\n".join(existing + new_lines) + "\n", encoding="utf-8")
+                    added_total += len(new_lines)
+                    last_target = t_proj
+                    log(f"📥 Авто-добавлено задач в {t_proj.name}: {len(new_lines)}")
+            if added_total > 0:
+                ACTIVE_FILE.write_text(str(last_target), encoding="utf-8")
+                nxt = get_next_task(last_target)
+                return start_task_prompt(last_target, nxt) if nxt else {"action": "wait"}
+            return {"action": "wait"}
+        if False:
             raw_lines = [l.strip() for l in m_tasks.group(2).splitlines() if l.strip()]
             sig_tasks = hash((str(base_proj), "ADD_TASKS", tuple(raw_lines)))
             if raw_lines and sig_tasks not in PROCESSED:
