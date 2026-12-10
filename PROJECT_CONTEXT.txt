@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-10 13:25:52
+ОБНОВЛЕНО: 2026-12-10 13:28:16
 ФАЙЛЫ (30):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3490,17 +3490,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-10 13:25:51",
+  "updated_at": "2026-12-10 13:28:11",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 1,
+        "done": 4,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай jar_builder.py через READ и обнови через REPLACE_ALL: добавь метод _find_java_home(), который ищет папку JDK с bin\\java.exe (в os.environ[\"JAVA_HOME\"], C:\\Program Files\\Java, C:\\Program Files\\Eclipse Adoptium, C:\\Program Files\\Microsoft, Path.home() / \".jdks\", C:\\Users\\User\\AppData\\Local\\Programs) с приоритетом Java 21, и передаёт env с установленными JAVA_HOME и добавленным bin в PATH в subprocess.Popen при сборке."
+        "next_task": "Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java через READ и обнови через REPLACE_ALL: замени Math.cos и Math.sin на java.lang.Math.cos и java.lang.Math.sin, а Particle.WATER_SPLASH на Particle.SPLASH (для совместимости с Paper 1.21.4 API)."
       },
       "verify": {
         "checked_py": 26,

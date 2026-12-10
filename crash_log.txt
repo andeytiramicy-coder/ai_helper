@@ -1578,3 +1578,23 @@ Changes not staged for commit:
 [13:25:39] 📖 Читаю jar_builder.py...
 [13:25:52] ♻️ Переписан: jar_builder.py
 [13:25:52] 🏁 Готово: Прочитай jar_builder.py через READ и обнови через REPLACE_ALL: добавь метод _find_java_home(), который ищет папку JDK с bin\java.exe (в os.environ["JAVA_HOME"], C:\Program Files\Java, C:\Program Files\Eclipse Adoptium, C:\Program Files\Microsoft, Path.home() / ".jdks", C:\Users\User\AppData\Local\Programs) с приоритетом Java 21, и передаёт env с установленными JAVA_HOME и добавленным bin в PATH в subprocess.Popen при сборке.
+[13:25:56] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[13:25:56] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:26:39] 📥 Добавлено задач из чата (пауза снята): 2
+[13:26:39] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:26:39] ▶️ [TwilightBreweryAddon] Старт: Создай в проекте TwilightBreweryAddon файл src/main/java/ru/twilightfox/brewery/CauldronStirManager.java с голограммой таймера варки над котлом (TextDisplay, обновляется раз в секунду пока под котлом огонь/костёр) и 3D-анимацией помешивания палкой (ItemDisplay со STICK, вращается по кругу внутри воды 2.5 секунды с частицами BUBBLE_POP и WATER_SPLASH при клике палкой по котлу, до 3 помешиваний) и методом consumeStirBonus(Location loc).
+[13:26:54] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[13:26:54] 🏁 Готово: Создай в проекте TwilightBreweryAddon файл src/main/java/ru/twilightfox/brewery/CauldronStirManager.java с голограммой таймера варки над котлом (TextDisplay, обновляется раз в секунду пока под котлом огонь/костёр) и 3D-анимацией помешивания палкой (ItemDisplay со STICK, вращается по кругу внутри воды 2.5 секунды с частицами BUBBLE_POP и WATER_SPLASH при клике палкой по котлу, до 3 помешиваний) и методом consumeStirBonus(Location loc).
+[13:26:54] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[13:26:54] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:26:54] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameListener.java в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: замени вызов brew.create(player) на безопасный вызов через рефлексию (пробует brew.createItem(player), затем brew.create()), чтобы не было ошибки компиляции.
+[13:27:04] 📖 Читаю src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameListener.java...
+[13:27:18] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameListener.java
+[13:27:18] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameListener.java в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: замени вызов brew.create(player) на безопасный вызов через рефлексию (пробует brew.createItem(player), затем brew.create()), чтобы не было ошибки компиляции.
+[13:27:18] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[13:27:18] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:27:51] 📥 Добавлено задач из чата (пауза снята): 1
+[13:27:51] ▶️ [ai_helper] Старт: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java через READ и обнови через REPLACE_ALL: замени Math.cos и Math.sin на java.lang.Math.cos и java.lang.Math.sin, а Particle.WATER_SPLASH на Particle.SPLASH (для совместимости с Paper 1.21.4 API).
+[13:28:01] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[13:28:16] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[13:28:16] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java через READ и обнови через REPLACE_ALL: замени Math.cos и Math.sin на java.lang.Math.cos и java.lang.Math.sin, а Particle.WATER_SPLASH на Particle.SPLASH (для совместимости с Paper 1.21.4 API).

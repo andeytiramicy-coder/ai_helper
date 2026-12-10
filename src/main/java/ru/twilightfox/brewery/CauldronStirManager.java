@@ -12,7 +12,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
-import org.joml.*;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 import java.util.*;
 
 public final class CauldronStirManager implements Listener {
@@ -108,7 +109,7 @@ public final class CauldronStirManager implements Listener {
                     return;
                 }
                 double a = tick * 0.35;
-                float ox = (float) (Math.cos(a) * 0.16), oz = (float) (Math.sin(a) * 0.16);
+                float ox = (float) (java.lang.Math.cos(a) * 0.16), oz = (float) (java.lang.Math.sin(a) * 0.16);
                 stick.setTransformation(new Transformation(
                         new Vector3f(ox, 0.12f, oz), new AxisAngle4f((float) a, 0f, 1f, 0f),
                         new Vector3f(0.85f, 0.85f, 0.85f), new AxisAngle4f(0.6f, 1f, 0f, 0f)
@@ -119,7 +120,7 @@ public final class CauldronStirManager implements Listener {
                 }
                 Location pl = center.clone().add(ox * 1.4, 0.15, oz * 1.4);
                 b.getWorld().spawnParticle(Particle.BUBBLE_POP, pl, 3, 0.05, 0.05, 0.05, 0.01);
-                b.getWorld().spawnParticle(Particle.WATER_SPLASH, pl, 2, 0.05, 0.05, 0.05, 0.02);
+                b.getWorld().spawnParticle(Particle.SPLASH, pl, 2, 0.05, 0.05, 0.05, 0.02);
                 tick++;
             }
         }.runTaskTimer(plugin, 0L, 1L);
