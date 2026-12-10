@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-10 10:44:09
+ОБНОВЛЕНО: 2026-12-10 13:18:45
 ФАЙЛЫ (28):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3201,17 +3201,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-10 10:44:08",
+  "updated_at": "2026-12-10 13:18:44",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 1,
+        "pending": 2,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай git_export.py в ai_helper через READ и обнови через PATCH: добавь в SKIP_DIRS папки \".gradle\", \"build\", \"target\", \"out\", а в _sync_github_meta для Java-проектов ставь теги [\"java\", \"minecraft\", \"paper-plugin\"]."
+        "next_task": "Создай в src/main/java/ru/twilightfox/brewery/CauldronStirManager.java класс с голограммой таймера варки над котлом (TextDisplay, обновляется раз в секунду пока под котлом огонь/костёр) и 3D-анимацией помешивания палкой (ItemDisplay со STICK, вращается по кругу внутри воды 2.5 секунды с частицами BUBBLE_POP и WATER_SPLASH при клике палкой по котлу, до 3 помешиваний)."
       },
       "verify": {
         "checked_py": 25,
