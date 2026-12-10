@@ -1,0 +1,97 @@
+{
+  "updated_at": "2026-12-10 10:43:47",
+  "projects": {
+    "ai_helper": {
+      "exists": true,
+      "autoconfigure": [],
+      "tasks": {
+        "pending": 2,
+        "done": 0,
+        "failed": 0,
+        "skipped": 0,
+        "next_task": "Прочитай file_ops.py в ai_helper через READ и обнови через PATCH: добавь в множество CODE_EXTS расширения \".java\", \".kt\", \".kts\", \".yml\", \".yaml\", \".gradle\", \".xml\", а в функцию detect_stack добавь проверку build.gradle / build.gradle.kts / pom.xml с возвратом \"Java 21 (Minecraft Plugin / Gradle)\"."
+      },
+      "verify": {
+        "checked_py": 25,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "smoke": []
+      }
+    },
+    "Hunterjob": {
+      "exists": true,
+      "autoconfigure": [],
+      "tasks": {
+        "pending": 0,
+        "done": 3,
+        "failed": 0,
+        "skipped": 0,
+        "next_task": null
+      },
+      "verify": {
+        "checked_py": 8,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "smoke": []
+      }
+    },
+    "my_bot": {
+      "exists": true,
+      "autoconfigure": [],
+      "tasks": {
+        "pending": 0,
+        "done": 5,
+        "failed": 0,
+        "skipped": 0,
+        "next_task": null
+      },
+      "verify": {
+        "checked_py": 6,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "smoke": []
+      }
+    },
+    "wb_stocks_service": {
+      "exists": true,
+      "autoconfigure": [],
+      "tasks": {
+        "pending": 2,
+        "done": 0,
+        "failed": 0,
+        "skipped": 0,
+        "next_task": "Прочитай git_export.py в ai_helper через READ и обнови через PATCH: добавь функцию git_push_all_projects(root_dir: Path) -> str, которая обходит все папки проектов в root_dir (исключая logs, unpack, Работа, .vscode, .venv, venv), в каждой проверяет git init, вызывает _ensure_gitignore, делает git add . и git commit -m \"chore: auto sync\", а затем git push -u origin main (или создаёт приватный репо через gh repo create, если origin не настроен) и возвращает сводный отчёт по всем проектам."
+      },
+      "verify": {
+        "checked_py": 9,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "smoke": [
+          {
+            "script": "check_api.py",
+            "ok": false,
+            "code": 1,
+            "tail": "ervice\\check_api.py\", line 16, in main\n    barcodes = await client.get_all_barcodes()\n                     ^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'WBClient' object has no attribute 'get_all_barcodes'"
+          }
+        ]
+      }
+    },
+    "Exchange": {
+      "exists": true,
+      "autoconfigure": [],
+      "tasks": {
+        "pending": 0,
+        "done": 0,
+        "failed": 0,
+        "skipped": 0,
+        "next_task": null
+      },
+      "verify": {
+        "checked_py": 1,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "smoke": []
+      }
+    }
+  }
+}

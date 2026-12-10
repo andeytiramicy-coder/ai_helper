@@ -1,24 +1,6 @@
-Connection to host tunnel relay restored.
-Hosting port: 8765
-Connect via browser: https://pqltl9w4-8765.eun1.devtunnels.ms
-Connection to host tunnel relay restored.
-Hosting port: 8765
-Connect via browser: https://pqltl9w4-8765.eun1.devtunnels.ms
-Connection to host tunnel relay restored.
-Hosting port: 8765
-Connect via browser: https://pqltl9w4-8765.eun1.devtunnels.ms
-Inspect network activity: https://pqltl9w4-8765-inspect.eun1.devtunnels.ms
 
-Ready to accept connections for tunnel: ai-factory.eun1
-Connection to host tunnel relay closed. Another host for the tunnel has connected.
-Tunnel service error: Conflicting request. The tunnel has been updated in a different request.
-Request ID: fed23f1e-f5a0-41ab-8c46-b43d1899464e
-Inspect network activity: https://pqltl9w4-8765-inspect.eun1.devtunnels.ms
+You are using an older version of the devtunnel CLI. Please upgrade to the latest version by using one of the method(s):
+- Direct download: https://aka.ms/TunnelsCliDownload/win-x64
+- Package manager command: 'winget install Microsoft.devtunnel'
 
-Ready to accept connections for tunnel: ai-factory.eun1
-Tunnel service error: Conflicting request. The tunnel has been updated in a different request.
-Request ID: af5175fc-11f0-4c46-b777-bf977b544059
-Inspect network activity: https://pqltl9w4-8765-inspect.eun1.devtunnels.ms
-
-Ready to accept connections for tunnel: ai-factory.eun1
-Connection to host tunnel relay closed. Another host for the tunnel has connected.
+Login token expired.

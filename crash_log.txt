@@ -1422,3 +1422,67 @@ Changes not staged for commit:
 [17:05:05] ▶️ [ai_helper] Старт: Создай красивый и подробный README.md в корне проекта с описанием архитектуры AI Code Factory и Task Watcher, списком ключевых модулей, принципом работы автоконфигурации по watcher_config.json, AST-валидации и автопуша в GitHub.
 [17:05:29] ✅ Сохранен: README.md
 [17:05:29] 🏁 Готово: Создай красивый и подробный README.md в корне проекта с описанием архитектуры AI Code Factory и Task Watcher, списком ключевых модулей, принципом работы автоконфигурации по watcher_config.json, AST-валидации и автопуша в GitHub.
+[17:05:34] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[17:05:34] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[17:54:12] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[17:54:12] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[17:54:15] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[17:54:15] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[17:54:21] 🌐 Телефон: https://pqltl9w4-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[18:09:37] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[18:09:37] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[18:09:41] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[18:09:41] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[18:09:47] 🌐 Телефон: https://pqltl9w4-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[18:09:48] 🌐 Телефон: https://pqltl9w4-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[18:58:18] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[18:58:18] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[18:58:21] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[18:58:21] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[18:58:26] 🌐 Телефон: https://pqltl9w4-8765.eun1.devtunnels.ms/panel | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[09:42:23] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[09:42:27] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[09:42:27] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:30:06] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:30:08] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:30:08] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:30:08] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:30:09] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:30:09] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:31:40] 💾 Очередь сохранена
+[10:31:40] 🔀 Автопереключение на проект: builders_parser
+[10:31:40] ▶️ [builders_parser] Старт: В проекте builders_parser создай requirements.txt с зависимостями playwright, openpyxl, pandas и README.md с кратким описанием парсера строительных компаний 2ГИС и Яндекс Карт.
+[10:31:47] ✅ Сохранен: requirements.txt
+[10:31:53] ✅ Сохранен: README.md
+[10:31:53] 🏁 Готово: В проекте builders_parser создай requirements.txt с зависимостями playwright, openpyxl, pandas и README.md с кратким описанием парсера строительных компаний 2ГИС и Яндекс Карт.
+[10:31:54] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[10:31:54] 🔀 Автопереключение на проект: builders_parser
+[10:31:54] ▶️ [builders_parser] Старт: В проекте builders_parser создай config.py со списками городов (Казахстан, Узбекистан, Киргизия для 2ГИС; Крым, ДНР, ЛНР, Запорожская область для Яндекс Карт), поисковыми тегами («строительная компания», «строительство домов», «строительные работы») и настройками случайных пауз (10–20 секунд).
+[10:32:02] ✅ Сохранен: config.py
+[10:32:02] 🏁 Готово: В проекте builders_parser создай config.py со списками городов (Казахстан, Узбекистан, Киргизия для 2ГИС; Крым, ДНР, ЛНР, Запорожская область для Яндекс Карт), поисковыми тегами («строительная компания», «строительство домов», «строительные работы») и настройками случайных пауз (10–20 секунд).
+[10:32:03] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[10:32:03] 🔀 Автопереключение на проект: builders_parser
+[10:32:03] ▶️ [builders_parser] Старт: В проекте builders_parser создай storage.py на базе SQLite (база builders.db) с таблицей companies (поля: url PRIMARY KEY, source, region, city, name, category, phones, messengers, website, address, created_at), функциями save_company (с защитой от дублей) и export_to_excel().
+[10:32:11] ✅ Сохранен: storage.py
+[10:32:11] 🏁 Готово: В проекте builders_parser создай storage.py на базе SQLite (база builders.db) с таблицей companies (поля: url PRIMARY KEY, source, region, city, name, category, phones, messengers, website, address, created_at), функциями save_company (с защитой от дублей) и export_to_excel().
+[10:32:12] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[10:32:12] 🔀 Автопереключение на проект: builders_parser
+[10:32:12] ▶️ [builders_parser] Старт: В проекте builders_parser создай parser_2gis.py на Python + Playwright (async), который по доменам 2gis.kz, 2gis.uz, 2gis.kg и списку городов/тегов из config.py открывает выдачу, перехватывает фоновые JSON-ответы API каталога, парсит названия, телефоны, WhatsApp/Telegram, сайты, адреса и сохраняет в storage.py с паузами 10–20 сек.
+[10:32:22] ✅ Сохранен: parser_2gis.py
+[10:32:22] 🏁 Готово: В проекте builders_parser создай parser_2gis.py на Python + Playwright (async), который по доменам 2gis.kz, 2gis.uz, 2gis.kg и списку городов/тегов из config.py открывает выдачу, перехватывает фоновые JSON-ответы API каталога, парсит названия, телефоны, WhatsApp/Telegram, сайты, адреса и сохраняет в storage.py с паузами 10–20 сек.
+[10:32:22] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[10:32:22] 🔀 Автопереключение на проект: builders_parser
+[10:32:22] ▶️ [builders_parser] Старт: В проекте builders_parser создай parser_yandex.py на Python + Playwright (launch_persistent_context с профилем Chrome), который по городам Крыма, ДНР, ЛНР и Запорожской области ищет теги из config.py, перехватывает JSON-данные организаций, сохраняет в storage.py, а при появлении SmartCaptcha подаёт звуковой сигнал (winsound) и ждёт ручного решения капчи в браузере.
+[10:32:32] ✅ Сохранен: parser_yandex.py
+[10:32:32] 🏁 Готово: В проекте builders_parser создай parser_yandex.py на Python + Playwright (launch_persistent_context с профилем Chrome), который по городам Крыма, ДНР, ЛНР и Запорожской области ищет теги из config.py, перехватывает JSON-данные организаций, сохраняет в storage.py, а при появлении SmartCaptcha подаёт звуковой сигнал (winsound) и ждёт ручного решения капчи в браузере.
+[10:32:33] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[10:32:33] 🔀 Автопереключение на проект: builders_parser
+[10:32:33] ▶️ [builders_parser] Старт: В проекте builders_parser создай main.py с консольным меню запуска: 1 — парсинг 2ГИС, 2 — парсинг Яндекс Карт, 3 — очистка базы (удаление дублей по номерам телефонов и фильтрация нецелевых рубрик) и выгрузка итогового Excel-файла для рассылки.
+[10:32:41] ✅ Сохранен: main.py
+[10:32:41] 🏁 Готово: В проекте builders_parser создай main.py с консольным меню запуска: 1 — парсинг 2ГИС, 2 — парсинг Яндекс Карт, 3 — очистка базы (удаление дублей по номерам телефонов и фильтрация нецелевых рубрик) и выгрузка итогового Excel-файла для рассылки.
+[10:32:42] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[10:32:42] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[10:43:29] 💾 Очередь сохранена
+[10:43:31] ▶️ [ai_helper] Старт: Прочитай file_ops.py в ai_helper через READ и обнови через PATCH: добавь в множество CODE_EXTS расширения ".java", ".kt", ".kts", ".yml", ".yaml", ".gradle", ".xml", а в функцию detect_stack добавь проверку build.gradle / build.gradle.kts / pom.xml с возвратом "Java 21 (Minecraft Plugin / Gradle)".
+[10:43:38] 📖 Читаю file_ops.py...
+[10:43:49] 🏁 Готово: Прочитай file_ops.py в ai_helper через READ и обнови через PATCH: добавь в множество CODE_EXTS расширения ".java", ".kt", ".kts", ".yml", ".yaml", ".gradle", ".xml", а в функцию detect_stack добавь проверку build.gradle / build.gradle.kts / pom.xml с возвратом "Java 21 (Minecraft Plugin / Gradle)".

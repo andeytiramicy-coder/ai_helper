@@ -1,4 +1,2 @@
-[DONE] Прочитай autopilot.py, engine.py и recovery_guard.py командой READ для исправления зависания после простоя и добавления автоконфигурации.
-[DONE] Task: Прочитай engine.py и file_ops.py командой READ для создания системы проверки задач и автоконфигурации по конфигу.
-[DONE] Прочитай engine.py и file_ops.py командой READ для создания системы проверки задач и автоконфигурации по конфигу.
-[DONE] Создай красивый и подробный README.md в корне проекта с описанием архитектуры AI Code Factory и Task Watcher, списком ключевых модулей, принципом работы автоконфигурации по watcher_config.json, AST-валидации и автопуша в GitHub.
+[DONE] Прочитай file_ops.py в ai_helper через READ и обнови через PATCH: добавь в множество CODE_EXTS расширения ".java", ".kt", ".kts", ".yml", ".yaml", ".gradle", ".xml", а в функцию detect_stack добавь проверку build.gradle / build.gradle.kts / pom.xml с возвратом "Java 21 (Minecraft Plugin / Gradle)".
+Прочитай git_export.py в ai_helper через READ и обнови через PATCH: добавь в SKIP_DIRS папки ".gradle", "build", "target", "out", а в _sync_github_meta для Java-проектов ставь теги ["java", "minecraft", "paper-plugin"].

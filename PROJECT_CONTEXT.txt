@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-09 17:05:29
-ФАЙЛЫ (27):
+ОБНОВЛЕНО: 2026-12-10 10:30:08
+ФАЙЛЫ (28):
 - _archive/ai_client.py
 - _archive/assistant.py
 - _archive/auto_bot.py
@@ -28,6 +28,7 @@
 - task_watcher.py
 - validator.py
 - watcher_config.json
+- watcher_status.json
 
 ==================================================
 ФАЙЛ: _archive/ai_client.py
@@ -3179,4 +3180,106 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
     "wb_stocks_service",
     "Exchange"
   ]
+}
+
+
+==================================================
+ФАЙЛ: watcher_status.json
+==================================================
+{
+  "updated_at": "2026-12-10 10:30:06",
+  "projects": {
+    "ai_helper": {
+      "exists": true,
+      "autoconfigure": [],
+      "tasks": {
+        "pending": 0,
+        "done": 4,
+        "failed": 0,
+        "skipped": 0,
+        "next_task": null
+      },
+      "verify": {
+        "checked_py": 25,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "smoke": []
+      }
+    },
+    "Hunterjob": {
+      "exists": true,
+      "autoconfigure": [],
+      "tasks": {
+        "pending": 0,
+        "done": 3,
+        "failed": 0,
+        "skipped": 0,
+        "next_task": null
+      },
+      "verify": {
+        "checked_py": 8,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "smoke": []
+      }
+    },
+    "my_bot": {
+      "exists": true,
+      "autoconfigure": [],
+      "tasks": {
+        "pending": 0,
+        "done": 5,
+        "failed": 0,
+        "skipped": 0,
+        "next_task": null
+      },
+      "verify": {
+        "checked_py": 6,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "smoke": []
+      }
+    },
+    "wb_stocks_service": {
+      "exists": true,
+      "autoconfigure": [],
+      "tasks": {
+        "pending": 2,
+        "done": 0,
+        "failed": 0,
+        "skipped": 0,
+        "next_task": "Прочитай git_export.py в ai_helper через READ и обнови через PATCH: добавь функцию git_push_all_projects(root_dir: Path) -> str, которая обходит все папки проектов в root_dir (исключая logs, unpack, Работа, .vscode, .venv, venv), в каждой проверяет git init, вызывает _ensure_gitignore, делает git add . и git commit -m \"chore: auto sync\", а затем git push -u origin main (или создаёт приватный репо через gh repo create, если origin не настроен) и возвращает сводный отчёт по всем проектам."
+      },
+      "verify": {
+        "checked_py": 9,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "smoke": [
+          {
+            "script": "check_api.py",
+            "ok": false,
+            "code": 1,
+            "tail": "ervice\\check_api.py\", line 16, in main\n    barcodes = await client.get_all_barcodes()\n                     ^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'WBClient' object has no attribute 'get_all_barcodes'"
+          }
+        ]
+      }
+    },
+    "Exchange": {
+      "exists": true,
+      "autoconfigure": [],
+      "tasks": {
+        "pending": 0,
+        "done": 0,
+        "failed": 0,
+        "skipped": 0,
+        "next_task": null
+      },
+      "verify": {
+        "checked_py": 1,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "smoke": []
+      }
+    }
+  }
 }
