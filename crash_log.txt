@@ -1733,3 +1733,73 @@ Changes not staged for commit:
 [14:22:06] 🏁 Готово: 2) В parser_2gis.py и parser_yandex.py извлекай из карточек/ответов API ссылки на сайт компании, Telegram (t.me/...) и WhatsApp (wa.me/...) и передавай их в сохранение.
 [14:22:06] ▶️ [ai_helper] Старт: 3) В main.py после парсинга автоматически вызывай enrich_database(DB_PATH) из contacts_enricher.py и экспорт в exports/builders.csv.
 [14:22:24] 🏁 Готово: 3) В main.py после парсинга автоматически вызывай enrich_database(DB_PATH) из contacts_enricher.py и экспорт в exports/builders.csv.
+[14:22:29] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[14:22:29] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:23:41] 💾 Очередь сохранена
+[14:23:46] 🔀 Автопереключение на проект: builders_parser
+[14:23:46] ▶️ [builders_parser] Старт: Прочитай contacts_enricher.py в проекте builders_parser через READ и обнови через REPLACE_ALL: перед обходом сайтов компаний добавь этап дозагрузки карточки организации по полю url из таблицы companies (если website пустой). По url карточки (2gis / yandex) скрипт должен загружать HTML страницы организации, вытаскивать из неё внешние ссылки (исключая домены 2gis, yandex, google, vk, instagram, facebook, youtube, apple, play.google) как website, а также ссылки t.me/..., wa.me/... и email-адреса, сохранять их в builders.db и сразу после этого запускать scrape_site_contacts для найденных сайтов.
+[14:24:06] 📖 Читаю contacts_enricher.py...
+[14:24:31] ♻️ Переписан: contacts_enricher.py
+[14:24:31] 🏁 Готово: Прочитай contacts_enricher.py в проекте builders_parser через READ и обнови через REPLACE_ALL: перед обходом сайтов компаний добавь этап дозагрузки карточки организации по полю url из таблицы companies (если website пустой). По url карточки (2gis / yandex) скрипт должен загружать HTML страницы организации, вытаскивать из неё внешние ссылки (исключая домены 2gis, yandex, google, vk, instagram, facebook, youtube, apple, play.google) как website, а также ссылки t.me/..., wa.me/... и email-адреса, сохранять их в builders.db и сразу после этого запускать scrape_site_contacts для найденных сайтов.
+[14:24:31] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[14:24:31] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:26:48] 💾 Очередь сохранена
+[14:26:50] 💾 Очередь сохранена
+[14:26:57] 🔀 Автопереключение на проект: builders_parser
+[14:26:57] ▶️ [builders_parser] Старт: Прочитай contacts_enricher.py в проекте builders_parser через READ и обнови через REPLACE_ALL:
+[14:27:15] 📖 Читаю contacts_enricher.py...
+[14:27:40] ♻️ Переписан: contacts_enricher.py
+[14:27:40] 🏁 Готово: Прочитай contacts_enricher.py в проекте builders_parser через READ и обнови через REPLACE_ALL:
+[14:27:40] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[14:27:40] 🔀 Автопереключение на проект: Работа
+[14:27:40] ▶️ [Работа] Старт: 1) Добавь живой вывод прогресса каждые 25 обработанных записей с flush=True на обоих этапах (карточки и сайты).
+[14:28:00] 🏁 Готово: 1) Добавь живой вывод прогресса каждые 25 обработанных записей с flush=True на обоих этапах (карточки и сайты).
+[14:28:00] 🔀 Автопереключение на проект: сайт
+[14:28:00] ▶️ [сайт] Старт: 2) Улучши scrape_card_page(card_url): помимо href="..." ищи URL сайтов и в JSON/тексте страницы карточки (паттерн https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,10}[^"'\s<>]*), исключая мусорные домены (2gis, yandex, ya.ru, google, gstatic, yastatic, vk.com, instagram, facebook, youtube, apple, play.google, w3.org, schema.org, t.me, wa.me), а также ищи @username Telegram в тексте страницы.
+[14:28:24] 🏁 Готово: 2) Улучши scrape_card_page(card_url): помимо href="..." ищи URL сайтов и в JSON/тексте страницы карточки (паттерн https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,10}[^"'\s<>]*), исключая мусорные домены (2gis, yandex, ya.ru, google, gstatic, yastatic, vk.com, instagram, facebook, youtube, apple, play.google, w3.org, schema.org, t.me, wa.me), а также ищи @username Telegram в тексте страницы.
+[14:28:27] ☁️ Авто-GitHub (сайт): ✅ [сайт] Закоммичено и отправлено на GitHub (main)!
+[14:28:27] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:29:49] 💾 Очередь сохранена
+[14:29:54] 🔀 Автопереключение на проект: builders_parser
+[14:29:54] ▶️ [builders_parser] Старт: Прочитай contacts_enricher.py в проекте builders_parser через READ и обнови через REPLACE_ALL: переведи этап дозагрузки карточек 2ГИС/Яндекса на async Playwright (Chromium с headless=False и 3 вкладками), чтобы скрипт открывал url карточек из builders.db (у которых пустой website), перехватывал JSON-ответы API и собирал все ссылки <a href> и текст со страницы (сайт компании, t.me/..., wa.me/..., email), сохранял их в builders.db с живым выводом прогресса каждые 10 карточек (flush=True), а затем вторым этапом обходил найденные сайты компаний для сбора email и Telegram.
+[14:30:21] 📖 Читаю contacts_enricher.py...
+[14:30:48] ⏰ Авто-пинок при простое (1/3)
+[14:31:15] ⏰ Авто-пинок при простое (2/3)
+[14:31:40] ⏰ Авто-пинок при простое (3/3)
+[14:33:18] 💾 Очередь сохранена
+[14:33:19] 🔄 Сброс шага
+[14:33:22] 🔀 Автопереключение на проект: builders_parser
+[14:33:22] ▶️ [builders_parser] Старт: Перезапиши contacts_enricher.py в проекте builders_parser через REPLACE_ALL (без предварительного READ, одним целым файлом): реализуй двухэтапное обогащение базы builders.db. Этап 1: async Playwright (Chromium, headless=False, 3 вкладки) открывает url карточек компаний с пустым website, перехватывает JSON-ответы API и собирает все ссылки <a href> и текст (вытаскивает website, email, t.me/..., wa.me/...), сохраняет в builders.db и каждые 10 карточек пишет прогресс (flush=True). Этап 2: ThreadPoolExecutor (8 потоков) обходит найденные website (главная + /contacts) и добирает email, telegram и whatsapp. В конце файл должен иметь валидные отступы Python и блок if __name__ == "__main__":.
+[14:33:48] ⏰ Авто-пинок при простое (1/3)
+[14:34:13] ⏰ Авто-пинок при простое (2/3)
+[14:34:39] ⏰ Авто-пинок при простое (3/3)
+[14:35:59] 💾 Очередь сохранена
+[14:36:03] 🔄 Сброс шага
+[14:36:04] 🔀 Автопереключение на проект: builders_parser
+[14:36:04] ▶️ [builders_parser] Старт: Создай в проекте builders_parser компактный модуль card_scraper.py (не более 90 строк) через CREATE: реализуй функцию extract_contacts(text: str) -> dict (ищет email, t.me/..., wa.me/... и внешний website, исключая 2gis, yandex, ya.ru, google, gstatic, yastatic, vk.com, instagram, facebook, youtube, apple, play.google, t.me, wa.me) и async функцию enrich_cards_playwright(db_path, table, pk_col, site_col, card_rows, tabs=3), которая через async_playwright (Chromium, headless=False) открывает url карточек, перехватывает JSON-ответы API и ссылки a[href], обновляет builders.db и каждые 10 карточек печатает прогресс с flush=True.
+[14:37:19] ✅ Сохранен: card_scraper.py
+[14:37:19] 🏁 Готово: Создай в проекте builders_parser компактный модуль card_scraper.py (не более 90 строк) через CREATE: реализуй функцию extract_contacts(text: str) -> dict (ищет email, t.me/..., wa.me/... и внешний website, исключая 2gis, yandex, ya.ru, google, gstatic, yastatic, vk.com, instagram, facebook, youtube, apple, play.google, t.me, wa.me) и async функцию enrich_cards_playwright(db_path, table, pk_col, site_col, card_rows, tabs=3), которая через async_playwright (Chromium, headless=False) открывает url карточек, перехватывает JSON-ответы API и ссылки a[href], обновляет builders.db и каждые 10 карточек печатает прогресс с flush=True.
+[14:37:19] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[14:37:19] 🔀 Автопереключение на проект: сайт
+[14:37:19] ▶️ [сайт] Старт: Перезапиши contacts_enricher.py (не более 90 строк) через REPLACE_ALL: импортируй extract_contacts и enrich_cards_playwright из card_scraper, реализуй функцию enrich_database(db_path="builders.db", max_workers=8), которая сначала вызывает asyncio.run(enrich_cards_playwright(...)), затем в ThreadPoolExecutor обходит найденные website (главная и /contacts через urllib с таймаутом 5 сек) для сбора email и telegram с выводом прогресса каждые 10 сайтов (flush=True), и блок if __name__ == "__main__":.
+[14:37:40] 🏁 Готово: Перезапиши contacts_enricher.py (не более 90 строк) через REPLACE_ALL: импортируй extract_contacts и enrich_cards_playwright из card_scraper, реализуй функцию enrich_database(db_path="builders.db", max_workers=8), которая сначала вызывает asyncio.run(enrich_cards_playwright(...)), затем в ThreadPoolExecutor обходит найденные website (главная и /contacts через urllib с таймаутом 5 сек) для сбора email и telegram с выводом прогресса каждые 10 сайтов (flush=True), и блок if __name__ == "__main__":.
+[14:37:44] ☁️ Авто-GitHub (сайт): ✅ [сайт] Закоммичено и отправлено на GitHub (main)!
+[14:37:44] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:38:18] 📥 Добавлено задач из чата (пауза снята): 1
+[14:38:18] 🔀 Автопереключение на проект: builders_parser
+[14:38:18] ▶️ [builders_parser] Старт: Перезапиши contacts_enricher.py в проекте builders_parser через REPLACE_ALL (до 85 строк): импортируй extract_contacts и enrich_cards_playwright из card_scraper, реализуй функцию enrich_database(db_path="builders.db", max_workers=8), которая сначала вызывает asyncio.run(enrich_cards_playwright(...)) для записей без website, затем в ThreadPoolExecutor обходит найденные website (главная и /contacts через urllib с таймаутом 5 сек) для сбора email, telegram и whatsapp с выводом прогресса каждые 10 сайтов (flush=True), и блок if __name__ == "__main__":.
+[14:38:39] ♻️ Переписан: contacts_enricher.py
+[14:38:39] 🏁 Готово: Перезапиши contacts_enricher.py в проекте builders_parser через REPLACE_ALL (до 85 строк): импортируй extract_contacts и enrich_cards_playwright из card_scraper, реализуй функцию enrich_database(db_path="builders.db", max_workers=8), которая сначала вызывает asyncio.run(enrich_cards_playwright(...)) для записей без website, затем в ThreadPoolExecutor обходит найденные website (главная и /contacts через urllib с таймаутом 5 сек) для сбора email, telegram и whatsapp с выводом прогресса каждые 10 сайтов (flush=True), и блок if __name__ == "__main__":.
+[14:38:39] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[14:38:39] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:46:42] 💾 Очередь сохранена
+[14:46:42] 🔀 Автопереключение на проект: builders_parser
+[14:46:42] ▶️ [builders_parser] Старт: Перезапиши card_scraper.py в проекте builders_parser через REPLACE_ALL (до 95 строк):
+[14:47:09] ♻️ Переписан: card_scraper.py
+[14:47:09] 🏁 Готово: Перезапиши card_scraper.py в проекте builders_parser через REPLACE_ALL (до 95 строк):
+[14:47:09] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[14:47:09] 🔀 Автопереключение на проект: сайт
+[14:47:09] ▶️ [сайт] Старт: 1) В extract_contacts(text: str) ищи email (EMAIL_RE), Telegram (t.me/..., telegram.me/..., @username), WhatsApp (wa.me/..., https://whatsapp.com...), телефоны (+7/8/+998/+996 с цифрами и дефисами) и домены сайтов КАК С http/https, ТАК И БЕЗ НИХ (паттерн (?:https?://|www\.)?[a-zA-Z0-9-]+\.(?:kz|ru|uz|kg|com|org|net|group|kz/[^\s"'<>]*|ru/[^\s"'<>]*)), исключая 2gis, yandex, google, vk.com, instagram.com, facebook.com, youtube.com, t.me, wa.me, gmail.com, mail.ru, list.ru, bk.ru, inbox.ru.
+[14:47:33] 🏁 Готово: 1) В extract_contacts(text: str) ищи email (EMAIL_RE), Telegram (t.me/..., telegram.me/..., @username), WhatsApp (wa.me/..., https://whatsapp.com...), телефоны (+7/8/+998/+996 с цифрами и дефисами) и домены сайтов КАК С http/https, ТАК И БЕЗ НИХ (паттерн (?:https?://|www\.)?[a-zA-Z0-9-]+\.(?:kz|ru|uz|kg|com|org|net|group|kz/[^\s"'<>]*|ru/[^\s"'<>]*)), исключая 2gis, yandex, google, vk.com, instagram.com, facebook.com, youtube.com, t.me, wa.me, gmail.com, mail.ru, list.ru, bk.ru, inbox.ru.
+[14:47:33] ▶️ [ai_helper] Старт: 2) В enrich_cards_playwright перед сбором текста и hrefs кликай по кнопке "Показать телефон" (page.locator("text=Показать телефон").first.click(timeout=1500) внутри try/except), жди 2.2 сек, собирай inner_text("body"), все a[href] и JSON-ответы catalog.api.2gis, и обновляй website, email, telegram, whatsapp и phones (если пустые) в builders.db с выводом прогресса каждые 10 карточек (flush=True).
+[14:47:55] 🏁 Готово: 2) В enrich_cards_playwright перед сбором текста и hrefs кликай по кнопке "Показать телефон" (page.locator("text=Показать телефон").first.click(timeout=1500) внутри try/except), жди 2.2 сек, собирай inner_text("body"), все a[href] и JSON-ответы catalog.api.2gis, и обновляй website, email, telegram, whatsapp и phones (если пустые) в builders.db с выводом прогресса каждые 10 карточек (flush=True).
