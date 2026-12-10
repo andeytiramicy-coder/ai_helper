@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-10 10:44:08",
+  "updated_at": "2026-12-10 13:17:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 1,
+        "pending": 4,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай git_export.py в ai_helper через READ и обнови через PATCH: добавь в SKIP_DIRS папки \".gradle\", \"build\", \"target\", \"out\", а в _sync_github_meta для Java-проектов ставь теги [\"java\", \"minecraft\", \"paper-plugin\"]."
+        "next_task": "Прочитай file_ops.py в ai_helper через READ и обнови через REPLACE_ALL: добавь в CODE_EXTS расширения \".java\", \".yml\", \".yaml\", \".xml\", \".gradle\", \".kts\", \".properties\", а в detect_stack добавь проверку build.gradle / build.gradle.kts / pom.xml с возвратом \"Java 21 • Minecraft Paper Plugin (Gradle/Maven)\"."
       },
       "verify": {
         "checked_py": 25,
