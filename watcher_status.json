@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-10 13:18:44",
+  "updated_at": "2026-12-10 13:24:16",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 2,
+        "pending": 1,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Создай в src/main/java/ru/twilightfox/brewery/CauldronStirManager.java класс с голограммой таймера варки над котлом (TextDisplay, обновляется раз в секунду пока под котлом огонь/костёр) и 3D-анимацией помешивания палкой (ItemDisplay со STICK, вращается по кругу внутри воды 2.5 секунды с частицами BUBBLE_POP и WATER_SPLASH при клике палкой по котлу, до 3 помешиваний)."
+        "next_task": "Прочитай jar_builder.py через READ и обнови через REPLACE_ALL: добавь поиск gradle.bat в папке пользователя .gradle\\wrapper\\dists (если gradlew.bat нет в проекте и gradle нет в PATH), а в subprocess.Popen укажи encoding=\"cp866\", errors=\"replace\" для корректного отображения русских сообщений Windows CMD в логах."
       },
       "verify": {
         "checked_py": 25,

@@ -1,0 +1,232 @@
+import json
+import os
+import shutil
+import subprocess
+import threading
+import tkinter as tk
+from pathlib import Path
+from tkinter import filedialog, scrolledtext
+
+CONFIG_PATH = Path(__file__).parent / "jar_builder_cfg.json"
+DEFAULT_PROJECT = r"C:\Projects\TwilightBreweryAddon"
+READY_DIR = Path(r"C:\Projects\ready_plugins")
+
+
+class JarBuilderApp(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("🔨 Minecraft Plugin JAR Builder")
+        self.geometry("680x440")
+        self.configure(bg="#0f1115")
+        self.resizable(True, True)
+
+        self._build_ui()
+        self._load_config()
+
+    def _build_ui(self):
+        top = tk.Frame(self, bg="#0f1115")
+        top.pack(fill="x", padx=14, pady=(14, 8))
+
+        tk.Label(
+            top,
+            text="Путь к папке проекта (с build.gradle.kts или pom.xml):",
+            bg="#0f1115",
+            fg="#c9d1d9",
+            font=("Segoe UI", 10, "bold"),
+        ).pack(anchor="w", pady=(0, 6))
+
+        path_row = tk.Frame(top, bg="#0f1115")
+        path_row.pack(fill="x")
+
+        self.entry_path = tk.Entry(
+            path_row,
+            bg="#161b22",
+            fg="#ffffff",
+            insertbackground="#ffffff",
+            relief="flat",
+            font=("Consolas", 11),
+        )
+        self.entry_path.pack(side="left", fill="x", expand=True, ipady=6, padx=(0, 8))
+
+        tk.Button(
+            path_row,
+            text="📂 Обзор...",
+            command=self._browse_folder,
+            bg="#21262d",
+            fg="#e6edf3",
+            relief="flat",
+            font=("Segoe UI", 10, "bold"),
+            cursor="hand2",
+            padx=12,
+        ).pack(side="right", ipady=4)
+
+        btn_row = tk.Frame(self, bg="#0f1115")
+        btn_row.pack(fill="x", padx=14, pady=6)
+
+        self.btn_build = tk.Button(
+            btn_row,
+            text="🔨 СОБРАТЬ .JAR",
+            command=self._start_build,
+            bg="#238636",
+            fg="#ffffff",
+            relief="flat",
+            font=("Segoe UI", 11, "bold"),
+            cursor="hand2",
+            pady=8,
+        )
+        self.btn_build.pack(side="left", fill="x", expand=True, padx=(0, 8))
+
+        tk.Button(
+            btn_row,
+            text="📁 Открыть папку с JAR",
+            command=self._open_output_dir,
+            bg="#1f6feb",
+            fg="#ffffff",
+            relief="flat",
+            font=("Segoe UI", 10, "bold"),
+            cursor="hand2",
+            padx=14,
+            pady=8,
+        ).pack(side="right")
+
+        self.log_box = scrolledtext.ScrolledText(
+            self,
+            bg="#090b0e",
+            fg="#7ee787",
+            font=("Consolas", 10),
+            relief="flat",
+            wrap="word",
+        )
+        self.log_box.pack(fill="both", expand=True, padx=14, pady=(6, 14))
+
+    def _load_config(self):
+        path = DEFAULT_PROJECT
+        if CONFIG_PATH.exists():
+            try:
+                data = json.loads(CONFIG_PATH.read_text("utf-8"))
+                path = data.get("last_path", DEFAULT_PROJECT)
+            except Exception:
+                pass
+        self.entry_path.delete(0, "end")
+        self.entry_path.insert(0, path)
+
+    def _save_config(self, path: str):
+        try:
+            CONFIG_PATH.write_text(json.dumps({"last_path": path}, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
+    def _browse_folder(self):
+        chosen = filedialog.askdirectory(initialdir=self.entry_path.get() or r"C:\Projects")
+        if chosen:
+            norm = str(Path(chosen))
+            self.entry_path.delete(0, "end")
+            self.entry_path.insert(0, norm)
+            self._save_config(norm)
+
+    def _log(self, text: str):
+        self.after(0, self._append_log, text)
+
+    def _append_log(self, text: str):
+        self.log_box.insert("end", text + "\n")
+        self.log_box.see("end")
+
+    def _open_output_dir(self):
+        target = READY_DIR if READY_DIR.exists() else Path(self.entry_path.get())
+        if target.exists():
+            os.startfile(str(target))
+
+    def _start_build(self):
+        raw = self.entry_path.get().strip().strip('"')
+        proj = Path(raw)
+        if not proj.exists() or not proj.is_dir():
+            self._log(f"❌ Папка не найдена: {proj}")
+            return
+
+        self._save_config(str(proj))
+        self.log_box.delete("1.0", "end")
+        self.btn_build.configure(state="disabled", text="⏳ Идёт сборка...")
+        threading.Thread(target=self._build_worker, args=(proj,), daemon=True).start()
+
+    def _find_gradle_exe(self) -> str:
+        if shutil.which("gradle"):
+            return "gradle"
+        search_roots = [
+            Path.home() / ".gradle" / "wrapper" / "dists",
+            Path(r"C:\Gradle"),
+            Path(r"C:\Program Files\Gradle"),
+            Path.home() / "scoop" / "apps" / "gradle",
+        ]
+        for root in search_roots:
+            if root.exists():
+                found = sorted(root.rglob("gradle.bat"), reverse=True)
+                if found:
+                    return str(found[0])
+        return "gradle"
+
+    def _detect_command(self, proj: Path) -> tuple[list[str], Path] | None:
+        if (proj / "gradlew.bat").exists():
+            return ["cmd.exe", "/c", "gradlew.bat", "build", "--no-daemon"], proj / "build" / "libs"
+        if (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists():
+            gradle_bin = self._find_gradle_exe()
+            return ["cmd.exe", "/c", gradle_bin, "build", "--no-daemon"], proj / "build" / "libs"
+        if (proj / "pom.xml").exists():
+            return ["cmd.exe", "/c", "mvn", "clean", "package"], proj / "target"
+        return None
+
+    def _build_worker(self, proj: Path):
+        try:
+            detected = self._detect_command(proj)
+            if not detected:
+                self._log("❌ В выбранной папке не найден build.gradle(.kts) или pom.xml!")
+                return
+
+            cmd, out_dir = detected
+            self._log(f"🚀 Запуск сборки в {proj}...")
+            self._log(f"▶ Команда: {' '.join(cmd[2:])}\n")
+
+            proc = subprocess.Popen(
+                cmd,
+                cwd=str(proj),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="cp866",
+                errors="replace",
+                creationflags=0x08000000,
+            )
+
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                self._log(line.rstrip())
+
+            code = proc.wait()
+            if code != 0:
+                self._log(f"\n💥 ОШИБКА СБОРКИ (код выхода: {code}). Проверь лог выше!")
+                return
+
+            jars = [
+                f for f in out_dir.glob("*.jar")
+                if not f.name.endswith(("-plain.jar", "-sources.jar", "-javadoc.jar"))
+            ] if out_dir.exists() else []
+
+            if not jars:
+                self._log(f"\n⚠️ Сборка завершилась, но .jar не найден в {out_dir}")
+                return
+
+            newest_jar = max(jars, key=lambda f: f.stat().st_mtime)
+            READY_DIR.mkdir(parents=True, exist_ok=True)
+            dest = READY_DIR / newest_jar.name
+            shutil.copy2(newest_jar, dest)
+
+            self._log(f"\n✅ ГОТОВО! Собран плагин: {newest_jar.name}")
+            self._log(f"📦 Скопировано в: {dest}")
+            os.startfile(str(READY_DIR))
+        except Exception as e:
+            self._log(f"\n💥 Сбой сборщика: {e}")
+        finally:
+            self.after(0, lambda: self.btn_build.configure(state="normal", text="🔨 СОБРАТЬ .JAR"))
+
+
+if __name__ == "__main__":
+    JarBuilderApp().mainloop()
