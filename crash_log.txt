@@ -1598,3 +1598,108 @@ Changes not staged for commit:
 [13:28:01] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
 [13:28:16] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
 [13:28:16] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java через READ и обнови через REPLACE_ALL: замени Math.cos и Math.sin на java.lang.Math.cos и java.lang.Math.sin, а Particle.WATER_SPLASH на Particle.SPLASH (для совместимости с Paper 1.21.4 API).
+[13:28:22] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[13:28:22] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:28:51] 📥 Добавлено задач из чата (пауза снята): 1
+[13:28:51] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:28:51] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: замени Math.cos и Math.sin на java.lang.Math.cos и java.lang.Math.sin, а Particle.WATER_SPLASH на Particle.SPLASH (для совместимости с Paper 1.21.4 API).
+[13:29:01] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[13:29:15] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[13:29:15] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: замени Math.cos и Math.sin на java.lang.Math.cos и java.lang.Math.sin, а Particle.WATER_SPLASH на Particle.SPLASH (для совместимости с Paper 1.21.4 API).
+[13:29:15] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[13:29:15] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:33:40] ⏸ ПАУЗА (включена через мини-окно)
+[13:33:46] 📥 Добавлено задач из чата (пауза снята): 1
+[13:33:46] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:33:46] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: улучши анимацию помешивания палкой (animateStick) под Paper 1.21.4 API. При начале помешивания поворачивай игрока лицом к центру котла с лёгким наклоном головы вниз, фиксируй его рядом с котлом на 50 тиков (2.5 сек) с плавным круговым покачиванием головы/тела синхронно с рукой, делай взмах основной рукой каждые 4 тика, вращай 3D-палку (ItemDisplay) в котле с плавным разгоном и замедлением (используя java.lang.Math.cos/sin), добавь спираль частиц Particle.BUBBLE_POP, Particle.SPLASH, Particle.CAMPFIRE_COSY_SMOKE и Particle.WITCH, а также живую полоску прогресса в ActionBar игрока (player.sendActionBar) и финальную вспышку Particle.TOTEM_OF_UNDYING при завершении.
+[13:33:57] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[13:34:13] ⏰ Авто-пинок при простое (1/3)
+[13:34:30] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[13:34:30] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: улучши анимацию помешивания палкой (animateStick) под Paper 1.21.4 API. При начале помешивания поворачивай игрока лицом к центру котла с лёгким наклоном головы вниз, фиксируй его рядом с котлом на 50 тиков (2.5 сек) с плавным круговым покачиванием головы/тела синхронно с рукой, делай взмах основной рукой каждые 4 тика, вращай 3D-палку (ItemDisplay) в котле с плавным разгоном и замедлением (используя java.lang.Math.cos/sin), добавь спираль частиц Particle.BUBBLE_POP, Particle.SPLASH, Particle.CAMPFIRE_COSY_SMOKE и Particle.WITCH, а также живую полоску прогресса в ActionBar игрока (player.sendActionBar) и финальную вспышку Particle.TOTEM_OF_UNDYING при завершении.
+[13:34:30] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[13:34:30] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:37:03] 📥 Добавлено задач из чата (пауза снята): 1
+[13:37:03] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:37:03] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: добавь видимые для всех игроков 3D-руки из BlockDisplay (правая рука с текстурой Material.TERRACOTTA и левая рука, вытянутые от плеча игрока к центру котла) в метод animateStick. Правая 3D-рука должна двигаться по кругу синхронно с 3D-палкой (ItemDisplay), а левая 3D-рука плавно покачиваться у края котла; при завершении или прерывании помешивания обе BlockDisplay-руки должны гарантированно удаляться вместе с палкой.
+[13:37:13] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[13:37:31] ⏰ Авто-пинок при простое (1/3)
+[13:37:54] ⏰ Авто-пинок при простое (2/3)
+[13:38:16] ⏰ Авто-пинок при простое (3/3)
+[13:41:21] ⏸ ПАУЗА (включена через мини-окно)
+[13:41:22] ▶️ ЗАПУСК (возобновлено через мини-окно)
+[13:41:39] 🔄 Сброс шага
+[13:41:41] ▶️ Запуск
+[13:41:43] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:41:43] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: добавь видимые для всех игроков 3D-руки из BlockDisplay (правая рука с текстурой Material.TERRACOTTA и левая рука, вытянутые от плеча игрока к центру котла) в метод animateStick. Правая 3D-рука должна двигаться по кругу синхронно с 3D-палкой (ItemDisplay), а левая 3D-рука плавно покачиваться у края котла; при завершении или прерывании помешивания обе BlockDisplay-руки должны гарантированно удаляться вместе с палкой.
+[13:41:57] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[13:41:57] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: добавь видимые для всех игроков 3D-руки из BlockDisplay (правая рука с текстурой Material.TERRACOTTA и левая рука, вытянутые от плеча игрока к центру котла) в метод animateStick. Правая 3D-рука должна двигаться по кругу синхронно с 3D-палкой (ItemDisplay), а левая 3D-рука плавно покачиваться у края котла; при завершении или прерывании помешивания обе BlockDisplay-руки должны гарантированно удаляться вместе с палкой.
+[13:41:58] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[13:41:58] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:45:07] 📥 Добавлено задач из чата (пауза снята): 1
+[13:45:07] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:45:07] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через PATCH: удали спавн и обновление 3D-рук BlockDisplay (rightArm, leftArm, spawnArm, updateArm), оставив только вращающуюся 3D-палку ItemDisplay, мувмент камеры/взмахи игрока, частицы и полоску прогресса в ActionBar.
+[13:45:22] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[13:45:39] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[13:45:39] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через PATCH: удали спавн и обновление 3D-рук BlockDisplay (rightArm, leftArm, spawnArm, updateArm), оставив только вращающуюся 3D-палку ItemDisplay, мувмент камеры/взмахи игрока, частицы и полоску прогресса в ActionBar.
+[13:45:39] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[13:45:39] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:47:48] 📥 Добавлено задач из чата (пауза снята): 1
+[13:47:48] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:47:48] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через PATCH: добавь 3D-анимацию залития двух банок с тряской и вспениванием при ПКМ по котлу с HONEY_BOTTLE или POTION (если под котлом огонь/костёр). Над котлом на 35 тиков (1.75 сек) должны спавниться две ItemDisplay-баночки (HONEY_BOTTLE и POTION) друг напротив друга, наклоняться горлышками к центру котла и быстро вибрировать/трястись с выбросом струи капель (Particle.FALLING_HONEY / Particle.WITCH), а вода в котле должна активно пениться (Particle.BUBBLE_POP, Particle.CLOUD, Particle.SPLASH и звук BLOCK_BREWING_STAND_BREW); после окончания анимации обе банки гарантированно удаляются.
+[13:48:00] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[13:48:18] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[13:48:18] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через PATCH: добавь 3D-анимацию залития двух банок с тряской и вспениванием при ПКМ по котлу с HONEY_BOTTLE или POTION (если под котлом огонь/костёр). Над котлом на 35 тиков (1.75 сек) должны спавниться две ItemDisplay-баночки (HONEY_BOTTLE и POTION) друг напротив друга, наклоняться горлышками к центру котла и быстро вибрировать/трястись с выбросом струи капель (Particle.FALLING_HONEY / Particle.WITCH), а вода в котле должна активно пениться (Particle.BUBBLE_POP, Particle.CLOUD, Particle.SPLASH и звук BLOCK_BREWING_STAND_BREW); после окончания анимации обе банки гарантированно удаляются.
+[13:48:18] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[13:48:18] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:51:55] 📥 Добавлено задач из чата (пауза снята): 1
+[13:51:55] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:51:55] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java и src/main/resources/plugin.yml в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: добавь подкоманду /twbrew kit (только для игроков с правом twilightbrewery.admin) и добавь "kit" в onTabComplete и usage в plugin.yml. Команда /twbrew kit должна выдавать игроку полный набор для теста механик варки: CAULDRON, WATER_BUCKET, CAMPFIRE, MAGMA_BLOCK, FLINT_AND_STEEL, STICK (с именем "§6Половник пивовара"), HONEY_BOTTLE, POTION, CLOCK, 16 GLASS_BOTTLE, 16 WHEAT, 16 APPLE, 16 GLOW_BERRIES, 8 BLAZE_POWDER, а также 3 готовых кастомных напитка максимального качества (10★) через BreweryX API (или команду brew create).
+[13:52:10] 📖 Читаю src/main/resources/plugin.yml...
+[13:52:25] ♻️ Переписан: src/main/resources/plugin.yml
+[13:52:39] 📖 Читаю src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java...
+[13:52:55] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java
+[13:52:55] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java и src/main/resources/plugin.yml в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: добавь подкоманду /twbrew kit (только для игроков с правом twilightbrewery.admin) и добавь "kit" в onTabComplete и usage в plugin.yml. Команда /twbrew kit должна выдавать игроку полный набор для теста механик варки: CAULDRON, WATER_BUCKET, CAMPFIRE, MAGMA_BLOCK, FLINT_AND_STEEL, STICK (с именем "§6Половник пивовара"), HONEY_BOTTLE, POTION, CLOCK, 16 GLASS_BOTTLE, 16 WHEAT, 16 APPLE, 16 GLOW_BERRIES, 8 BLAZE_POWDER, а также 3 готовых кастомных напитка максимального качества (10★) через BreweryX API (или команду brew create).
+[13:52:56] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[13:52:56] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:58:25] 📥 Добавлено задач из чата (пауза снята): 3
+[13:58:25] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:58:25] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/recipes/CustomDrinkRegistry.java в проекте TwilightBreweryAddon через READ, чтобы узнать точные ванильные фоллбэк-ингредиенты для moon_berry, ember_root и silver_leaf.
+[13:58:40] 📖 Читаю src/main/java/ru/twilightfox/brewery/recipes/CustomDrinkRegistry.java...
+[13:58:55] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/recipes/CustomDrinkRegistry.java в проекте TwilightBreweryAddon через READ, чтобы узнать точные ванильные фоллбэк-ингредиенты для moon_berry, ember_root и silver_leaf.
+[13:58:55] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:58:55] ▶️ [TwilightBreweryAddon] Старт: Создай в проекте TwilightBreweryAddon файл src/main/java/ru/twilightfox/brewery/BrewBookFactory.java с методом createRecipeBook(TwilightBreweryPlugin plugin), который генерирует ItemStack(Material.WRITTEN_BOOK) с названием "§6📖 Книга рецептов Пивовара", автором "TwilightFox" и 4 страницами (1: пошаговая инструкция котла, 3D-палки и заливки банок; 2-4: рецепты Сумеречный нектар, Огненный виски Лиса и Туманный сидр с актуальными ингредиентами, временем варки и эффектами).
+[13:59:12] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/BrewBookFactory.java
+[13:59:12] 🏁 Готово: Создай в проекте TwilightBreweryAddon файл src/main/java/ru/twilightfox/brewery/BrewBookFactory.java с методом createRecipeBook(TwilightBreweryPlugin plugin), который генерирует ItemStack(Material.WRITTEN_BOOK) с названием "§6📖 Книга рецептов Пивовара", автором "TwilightFox" и 4 страницами (1: пошаговая инструкция котла, 3D-палки и заливки банок; 2-4: рецепты Сумеречный нектар, Огненный виски Лиса и Туманный сидр с актуальными ингредиентами, временем варки и эффектами).
+[13:59:12] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[13:59:12] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[13:59:12] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java и src/main/resources/plugin.yml в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: добавь команду /twbrew book (выдаёт книгу рецептов из BrewBookFactory), добавь "book" в onTabComplete и usage в plugin.yml, а в giveTestKit() добавь выдачу этой книги и ванильных фоллбэк-ингредиентов для всех 3 кастомных напитков.
+[13:59:28] 📖 Читаю src/main/resources/plugin.yml...
+[13:59:42] ♻️ Переписан: src/main/resources/plugin.yml
+[13:59:55] 📖 Читаю src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java...
+[14:00:12] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java
+[14:00:12] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java и src/main/resources/plugin.yml в проекте TwilightBreweryAddon через READ и обнови через REPLACE_ALL: добавь команду /twbrew book (выдаёт книгу рецептов из BrewBookFactory), добавь "book" в onTabComplete и usage в plugin.yml, а в giveTestKit() добавь выдачу этой книги и ванильных фоллбэк-ингредиентов для всех 3 кастомных напитков.
+[14:00:12] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[14:00:12] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:06:46] 📥 Добавлено задач из чата (пауза снята): 1
+[14:06:46] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[14:06:46] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через PATCH: переведи подсчёт времени варки над котлом на реальное системное время (System.currentTimeMillis(), не зависящее от тиков/TPS и времени суток мира Minecraft), а также добавь авто-синхронизацию с BCauldron из BreweryX API (через рефлексию проверяй BCauldron.get(block) и считывай реальное время варки в секундах/минутах, если котёл уже активен в BreweryX).
+[14:07:01] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[14:07:16] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[14:07:16] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через PATCH: переведи подсчёт времени варки над котлом на реальное системное время (System.currentTimeMillis(), не зависящее от тиков/TPS и времени суток мира Minecraft), а также добавь авто-синхронизацию с BCauldron из BreweryX API (через рефлексию проверяй BCauldron.get(block) и считывай реальное время варки в секундах/минутах, если котёл уже активен в BreweryX).
+[14:07:16] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[14:07:16] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:08:31] 📥 Добавлено задач из чата (пауза снята): 1
+[14:08:31] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[14:08:31] ▶️ [TwilightBreweryAddon] Старт: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через PATCH: добавь систему окон помешивания по таймингу котла (раз в 50 реальных секунд / 1 игровую минуту). Когда котёл кипит на огне, каждые 50 секунд открывается 15-секундное окно (stirWindowUntilMs), в течение которого голограмма над котлом показывает яркое оповещение "&e&l⚠ ПОМЕШАЙ СЕЙЧАС! &7(XXс)", котёл раз в 2 секунды булькает (Sound.BLOCK_BUBBLE_COLUMN_UPWARDS_AMBIENT) и выпускает частицы Particle.FLAME; при клике палкой вне окна игрок получает сообщение "&cКотёл ещё не требует помешивания! Дождись сигнала над котлом.", а при клике в окно окно закрывается и запускается стандартная 3D-анимация палки (максимум 3 этапа).
+[14:08:46] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[14:09:04] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[14:09:04] 🏁 Готово: Прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java в проекте TwilightBreweryAddon через READ и обнови через PATCH: добавь систему окон помешивания по таймингу котла (раз в 50 реальных секунд / 1 игровую минуту). Когда котёл кипит на огне, каждые 50 секунд открывается 15-секундное окно (stirWindowUntilMs), в течение которого голограмма над котлом показывает яркое оповещение "&e&l⚠ ПОМЕШАЙ СЕЙЧАС! &7(XXс)", котёл раз в 2 секунды булькает (Sound.BLOCK_BUBBLE_COLUMN_UPWARDS_AMBIENT) и выпускает частицы Particle.FLAME; при клике палкой вне окна игрок получает сообщение "&cКотёл ещё не требует помешивания! Дождись сигнала над котлом.", а при клике в окно окно закрывается и запускается стандартная 3D-анимация палки (максимум 3 этапа).
+[14:09:04] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[14:09:04] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:16:55] 💾 Очередь сохранена
+[14:16:55] 🔀 Автопереключение на проект: builders_parser
+[14:16:55] ▶️ [builders_parser] Старт: Прочитай config.py, storage.py, parser_2gis.py и parser_yandex.py в проекте builders_parser через READ.
+[14:17:16] 📖 Читаю config.py...
+[14:17:33] 🏁 Готово: Прочитай config.py, storage.py, parser_2gis.py и parser_yandex.py в проекте builders_parser через READ.
+[14:17:33] ▶️ [ai_helper] Старт: Обнови storage.py через REPLACE_ALL: добавь колонки website, email, telegram, whatsapp в таблицу companies (с миграцией ALTER TABLE для существующей базы builders.db, чтобы не потерять уже собранные адреса) и быстрый экспорт в builders.csv (utf-8-sig) и builders.xlsx.
+[14:18:03] 🏁 Готово: Обнови storage.py через REPLACE_ALL: добавь колонки website, email, telegram, whatsapp в таблицу companies (с миграцией ALTER TABLE для существующей базы builders.db, чтобы не потерять уже собранные адреса) и быстрый экспорт в builders.csv (utf-8-sig) и builders.xlsx.
