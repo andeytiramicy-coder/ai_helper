@@ -2316,3 +2316,7 @@ Changes not staged for commit:
 [19:17:52] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай engine.py через READ и обнови через PATCH: в обработчике ADD_TASKS вызывай export_context_doc(t_proj) для каждого проекта.
 [19:18:01] ✅ Сохранен: engine.py
 [19:18:01] 🏁 Готово: В проекте ai_helper прочитай engine.py через READ и обнови через PATCH: в обработчике ADD_TASKS вызывай export_context_doc(t_proj) для каждого проекта.
+[19:18:07] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[19:18:07] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once().
+[19:18:24] ✅ Сохранен: task_watcher.py
+[19:18:24] 🏁 Готово: В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once().

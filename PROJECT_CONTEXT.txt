@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-10 19:18:01
+ОБНОВЛЕНО: 2026-12-10 19:18:24
 ФАЙЛЫ (30):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3195,6 +3195,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from file_ops import ensure_all_projects_context
+
 BASE_DIR = Path(__file__).parent
 CONFIG_FILE = BASE_DIR / "watcher_config.json"
 REPORT_FILE = BASE_DIR / "watcher_status.json"
@@ -3365,6 +3367,7 @@ def parse_tasks_summary(proj: Path) -> dict:
 def scan_once() -> dict:
     cfg = load_config()
     root = Path(cfg.get("projects_root", r"C:\Projects"))
+    ensure_all_projects_context(root)
     watched = cfg.get("watched_projects", [])
     report = {
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -3512,17 +3515,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-10 19:17:59",
+  "updated_at": "2026-12-10 19:18:23",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 1,
+        "pending": 1,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "В проекте ai_helper прочитай engine.py через READ и обнови через PATCH: в обработчике ADD_TASKS вызывай export_context_doc(t_proj) для каждого проекта."
+        "next_task": "В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once()."
       },
       "verify": {
         "checked_py": 26,

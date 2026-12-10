@@ -7,6 +7,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from file_ops import ensure_all_projects_context
+
 BASE_DIR = Path(__file__).parent
 CONFIG_FILE = BASE_DIR / "watcher_config.json"
 REPORT_FILE = BASE_DIR / "watcher_status.json"
@@ -177,6 +179,7 @@ def parse_tasks_summary(proj: Path) -> dict:
 def scan_once() -> dict:
     cfg = load_config()
     root = Path(cfg.get("projects_root", r"C:\Projects"))
+    ensure_all_projects_context(root)
     watched = cfg.get("watched_projects", [])
     report = {
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
