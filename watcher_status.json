@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-10 19:20:39",
+  "updated_at": "2026-12-10 19:25:19",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 4,
+        "done": 6,
         "failed": 0,
         "skipped": 0,
-        "next_task": "В проекте ai_helper прочитай task_watcher.py через READ и убедись, что scan_once() обновляет и PROJECT_CONTEXT.txt, и README.md для всех проектов в C:\\Projects, после чего запусти однократную проверку через python task_watcher.py --once (или дождись тика воркера)."
+        "next_task": "В проекте ai_helper обнови конфиг наблюдения через REPLACE_ALL в файле watcher_config.json, добавив туда все 10 плагинов из C:\\Projects (исключая упоминание других папок, просто список плагинов)."
       },
       "verify": {
         "checked_py": 26,

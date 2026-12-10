@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-10 19:18:24
+ОБНОВЛЕНО: 2026-12-10 19:25:22
 ФАЙЛЫ (30):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3506,7 +3506,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
     "Hunterjob",
     "my_bot",
     "wb_stocks_service",
-    "Exchange"
+    "Exchange",
+    "TwilightArtifacts",
+    "TwilightBreweryAddon",
+    "TwilightCrafts",
+    "TwilightEvents",
+    "TwilightFurniture",
+    "TwilightHub",
+    "TwilightProfessions",
+    "TwilightRaces",
+    "TwilightResourceWorld",
+    "TwilightShop"
   ]
 }
 
@@ -3515,17 +3525,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-10 19:18:23",
+  "updated_at": "2026-12-10 19:25:19",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 2,
+        "done": 6,
         "failed": 0,
         "skipped": 0,
-        "next_task": "В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once()."
+        "next_task": "В проекте ai_helper обнови конфиг наблюдения через REPLACE_ALL в файле watcher_config.json, добавив туда все 10 плагинов из C:\\Projects (исключая упоминание других папок, просто список плагинов)."
       },
       "verify": {
         "checked_py": 26,

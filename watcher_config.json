@@ -31,6 +31,16 @@
     "Hunterjob",
     "my_bot",
     "wb_stocks_service",
-    "Exchange"
+    "Exchange",
+    "TwilightArtifacts",
+    "TwilightBreweryAddon",
+    "TwilightCrafts",
+    "TwilightEvents",
+    "TwilightFurniture",
+    "TwilightHub",
+    "TwilightProfessions",
+    "TwilightRaces",
+    "TwilightResourceWorld",
+    "TwilightShop"
   ]
 }
