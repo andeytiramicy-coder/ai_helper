@@ -1985,3 +1985,140 @@ Changes not staged for commit:
   (use "git add/rm <file>..." to update what will be committed)
   (use "git restore <file>..." to discard change
 [16:06:42] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:07:40] ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)! | ⚠️ [builders_parser] Ошибка Git Commit: On branch master
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard change | ✅ [chaosvale] Закоммичено и отправлено на GitHub (main)! | ✅ [chaosvale-3-ddddd] Закоммичено и отправлено на GitHub (main)! | ✅ [chaosvaletest] Закоммичено и отправлено на GitHub (main)! | ✅ [Exchange] Закоммичено и отправлено на GitHub (main)! | ✅ [godot_souls] Закоммичено и отправлено на GitHub (main)! | ✅ [Hunterjob] Закоммичено и отправлено на GitHub (main)! | ✅ [my_bot] Закоммичено и отправлено на GitHub (main)! | ✅ [ready_plugins] Локальный commit готов (ветка master, не привязан origin) | ✅ [Swordtest] Закоммичено и отправлено на GitHub (main)! | ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin) | ✅ [wb_stocks_service] Закоммичено и отправлено на GitHub (main)! | ✅ [сайт] Закоммичено и отправлено на GitHub (main)!
+[16:09:13] 💾 Очередь сохранена
+[16:09:13] 🔀 Автопереключение на проект: builders_parser
+[16:09:13] ▶️ [builders_parser] Старт: В проекте builders_parser прочитай email_sender.py через READ и доработай его через REPLACE_ALL (до 95 строк): создай при старте папку attachments в BASE_DIR и автоматически прикрепляй все файлы из папки attachments (PDF, видео, документы) к каждому отправляемому письму через add_attachment с корректным MIME-типом, выводя в консоль список прикреплённых файлов и предупреждение если общий размер вложений превышает 25 МБ.
+[16:09:25] 📖 Читаю email_sender.py...
+[16:09:46] ♻️ Переписан: email_sender.py
+[16:09:46] 🏁 Готово: В проекте builders_parser прочитай email_sender.py через READ и доработай его через REPLACE_ALL (до 95 строк): создай при старте папку attachments в BASE_DIR и автоматически прикрепляй все файлы из папки attachments (PDF, видео, документы) к каждому отправляемому письму через add_attachment с корректным MIME-типом, выводя в консоль список прикреплённых файлов и предупреждение если общий размер вложений превышает 25 МБ.
+[16:09:47] ☁️ Авто-GitHub (builders_parser): ⚠️ [builders_parser] Ошибка Git Commit: On branch master
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard change
+[16:09:47] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:14:22] 📥 Добавлено задач из чата (пауза снята): 1
+[16:14:22] 🔀 Автопереключение на проект: builders_parser
+[16:14:22] ▶️ [builders_parser] Старт: В проекте builders_parser прочитай mail_template.txt через READ и добавь перед блоком «Группа компаний «Дальневосточный фасад»» отдельный блок «Материалы и видеопрезентация: Видеоролик по монтажу фасадной системы Advanced-System (A-SYS): https://cloud.mail.ru/public/u3RQ/is35x6vJt (каталог и коммерческое предложение прикреплены к письму)», сохранив весь остальной текст шаблона без изменений.
+[16:14:32] 📖 Читаю mail_template.txt...
+[16:14:53] ✅ Сохранен: mail_template.txt
+[16:14:53] 🏁 Готово: В проекте builders_parser прочитай mail_template.txt через READ и добавь перед блоком «Группа компаний «Дальневосточный фасад»» отдельный блок «Материалы и видеопрезентация: Видеоролик по монтажу фасадной системы Advanced-System (A-SYS): https://cloud.mail.ru/public/u3RQ/is35x6vJt (каталог и коммерческое предложение прикреплены к письму)», сохранив весь остальной текст шаблона без изменений.
+[16:14:54] ☁️ Авто-GitHub (builders_parser): ⚠️ [builders_parser] Ошибка Git Commit: On branch master
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard change
+[16:14:54] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:15:04] 📥 Добавлено задач из чата (пауза снята): 1
+[16:15:04] 🔀 Автопереключение на проект: builders_parser
+[16:15:04] ▶️ [builders_parser] Старт: В проекте builders_parser замени в файле mail_template.txt строку https://mail.ru на https://mail.ru через PATCH, не меняя остальной текст.
+[16:15:17] ✅ Сохранен: mail_template.txt
+[16:15:17] 🏁 Готово: В проекте builders_parser замени в файле mail_template.txt строку https://mail.ru на https://mail.ru через PATCH, не меняя остальной текст.
+[16:15:18] ☁️ Авто-GitHub (builders_parser): ⚠️ [builders_parser] Ошибка Git Commit: On branch master
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard change
+[16:15:18] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:15:28] 📥 Добавлено задач из чата (пауза снята): 1
+[16:15:28] 🔀 Автопереключение на проект: builders_parser
+[16:15:28] ▶️ [builders_parser] Старт: В проекте builders_parser прочитай mail_template.txt через READ и замени в строке с видеороликом адрес https://mail.ru на полный адрес публичного облака https://mail.ru через REPLACE_ALL.
+[16:15:40] 📖 Читаю mail_template.txt...
+[16:16:08] ✅ Сохранен: mail_template.txt
+[16:16:08] 🏁 Готово: В проекте builders_parser прочитай mail_template.txt через READ и замени в строке с видеороликом адрес https://mail.ru на полный адрес публичного облака https://mail.ru через REPLACE_ALL.
+[16:16:09] ☁️ Авто-GitHub (builders_parser): ⚠️ [builders_parser] Ошибка Git Commit: On branch master
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard change
+[16:16:09] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:16:20] 📥 Добавлено задач из чата (пауза снята): 1
+[16:16:20] 🔀 Автопереключение на проект: builders_parser
+[16:16:20] ▶️ [builders_parser] Старт: В проекте builders_parser прочитай mail_template.txt через READ и в строке с видеороликом замени https://mail.ru на https:// + "cloud.mail.ru/public/u3RQ/is35x6vJt" (записав итоговый полный URL в файл mail_template.txt через REPLACE_ALL).
+[16:16:31] 📖 Читаю mail_template.txt...
+[16:16:49] ✅ Сохранен: mail_template.txt
+[16:16:49] 🏁 Готово: В проекте builders_parser прочитай mail_template.txt через READ и в строке с видеороликом замени https://mail.ru на https:// + "cloud.mail.ru/public/u3RQ/is35x6vJt" (записав итоговый полный URL в файл mail_template.txt через REPLACE_ALL).
+[16:16:49] ☁️ Авто-GitHub (builders_parser): ⚠️ [builders_parser] Ошибка Git Commit: On branch master
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard change
+[16:16:49] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:20:05] 💾 Очередь сохранена
+[16:20:06] 🔀 Автопереключение на проект: builders_parser
+[16:20:06] ▶️ [builders_parser] Старт: В проекте builders_parser прочитай email_sender.py и mail_template.txt через READ, затем обнови email_sender.py (добавив пошаговый вывод прогресса подключения и отправки в консоль и исключив удержание соединения SQLite во время сетевой отправки smtp.send_message) и обнови строку про вложения в mail_template.txt на «Коммерческое предложение прикреплено к этому письму.».
+[16:20:17] 📖 Читаю email_sender.py...
+[16:20:38] ♻️ Переписан: email_sender.py
+[16:21:07] ✅ Сохранен: mail_template.txt
+[16:21:07] 🏁 Готово: В проекте builders_parser прочитай email_sender.py и mail_template.txt через READ, затем обнови email_sender.py (добавив пошаговый вывод прогресса подключения и отправки в консоль и исключив удержание соединения SQLite во время сетевой отправки smtp.send_message) и обнови строку про вложения в mail_template.txt на «Коммерческое предложение прикреплено к этому письму.».
+[16:21:07] ☁️ Авто-GitHub (builders_parser): ⚠️ [builders_parser] Ошибка Git Commit: On branch master
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard change
+[16:21:07] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:26:56] 📥 Добавлено задач из чата (пауза снята): 1
+[16:26:56] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[16:26:56] ▶️ [TwilightBreweryAddon] Старт: В проекте TwilightBreweryAddon прочитай src/main/resources/config.yml и src/main/java/ru/twilightfox/brewery/BrewBookFactory.java через READ, затем замени во всех рецептах custom-drinks кастомные ингредиенты itemsadder:twilightfox:ember_root, itemsadder:twilightfox:moon_berry и itemsadder:twilightfox:silver_leaf на 100% ванильные материалы Minecraft 1.21.4 (например BEETROOT, GLOW_BERRIES и KELP), а также обнови их отображение в BrewBookFactory.java, чтобы все 20 напитков можно было сварить в котле на чистом ванильном сервере без ItemsAdder.
+[16:27:07] 📖 Читаю src/main/resources/config.yml...
+[16:27:20] 📖 Читаю src/main/java/ru/twilightfox/brewery/BrewBookFactory.java...
+[16:27:32] ✅ Сохранен: src/main/resources/config.yml
+[16:27:46] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/BrewBookFactory.java
+[16:27:46] 🏁 Готово: В проекте TwilightBreweryAddon прочитай src/main/resources/config.yml и src/main/java/ru/twilightfox/brewery/BrewBookFactory.java через READ, затем замени во всех рецептах custom-drinks кастомные ингредиенты itemsadder:twilightfox:ember_root, itemsadder:twilightfox:moon_berry и itemsadder:twilightfox:silver_leaf на 100% ванильные материалы Minecraft 1.21.4 (например BEETROOT, GLOW_BERRIES и KELP), а также обнови их отображение в BrewBookFactory.java, чтобы все 20 напитков можно было сварить в котле на чистом ванильном сервере без ItemsAdder.
+[16:27:46] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[16:27:46] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:28:28] 📥 Добавлено задач из чата (пауза снята): 1
+[16:28:28] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[16:28:28] ▶️ [TwilightBreweryAddon] Старт: В проекте TwilightBreweryAddon прочитай src/main/resources/config.yml и src/main/java/ru/twilightfox/brewery/BrewBookFactory.java через READ, затем расширь раздел custom-drinks в config.yml до 20 разнообразных ванильных рецептов напитков (включая twilight_nectar, fox_fire_whiskey, mist_cider, amber_ale, dwarf_stout, honey_kvass, dragon_breath_rum, shadow_absinthe, frost_berry_liqueur, silver_mead, elven_dew_wine, ember_mulled_wine, abyssal_vodka и ещё 7 напитков на ванильных материалах 1.21.4 с уникальными эффектами и крепостью), а в BrewBookFactory.java сделай динамическую генерацию страниц книги прямо из всех 20 записей custom-drinks в config.yml с русскими названиями ингредиентов и эффектов.
+[16:28:44] ♻️ Переписан: src/main/resources/config.yml
+[16:28:59] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/BrewBookFactory.java
+[16:28:59] 🏁 Готово: В проекте TwilightBreweryAddon прочитай src/main/resources/config.yml и src/main/java/ru/twilightfox/brewery/BrewBookFactory.java через READ, затем расширь раздел custom-drinks в config.yml до 20 разнообразных ванильных рецептов напитков (включая twilight_nectar, fox_fire_whiskey, mist_cider, amber_ale, dwarf_stout, honey_kvass, dragon_breath_rum, shadow_absinthe, frost_berry_liqueur, silver_mead, elven_dew_wine, ember_mulled_wine, abyssal_vodka и ещё 7 напитков на ванильных материалах 1.21.4 с уникальными эффектами и крепостью), а в BrewBookFactory.java сделай динамическую генерацию страниц книги прямо из всех 20 записей custom-drinks в config.yml с русскими названиями ингредиентов и эффектов.
+[16:29:00] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[16:29:00] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:29:31] 📥 Добавлено задач из чата (пауза снята): 1
+[16:29:31] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[16:29:31] ▶️ [TwilightBreweryAddon] Старт: В проекте TwilightBreweryAddon прочитай src/main/resources/config.yml и src/main/java/ru/twilightfox/brewery/RecipeHintMatcher.java через READ, затем добавь в config.yml параметр test-fast-cook-seconds: 10 и обнови RecipeHintMatcher.java так, чтобы при test-fast-cook-seconds > 0 в качестве cookSeconds возвращалось это значение в секундах (10с вместо минут), а при 0 использовалось стандартное cooking-time из рецепта.
+[16:29:44] 📖 Читаю src/main/resources/config.yml...
+[16:29:59] 📖 Читаю src/main/java/ru/twilightfox/brewery/RecipeHintMatcher.java...
+[16:30:11] ✅ Сохранен: src/main/resources/config.yml
+[16:30:25] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/RecipeHintMatcher.java
+[16:30:25] 🏁 Готово: В проекте TwilightBreweryAddon прочитай src/main/resources/config.yml и src/main/java/ru/twilightfox/brewery/RecipeHintMatcher.java через READ, затем добавь в config.yml параметр test-fast-cook-seconds: 10 и обнови RecipeHintMatcher.java так, чтобы при test-fast-cook-seconds > 0 в качестве cookSeconds возвращалось это значение в секундах (10с вместо минут), а при 0 использовалось стандартное cooking-time из рецепта.
+[16:30:25] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[16:30:25] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:32:20] 📥 Добавлено задач из чата (пауза снята): 1
+[16:32:20] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[16:32:20] ▶️ [TwilightBreweryAddon] Старт: В проекте TwilightBreweryAddon прочитай TwilightBreweryPlugin.java, src/main/java/ru/twilightfox/brewery/CauldronHoloFormatter.java и класс управления голограммой котла (StirManager.java или CauldronStirListener.java) через READ, затем убедись что голограмма над котлом отображает прогресс и недостающие ингредиенты по всем 20 ванильным рецептам из config.yml через RecipeHintMatcher, а в TwilightBreweryPlugin.java при старте добавь copyDefaults(true) и saveDefaultConfig() / saveConfig() для секции custom-drinks, чтобы новые рецепты и test-fast-cook-seconds автоматически подтягивались в config.yml сервера без ручного удаления файла.
+[16:32:32] 📖 Читаю src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java...
+[16:32:44] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[16:32:58] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java
+[16:32:58] 🏁 Готово: В проекте TwilightBreweryAddon прочитай TwilightBreweryPlugin.java, src/main/java/ru/twilightfox/brewery/CauldronHoloFormatter.java и класс управления голограммой котла (StirManager.java или CauldronStirListener.java) через READ, затем убедись что голограмма над котлом отображает прогресс и недостающие ингредиенты по всем 20 ванильным рецептам из config.yml через RecipeHintMatcher, а в TwilightBreweryPlugin.java при старте добавь copyDefaults(true) и saveDefaultConfig() / saveConfig() для секции custom-drinks, чтобы новые рецепты и test-fast-cook-seconds автоматически подтягивались в config.yml сервера без ручного удаления файла.
+[16:32:58] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[16:32:58] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:34:22] 📥 Добавлено задач из чата (пауза снята): 1
+[16:34:22] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[16:34:22] ▶️ [TwilightBreweryAddon] Старт: В проекте TwilightBreweryAddon прочитай TwilightBreweryPlugin.java, CauldronStirManager.java и DrinkItemFactory.java через READ, затем замени в giveTestKit вызов консольных команд brew create на прямую выдачу напитков через DrinkItemFactory.createDrinkItem, а в CauldronStirManager.java при клике пустой стеклянной бутылкой GLASS_BOTTLE по готовому котлу (где рецепт собран и прошло нужное время варки) выдавай игроку готовый напиток через DrinkItemFactory напрямую, чтобы варка и выдача работали на Paper 26.3 независимо от BreweryX.
+[16:34:34] 📖 Читаю src/main/java/ru/twilightfox/brewery/DrinkItemFactory.java...
+[16:34:46] 📖 Читаю src/main/java/ru/twilightfox/brewery/RecipeHintMatcher.java...
+[16:35:00] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/RecipeHintMatcher.java
+[16:35:11] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java
+[16:35:25] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[16:35:25] 🏁 Готово: В проекте TwilightBreweryAddon прочитай TwilightBreweryPlugin.java, CauldronStirManager.java и DrinkItemFactory.java через READ, затем замени в giveTestKit вызов консольных команд brew create на прямую выдачу напитков через DrinkItemFactory.createDrinkItem, а в CauldronStirManager.java при клике пустой стеклянной бутылкой GLASS_BOTTLE по готовому котлу (где рецепт собран и прошло нужное время варки) выдавай игроку готовый напиток через DrinkItemFactory напрямую, чтобы варка и выдача работали на Paper 26.3 независимо от BreweryX.
+[16:35:25] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[16:35:25] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:39:05] 📥 Добавлено задач из чата (пауза снята): 1
+[16:39:05] 🔀 Автопереключение на проект: TwilightBreweryAddon
+[16:39:05] ▶️ [TwilightBreweryAddon] Старт: В проекте TwilightBreweryAddon прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java и DrinkItemFactory.java через READ, затем обнови интервал запроса на помешивание в CauldronStirManager.java на каждые 15 секунд (stage = st.seconds / 15) и окно попадания на 3 секунды (st.stirWindowUntilMs = now + 3000L, с проверкой звука и частиц каждую секунду в этом 3-секундном окне), а также передавай количество успешных помешиваний st.stirs (от 0 до 3 звёзд) при розливе напитка в DrinkItemFactory, чтобы помешивания реально влияли на звёздность готового напитка.
+[16:39:20] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[16:39:34] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/DrinkItemFactory.java
+[16:39:49] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[16:39:49] 🏁 Готово: В проекте TwilightBreweryAddon прочитай src/main/java/ru/twilightfox/brewery/CauldronStirManager.java и DrinkItemFactory.java через READ, затем обнови интервал запроса на помешивание в CauldronStirManager.java на каждые 15 секунд (stage = st.seconds / 15) и окно попадания на 3 секунды (st.stirWindowUntilMs = now + 3000L, с проверкой звука и частиц каждую секунду в этом 3-секундном окне), а также передавай количество успешных помешиваний st.stirs (от 0 до 3 звёзд) при розливе напитка в DrinkItemFactory, чтобы помешивания реально влияли на звёздность готового напитка.
+[16:39:49] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin)
+[16:39:49] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:46:58] 📥 Добавлено задач из чата (пауза снята): 1
+[16:46:58] ▶️ [ai_helper] Старт: Создай новый плагин Paper 1.21.4+ / Java 25 в папке C:\Projects\TwilightCrafts: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightCrafts, main: ru.twilightfox.crafts.TwilightCraftsPlugin, api-version: "1.21", команды /twcrafts reload|give), src/main/resources/config.yml (настройка рецептов и команды выдачи кристалла смены расы), а также классы TwilightCraftsPlugin.java, CustomRecipeManager.java и CraftItemListener.java, реализующие: 1) крафт невидимых обычных и светящихся рамок (при установке рамка автоматически становится невидимой, а при разрушении дропает обратно невидимую рамку); 2) крафт невидимых блоков света LIGHT (8 факелов/светокамня вокруг стекла -> 8 блоков света уровня 15 с возможностью менять яркость ПКМ); 3) усложнённый дорогой крафт Кристалла смены расы (вокруг Незеритового слитка и Звезды Незера) с активацией на ПКМ через настраиваемую консольную команду из config.yml.
+[16:47:11] ✅ Сохранен: ../TwilightCrafts/settings.gradle.kts
+[16:47:23] ✅ Сохранен: ../TwilightCrafts/build.gradle.kts
+[16:47:34] ✅ Сохранен: ../TwilightCrafts/src/main/resources/plugin.yml
+[16:47:44] ✅ Сохранен: ../TwilightCrafts/src/main/resources/config.yml
+[16:47:58] ✅ Сохранен: ../TwilightCrafts/src/main/java/ru/twilightfox/crafts/TwilightCraftsPlugin.java
+[16:48:13] ✅ Сохранен: ../TwilightCrafts/src/main/java/ru/twilightfox/crafts/CustomRecipeManager.java
+[16:48:28] ✅ Сохранен: ../TwilightCrafts/src/main/java/ru/twilightfox/crafts/CraftItemListener.java
+[16:48:28] 🏁 Готово: Создай новый плагин Paper 1.21.4+ / Java 25 в папке C:\Projects\TwilightCrafts: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightCrafts, main: ru.twilightfox.crafts.TwilightCraftsPlugin, api-version: "1.21", команды /twcrafts reload|give), src/main/resources/config.yml (настройка рецептов и команды выдачи кристалла смены расы), а также классы TwilightCraftsPlugin.java, CustomRecipeManager.java и CraftItemListener.java, реализующие: 1) крафт невидимых обычных и светящихся рамок (при установке рамка автоматически становится невидимой, а при разрушении дропает обратно невидимую рамку); 2) крафт невидимых блоков света LIGHT (8 факелов/светокамня вокруг стекла -> 8 блоков света уровня 15 с возможностью менять яркость ПКМ); 3) усложнённый дорогой крафт Кристалла смены расы (вокруг Незеритового слитка и Звезды Незера) с активацией на ПКМ через настраиваемую консольную команду из config.yml.
