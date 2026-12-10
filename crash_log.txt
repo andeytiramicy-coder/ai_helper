@@ -1486,3 +1486,7 @@ Changes not staged for commit:
 [10:43:31] ▶️ [ai_helper] Старт: Прочитай file_ops.py в ai_helper через READ и обнови через PATCH: добавь в множество CODE_EXTS расширения ".java", ".kt", ".kts", ".yml", ".yaml", ".gradle", ".xml", а в функцию detect_stack добавь проверку build.gradle / build.gradle.kts / pom.xml с возвратом "Java 21 (Minecraft Plugin / Gradle)".
 [10:43:38] 📖 Читаю file_ops.py...
 [10:43:49] 🏁 Готово: Прочитай file_ops.py в ai_helper через READ и обнови через PATCH: добавь в множество CODE_EXTS расширения ".java", ".kt", ".kts", ".yml", ".yaml", ".gradle", ".xml", а в функцию detect_stack добавь проверку build.gradle / build.gradle.kts / pom.xml с возвратом "Java 21 (Minecraft Plugin / Gradle)".
+[10:43:49] ▶️ [ai_helper] Старт: Прочитай git_export.py в ai_helper через READ и обнови через PATCH: добавь в SKIP_DIRS папки ".gradle", "build", "target", "out", а в _sync_github_meta для Java-проектов ставь теги ["java", "minecraft", "paper-plugin"].
+[10:43:56] 📖 Читаю git_export.py...
+[10:44:09] ♻️ Переписан: git_export.py
+[10:44:09] 🏁 Готово: Прочитай git_export.py в ai_helper через READ и обнови через PATCH: добавь в SKIP_DIRS папки ".gradle", "build", "target", "out", а в _sync_github_meta для Java-проектов ставь теги ["java", "minecraft", "paper-plugin"].

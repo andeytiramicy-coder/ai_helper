@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-10 10:43:47",
+  "updated_at": "2026-12-10 10:44:08",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 0,
+        "pending": 1,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай file_ops.py в ai_helper через READ и обнови через PATCH: добавь в множество CODE_EXTS расширения \".java\", \".kt\", \".kts\", \".yml\", \".yaml\", \".gradle\", \".xml\", а в функцию detect_stack добавь проверку build.gradle / build.gradle.kts / pom.xml с возвратом \"Java 21 (Minecraft Plugin / Gradle)\"."
+        "next_task": "Прочитай git_export.py в ai_helper через READ и обнови через PATCH: добавь в SKIP_DIRS папки \".gradle\", \"build\", \"target\", \"out\", а в _sync_github_meta для Java-проектов ставь теги [\"java\", \"minecraft\", \"paper-plugin\"]."
       },
       "verify": {
         "checked_py": 25,

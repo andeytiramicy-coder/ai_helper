@@ -3,7 +3,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-SKIP_DIRS = {".backups", ".godot", "Library", "Temp", "Logs", "obj", "__pycache__", ".venv", "venv", "logs", "reports", ".git", ".idea", ".vscode"}
+SKIP_DIRS = {".backups", ".godot", "Library", "Temp", "Logs", "obj", "__pycache__", ".venv", "venv", "logs", "reports", ".git", ".idea", ".vscode", ".gradle", "build", "target", "out"}
 SKIP_FILES = {"PROJECT_CONTEXT.txt", "tasks.txt", ".env", "all_code.txt", "ALL_CODE.txt", "study_code.txt", "xyita.html", "affff.html"}
 IGNORE_PROJECTS = {"logs", "unpack", "Работа", ".vscode", ".venv", "venv", "gidhubhelper", "github.com", "static"}
 
@@ -24,6 +24,10 @@ def _ensure_gitignore(proj: Path) -> None:
         "*.uid",
         "*.bak",
         "*.db",
+        ".gradle/",
+        "build/",
+        "target/",
+        "out/",
         "all_code.txt",
         "ALL_CODE.txt",
         "study_code.txt",
@@ -73,7 +77,12 @@ def _update_readme_architecture(proj: Path) -> None:
         else:
             rm.write_text(txt.rstrip() + "\n\n" + arch_block, encoding="utf-8")
     else:
-        stack = "Godot 4 • GDScript" if (proj / "project.godot").exists() else "Python 3.11+"
+        if (proj / "project.godot").exists():
+            stack = "Godot 4 • GDScript"
+        elif (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists() or (proj / "pom.xml").exists():
+            stack = "Java 21 • Minecraft Plugin"
+        else:
+            stack = "Python 3.11+"
         rm.write_text(f"# {proj.name}\n\n**Стек:** `{stack}`\n\n{arch_block}", encoding="utf-8")
 
 
@@ -137,7 +146,12 @@ def _sync_github_meta(proj: Path) -> None:
                 if s and not s.startswith(("#", "-", "*", "`", "|", ">", "!")):
                     desc = s[:240]
                     break
-        topics = ["godot", "gdscript", "gamedev"] if (proj / "project.godot").exists() else ["python", "automation"]
+        if (proj / "project.godot").exists():
+            topics = ["godot", "gdscript", "gamedev"]
+        elif (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists() or (proj / "pom.xml").exists():
+            topics = ["java", "minecraft", "paper-plugin"]
+        else:
+            topics = ["python", "automation"]
         cmd = ["gh", "repo", "edit"]
         if desc:
             cmd += ["--description", desc]
