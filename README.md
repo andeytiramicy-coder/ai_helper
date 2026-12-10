@@ -126,5 +126,6 @@ ai_helper/
 ├── tunnel.pid
 ├── tunnel_err.log
 ├── validator.py
-└── watcher_config.json
+├── watcher_config.json
+└── watcher_status.json
 ```
