@@ -115,6 +115,7 @@ ai_helper/
 ├── file_ops.py
 ├── git_export.py
 ├── iphone_link.txt
+├── jar_builder.py
 ├── kvdb_bucket.txt
 ├── mini_control.py
 ├── mobile_url.txt
