@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-10 17:51:02
+ОБНОВЛЕНО: 2026-12-10 18:13:15
 ФАЙЛЫ (30):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3511,17 +3511,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-10 17:51:00",
+  "updated_at": "2026-12-10 18:13:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 4,
+        "done": 6,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Создай плагин Paper 1.21.4+ / Java 25 в папке C:\\Projects\\TwilightFurniture: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightFurniture, main: ru.twilightfox.furniture.TwilightFurniturePlugin, api-version: \"1.21\", команда /furniture), src/main/resources/config.yml и классы TwilightFurniturePlugin.java, FurnitureManager.java, FurnitureListener.java: система крафта и установки 3D-мебели без модов (Деревянный стул, Обеденный стол, Настольный светильник, Книжная стойка, Трон Сумеречного Лиса), рецепты крафта в верстаке и настройка моделей в config.yml, размещение через ItemDisplay + невидимый барьер-хитбокс с поворотом по направлению взгляда игрока, возможностью сесть на стул/трон по ПКМ (через невидимый ArmorStand) и аккуратным снятием мебели в инвентарь при разрушении."
+        "next_task": "Создай плагин Paper 1.21.4+ / Java 25 в папке C:\\Projects\\TwilightEvents: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightEvents, main: ru.twilightfox.events.TwilightEventsPlugin, api-version: \"1.21\", команда /twevent), src/main/resources/config.yml и классы TwilightEventsPlugin.java, EventManager.java, EventListener.java, EventCommand.java: реализуй 6 разных автоматических и ручных ивентов сервера (1. Метеоритный дождь с сундуком сокровищ; 2. Царь горы с удержанием точки; 3. Охота на элитного Босса с BossBar; 4. Золотая лихорадка x2 дроп и опыт; 5. Сундук контрабандиста с таймером открытия; 6. Быстрая реакция/викторина в чате), с автозапуском по таймеру из config.yml, ручным стартом /twevent start <тип>, остановкой /twevent stop и выдачей наград предметами и консольными командами."
       },
       "verify": {
         "checked_py": 26,
