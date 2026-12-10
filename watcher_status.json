@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-10 15:10:46",
+  "updated_at": "2026-12-10 16:06:51",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 3,
+        "pending": 0,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "3) В main.py: не трогай Яндекс в авто-режиме (оставь его только отдельным ручным пунктом 2), а добавь пункт \"5 — Авто-конвейер 2ГИС (с продолжением с места остановки -> Обогащение -> CSV + Excel)\"."
+        "next_task": null
       },
       "verify": {
         "checked_py": 26,
