@@ -1728,3 +1728,8 @@ Changes not staged for commit:
 [14:21:33] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
 [14:21:33] ▶️ [ai_helper] Старт: 1) В storage.py добавь колонки website, email, telegram, whatsapp в таблицу (с безопасным ALTER TABLE для существующей builders.db) и быстрый экспорт в exports/builders.csv (utf-8-sig, разделитель точка с запятой).
 [14:21:49] 🏁 Готово: 1) В storage.py добавь колонки website, email, telegram, whatsapp в таблицу (с безопасным ALTER TABLE для существующей builders.db) и быстрый экспорт в exports/builders.csv (utf-8-sig, разделитель точка с запятой).
+[14:21:49] 🔀 Автопереключение на проект: сайт
+[14:21:49] ▶️ [сайт] Старт: 2) В parser_2gis.py и parser_yandex.py извлекай из карточек/ответов API ссылки на сайт компании, Telegram (t.me/...) и WhatsApp (wa.me/...) и передавай их в сохранение.
+[14:22:06] 🏁 Готово: 2) В parser_2gis.py и parser_yandex.py извлекай из карточек/ответов API ссылки на сайт компании, Telegram (t.me/...) и WhatsApp (wa.me/...) и передавай их в сохранение.
+[14:22:06] ▶️ [ai_helper] Старт: 3) В main.py после парсинга автоматически вызывай enrich_database(DB_PATH) из contacts_enricher.py и экспорт в exports/builders.csv.
+[14:22:24] 🏁 Готово: 3) В main.py после парсинга автоматически вызывай enrich_database(DB_PATH) из contacts_enricher.py и экспорт в exports/builders.csv.

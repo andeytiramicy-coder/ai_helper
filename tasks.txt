@@ -4,5 +4,5 @@
 [DONE] Обнови parser_2gis.py, parser_yandex.py и main.py через REPLACE_ALL: сохраняй website, telegram, whatsapp из API/карточек и запускай дообогащение контактов с сайтов компаний (contacts_enricher.py) для всех записей без email/telegram.
 [DONE] Прочитай storage.py, parser_2gis.py, parser_yandex.py и main.py в проекте builders_parser через READ и обнови каждый через REPLACE_ALL:
 [DONE] 1) В storage.py добавь колонки website, email, telegram, whatsapp в таблицу (с безопасным ALTER TABLE для существующей builders.db) и быстрый экспорт в exports/builders.csv (utf-8-sig, разделитель точка с запятой).
-2) В parser_2gis.py и parser_yandex.py извлекай из карточек/ответов API ссылки на сайт компании, Telegram (t.me/...) и WhatsApp (wa.me/...) и передавай их в сохранение.
-3) В main.py после парсинга автоматически вызывай enrich_database(DB_PATH) из contacts_enricher.py и экспорт в exports/builders.csv.
+[DONE] 2) В parser_2gis.py и parser_yandex.py извлекай из карточек/ответов API ссылки на сайт компании, Telegram (t.me/...) и WhatsApp (wa.me/...) и передавай их в сохранение.
+[DONE] 3) В main.py после парсинга автоматически вызывай enrich_database(DB_PATH) из contacts_enricher.py и экспорт в exports/builders.csv.
