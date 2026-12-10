@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-10 13:24:16",
+  "updated_at": "2026-12-10 13:25:51",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 0,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай jar_builder.py через READ и обнови через REPLACE_ALL: добавь поиск gradle.bat в папке пользователя .gradle\\wrapper\\dists (если gradlew.bat нет в проекте и gradle нет в PATH), а в subprocess.Popen укажи encoding=\"cp866\", errors=\"replace\" для корректного отображения русских сообщений Windows CMD в логах."
+        "next_task": "Прочитай jar_builder.py через READ и обнови через REPLACE_ALL: добавь метод _find_java_home(), который ищет папку JDK с bin\\java.exe (в os.environ[\"JAVA_HOME\"], C:\\Program Files\\Java, C:\\Program Files\\Eclipse Adoptium, C:\\Program Files\\Microsoft, Path.home() / \".jdks\", C:\\Users\\User\\AppData\\Local\\Programs) с приоритетом Java 21, и передаёт env с установленными JAVA_HOME и добавленным bin в PATH в subprocess.Popen при сборке."
       },
       "verify": {
-        "checked_py": 25,
+        "checked_py": 26,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

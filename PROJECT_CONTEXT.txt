@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-10 13:24:18
-ФАЙЛЫ (29):
+ОБНОВЛЕНО: 2026-12-10 13:25:52
+ФАЙЛЫ (30):
 - _archive/ai_client.py
 - _archive/assistant.py
 - _archive/auto_bot.py
@@ -18,6 +18,7 @@
 - file_ops.py
 - git_export.py
 - jar_builder.py
+- jar_builder_cfg.json
 - mini_control.py
 - net_beacon.py
 - nudge_guard.py
@@ -2109,6 +2110,39 @@ class JarBuilderApp(tk.Tk):
         self.btn_build.configure(state="disabled", text="⏳ Идёт сборка...")
         threading.Thread(target=self._build_worker, args=(proj,), daemon=True).start()
 
+    def _find_java_home(self) -> str | None:
+        env_java = os.environ.get("JAVA_HOME", "").strip()
+        if env_java and (Path(env_java) / "bin" / "java.exe").exists():
+            return env_java
+
+        java_which = shutil.which("java")
+        if java_which:
+            parent = Path(java_which).resolve().parent.parent
+            if (parent / "bin" / "java.exe").exists():
+                return str(parent)
+
+        search_roots = [
+            Path(r"C:\Program Files\Java"),
+            Path(r"C:\Program Files\Eclipse Adoptium"),
+            Path(r"C:\Program Files\Microsoft"),
+            Path(r"C:\Program Files\BellSoft"),
+            Path(r"C:\Program Files\Amazon Corretto"),
+            Path.home() / ".jdks",
+            Path(r"C:\Users\User\AppData\Local\Programs"),
+        ]
+        candidates: list[Path] = []
+        for root in search_roots:
+            if root.exists():
+                for exe in root.rglob("bin/java.exe"):
+                    candidates.append(exe.parent.parent)
+
+        if not candidates:
+            return None
+
+        jdk21 = [c for c in candidates if "21" in c.name]
+        best = sorted(jdk21 or candidates, key=lambda p: p.name, reverse=True)[0]
+        return str(best)
+
     def _find_gradle_exe(self) -> str:
         if shutil.which("gradle"):
             return "gradle"
@@ -2142,6 +2176,15 @@ class JarBuilderApp(tk.Tk):
                 self._log("❌ В выбранной папке не найден build.gradle(.kts) или pom.xml!")
                 return
 
+            env = os.environ.copy()
+            java_home = self._find_java_home()
+            if java_home:
+                env["JAVA_HOME"] = java_home
+                env["PATH"] = f"{java_home}\\bin;{env.get('PATH', '')}"
+                self._log(f"☕ JAVA_HOME: {java_home}")
+            else:
+                self._log("⚠️ JDK не найден автоматически, пробую системный PATH...")
+
             cmd, out_dir = detected
             self._log(f"🚀 Запуск сборки в {proj}...")
             self._log(f"▶ Команда: {' '.join(cmd[2:])}\n")
@@ -2149,6 +2192,7 @@ class JarBuilderApp(tk.Tk):
             proc = subprocess.Popen(
                 cmd,
                 cwd=str(proj),
+                env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
@@ -2192,6 +2236,13 @@ class JarBuilderApp(tk.Tk):
 if __name__ == "__main__":
     JarBuilderApp().mainloop()
 
+
+==================================================
+ФАЙЛ: jar_builder_cfg.json
+==================================================
+{
+  "last_path": "C:\\Projects\\TwilightBreweryAddon"
+}
 
 ==================================================
 ФАЙЛ: mini_control.py
@@ -3439,20 +3490,20 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-10 13:24:16",
+  "updated_at": "2026-12-10 13:25:51",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 0,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай jar_builder.py через READ и обнови через REPLACE_ALL: добавь поиск gradle.bat в папке пользователя .gradle\\wrapper\\dists (если gradlew.bat нет в проекте и gradle нет в PATH), а в subprocess.Popen укажи encoding=\"cp866\", errors=\"replace\" для корректного отображения русских сообщений Windows CMD в логах."
+        "next_task": "Прочитай jar_builder.py через READ и обнови через REPLACE_ALL: добавь метод _find_java_home(), который ищет папку JDK с bin\\java.exe (в os.environ[\"JAVA_HOME\"], C:\\Program Files\\Java, C:\\Program Files\\Eclipse Adoptium, C:\\Program Files\\Microsoft, Path.home() / \".jdks\", C:\\Users\\User\\AppData\\Local\\Programs) с приоритетом Java 21, и передаёт env с установленными JAVA_HOME и добавленным bin в PATH в subprocess.Popen при сборке."
       },
       "verify": {
-        "checked_py": 25,
+        "checked_py": 26,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

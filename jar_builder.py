@@ -148,6 +148,39 @@ class JarBuilderApp(tk.Tk):
         self.btn_build.configure(state="disabled", text="⏳ Идёт сборка...")
         threading.Thread(target=self._build_worker, args=(proj,), daemon=True).start()
 
+    def _find_java_home(self) -> str | None:
+        env_java = os.environ.get("JAVA_HOME", "").strip()
+        if env_java and (Path(env_java) / "bin" / "java.exe").exists():
+            return env_java
+
+        java_which = shutil.which("java")
+        if java_which:
+            parent = Path(java_which).resolve().parent.parent
+            if (parent / "bin" / "java.exe").exists():
+                return str(parent)
+
+        search_roots = [
+            Path(r"C:\Program Files\Java"),
+            Path(r"C:\Program Files\Eclipse Adoptium"),
+            Path(r"C:\Program Files\Microsoft"),
+            Path(r"C:\Program Files\BellSoft"),
+            Path(r"C:\Program Files\Amazon Corretto"),
+            Path.home() / ".jdks",
+            Path(r"C:\Users\User\AppData\Local\Programs"),
+        ]
+        candidates: list[Path] = []
+        for root in search_roots:
+            if root.exists():
+                for exe in root.rglob("bin/java.exe"):
+                    candidates.append(exe.parent.parent)
+
+        if not candidates:
+            return None
+
+        jdk21 = [c for c in candidates if "21" in c.name]
+        best = sorted(jdk21 or candidates, key=lambda p: p.name, reverse=True)[0]
+        return str(best)
+
     def _find_gradle_exe(self) -> str:
         if shutil.which("gradle"):
             return "gradle"
@@ -181,6 +214,15 @@ class JarBuilderApp(tk.Tk):
                 self._log("❌ В выбранной папке не найден build.gradle(.kts) или pom.xml!")
                 return
 
+            env = os.environ.copy()
+            java_home = self._find_java_home()
+            if java_home:
+                env["JAVA_HOME"] = java_home
+                env["PATH"] = f"{java_home}\\bin;{env.get('PATH', '')}"
+                self._log(f"☕ JAVA_HOME: {java_home}")
+            else:
+                self._log("⚠️ JDK не найден автоматически, пробую системный PATH...")
+
             cmd, out_dir = detected
             self._log(f"🚀 Запуск сборки в {proj}...")
             self._log(f"▶ Команда: {' '.join(cmd[2:])}\n")
@@ -188,6 +230,7 @@ class JarBuilderApp(tk.Tk):
             proc = subprocess.Popen(
                 cmd,
                 cwd=str(proj),
+                env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
