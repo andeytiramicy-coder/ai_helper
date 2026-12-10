@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-10 16:51:41
+ОБНОВЛЕНО: 2026-12-10 17:34:49
 ФАЙЛЫ (30):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3490,17 +3490,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-10 16:51:41",
+  "updated_at": "2026-12-10 17:34:45",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 8,
+        "done": 9,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Создай плагин Paper 1.21.4+ / Java 25 в папке C:\\Projects\\TwilightRaces: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightRaces, main: ru.twilightfox.races.TwilightRacesPlugin, api-version: \"1.21\", команда /race), src/main/resources/config.yml и классы TwilightRacesPlugin.java, RaceManager.java, RaceGuiListener.java, RaceAbilityListener.java: 5 рас (Человек, Лесной Эльф, Подгорный Дворф, Сумеречный Лис, Теневой Демон) с уникальными пассивными эффектами и активной способностью по Shift+F (с кулдауном), сохранением выбранной расы в data.yml, принудительным открытием GUI выбора при первом входе и поддержкой консольной команды /race gui <игрок> для активации от Кристалла смены расы."
+        "next_task": "Создай плагин Paper 1.21.4+ / Java 25 в папке C:\\Projects\\TwilightShop: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightShop, main: ru.twilightfox.shop.TwilightShopPlugin, api-version: \"1.21\", команды /shop, /balance, /pay, /eco), src/main/resources/config.yml и классы TwilightShopPlugin.java, EconomyManager.java, ShopGuiManager.java, ShopListener.java: встроенная экономика с сохранением балансов в balances.yml, команды /balance, /pay <игрок> <сумма>, /eco <give|take|set> <игрок> <сумма> (для связи с наградами из TwilightJobs), а также многостраничный GUI-магазин /shop с 4 категориями (Блоки и декор, Руды и ресурсы, Ферма и еда, Редкие артефакты), покупкой по ЛКМ и продажей из инвентаря по ПКМ."
       },
       "verify": {
         "checked_py": 26,
