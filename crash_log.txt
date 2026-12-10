@@ -1803,3 +1803,20 @@ Changes not staged for commit:
 [14:47:33] 🏁 Готово: 1) В extract_contacts(text: str) ищи email (EMAIL_RE), Telegram (t.me/..., telegram.me/..., @username), WhatsApp (wa.me/..., https://whatsapp.com...), телефоны (+7/8/+998/+996 с цифрами и дефисами) и домены сайтов КАК С http/https, ТАК И БЕЗ НИХ (паттерн (?:https?://|www\.)?[a-zA-Z0-9-]+\.(?:kz|ru|uz|kg|com|org|net|group|kz/[^\s"'<>]*|ru/[^\s"'<>]*)), исключая 2gis, yandex, google, vk.com, instagram.com, facebook.com, youtube.com, t.me, wa.me, gmail.com, mail.ru, list.ru, bk.ru, inbox.ru.
 [14:47:33] ▶️ [ai_helper] Старт: 2) В enrich_cards_playwright перед сбором текста и hrefs кликай по кнопке "Показать телефон" (page.locator("text=Показать телефон").first.click(timeout=1500) внутри try/except), жди 2.2 сек, собирай inner_text("body"), все a[href] и JSON-ответы catalog.api.2gis, и обновляй website, email, telegram, whatsapp и phones (если пустые) в builders.db с выводом прогресса каждые 10 карточек (flush=True).
 [14:47:55] 🏁 Готово: 2) В enrich_cards_playwright перед сбором текста и hrefs кликай по кнопке "Показать телефон" (page.locator("text=Показать телефон").first.click(timeout=1500) внутри try/except), жди 2.2 сек, собирай inner_text("body"), все a[href] и JSON-ответы catalog.api.2gis, и обновляй website, email, telegram, whatsapp и phones (если пустые) в builders.db с выводом прогресса каждые 10 карточек (flush=True).
+[14:48:12] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[14:48:12] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:59:04] ⏸ ПАУЗА (включена через мини-окно)
+[15:02:14] ▶️ ЗАПУСК (возобновлено через мини-окно)
+[15:02:20] 💾 Очередь сохранена
+[15:02:21] 🔀 Автопереключение на проект: builders_parser
+[15:02:21] ▶️ [builders_parser] Старт: Прочитай storage.py, parser_2gis.py и main.py в проекте builders_parser через READ и обнови их через REPLACE_ALL:
+[15:02:53] 📖 Читаю storage.py...
+[15:03:22] ♻️ Переписан: storage.py
+[15:03:49] 📖 Читаю parser_2gis.py...
+[15:04:31] ♻️ Переписан: parser_2gis.py
+[15:04:55] 📖 Читаю main.py...
+[15:05:24] ♻️ Переписан: main.py
+[15:05:24] 🏁 Готово: Прочитай storage.py, parser_2gis.py и main.py в проекте builders_parser через READ и обнови их через REPLACE_ALL:
+[15:05:24] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[15:05:24] ▶️ [ai_helper] Старт: 1) В storage.py: включи PRAGMA journal_mode=WAL; PRAGMA busy_timeout=30000; в _connect(); отсортируй get_all_companies() так, чтобы записи с email, telegram, website и phones шли сверху; добавь таблицу search_progress (source TEXT, city TEXT, tag TEXT, PRIMARY KEY (source, city, tag)) и функции is_search_done(source, city, tag) -> bool и mark_search_done(source, city, tag) -> None.
+[15:05:55] 🏁 Готово: 1) В storage.py: включи PRAGMA journal_mode=WAL; PRAGMA busy_timeout=30000; в _connect(); отсортируй get_all_companies() так, чтобы записи с email, telegram, website и phones шли сверху; добавь таблицу search_progress (source TEXT, city TEXT, tag TEXT, PRIMARY KEY (source, city, tag)) и функции is_search_done(source, city, tag) -> bool и mark_search_done(source, city, tag) -> None.

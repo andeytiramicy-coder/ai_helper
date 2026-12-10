@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-10 14:47:54",
+  "updated_at": "2026-12-10 15:05:49",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 2,
+        "pending": 3,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "2) В enrich_cards_playwright перед сбором текста и hrefs кликай по кнопке \"Показать телефон\" (page.locator(\"text=Показать телефон\").first.click(timeout=1500) внутри try/except), жди 2.2 сек, собирай inner_text(\"body\"), все a[href] и JSON-ответы catalog.api.2gis, и обновляй website, email, telegram, whatsapp и phones (если пустые) в builders.db с выводом прогресса каждые 10 карточек (flush=True)."
+        "next_task": "1) В storage.py: включи PRAGMA journal_mode=WAL; PRAGMA busy_timeout=30000; в _connect(); отсортируй get_all_companies() так, чтобы записи с email, telegram, website и phones шли сверху; добавь таблицу search_progress (source TEXT, city TEXT, tag TEXT, PRIMARY KEY (source, city, tag)) и функции is_search_done(source, city, tag) -> bool и mark_search_done(source, city, tag) -> None."
       },
       "verify": {
         "checked_py": 26,
