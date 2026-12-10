@@ -228,6 +228,7 @@ def handle_step(payload: dict) -> dict:
                 new_lines = [l for l in raw_lines if l not in existing and f"[DONE] {l}" not in existing]
                 if new_lines:
                     tf.write_text("\n".join(existing + new_lines) + "\n", encoding="utf-8")
+                    export_context_doc(t_proj)
                     added_total += len(new_lines)
                     last_target = t_proj
                     log(f"📥 Авто-добавлено задач в {t_proj.name}: {len(new_lines)}")

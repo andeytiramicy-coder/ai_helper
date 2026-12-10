@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-10 19:16:52
+ОБНОВЛЕНО: 2026-12-10 19:18:01
 ФАЙЛЫ (30):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1518,6 +1518,7 @@ def handle_step(payload: dict) -> dict:
                 new_lines = [l for l in raw_lines if l not in existing and f"[DONE] {l}" not in existing]
                 if new_lines:
                     tf.write_text("\n".join(existing + new_lines) + "\n", encoding="utf-8")
+                    export_context_doc(t_proj)
                     added_total += len(new_lines)
                     last_target = t_proj
                     log(f"📥 Авто-добавлено задач в {t_proj.name}: {len(new_lines)}")
@@ -3511,17 +3512,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-10 19:16:50",
+  "updated_at": "2026-12-10 19:17:59",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 0,
+        "pending": 2,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Создай плагин Paper 1.21.4+ / Java 25 в папке C:\\Projects\\TwilightHub: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightHub, main: ru.twilightfox.hub.TwilightHubPlugin, api-version: \"1.21\", команды /menu, /tw, /recipes), src/main/resources/config.yml и классы TwilightHubPlugin.java, HubGuiManager.java, HubListener.java: единое презентабельное GUI-меню сервера TwilightFox (/menu, /tw, ПКМ по Компасу Сумерек) с рамкой из витражного стекла, карточкой игрока, кнопками перехода во все системы сервера (Расы /race, Ремёсла /prof, Стол чар /enchantcustom, Магазин /shop, Ресурсный мир /resource, Ивенты /twevent info) и встроенным GUI-справочником рецептов (/recipes) для невидимых рамок, блоков света, Кристалла смены расы и 3D-мебели с автовыдачей Компаса Сумерек при первом входе."
+        "next_task": "В проекте ai_helper прочитай engine.py через READ и обнови через PATCH: в обработчике ADD_TASKS вызывай export_context_doc(t_proj) для каждого проекта."
       },
       "verify": {
         "checked_py": 26,
