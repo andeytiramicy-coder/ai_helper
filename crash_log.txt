@@ -2161,3 +2161,30 @@ Changes not staged for commit:
 [17:41:16] 📖 Читаю browser_driver.py...
 [17:41:33] ✅ Сохранен: engine.py
 [17:41:33] 🏁 Готово: В проекте ai_helper прочитай task_watcher.py и autopilot.py через READ, найди регулярное выражение и логику парсинга блоков === ADD_TASKS: <project> === ... === END === со страницы браузера и сделай её максимально устойчивой: очищай невидимые пробелы и мусорные символы вокруг тегов === ADD_TASKS: и === END ===, поддерживай как блоки внутри <pre>/<code>, так и обычный текст ответа, и добавляй задачи в очередь сразу после завершения генерации ответа без дубликатов.
+[17:41:38] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[17:41:38] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[17:41:53] 📥 Добавлено задач из чата (пауза снята): 1
+[17:41:53] 🔀 Автопереключение на проект: Работа
+[17:41:53] ▶️ [Работа] Старт: Создай плагин Paper 1.21.4+ / Java 25 в папке C:\Projects\TwilightProfessions: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightProfessions, main: ru.twilightfox.professions.TwilightProfessionsPlugin, api-version: "1.21", команды /prof, /forge, /enchantcustom), src/main/resources/config.yml и классы TwilightProfessionsPlugin.java, SmithingSystem.java, AlchemySystem.java, EnchantSystem.java, ProfessionListener.java с 3 самостоятельными настраиваемыми системами по ТЗ TwilightFox: 1) Кузнечное дело (ковка и закалка снаряжения на наковальне с бонусными характеристиками); 2) Расширенное зельеварение (усиление длительности и уровня зелий редкими катализаторами); 3) Переработанное зачарование (кастомные зачарования Вампиризм, Автоплавка, Дровосек, Скороход, Огненный щит через GUI-меню /enchantcustom за опыт и лазурит).
+[17:42:08] ✅ Сохранен: ../TwilightProfessions/settings.gradle.kts
+[17:42:23] ✅ Сохранен: ../TwilightProfessions/build.gradle.kts
+[17:42:38] ✅ Сохранен: ../TwilightProfessions/src/main/resources/plugin.yml
+[17:42:53] ✅ Сохранен: ../TwilightProfessions/src/main/resources/config.yml
+[17:43:10] ✅ Сохранен: ../TwilightProfessions/src/main/java/ru/twilightfox/professions/TwilightProfessionsPlugin.java
+[17:43:26] ✅ Сохранен: ../TwilightProfessions/src/main/java/ru/twilightfox/professions/SmithingSystem.java
+[17:43:41] ✅ Сохранен: ../TwilightProfessions/src/main/java/ru/twilightfox/professions/AlchemySystem.java
+[17:43:59] ✅ Сохранен: ../TwilightProfessions/src/main/java/ru/twilightfox/professions/EnchantSystem.java
+[17:44:17] ✅ Сохранен: ../TwilightProfessions/src/main/java/ru/twilightfox/professions/ProfessionListener.java
+[17:44:17] 🏁 Готово: Создай плагин Paper 1.21.4+ / Java 25 в папке C:\Projects\TwilightProfessions: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightProfessions, main: ru.twilightfox.professions.TwilightProfessionsPlugin, api-version: "1.21", команды /prof, /forge, /enchantcustom), src/main/resources/config.yml и классы TwilightProfessionsPlugin.java, SmithingSystem.java, AlchemySystem.java, EnchantSystem.java, ProfessionListener.java с 3 самостоятельными настраиваемыми системами по ТЗ TwilightFox: 1) Кузнечное дело (ковка и закалка снаряжения на наковальне с бонусными характеристиками); 2) Расширенное зельеварение (усиление длительности и уровня зелий редкими катализаторами); 3) Переработанное зачарование (кастомные зачарования Вампиризм, Автоплавка, Дровосек, Скороход, Огненный щит через GUI-меню /enchantcustom за опыт и лазурит).
+[17:44:22] ☁️ Авто-GitHub (Работа): ✅ [Работа] Закоммичено и отправлено на GitHub (main)!
+[17:44:22] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[17:44:38] 📥 Добавлено задач из чата (пауза снята): 1
+[17:44:38] ▶️ [ai_helper] Старт: Создай плагин Paper 1.21.4+ / Java 25 в папке C:\Projects\TwilightArtifacts: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightArtifacts, main: ru.twilightfox.artifacts.TwilightArtifactsPlugin, api-version: "1.21", команда /artifact), src/main/resources/config.yml и классы TwilightArtifactsPlugin.java, ArtifactFactory.java, ArtifactListener.java: гибкая настраиваемая система артефактов (Амулет Сумеречного Лиса, Кольцо Титана, Плащ Теней, Клинок Заката, Сердце Феникса) с поддержкой реальных AttributeModifier (MAX_HEALTH, ATTACK_DAMAGE, MOVEMENT_SPEED, ARMOR, LUCK), пассивных эффектов при ношении в руке/второй руке и активных способностей по ПКМ с кулдауном, без конфликтов с другими плагинами.
+[17:44:53] ✅ Сохранен: ../TwilightArtifacts/settings.gradle.kts
+[17:45:09] ✅ Сохранен: ../TwilightArtifacts/build.gradle.kts
+[17:45:23] ✅ Сохранен: ../TwilightArtifacts/src/main/resources/plugin.yml
+[17:45:41] ✅ Сохранен: ../TwilightArtifacts/src/main/resources/config.yml
+[17:45:58] ✅ Сохранен: ../TwilightArtifacts/src/main/java/ru/twilightfox/artifacts/TwilightArtifactsPlugin.java
+[17:46:14] ✅ Сохранен: ../TwilightArtifacts/src/main/java/ru/twilightfox/artifacts/ArtifactFactory.java
+[17:46:33] ✅ Сохранен: ../TwilightArtifacts/src/main/java/ru/twilightfox/artifacts/ArtifactListener.java
+[17:46:33] 🏁 Готово: Создай плагин Paper 1.21.4+ / Java 25 в папке C:\Projects\TwilightArtifacts: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightArtifacts, main: ru.twilightfox.artifacts.TwilightArtifactsPlugin, api-version: "1.21", команда /artifact), src/main/resources/config.yml и классы TwilightArtifactsPlugin.java, ArtifactFactory.java, ArtifactListener.java: гибкая настраиваемая система артефактов (Амулет Сумеречного Лиса, Кольцо Титана, Плащ Теней, Клинок Заката, Сердце Феникса) с поддержкой реальных AttributeModifier (MAX_HEALTH, ATTACK_DAMAGE, MOVEMENT_SPEED, ARMOR, LUCK), пассивных эффектов при ношении в руке/второй руке и активных способностей по ПКМ с кулдауном, без конфликтов с другими плагинами.

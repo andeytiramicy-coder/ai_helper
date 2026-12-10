@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-10 17:41:33
+ОБНОВЛЕНО: 2026-12-10 17:46:33
 ФАЙЛЫ (30):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3511,17 +3511,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-10 17:41:27",
+  "updated_at": "2026-12-10 17:46:27",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 0,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "В проекте ai_helper прочитай task_watcher.py и autopilot.py через READ, найди регулярное выражение и логику парсинга блоков === ADD_TASKS: <project> === ... === END === со страницы браузера и сделай её максимально устойчивой: очищай невидимые пробелы и мусорные символы вокруг тегов === ADD_TASKS: и === END ===, поддерживай как блоки внутри <pre>/<code>, так и обычный текст ответа, и добавляй задачи в очередь сразу после завершения генерации ответа без дубликатов."
+        "next_task": "Создай плагин Paper 1.21.4+ / Java 25 в папке C:\\Projects\\TwilightArtifacts: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightArtifacts, main: ru.twilightfox.artifacts.TwilightArtifactsPlugin, api-version: \"1.21\", команда /artifact), src/main/resources/config.yml и классы TwilightArtifactsPlugin.java, ArtifactFactory.java, ArtifactListener.java: гибкая настраиваемая система артефактов (Амулет Сумеречного Лиса, Кольцо Титана, Плащ Теней, Клинок Заката, Сердце Феникса) с поддержкой реальных AttributeModifier (MAX_HEALTH, ATTACK_DAMAGE, MOVEMENT_SPEED, ARMOR, LUCK), пассивных эффектов при ношении в руке/второй руке и активных способностей по ПКМ с кулдауном, без конфликтов с другими плагинами."
       },
       "verify": {
         "checked_py": 26,
