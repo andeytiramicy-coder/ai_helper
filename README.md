@@ -95,6 +95,13 @@ ai_helper/
 │   └── scanner.py
 ├── _link_repo/
 │   └── url.txt
+├── src/
+│   └── main/
+│       └── java/
+│           └── ru/
+│               └── twilightfox/
+│                   └── brewery/
+│                       └── CauldronStirManager.java
 ├── active_project.txt
 ├── api_actions.py
 ├── auto_start.vbs
