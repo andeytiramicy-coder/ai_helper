@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-10 17:46:33
+ОБНОВЛЕНО: 2026-12-10 17:48:44
 ФАЙЛЫ (30):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3511,17 +3511,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-10 17:46:27",
+  "updated_at": "2026-12-10 17:48:41",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 2,
+        "done": 3,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Создай плагин Paper 1.21.4+ / Java 25 в папке C:\\Projects\\TwilightArtifacts: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightArtifacts, main: ru.twilightfox.artifacts.TwilightArtifactsPlugin, api-version: \"1.21\", команда /artifact), src/main/resources/config.yml и классы TwilightArtifactsPlugin.java, ArtifactFactory.java, ArtifactListener.java: гибкая настраиваемая система артефактов (Амулет Сумеречного Лиса, Кольцо Титана, Плащ Теней, Клинок Заката, Сердце Феникса) с поддержкой реальных AttributeModifier (MAX_HEALTH, ATTACK_DAMAGE, MOVEMENT_SPEED, ARMOR, LUCK), пассивных эффектов при ношении в руке/второй руке и активных способностей по ПКМ с кулдауном, без конфликтов с другими плагинами."
+        "next_task": "Создай плагин Paper 1.21.4+ / Java 25 в папке C:\\Projects\\TwilightResourceWorld: build.gradle.kts (Java 25, io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT), settings.gradle.kts, src/main/resources/plugin.yml (name: TwilightResourceWorld, main: ru.twilightfox.resworld.TwilightResourceWorldPlugin, api-version: \"1.21\", команды /resource, /rtp, /resworld), src/main/resources/config.yml и классы TwilightResourceWorldPlugin.java, ResourceWorldManager.java, ResourceWorldCommand.java: отдельный ресурсный мир resource_world с жёстким барьером мира 10000x10000 блоков, безопасной случайной телепортацией игроков (/resource и /rtp), уведомлением о дате вайпа и административной командой /resworld reset для полной очистки и перегенерации ресурсного мира без затрагивания основного мира."
       },
       "verify": {
         "checked_py": 26,
