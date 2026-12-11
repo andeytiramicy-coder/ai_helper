@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-11 12:59:29",
+  "updated_at": "2026-12-11 12:59:35",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 1,
+        "pending": 1,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Создай файл tracker_excel.py через CREATE: модуль ведения вечного журнала задач и ошибок в C:\\Projects\\PROJECT_TRACKER.xlsx (через openpyxl) и C:\\Projects\\tracker.db (SQLite). Должен сканировать все tasks.txt и crash_log.txt в C:\\Projects, импортировать историю без удаления старых записей, сохранять колонки: ID, Отдел (Minecraft TwilightFox / Бизнес-отдел / Хелпер и Инфра / Игровой отдел), Проект, Задача, Статус, Время старта, Время завершения, Изменённые файлы, Лог и текст ошибки."
+        "next_task": "Создай файл desktop_hub.py через CREATE: нативное GUI-приложение на tkinter/ttk (тёмная тема, без внешних зависимостей) с 4 вкладками отделов (Minecraft TwilightFox, Бизнес-отдел, Хелпер и Инфра, Игровой отдел). Внутри отдела список проектов/плагинов (все 10 плагинов Twilight* сгруппированы в отдел Minecraft), панель хронологии выполненных задач и ошибок по выбранному плагину/проекту, кнопки: Запустить/Остановить процесс проекта, Начать работу автопилота строго в выбранном проекте, Добавить задачу в очередь, Открыть PROJECT_TRACKER.xlsx, Собрать JAR (для Twilight*). Также при первом запуске создаёт ярлык AI Control Center.lnk на Рабочем столе Windows."
       },
       "verify": {
-        "checked_py": 26,
+        "checked_py": 27,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
