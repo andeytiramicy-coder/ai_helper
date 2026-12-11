@@ -12,6 +12,7 @@ from hub_runners import (
     build_project_archive,
     build_twilight_jar,
     launch_godot_project,
+    restart_ai_helper,
     spawn_logged_process,
     stop_external_process,
 )

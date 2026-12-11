@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:28:46",
+  "updated_at": "2026-12-11 15:30:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
-        "done": 14,
+        "pending": 3,
+        "done": 17,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай api_actions.py через READ и обнови через PATCH: в маршруте /api/restart замени subprocess.CREATE_NEW_CONSOLE на getattr(subprocess, \"CREATE_NO_WINDOW\", 0), чтобы при рестарте ядра AI Factory не открывалось отдельное консольное окно."
+        "next_task": "Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper."
       },
       "verify": {
         "checked_py": 20,
