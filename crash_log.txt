@@ -2795,3 +2795,10 @@ Changes not staged for commit:
 [15:02:41] ✅ Сохранен: hub_ui.py
 [15:02:49] ✅ Сохранен: desktop_hub.py
 [15:02:49] 🏁 Готово: Обнови hub_runners.py, hub_ui.py и desktop_hub.py через PATCH: добавь функцию restart_ai_helper() (останавливает процессы autopilot.py, task_watcher.py, remote_bridge.py через stop_external_process и перезапускает Start_AI_Control_Center.bat / desktop_hub.py) и добавь в верхнюю панель AI Control Center кнопку "🔄 Рестарт AI Helper".
+[15:02:50] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Локальный commit готов, но не создан репо GitHub: GraphQL: You have created too many repositories, too quickly. Please try again later. (createRepository)
+[15:02:50] ▶️ [ai_helper] Старт: Почисти проект ai_helper от ненужных файлов: сначала обнови autopilot.py через PATCH (убери импорт и вызов start_control_window из mini_control), а затем удали через DELETE устаревшие файлы mini_control.py, seo_audit.py, beacon_url.txt, kvdb_bucket.txt, device_lock.txt и tunnel_err.log.
+[15:02:58] ✅ Сохранен: autopilot.py
+[15:03:05] 🗑️ Удален: mini_control.py
+[15:03:11] 🗑️ Удален: seo_audit.py
+[15:03:26] 🗑️ Удален: beacon_url.txt
+[15:03:26] 🏁 Готово: Почисти проект ai_helper от ненужных файлов: сначала обнови autopilot.py через PATCH (убери импорт и вызов start_control_window из mini_control), а затем удали через DELETE устаревшие файлы mini_control.py, seo_audit.py, beacon_url.txt, kvdb_bucket.txt, device_lock.txt и tunnel_err.log.

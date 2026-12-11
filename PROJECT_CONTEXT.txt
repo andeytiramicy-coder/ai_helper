@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:02:49
-ФАЙЛЫ (36):
+ОБНОВЛЕНО: 2026-12-11 15:03:26
+ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
 - _archive/auto_bot.py
@@ -22,7 +22,6 @@
 - hub_ui.py
 - jar_builder.py
 - jar_builder_cfg.json
-- mini_control.py
 - net_beacon.py
 - nudge_guard.py
 - panel_ui.py
@@ -30,7 +29,6 @@
 - recovery_guard.py
 - remote_bridge.py
 - remote_screen.py
-- seo_audit.py
 - src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
 - task_watcher.py
 - tracker_excel.py
@@ -1097,7 +1095,6 @@ from api_actions import dispatch_post
 from engine import LOGS, PROJECTS_ROOT, STATE, _get_projects_tree, get_project_dir, log
 from file_ops import CODE_EXTS
 from git_export import build_project_zip
-from mini_control import start_control_window
 from net_beacon import start_tunnel_and_publish
 from panel_ui import PANEL_HTML
 import threading
@@ -1193,7 +1190,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     ThreadingHTTPServer.allow_reuse_address = True
-    start_control_window()
     p = get_project_dir()
     threading.Thread(target=watch_loop, daemon=True).start()
     start_tunnel_and_publish(Path(__file__).parent, log)
@@ -3116,135 +3112,6 @@ if __name__ == "__main__":
 }
 
 ==================================================
-ФАЙЛ: mini_control.py
-==================================================
-import ctypes
-from pathlib import Path
-import threading
-import tkinter as tk
-import webbrowser
-from engine import STATE, get_next_task, get_project_dir, log
-
-PAUSE_FLAG = Path(__file__).parent / "paused.flag"
-_WINDOW_MUTEX = None
-
-
-def _acquire_window_mutex() -> bool:
-    global _WINDOW_MUTEX
-    if _WINDOW_MUTEX is not None:
-        return True
-    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    handle = k32.CreateMutexW(None, False, "Local\\AIFactoryMiniControlMutex")
-    if not handle or ctypes.get_last_error() == 183:
-        if handle:
-            k32.CloseHandle(handle)
-        return False
-    _WINDOW_MUTEX = handle
-    return True
-
-
-def sync_pause_file():
-    if PAUSE_FLAG.exists() and not STATE["paused"]:
-        STATE["paused"] = True
-    elif not PAUSE_FLAG.exists() and STATE["paused"]:
-        STATE["paused"] = False
-
-
-def set_paused(val: bool):
-    STATE["paused"] = val
-    if val:
-        PAUSE_FLAG.write_text("1", encoding="utf-8")
-        log("⏸ ПАУЗА (включена через мини-окно)")
-    else:
-        if PAUSE_FLAG.exists():
-            PAUSE_FLAG.unlink()
-        log("▶️ ЗАПУСК (возобновлено через мини-окно)")
-
-
-def _run_window():
-    root = tk.Tk()
-    root.title("AI Factory")
-    root.geometry("250x132+20+20")
-    root.attributes("-topmost", True)
-    root.resizable(False, False)
-    root.configure(bg="#0f1115")
-
-    lbl_proj = tk.Label(
-        root,
-        text="",
-        bg="#0f1115",
-        fg="#8b949e",
-        font=("Segoe UI", 9),
-    )
-    lbl_proj.pack(pady=(8, 0))
-
-    lbl_state = tk.Label(
-        root,
-        text="",
-        bg="#0f1115",
-        fg="#3fb950",
-        font=("Segoe UI", 11, "bold"),
-    )
-    lbl_state.pack(pady=(2, 8))
-
-    btn_row = tk.Frame(root, bg="#0f1115")
-    btn_row.pack(fill="x", padx=12)
-
-    btn_toggle = tk.Button(
-        btn_row,
-        text="",
-        command=lambda: set_paused(not STATE["paused"]),
-        font=("Segoe UI", 10, "bold"),
-        fg="#ffffff",
-        relief="flat",
-        cursor="hand2",
-        pady=6,
-    )
-    btn_toggle.pack(side="left", fill="x", expand=True, padx=(0, 6))
-
-    btn_web = tk.Button(
-        btn_row,
-        text="🌐",
-        command=lambda: webbrowser.open("http://localhost:8765/panel"),
-        bg="#21262d",
-        fg="#e6edf3",
-        font=("Segoe UI", 10, "bold"),
-        relief="flat",
-        cursor="hand2",
-        width=3,
-        pady=6,
-    )
-    btn_web.pack(side="right")
-
-    def tick():
-        proj = get_project_dir()
-        lbl_proj.config(text=f"Проект: {proj.name}")
-        has_work = bool(STATE.get("current_task") or get_next_task(proj))
-        if STATE["paused"]:
-            lbl_state.config(text="⏸ ОСТАНОВЛЕН", fg="#f85149")
-            btn_toggle.config(text="▶ Запустить", bg="#238636")
-        elif has_work:
-            lbl_state.config(text="⚡ ВЫПОЛНЯЕТ ЗАДАЧУ", fg="#58a6ff")
-            btn_toggle.config(text="⏸ Стоп", bg="#da3633")
-        else:
-            lbl_state.config(text="✅ ВСЁ ГОТОВО", fg="#3fb950")
-            btn_toggle.config(text="⏸ Стоп", bg="#da3633")
-        root.after(400, tick)
-
-    # При закрытии крестиком просто сворачиваем на панель задач, не убивая сервер
-    root.protocol("WM_DELETE_WINDOW", root.iconify)
-    tick()
-    root.mainloop()
-
-
-def start_control_window():
-    sync_pause_file()
-    if not _acquire_window_mutex():
-        return
-    threading.Thread(target=_run_window, daemon=True).start()
-
-
-==================================================
 ФАЙЛ: net_beacon.py
 ==================================================
 import atexit
@@ -3997,232 +3864,6 @@ def handle_input(data: dict) -> None:
 
 
 ==================================================
-ФАЙЛ: seo_audit.py
-==================================================
-import asyncio
-import sys
-from collections import defaultdict
-from urllib.parse import urljoin, urlparse, urldefrag
-
-import httpx
-from bs4 import BeautifulSoup
-
-SKIP_EXT = (
-    ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".ico",
-    ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".rar",
-    ".css", ".js", ".mp4", ".mp3", ".avi", ".xml", ".json"
-)
-
-
-async def crawl_site(start_url: str, max_pages: int = 200):
-    parsed_start = urlparse(start_url)
-    base_domain = parsed_start.netloc.lower()
-    base_scheme = parsed_start.scheme or "https"
-
-    visited = set()
-    queue = asyncio.Queue()
-    await queue.put((start_url, "Стартовый URL"))
-
-    errors_4xx_5xx = []
-    redirects = []
-    pages_data = []
-
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    }
-    semaphore = asyncio.Semaphore(10)
-
-    async def fetch_worker(client: httpx.AsyncClient):
-        while not queue.empty() and len(visited) < max_pages:
-            try:
-                url, referrer = queue.get_nowait()
-            except asyncio.QueueEmpty:
-                break
-
-            if url in visited:
-                queue.task_done()
-                continue
-            visited.add(url)
-
-            print(f"[{len(visited)}/{max_pages}] Проверка: {url}")
-
-            async with semaphore:
-                try:
-                    resp = await client.get(url, follow_redirects=True, timeout=15.0)
-                except Exception as e:
-                    errors_4xx_5xx.append((url, f"Ошибка соединения: {type(e).__name__}", referrer))
-                    queue.task_done()
-                    continue
-
-            if resp.history:
-                first_status = resp.history[0].status_code
-                final_url = str(resp.url)
-                if url.rstrip("/") != final_url.rstrip("/"):
-                    redirects.append((referrer, url, first_status, final_url))
-
-            status = resp.status_code
-            if status >= 400:
-                errors_4xx_5xx.append((url, status, referrer))
-                queue.task_done()
-                continue
-
-            content_type = resp.headers.get("content-type", "").lower()
-            if "text/html" not in content_type:
-                queue.task_done()
-                continue
-
-            soup = BeautifulSoup(resp.text, "html.parser")
-
-            title_tag = soup.find("title")
-            title_text = title_tag.get_text(strip=True) if title_tag else ""
-
-            desc_tag = soup.find("meta", attrs={"name": lambda x: x and x.lower() == "description"})
-            desc_text = desc_tag.get("content", "").strip() if desc_tag else ""
-
-            h1_tags = [h.get_text(" ", strip=True) for h in soup.find_all("h1")]
-
-            pages_data.append({
-                "url": str(resp.url),
-                "title": title_text,
-                "description": desc_text,
-                "h1": h1_tags
-            })
-
-            for a in soup.find_all("a", href=True):
-                raw_href = a["href"].strip()
-                if not raw_href or raw_href.startswith(("mailto:", "tel:", "javascript:", "#")):
-                    continue
-                full_url = urljoin(str(resp.url), raw_href)
-                clean_url, _ = urldefrag(full_url)
-                p = urlparse(clean_url)
-
-                if p.scheme not in ("http", "https"):
-                    continue
-                if p.netloc.lower() != base_domain:
-                    continue
-                if any(p.path.lower().endswith(ext) for ext in SKIP_EXT):
-                    continue
-
-                normalized = f"{base_scheme}://{base_domain}{p.path}"
-                if p.query:
-                    normalized += f"?{p.query}"
-
-                if normalized not in visited and len(visited) + queue.qsize() < max_pages * 2:
-                    await queue.put((normalized, str(resp.url)))
-
-            queue.task_done()
-
-    async with httpx.AsyncClient(headers=headers, verify=False) as client:
-        workers = [asyncio.create_task(fetch_worker(client)) for _ in range(10)]
-        await asyncio.gather(*workers)
-
-    return pages_data, errors_4xx_5xx, redirects
-
-
-def build_report(start_url: str, pages_data: list, errors: list, redirects: list, out_file: str = "audit_report.md"):
-    title_map = defaultdict(list)
-    desc_map = defaultdict(list)
-    empty_titles = []
-    empty_descs = []
-    h1_issues = []
-
-    for p in pages_data:
-        u = p["url"]
-        t = p["title"]
-        d = p["description"]
-        h1s = p["h1"]
-
-        if not t:
-            empty_titles.append(u)
-        else:
-            title_map[t].append(u)
-
-        if not d:
-            empty_descs.append(u)
-        else:
-            desc_map[d].append(u)
-
-        if len(h1s) == 0:
-            h1_issues.append((u, "Отсутствует H1", "-"))
-        elif len(h1s) > 1:
-            h1_issues.append((u, f"Несколько H1 ({len(h1s)} шт.)", " | ".join(h1s)))
-
-    dup_titles = {k: v for k, v in title_map.items() if len(v) > 1}
-    dup_descs = {k: v for k, v in desc_map.items() if len(v) > 1}
-
-    lines = [
-        f"# Технический SEO-аудит сайта {start_url}\n",
-        f"**Просканировано уникальных URL:** {len(pages_data) + len(errors)}\n",
-        "## 1. Три наиболее важные проблемы и план их исправления\n",
-        f"1. **Битые страницы (ошибки 4xx/5xx — найдено {len(errors)} шт.):** Наличие внутренних ссылок на несуществующие страницы ухудшает краулинговый бюджет и поведенческие факторы. *План:* удалить ссылки на 404-страницы из меню/контента либо настроить 301-редирект на релевантные разделы.",
-        f"2. **Проблемы с тегами Title и Description (пустых Title: {len(empty_titles)}, дублей Title: {len(dup_titles)}; пустых Description: {len(empty_descs)}, дублей Description: {len(dup_descs)}):** Дублирующиеся или пустые мета-теги снижают CTR в выдаче и вызывают каннибализацию запросов. *План:* внедрить шаблоны автогенерации уникальных Title/Description для типовых страниц (врачи, услуги, статьи) и прописать вручную для основных разделов.",
-        f"3. **Ошибки структуры заголовков H1 ({len(h1_issues)} стр.) и внутренние редиректы ({len(redirects)} шт.):** Отсутствие H1 или наличие нескольких H1 размывает релевантность документа, а ссылки на 301/302 создают лишнюю нагрузку при обходе. *План:* оставить ровно один уникальный H1 на каждой странице и заменить внутренние ссылки на конечные URL без редиректов.\n",
-        "## 2. Страницы с ошибками 4xx / 5xx\n",
-        "| URL с ошибкой | Код ответа | Откуда ведёт ссылка |",
-        "| :--- | :--- | :--- |"
-    ]
-
-    if errors:
-        for u, code, ref in errors:
-            lines.append(f"| {u} | {code} | {ref} |")
-    else:
-        lines.append("| Ошибок 4xx/5xx в пределах обхода не найдено | - | - |")
-
-    lines.extend([
-        "\n## 3. Внутренние ссылки, ведущие на редиректы (301 / 302)\n",
-        "| Исходная страница | Ссылка в коде (редирект) | Код | Конечный URL |",
-        "| :--- | :--- | :--- | :--- |"
-    ])
-
-    if redirects:
-        for ref, old_u, code, new_u in redirects[:100]:
-            lines.append(f"| {ref} | {old_u} | {code} | {new_u} |")
-    else:
-        lines.append("| Внутренних ссылок на редиректы не найдено | - | - | - |")
-
-    lines.extend([
-        "\n## 4. Отсутствие и дубли Title / Description\n",
-        "| Проблема | Значение тега | Страницы (URL) |",
-        "| :--- | :--- | :--- |"
-    ])
-
-    for u in empty_titles:
-        lines.append(f"| Отсутствует Title | - | {u} |")
-    for t, urls in dup_titles.items():
-        lines.append(f"| Дубль Title ({len(urls)} стр.) | {t} | {', '.join(urls[:5])} |")
-    for u in empty_descs:
-        lines.append(f"| Отсутствует Description | - | {u} |")
-    for d, urls in dup_descs.items():
-        lines.append(f"| Дубль Description ({len(urls)} стр.) | {d[:80]}... | {', '.join(urls[:5])} |")
-
-    if not (empty_titles or dup_titles or empty_descs or dup_descs):
-        lines.append("| Проблем с Title и Description не найдено | - | - |")
-
-    lines.extend([
-        "\n## 5. Проблемы с заголовками H1\n",
-        "| Страница (URL) | Проблема | Найденные H1 |",
-        "| :--- | :--- | :--- |"
-    ])
-
-    if h1_issues:
-        for u, prob, val in h1_issues[:100]:
-            lines.append(f"| {u} | {prob} | {val} |")
-    else:
-        lines.append("| На всех проверенных страницах ровно один H1 | - | - |")
-
-    with open(out_file, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
-
-    print(f"\nГотово! Отчёт сохранён в {out_file}")
-
-
-if __name__ == "__main__":
-    target = sys.argv[1] if len(sys.argv) > 1 else "https://inuclear.ru/"
-    pages, errs, redirs = asyncio.run(crawl_site(target, max_pages=200))
-    build_report(target, pages, errs, redirs)
-
-
-==================================================
 ФАЙЛ: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
 ==================================================
 package ru.twilightfox.brewery;
@@ -4932,20 +4573,20 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:02:47",
+  "updated_at": "2026-12-11 15:03:24",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 1,
+        "pending": 1,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_runners.py, hub_ui.py и desktop_hub.py через PATCH: добавь функцию restart_ai_helper() (останавливает процессы autopilot.py, task_watcher.py, remote_bridge.py через stop_external_process и перезапускает Start_AI_Control_Center.bat / desktop_hub.py) и добавь в верхнюю панель AI Control Center кнопку \"🔄 Рестарт AI Helper\"."
+        "next_task": "Почисти проект ai_helper от ненужных файлов: сначала обнови autopilot.py через PATCH (убери импорт и вызов start_control_window из mini_control), а затем удали через DELETE устаревшие файлы mini_control.py, seo_audit.py, beacon_url.txt, kvdb_bucket.txt, device_lock.txt и tunnel_err.log."
       },
       "verify": {
-        "checked_py": 30,
+        "checked_py": 28,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

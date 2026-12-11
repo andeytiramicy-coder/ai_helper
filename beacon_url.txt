@@ -1,1 +1,0 @@
-https://kvdb.io/email required: set email=user@example.com when creating the bucket/url

@@ -8,7 +8,6 @@ from api_actions import dispatch_post
 from engine import LOGS, PROJECTS_ROOT, STATE, _get_projects_tree, get_project_dir, log
 from file_ops import CODE_EXTS
 from git_export import build_project_zip
-from mini_control import start_control_window
 from net_beacon import start_tunnel_and_publish
 from panel_ui import PANEL_HTML
 import threading
@@ -104,7 +103,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     ThreadingHTTPServer.allow_reuse_address = True
-    start_control_window()
     p = get_project_dir()
     threading.Thread(target=watch_loop, daemon=True).start()
     start_tunnel_and_publish(Path(__file__).parent, log)

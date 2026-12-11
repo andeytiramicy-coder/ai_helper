@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-11 15:02:47",
+  "updated_at": "2026-12-11 15:03:24",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 1,
+        "pending": 1,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_runners.py, hub_ui.py и desktop_hub.py через PATCH: добавь функцию restart_ai_helper() (останавливает процессы autopilot.py, task_watcher.py, remote_bridge.py через stop_external_process и перезапускает Start_AI_Control_Center.bat / desktop_hub.py) и добавь в верхнюю панель AI Control Center кнопку \"🔄 Рестарт AI Helper\"."
+        "next_task": "Почисти проект ai_helper от ненужных файлов: сначала обнови autopilot.py через PATCH (убери импорт и вызов start_control_window из mini_control), а затем удали через DELETE устаревшие файлы mini_control.py, seo_audit.py, beacon_url.txt, kvdb_bucket.txt, device_lock.txt и tunnel_err.log."
       },
       "verify": {
-        "checked_py": 30,
+        "checked_py": 28,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
