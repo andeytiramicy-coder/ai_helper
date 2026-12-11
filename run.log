@@ -2100,3 +2100,5 @@ ImportError: cannot import name 'git_push_repo_async' from 'git_export' (C:\Proj
 [17:30:21] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [17:30:24] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Отправлено на GitHub (master)!
 [17:30:28] 📖 Читаю file_ops.py...
+[17:30:43] 🏁 Готово: Проект: ai_helper | Прочитай file_ops.py и engine.py через READ и добавь в apply_patch поддержку разделителей --- FIND / --- REPLACE / --- END наравне со старыми, чтобы веб-интерфейс не обрезал угловые скобки
+[17:30:43] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
