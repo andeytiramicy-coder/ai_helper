@@ -83,7 +83,6 @@
 ```text
 ai_helper/
 ├── _archive/
-│   └── ai_client.py
 ├── _link_repo/
 │   └── url.txt
 ├── src/
@@ -100,6 +99,7 @@ ai_helper/
 ├── browser_driver.py
 ├── crash_log.txt
 ├── desktop_hub.py
+├── device_lock.txt
 ├── devtunnel.exe
 ├── engine.py
 ├── file_ops.py
@@ -109,7 +109,6 @@ ai_helper/
 ├── iphone_link.txt
 ├── jar_builder.py
 ├── jar_builder_cfg.json
-├── kvdb_bucket.txt
 ├── mobile_url.txt
 ├── net_beacon.py
 ├── nudge_guard.py
