@@ -216,17 +216,50 @@ class AIControlCenter(tk.Tk):
         self._log(f"🔒 Строгий режим: автопилот зафиксирован в {self.current_project}.")
 
     def add_task(self) -> None:
-        txt = simpledialog.askstring("Новая задача", f"Задача для {self.current_project}:", parent=self)
-        if txt and txt.strip():
-            c = txt.strip()
-            p = PROJECTS_ROOT / self.current_project
-            p.mkdir(parents=True, exist_ok=True)
-            tf = p / "tasks.txt"
-            old = tf.read_text("utf-8") if tf.exists() else ""
-            tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + c + "\n", encoding="utf-8")
-            record_task_event(self.current_project, c, "В ОЧЕРЕДИ")
-            sync_all_history()
-            self.select_project(self.current_project, force=True)
+        dlg = tk.Toplevel(self)
+        dlg.title(f"Новые задачи -> {self.current_project}")
+        dlg.geometry("540x290")
+        dlg.configure(bg="#0f172a")
+        dlg.transient(self)
+        dlg.grab_set()
+
+        tk.Label(dlg, text=f"Вставь задачу для {self.current_project} (каждая строка — отдельная задача):", bg="#0f172a", fg="#38bdf8", font=("Segoe UI", 10, "bold")).pack(anchor=tk.W, padx=12, pady=(10, 6))
+        box = tk.Text(dlg, bg="#1e293b", fg="#f8fafc", insertbackground="#38bdf8", font=("Segoe UI", 10), relief=tk.FLAT, height=8, wrap=tk.WORD)
+        box.pack(fill=tk.BOTH, expand=True, padx=12)
+        box.focus_set()
+
+        def _paste() -> None:
+            try:
+                box.insert(tk.INSERT, self.clipboard_get())
+            except Exception:
+                pass
+
+        def _on_ctrl_key(e) -> str | None:
+            if e.keycode == 86:
+                _paste()
+                return "break"
+            return None
+
+        box.bind("<Control-KeyPress>", _on_ctrl_key)
+
+        def _save() -> None:
+            lines = [ln.strip() for ln in box.get("1.0", tk.END).splitlines() if ln.strip()]
+            if lines:
+                p = PROJECTS_ROOT / self.current_project
+                p.mkdir(parents=True, exist_ok=True)
+                tf = p / "tasks.txt"
+                old = tf.read_text("utf-8") if tf.exists() else ""
+                tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "\n".join(lines) + "\n", encoding="utf-8")
+                for c in lines:
+                    record_task_event(self.current_project, c, "В ОЧЕРЕДИ")
+                sync_all_history()
+                self.select_project(self.current_project, force=True)
+            dlg.destroy()
+
+        bar = tk.Frame(dlg, bg="#0f172a")
+        bar.pack(fill=tk.X, padx=12, pady=10)
+        tk.Button(bar, text="📋 Вставить из буфера", bg="#334155", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=_paste).pack(side=tk.LEFT)
+        tk.Button(bar, text="✅ Добавить в очередь", bg="#16a34a", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=5, cursor="hand2", command=_save).pack(side=tk.RIGHT)
 
     def toggle_proc(self) -> None:
         proj = self.current_project

@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 14:47:32",
+  "updated_at": "2026-12-11 14:48:23",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 8,
+        "pending": 2,
+        "done": 9,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_ui.py через PATCH: упакуй панель терминала tbar.pack(side=tk.BOTTOM, fill=tk.X) ПЕРЕД app.log_box.pack(fill=tk.BOTH, expand=True), чтобы поле ввода команд PS > и кнопка Выполнить всегда были видны внизу окна."
+        "next_task": "Обнови desktop_hub.py через PATCH: в add_task замени simpledialog.askstring на тёмное всплывающее окно с многострочным полем Text, кнопкой Вставить из буфера (clipboard_get) и привязкой Ctrl+V (Control-KeyPress), чтобы легко вставлять задачи на любой раскладке."
       },
       "verify": {
         "checked_py": 30,

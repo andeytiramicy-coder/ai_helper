@@ -2732,3 +2732,11 @@ Changes not staged for commit:
 [14:46:46] ▶️ [ai_helper] Старт: Обнови hub_ui.py через PATCH: упакуй панель терминала tbar.pack(side=tk.BOTTOM, fill=tk.X) ПЕРЕД app.log_box.pack(fill=tk.BOTH, expand=True), чтобы поле ввода команд PS > и кнопка Выполнить всегда были видны внизу окна.
 [14:47:33] ✅ Сохранен: hub_ui.py
 [14:47:33] 🏁 Готово: Обнови hub_ui.py через PATCH: упакуй панель терминала tbar.pack(side=tk.BOTTOM, fill=tk.X) ПЕРЕД app.log_box.pack(fill=tk.BOTH, expand=True), чтобы поле ввода команд PS > и кнопка Выполнить всегда были видны внизу окна.
+[14:47:33] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[14:47:33] ▶️ [ai_helper] Старт: Обнови desktop_hub.py через PATCH: в add_task замени simpledialog.askstring на тёмное всплывающее окно с многострочным полем Text, кнопкой Вставить из буфера (clipboard_get) и привязкой Ctrl+V (Control-KeyPress), чтобы легко вставлять задачи на любой раскладке.
+[14:47:35] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[14:47:37] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[14:47:49] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[14:47:51] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[14:48:24] ✅ Сохранен: desktop_hub.py
+[14:48:24] 🏁 Готово: Обнови desktop_hub.py через PATCH: в add_task замени simpledialog.askstring на тёмное всплывающее окно с многострочным полем Text, кнопкой Вставить из буфера (clipboard_get) и привязкой Ctrl+V (Control-KeyPress), чтобы легко вставлять задачи на любой раскладке.
