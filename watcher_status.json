@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:33:57",
+  "updated_at": "2026-12-11 16:09:54",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 23,
+        "pending": 4,
+        "done": 25,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote замени строку с base_gh на base_gh = \"/\".join([\"https://github.com\", GITHUB_USER]), чтобы URL гарантированно содержал слэш после github.com."
+        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: удали проверку strict_project.lock из _resolve_target_project, а в handle_step сделай автоматический поиск следующей невыполненной задачи по всем папкам проектов в PROJECTS_ROOT (исключая служебные папки), если в текущем проекте очередь пуста, с автоматическим обновлением ACTIVE_FILE."
       },
       "verify": {
         "checked_py": 19,
@@ -182,11 +182,11 @@
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 0,
-        "done": 3,
+        "pending": 1,
+        "done": 12,
         "failed": 0,
         "skipped": 0,
-        "next_task": null
+        "next_task": "Проект: TwilightEvents | Прочитай все .java и .yml файлы проекта через READ, оптимизируй таймеры ивент-менеджера, добавь очистку боссбаров и сущностей ивента при остановке/перезагрузке плагина и таб-комплитеры."
       },
       "verify": {
         "checked_py": 0,

@@ -121,12 +121,25 @@ def _get_projects_tree() -> str:
     return "\n".join(lines) or "пусто"
 
 
+def _find_global_next_task(current_proj: Path) -> tuple[Path, str] | None:
+    nxt = get_next_task(current_proj)
+    if nxt:
+        return current_proj, nxt
+    if not PROJECTS_ROOT.exists():
+        return None
+    skip = file_ops.IGNORE_PROJECTS | file_ops.SKIP_DIRS
+    for d in sorted(PROJECTS_ROOT.iterdir(), key=lambda x: x.name.lower()):
+        if not d.is_dir() or d.name.startswith(".") or d.name in skip or d == current_proj:
+            continue
+        t = get_next_task(d)
+        if t:
+            ACTIVE_FILE.write_text(str(d), encoding="utf-8")
+            log(f"🌐 Автопереключение на очередь проекта: {d.name}")
+            return d, t
+    return None
+
+
 def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
-    lock_file = HELPER_DIR / "strict_project.lock"
-    if lock_file.exists():
-        locked = lock_file.read_text("utf-8").strip()
-        if locked and (PROJECTS_ROOT / locked).exists():
-            return PROJECTS_ROOT / locked
     m_named = re.match(r"^\s*Проект\s*:\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
     if m_named:
         wanted = m_named.group(1)
@@ -262,9 +275,9 @@ def handle_step(payload: dict) -> dict:
         return {"action": "idle"}
 
     if not STATE["current_task"]:
-        nxt = get_next_task(base_proj)
-        if nxt:
-            return start_task_prompt(base_proj, nxt)
+        found = _find_global_next_task(base_proj)
+        if found:
+            return start_task_prompt(*found)
         if STATE.get("task_proj"):
             finished_proj = Path(STATE["task_proj"])
             STATE["task_proj"] = None
@@ -288,9 +301,9 @@ def handle_step(payload: dict) -> dict:
             log(f"🏁 Готово: {done_t}")
             mark_task(base_proj, done_t, "DONE")
             git_commit(proj, f"feat: {done_t}")
-            nxt = get_next_task(base_proj)
-            if nxt:
-                return start_task_prompt(base_proj, nxt)
+            found = _find_global_next_task(base_proj)
+            if found:
+                return start_task_prompt(*found)
             STATE["task_proj"] = None
             res_git = git_push_repo(proj)
             log(f"☁️ Авто-GitHub ({proj.name}): {res_git}")
@@ -410,9 +423,9 @@ def handle_step(payload: dict) -> dict:
         git_commit(proj, f"feat: {done_t}")
         res_git = git_push_repo(proj)
         log(f"☁️ Авто-GitHub ({proj.name}): {res_git}")
-        nxt = get_next_task(base_proj)
-        if nxt:
-            return start_task_prompt(base_proj, nxt)
+        found = _find_global_next_task(base_proj)
+        if found:
+            return start_task_prompt(*found)
         STATE["task_proj"] = None
         log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
         try:

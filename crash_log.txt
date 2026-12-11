@@ -2978,3 +2978,110 @@ Changes not staged for commit:
 [15:33:50] 📖 Читаю git_export.py...
 [15:33:59] ✅ Сохранен: git_export.py
 [15:33:59] 🏁 Готово: Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote замени строку с base_gh на base_gh = "/".join(["https://github.com", GITHUB_USER]), чтобы URL гарантированно содержал слэш после github.com.
+[15:34:00] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:34:00] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:34:14] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[15:34:16] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[15:34:18] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[15:34:20] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[15:35:35] ▶️ [TwilightHub] Старт: Проект: ai_helper | Прочитай recovery_guard.py через READ и обнови через REPLACE_ALL: реализуй ступенчатое восстановление при сбоях и зависаниях. На 1-й и 2-й попытке отправляй короткий запрос «Попробуй ещё раз» с напоминанием текущей задачи, а если 2 раза подряд ответ не получен или оборвался — на 3-й попытке отправляй команду пересобрать задачу заново в более простом виде (через READ или новый блок команд), после чего сбрасывай счётчик повторов, чтобы система не застревала.
+[15:35:55] 🏁 Готово: Проект: ai_helper | Прочитай recovery_guard.py через READ и обнови через REPLACE_ALL: реализуй ступенчатое восстановление при сбоях и зависаниях. На 1-й и 2-й попытке отправляй короткий запрос «Попробуй ещё раз» с напоминанием текущей задачи, а если 2 раза подряд ответ не получен или оборвался — на 3-й попытке отправляй команду пересобрать задачу заново в более простом виде (через READ или новый блок команд), после чего сбрасывай счётчик повторов, чтобы система не застревала.
+[15:36:06] ☁️ Авто-GitHub (TwilightHub): ✅ [TwilightHub] Отправлено на GitHub (master)!
+[15:36:06] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:52:16] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[15:52:19] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[15:53:58] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[15:54:00] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightBreweryAddon
+[15:55:06] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[15:55:08] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightHub
+[15:55:11] ▶️ [TwilightHub] Старт: Проект: TwilightHub | Прочитай все .java и .yml файлы проекта через READ, найди узкие места, добавь команду перезагрузки конфига /twilighthub reload с проверкой прав, таб-комплитер и защиту от дублирования слушателей, после чего обнови файлы и проверь сборку.
+[15:55:19] 📖 Читаю src/main/java/ru/twilightfox/hub/TwilightHubPlugin.java...
+[15:55:26] 📖 Читаю src/main/resources/plugin.yml...
+[15:55:34] ✅ Сохранен: src/main/resources/plugin.yml
+[15:55:44] ♻️ Переписан: src/main/java/ru/twilightfox/hub/TwilightHubPlugin.java
+[15:55:44] 🏁 Готово: Проект: TwilightHub | Прочитай все .java и .yml файлы проекта через READ, найди узкие места, добавь команду перезагрузки конфига /twilighthub reload с проверкой прав, таб-комплитер и защиту от дублирования слушателей, после чего обнови файлы и проверь сборку.
+[15:55:50] ☁️ Авто-GitHub (TwilightHub): ✅ [TwilightHub] Отправлено на GitHub (master)!
+[15:55:50] ▶️ [TwilightHub] Старт: Проект: TwilightBreweryAddon | Прочитай все .java и .yml файлы проекта через READ, улучши обработку ошибок при загрузке рецептов, добавь подробные сообщения в ActionBar при варке напитков и оптимизируй проверки в слушателях событий.
+[15:55:58] 📖 Читаю ../TwilightBreweryAddon/src/main/resources/plugin.yml...
+[15:56:05] 📖 Читаю ../TwilightBreweryAddon/src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java...
+[15:56:13] 📖 Читаю ../TwilightBreweryAddon/src/main/java/ru/twilightfox/brewery/recipes/CustomDrinkRegistry.java...
+[15:56:26] ♻️ Переписан: ../TwilightBreweryAddon/src/main/java/ru/twilightfox/brewery/recipes/CustomDrinkRegistry.java
+[15:56:35] 📖 Читаю ../TwilightBreweryAddon/src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameManager.java...
+[15:56:46] ✅ Сохранен: ../TwilightBreweryAddon/src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameManager.java
+[15:56:53] 📖 Читаю ../TwilightBreweryAddon/src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameListener.java...
+[15:57:05] ♻️ Переписан: ../TwilightBreweryAddon/src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameListener.java
+[15:57:05] 🏁 Готово: Проект: TwilightBreweryAddon | Прочитай все .java и .yml файлы проекта через READ, улучши обработку ошибок при загрузке рецептов, добавь подробные сообщения в ActionBar при варке напитков и оптимизируй проверки в слушателях событий.
+[15:57:11] ☁️ Авто-GitHub (TwilightHub): ✅ [TwilightHub] Отправлено на GitHub (master)!
+[15:57:11] ▶️ [TwilightHub] Старт: Проект: TwilightProfessions | Прочитай все .java и .yml файлы проекта через READ, оптимизируй выдачу опыта и прогресс уровней, добавь защиту от накрутки опыта (анти-абуз) и улучши форматирование меню профессий.
+[15:57:19] 📖 Читаю ../TwilightProfessions/src/main/resources/plugin.yml...
+[15:57:28] 📖 Читаю ../TwilightProfessions/src/main/java/ru/twilightfox/professions/TwilightProfessionsPlugin.java...
+[15:57:41] ♻️ Переписан: ../TwilightProfessions/src/main/java/ru/twilightfox/professions/TwilightProfessionsPlugin.java
+[15:57:41] 🏁 Готово: Проект: TwilightProfessions | Прочитай все .java и .yml файлы проекта через READ, оптимизируй выдачу опыта и прогресс уровней, добавь защиту от накрутки опыта (анти-абуз) и улучши форматирование меню профессий.
+[15:57:47] ☁️ Авто-GitHub (TwilightHub): ✅ [TwilightHub] Отправлено на GitHub (master)!
+[15:57:47] ▶️ [TwilightHub] Старт: Проект: TwilightArtifacts | Прочитай все .java и .yml файлы проекта через READ, оптимизируй тикающие эффекты артефактов (убери лишние проверки в PlayerMoveEvent, переведи на лёгкий шедулер) и добавь кулдауны на активные способности.
+[15:57:56] 📖 Читаю ../TwilightArtifacts/src/main/resources/plugin.yml...
+[15:58:05] 📖 Читаю ../TwilightArtifacts/src/main/java/ru/twilightfox/artifacts/TwilightArtifactsPlugin.java...
+[15:58:14] 📖 Читаю ../TwilightArtifacts/src/main/java/ru/twilightfox/artifacts/ArtifactListener.java...
+[15:58:28] ♻️ Переписан: ../TwilightArtifacts/src/main/java/ru/twilightfox/artifacts/ArtifactListener.java
+[15:58:37] ✅ Сохранен: ../TwilightArtifacts/src/main/java/ru/twilightfox/artifacts/TwilightArtifactsPlugin.java
+[15:58:37] 🏁 Готово: Проект: TwilightArtifacts | Прочитай все .java и .yml файлы проекта через READ, оптимизируй тикающие эффекты артефактов (убери лишние проверки в PlayerMoveEvent, переведи на лёгкий шедулер) и добавь кулдауны на активные способности.
+[15:58:43] ☁️ Авто-GitHub (TwilightHub): ✅ [TwilightHub] Отправлено на GitHub (master)!
+[15:58:43] ▶️ [TwilightHub] Старт: Проект: TwilightShop | Прочитай все .java и .yml файлы проекта через READ, добавь строгую защиту GUI-магазина от кликов и перетаскивания предметов (InventoryClickEvent / InventoryDragEvent), проверь корректность списания баланса и логирование покупок.
+[15:58:52] 📖 Читаю ../TwilightShop/src/main/resources/plugin.yml...
+[15:59:02] 📖 Читаю ../TwilightShop/src/main/java/ru/twilightfox/shop/TwilightShopPlugin.java...
+[15:59:13] 📖 Читаю ../TwilightShop/src/main/java/ru/twilightfox/shop/ShopListener.java...
+[15:59:26] ♻️ Переписан: ../TwilightShop/src/main/java/ru/twilightfox/shop/ShopListener.java
+[15:59:26] 🏁 Готово: Проект: TwilightShop | Прочитай все .java и .yml файлы проекта через READ, добавь строгую защиту GUI-магазина от кликов и перетаскивания предметов (InventoryClickEvent / InventoryDragEvent), проверь корректность списания баланса и логирование покупок.
+[15:59:32] ☁️ Авто-GitHub (TwilightHub): ✅ [TwilightHub] Отправлено на GitHub (master)!
+[15:59:32] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:59:43] 📥 Авто-добавлено задач в TwilightHub: 5
+[15:59:43] ▶️ [TwilightHub] Старт: Проект: TwilightRaces | Прочитай все .java и .yml файлы проекта через READ, оптимизируй применение расовых бонусов и пассивок, добавь таб-комплитеры и защиту от повторного наложения эффектов.
+[15:59:53] 📖 Читаю ../TwilightRaces/src/main/resources/plugin.yml...
+[16:00:02] 📖 Читаю ../TwilightRaces/src/main/java/ru/twilightfox/races/TwilightRacesPlugin.java...
+[16:00:13] 📖 Читаю ../TwilightRaces/src/main/java/ru/twilightfox/races/RaceManager.java...
+[16:00:29] ♻️ Переписан: ../TwilightRaces/src/main/java/ru/twilightfox/races/RaceManager.java
+[16:00:41] ♻️ Переписан: ../TwilightRaces/src/main/java/ru/twilightfox/races/TwilightRacesPlugin.java
+[16:00:41] 🏁 Готово: Проект: TwilightRaces | Прочитай все .java и .yml файлы проекта через READ, оптимизируй применение расовых бонусов и пассивок, добавь таб-комплитеры и защиту от повторного наложения эффектов.
+[16:00:47] ☁️ Авто-GitHub (TwilightHub): ✅ [TwilightHub] Отправлено на GitHub (master)!
+[16:00:47] ▶️ [TwilightHub] Старт: Проект: TwilightResourceWorld | Прочитай все .java и .yml файлы проекта через READ, добавь защиту от телепортации в небезопасные точки (лава/пустота), проверку прав и информативные сообщения при сбросе ресурсного мира.
+[16:00:58] 📖 Читаю ../TwilightResourceWorld/src/main/resources/plugin.yml...
+[16:01:08] 📖 Читаю ../TwilightResourceWorld/src/main/java/ru/twilightfox/resworld/TwilightResourceWorldPlugin.java...
+[16:01:19] 📖 Читаю ../TwilightResourceWorld/src/main/java/ru/twilightfox/resworld/ResourceWorldManager.java...
+[16:01:29] 📖 Читаю ../TwilightResourceWorld/src/main/java/ru/twilightfox/resworld/ResourceWorldCommand.java...
+[16:01:43] ♻️ Переписан: ../TwilightResourceWorld/src/main/java/ru/twilightfox/resworld/ResourceWorldManager.java
+[16:01:55] ♻️ Переписан: ../TwilightResourceWorld/src/main/java/ru/twilightfox/resworld/ResourceWorldCommand.java
+[16:02:05] ♻️ Переписан: ../TwilightResourceWorld/src/main/resources/plugin.yml
+[16:02:05] 🏁 Готово: Проект: TwilightResourceWorld | Прочитай все .java и .yml файлы проекта через READ, добавь защиту от телепортации в небезопасные точки (лава/пустота), проверку прав и информативные сообщения при сбросе ресурсного мира.
+[16:02:11] ☁️ Авто-GitHub (TwilightHub): ✅ [TwilightHub] Отправлено на GitHub (master)!
+[16:02:11] ▶️ [TwilightHub] Старт: Проект: TwilightCrafts | Прочитай все .java и .yml файлы проекта через READ, добавь валидацию кастомных рецептов при загрузке, защиту GUI верстака от дюпов и таб-комплитеры команд.
+[16:02:22] 📖 Читаю ../TwilightCrafts/src/main/resources/plugin.yml...
+[16:02:34] 📖 Читаю ../TwilightCrafts/src/main/java/ru/twilightfox/crafts/TwilightCraftsPlugin.java...
+[16:02:46] 📖 Читаю ../TwilightCrafts/src/main/java/ru/twilightfox/crafts/CustomRecipeManager.java...
+[16:02:58] 📖 Читаю ../TwilightCrafts/src/main/java/ru/twilightfox/crafts/CraftItemListener.java...
+[16:03:13] ♻️ Переписан: ../TwilightCrafts/src/main/java/ru/twilightfox/crafts/CustomRecipeManager.java
+[16:03:26] ♻️ Переписан: ../TwilightCrafts/src/main/java/ru/twilightfox/crafts/CraftItemListener.java
+[16:03:38] ✅ Сохранен: ../TwilightCrafts/src/main/java/ru/twilightfox/crafts/TwilightCraftsPlugin.java
+[16:03:38] 🏁 Готово: Проект: TwilightCrafts | Прочитай все .java и .yml файлы проекта через READ, добавь валидацию кастомных рецептов при загрузке, защиту GUI верстака от дюпов и таб-комплитеры команд.
+[16:03:44] ☁️ Авто-GitHub (TwilightHub): ✅ [TwilightHub] Отправлено на GitHub (master)!
+[16:03:44] ▶️ [TwilightHub] Старт: Проект: TwilightFurniture | Прочитай все .java и .yml файлы проекта через READ, оптимизируй спавн и удаление сущностей 3D-мебели (защита от утечек Display/Interaction при выгрузке чанков) и добавь проверку прав при установке/сломе.
+[16:03:59] 📖 Читаю ../TwilightFurniture/src/main/resources/plugin.yml...
+[16:04:11] 📖 Читаю ../TwilightFurniture/src/main/java/ru/twilightfox/furniture/TwilightFurniturePlugin.java...
+[16:04:25] 📖 Читаю ../TwilightFurniture/src/main/java/ru/twilightfox/furniture/FurnitureManager.java...
+[16:04:38] 📖 Читаю ../TwilightFurniture/src/main/java/ru/twilightfox/furniture/FurnitureListener.java...
+[16:04:53] ♻️ Переписан: ../TwilightFurniture/src/main/java/ru/twilightfox/furniture/FurnitureManager.java
+[16:05:07] ♻️ Переписан: ../TwilightFurniture/src/main/java/ru/twilightfox/furniture/FurnitureListener.java
+[16:05:20] ♻️ Переписан: ../TwilightFurniture/src/main/resources/plugin.yml
+[16:05:20] 🏁 Готово: Проект: TwilightFurniture | Прочитай все .java и .yml файлы проекта через READ, оптимизируй спавн и удаление сущностей 3D-мебели (защита от утечек Display/Interaction при выгрузке чанков) и добавь проверку прав при установке/сломе.
+[16:05:26] ☁️ Авто-GitHub (TwilightHub): ✅ [TwilightHub] Отправлено на GitHub (master)!
+[16:05:26] ▶️ [TwilightHub] Старт: Проект: TwilightEvents | Прочитай все .java и .yml файлы проекта через READ, оптимизируй таймеры ивент-менеджера, добавь очистку боссбаров и сущностей ивента при остановке/перезагрузке плагина и таб-комплитеры.
+[16:06:04] ⏰ Авто-пинок при простое (1/3)
+[16:06:28] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:06:30] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightHub
+[16:06:55] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:06:56] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightHub
+[16:07:47] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:07:49] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightHub
+[16:09:38] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: удали проверку strict_project.lock из _resolve_target_project, а в handle_step сделай автоматический поиск следующей невыполненной задачи по всем папкам проектов в PROJECTS_ROOT (исключая служебные папки), если в текущем проекте очередь пуста, с автоматическим обновлением ACTIVE_FILE.
+[16:09:44] 📖 Читаю engine.py...
+[16:09:55] ✅ Сохранен: engine.py
+[16:09:55] 🏁 Готово: Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: удали проверку strict_project.lock из _resolve_target_project, а в handle_step сделай автоматический поиск следующей невыполненной задачи по всем папкам проектов в PROJECTS_ROOT (исключая служебные папки), если в текущем проекте очередь пуста, с автоматическим обновлением ACTIVE_FILE.
