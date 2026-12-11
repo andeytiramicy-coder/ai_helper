@@ -132,6 +132,7 @@ ai_helper/
 ├── seo_audit.py
 ├── session_pin.txt
 ├── Start_AI_Control_Center.bat
+├── strict_project.lock
 ├── task_watcher.py
 ├── tracker_excel.py
 ├── tunnel.log
