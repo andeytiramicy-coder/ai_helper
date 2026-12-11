@@ -120,6 +120,7 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.tree_menu.add_separator()
     app.tree_menu.add_command(label="📋 Копировать текст задачи", command=app.copy_selected_task)
     app.tree.bind("<Button-3>", app.show_tree_menu)
+    app.tree.bind("<Delete>", lambda _e: app.delete_selected_task())
 
     lf = ttk.Frame(paned, style="Card.TFrame", padding=6)
     paned.add(lf, height=220)

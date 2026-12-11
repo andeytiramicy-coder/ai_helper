@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 16:36:52",
+  "updated_at": "2026-12-11 16:37:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 41,
+        "pending": 1,
+        "done": 42,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови delete_selected_task через PATCH для мгновенного удаления строки из таблицы и синхронизации"
+        "next_task": "Проект: ai_helper | Прочитай hub_ui.py через READ и добавь привязку клавиши Delete для удаления выбранной задачи через PATCH"
       },
       "verify": {
         "checked_py": 19,
