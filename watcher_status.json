@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 18:27:14",
+  "updated_at": "2026-12-11 18:27:39",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 64,
+        "pending": 1,
+        "done": 65,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 1-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): добавь импорт find_running_pids и замени методы _is_autopilot_running, _update_svc_btns и toggle_core_service на единое управление всеми 3 службами (autopilot, watcher, bridge) с проверкой реальных PID."
+        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 2-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): в методах select_project, toggle_proc и restart_proc не прячь кнопки Запустить/Рестарт для плагинов и привяжи их к единому запуску/остановке ядра AI Factory."
       },
       "verify": {
         "checked_py": 19,

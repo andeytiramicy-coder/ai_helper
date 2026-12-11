@@ -360,9 +360,12 @@ class AIControlCenter(tk.Tk):
             self.lbl_term_cwd.configure(text=f"PS {proj}>")
         is_java = self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
         self.btn_build.configure(text="🔨 Собрать JAR" if is_java else "🗜 Собрать архив", bg="#d97706" if is_java else "#0284c7")
+        if not self.btn_proc.winfo_ismapped():
+            self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
+        if not self.btn_restart_proc.winfo_ismapped():
+            self.btn_restart_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
+
         if is_java:
-            self.btn_proc.pack_forget()
-            self.btn_restart_proc.pack_forget()
             if hasattr(self, "btn_build_all_jars") and not self.btn_build_all_jars.winfo_ismapped():
                 self.btn_build_all_jars.pack(side=tk.LEFT, padx=5, after=self.btn_build)
             if hasattr(self, "btn_jar_log") and not self.btn_jar_log.winfo_ismapped():
@@ -372,11 +375,12 @@ class AIControlCenter(tk.Tk):
                 self.btn_build_all_jars.pack_forget()
             if hasattr(self, "btn_jar_log"):
                 self.btn_jar_log.pack_forget()
-            if not self.btn_proc.winfo_ismapped():
-                self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
-            if not self.btn_restart_proc.winfo_ismapped():
-                self.btn_restart_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
-            run = proj in self.procs and self.procs[proj].poll() is None
+
+        if self._is_factory_mode_project(proj):
+            ap_alive = self._is_autopilot_running()
+            self.btn_proc.configure(text="⏹ Стоп" if ap_alive else "🚀 Запустить", bg="#dc2626" if ap_alive else "#0d9488")
+        else:
+            run = self._is_proj_running(proj)
             self.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
         include_all = (proj == "ai_helper" and self.scope_filter == "ALL")
         all_recs = get_project_records(proj, include_all=include_all)
@@ -550,6 +554,10 @@ class AIControlCenter(tk.Tk):
 
     def toggle_proc(self) -> None:
         proj = self.current_project
+        if self._is_factory_mode_project(proj):
+            self.set_factory_running(not self._is_autopilot_running())
+            self.select_project(proj, force=True)
+            return
         if self._is_proj_running(proj):
             self._stop_proj_process(proj)
             self._log(f"⏹ [{proj}] остановлен.")
@@ -560,6 +568,9 @@ class AIControlCenter(tk.Tk):
 
     def restart_proc(self) -> None:
         proj = self.current_project
+        if self._is_factory_mode_project(proj):
+            self.restart_factory()
+            return
         self._log(f"🔄 Рестарт [{proj}]...")
         self._stop_proj_process(proj)
         self.after(300, lambda: (self._start_proj_process(proj), self.select_project(proj, force=True)))

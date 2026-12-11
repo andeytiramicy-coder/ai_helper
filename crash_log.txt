@@ -3554,3 +3554,7 @@ Changes not staged for commit:
 [18:27:16] ✅ Сохранен: desktop_hub.py
 [18:27:16] 🏁 Готово: Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 1-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): добавь импорт find_running_pids и замени методы _is_autopilot_running, _update_svc_btns и toggle_core_service на единое управление всеми 3 службами (autopilot, watcher, bridge) с проверкой реальных PID.
 [18:27:16] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 2-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): в методах select_project, toggle_proc и restart_proc не прячь кнопки Запустить/Рестарт для плагинов и привяжи их к единому запуску/остановке ядра AI Factory.
+[18:27:22] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[18:27:26] 📖 Читаю desktop_hub.py...
+[18:27:42] ✅ Сохранен: desktop_hub.py
+[18:27:42] 🏁 Готово: Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 2-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): в методах select_project, toggle_proc и restart_proc не прячь кнопки Запустить/Рестарт для плагинов и привяжи их к единому запуску/остановке ядра AI Factory.

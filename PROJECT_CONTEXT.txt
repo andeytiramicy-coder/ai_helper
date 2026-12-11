@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 18:27:16
+ОБНОВЛЕНО: 2026-12-11 18:27:42
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -712,9 +712,12 @@ class AIControlCenter(tk.Tk):
             self.lbl_term_cwd.configure(text=f"PS {proj}>")
         is_java = self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
         self.btn_build.configure(text="🔨 Собрать JAR" if is_java else "🗜 Собрать архив", bg="#d97706" if is_java else "#0284c7")
+        if not self.btn_proc.winfo_ismapped():
+            self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
+        if not self.btn_restart_proc.winfo_ismapped():
+            self.btn_restart_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
+
         if is_java:
-            self.btn_proc.pack_forget()
-            self.btn_restart_proc.pack_forget()
             if hasattr(self, "btn_build_all_jars") and not self.btn_build_all_jars.winfo_ismapped():
                 self.btn_build_all_jars.pack(side=tk.LEFT, padx=5, after=self.btn_build)
             if hasattr(self, "btn_jar_log") and not self.btn_jar_log.winfo_ismapped():
@@ -724,11 +727,12 @@ class AIControlCenter(tk.Tk):
                 self.btn_build_all_jars.pack_forget()
             if hasattr(self, "btn_jar_log"):
                 self.btn_jar_log.pack_forget()
-            if not self.btn_proc.winfo_ismapped():
-                self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
-            if not self.btn_restart_proc.winfo_ismapped():
-                self.btn_restart_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
-            run = proj in self.procs and self.procs[proj].poll() is None
+
+        if self._is_factory_mode_project(proj):
+            ap_alive = self._is_autopilot_running()
+            self.btn_proc.configure(text="⏹ Стоп" if ap_alive else "🚀 Запустить", bg="#dc2626" if ap_alive else "#0d9488")
+        else:
+            run = self._is_proj_running(proj)
             self.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
         include_all = (proj == "ai_helper" and self.scope_filter == "ALL")
         all_recs = get_project_records(proj, include_all=include_all)
@@ -902,6 +906,10 @@ class AIControlCenter(tk.Tk):
 
     def toggle_proc(self) -> None:
         proj = self.current_project
+        if self._is_factory_mode_project(proj):
+            self.set_factory_running(not self._is_autopilot_running())
+            self.select_project(proj, force=True)
+            return
         if self._is_proj_running(proj):
             self._stop_proj_process(proj)
             self._log(f"⏹ [{proj}] остановлен.")
@@ -912,6 +920,9 @@ class AIControlCenter(tk.Tk):
 
     def restart_proc(self) -> None:
         proj = self.current_project
+        if self._is_factory_mode_project(proj):
+            self.restart_factory()
+            return
         self._log(f"🔄 Рестарт [{proj}]...")
         self._stop_proj_process(proj)
         self.after(300, lambda: (self._start_proj_process(proj), self.select_project(proj, force=True)))
@@ -4015,17 +4026,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 18:27:14",
+  "updated_at": "2026-12-11 18:27:39",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 64,
+        "pending": 1,
+        "done": 65,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 1-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): добавь импорт find_running_pids и замени методы _is_autopilot_running, _update_svc_btns и toggle_core_service на единое управление всеми 3 службами (autopilot, watcher, bridge) с проверкой реальных PID."
+        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 2-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): в методах select_project, toggle_proc и restart_proc не прячь кнопки Запустить/Рестарт для плагинов и привяжи их к единому запуску/остановке ядра AI Factory."
       },
       "verify": {
         "checked_py": 19,
