@@ -60,6 +60,8 @@ class AIControlCenter(tk.Tk):
         self.term_hist_idx: int = 0
         self.current_dept = list(DEPARTMENTS.keys())[0]
         self.current_project = DEPARTMENTS[self.current_dept][0]
+        self.scope_filter = "ALL"
+        self.status_filter = "ALL"
         self._last_snapshot = None
         build_hub_widgets(self, CORE_SERVICES)
         create_desktop_shortcut()
@@ -268,9 +270,29 @@ class AIControlCenter(tk.Tk):
             self.proj_list.selection_set(0)
             self.select_project(DEPARTMENTS[dept][0], force=True)
 
+    def set_scope_filter(self, scope: str) -> None:
+        self.scope_filter = scope
+        if hasattr(self, "scope_btns"):
+            for k, b in self.scope_btns.items():
+                b.configure(bg="#2563eb" if k == scope else "#334155")
+        self.select_project(self.current_project, force=True)
+
+    def set_status_filter(self, status: str) -> None:
+        self.status_filter = status
+        if hasattr(self, "status_btns"):
+            for k, b in self.status_btns.items():
+                b.configure(bg="#2563eb" if k == status else "#334155")
+        self.select_project(self.current_project, force=True)
+
     def select_project(self, proj: str, force: bool = False) -> None:
         self.current_project = proj
         self.lbl_title.configure(text=f"📁 {proj} ({self.current_dept})")
+        if hasattr(self, "scope_frame"):
+            if proj == "ai_helper":
+                if not self.scope_frame.winfo_ismapped():
+                    self.scope_frame.pack(side=tk.LEFT, padx=(0, 8), before=self.status_btns["ALL"])
+            else:
+                self.scope_frame.pack_forget()
         if hasattr(self, "lbl_term_cwd"):
             self.lbl_term_cwd.configure(text=f"PS {proj}>")
         is_java = self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
@@ -289,12 +311,14 @@ class AIControlCenter(tk.Tk):
                 self.btn_restart_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
             run = proj in self.procs and self.procs[proj].poll() is None
             self.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
-        recs = get_project_records(proj)
-        snap = (proj, tuple((r[0], r[1], r[4], r[6]) for r in recs))
+        include_all = (proj == "ai_helper" and self.scope_filter == "ALL")
+        all_recs = get_project_records(proj, include_all=include_all)
+        recs = all_recs if self.status_filter == "ALL" else [r for r in all_recs if r[1] == self.status_filter]
+        snap = (proj, self.scope_filter, self.status_filter, tuple((r[0], r[1], r[4], r[6]) for r in recs))
         if not force and snap == self._last_snapshot:
             return
         self._last_snapshot = snap
-        self.lbl_stat.configure(text=f"✅ Готово: {sum(r[1]=='ГОТОВО' for r in recs)} | ⏳ В очереди: {sum(r[1]=='В ОЧЕРЕДИ' for r in recs)} | ❌ Ошибок: {sum(r[1]=='ОШИБКА' for r in recs)}")
+        self.lbl_stat.configure(text=f"✅ Готово: {sum(r[1]=='ГОТОВО' for r in all_recs)} | ⏳ В очереди: {sum(r[1]=='В ОЧЕРЕДИ' for r in all_recs)} | ❌ Ошибок: {sum(r[1]=='ОШИБКА' for r in all_recs)}")
         sel_tid = str(self.tree.item(self.tree.selection()[0], "values")[0]) if self.tree.selection() else None
         self.tree.delete(*self.tree.get_children())
         target = None
@@ -396,14 +420,18 @@ class AIControlCenter(tk.Tk):
         box.bind("<Control-KeyPress>", _on_ctrl_key)
 
         def _save() -> None:
-            lines = [ln.strip() for ln in box.get("1.0", tk.END).splitlines() if ln.strip()]
-            if lines:
-                p = PROJECTS_ROOT / self.current_project
-                p.mkdir(parents=True, exist_ok=True)
-                tf = p / "tasks.txt"
+            raw_lines = [ln.strip() for ln in box.get("1.0", tk.END).splitlines() if ln.strip()]
+            if raw_lines:
+                tagged_lines = [
+                    ln if ln.lower().startswith("проект:") else f"Проект: {self.current_project} | {ln}"
+                    for ln in raw_lines
+                ]
+                unified_dir = PROJECTS_ROOT / "ai_helper"
+                unified_dir.mkdir(parents=True, exist_ok=True)
+                tf = unified_dir / "tasks.txt"
                 old = tf.read_text("utf-8") if tf.exists() else ""
-                tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "\n".join(lines) + "\n", encoding="utf-8")
-                for c in lines:
+                tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "\n".join(tagged_lines) + "\n", encoding="utf-8")
+                for c in tagged_lines:
                     record_task_event(self.current_project, c, "В ОЧЕРЕДИ")
                 sync_all_history()
                 self.select_project(self.current_project, force=True)
