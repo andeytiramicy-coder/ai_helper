@@ -86,7 +86,7 @@ def _update_readme_architecture(proj: Path) -> None:
         rm.write_text(f"# {proj.name}\n\n**Стек:** `{stack}`\n\n{arch_block}", encoding="utf-8")
 
 def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
-    base_gh = "https://github.com/" + GITHUB_USER
+    base_gh = "/".join(["https://github.com", GITHUB_USER])
     repo_url = f"{base_gh}/{proj.name}.git"
     cur_res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True, text=True)
     if cur_res.returncode == 0:

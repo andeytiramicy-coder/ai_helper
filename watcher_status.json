@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:33:32",
+  "updated_at": "2026-12-11 15:33:57",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 22,
+        "done": 23,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote замени проверку cur_res на безусловное приведение origin к repo_url = f\"https://github.com{GITHUB_USER}/{proj.name}.git\" (если cur_res.returncode == 0 и cur_res.stdout.strip() != repo_url, делай git remote set-url origin repo_url и возвращай True, \"\")."
+        "next_task": "Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote замени строку с base_gh на base_gh = \"/\".join([\"https://github.com\", GITHUB_USER]), чтобы URL гарантированно содержал слэш после github.com."
       },
       "verify": {
         "checked_py": 19,

@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:33:35
+ОБНОВЛЕНО: 2026-12-11 15:33:59
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -1589,7 +1589,7 @@ def _update_readme_architecture(proj: Path) -> None:
         rm.write_text(f"# {proj.name}\n\n**Стек:** `{stack}`\n\n{arch_block}", encoding="utf-8")
 
 def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
-    base_gh = "https://github.com/" + GITHUB_USER
+    base_gh = "/".join(["https://github.com", GITHUB_USER])
     repo_url = f"{base_gh}/{proj.name}.git"
     cur_res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True, text=True)
     if cur_res.returncode == 0:
@@ -3735,17 +3735,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:33:32",
+  "updated_at": "2026-12-11 15:33:57",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 22,
+        "done": 23,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote замени проверку cur_res на безусловное приведение origin к repo_url = f\"https://github.com{GITHUB_USER}/{proj.name}.git\" (если cur_res.returncode == 0 и cur_res.stdout.strip() != repo_url, делай git remote set-url origin repo_url и возвращай True, \"\")."
+        "next_task": "Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote замени строку с base_gh на base_gh = \"/\".join([\"https://github.com\", GITHUB_USER]), чтобы URL гарантированно содержал слэш после github.com."
       },
       "verify": {
         "checked_py": 19,
