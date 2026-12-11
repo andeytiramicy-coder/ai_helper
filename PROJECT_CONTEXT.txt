@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 16:17:17
+ОБНОВЛЕНО: 2026-12-11 16:20:59
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -2858,6 +2858,7 @@ ai_helper/
 ├── run_factory.bat
 ├── session_pin.txt
 ├── Start_AI_Control_Center.bat
+├── strict_project.lock
 ├── task_watcher.py
 ├── tracker_excel.py
 ├── tunnel.log
@@ -3528,7 +3529,7 @@ def sync_all_history() -> Path:
         for d in sorted(PROJECTS_ROOT.iterdir()):
             if not d.is_dir() or d.name.startswith(".") or d.name in skip:
                 continue
-            proj, dept, tf = d.name, get_department(d.name), d / "tasks.txt"
+            base_proj, tf = d.name, d / "tasks.txt"
             if tf.exists():
                 for raw in tf.read_text("utf-8", errors="ignore").splitlines():
                     line = raw.strip()
@@ -3544,6 +3545,12 @@ def sync_all_history() -> Path:
                             err, task = mr.group(1), task[:mr.start()].strip()
                     elif line.startswith("[SKIPPED]"):
                         st, task = "ПРОПУЩЕНО", line[9:].strip()
+
+                    proj = base_proj
+                    m_proj = re.match(r"^Проект\s*:\s*([A-Za-z0-9_.-]+)\s*\|\s*", task, re.IGNORECASE)
+                    if m_proj:
+                        proj = m_proj.group(1)
+                    dept = get_department(proj)
 
                     if st == "ОШИБКА" and not err and proj in crashes:
                         err = " | ".join(crashes[proj][-2:])
@@ -3609,10 +3616,13 @@ def export_tracker_excel(conn: sqlite3.Connection | None = None) -> Path:
         conn.close()
     return TRACKER_XLSX
 
-def get_project_records(project: str) -> list[tuple]:
+def get_project_records(project: str, include_all: bool = False) -> list[tuple]:
     conn = _connect()
     cur = conn.cursor()
-    cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history WHERE project=? ORDER BY id DESC", (project,))
+    if include_all:
+        cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history ORDER BY id DESC")
+    else:
+        cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history WHERE project=? ORDER BY id DESC", (project,))
     res = cur.fetchall()
     conn.close()
     return res
@@ -3760,17 +3770,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 16:17:16",
+  "updated_at": "2026-12-11 16:20:56",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 33,
+        "pending": 3,
+        "done": 34,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: исправь _resolve_target_project, get_project_dir и mark_task так, чтобы при наличии в задаче префикса \"Проект: <Имя>\" (например TwilightEvents) целевой проект переключался на C:\\Projects\\<Имя>, ACTIVE_FILE обновлялся, а mark_task искал и закрывал задачу в tasks.txt обоих проектов (исходного и целевого)."
+        "next_task": "Проект: ai_helper | Прочитай tracker_excel.py через READ и обнови через PATCH: при синхронизации sync_all_history извлекай имя целевого проекта из префикса \"Проект: <Имя> |\" в строках tasks.txt, чтобы задача сохранялась в БД под указанным проектом (а не под папкой, где лежит tasks.txt), и добавь в get_project_records(project, include_all=False) поддержку выборки всех записей при include_all=True."
       },
       "verify": {
         "checked_py": 19,
@@ -3817,11 +3827,11 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 0,
+        "pending": 0,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай git_export.py в ai_helper через READ и обнови через PATCH: добавь функцию git_push_all_projects(root_dir: Path) -> str, которая обходит все папки проектов в root_dir (исключая logs, unpack, Работа, .vscode, .venv, venv), в каждой проверяет git init, вызывает _ensure_gitignore, делает git add . и git commit -m \"chore: auto sync\", а затем git push -u origin main (или создаёт приватный репо через gh repo create, если origin не настроен) и возвращает сводный отчёт по всем проектам."
+        "next_task": null
       },
       "verify": {
         "checked_py": 9,

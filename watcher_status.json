@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 16:17:16",
+  "updated_at": "2026-12-11 16:20:56",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 33,
+        "pending": 3,
+        "done": 34,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: исправь _resolve_target_project, get_project_dir и mark_task так, чтобы при наличии в задаче префикса \"Проект: <Имя>\" (например TwilightEvents) целевой проект переключался на C:\\Projects\\<Имя>, ACTIVE_FILE обновлялся, а mark_task искал и закрывал задачу в tasks.txt обоих проектов (исходного и целевого)."
+        "next_task": "Проект: ai_helper | Прочитай tracker_excel.py через READ и обнови через PATCH: при синхронизации sync_all_history извлекай имя целевого проекта из префикса \"Проект: <Имя> |\" в строках tasks.txt, чтобы задача сохранялась в БД под указанным проектом (а не под папкой, где лежит tasks.txt), и добавь в get_project_records(project, include_all=False) поддержку выборки всех записей при include_all=True."
       },
       "verify": {
         "checked_py": 19,
@@ -56,11 +56,11 @@
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 0,
+        "pending": 0,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай git_export.py в ai_helper через READ и обнови через PATCH: добавь функцию git_push_all_projects(root_dir: Path) -> str, которая обходит все папки проектов в root_dir (исключая logs, unpack, Работа, .vscode, .venv, venv), в каждой проверяет git init, вызывает _ensure_gitignore, делает git add . и git commit -m \"chore: auto sync\", а затем git push -u origin main (или создаёт приватный репо через gh repo create, если origin не настроен) и возвращает сводный отчёт по всем проектам."
+        "next_task": null
       },
       "verify": {
         "checked_py": 9,

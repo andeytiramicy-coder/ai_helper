@@ -84,7 +84,7 @@ def sync_all_history() -> Path:
         for d in sorted(PROJECTS_ROOT.iterdir()):
             if not d.is_dir() or d.name.startswith(".") or d.name in skip:
                 continue
-            proj, dept, tf = d.name, get_department(d.name), d / "tasks.txt"
+            base_proj, tf = d.name, d / "tasks.txt"
             if tf.exists():
                 for raw in tf.read_text("utf-8", errors="ignore").splitlines():
                     line = raw.strip()
@@ -100,6 +100,12 @@ def sync_all_history() -> Path:
                             err, task = mr.group(1), task[:mr.start()].strip()
                     elif line.startswith("[SKIPPED]"):
                         st, task = "ПРОПУЩЕНО", line[9:].strip()
+
+                    proj = base_proj
+                    m_proj = re.match(r"^Проект\s*:\s*([A-Za-z0-9_.-]+)\s*\|\s*", task, re.IGNORECASE)
+                    if m_proj:
+                        proj = m_proj.group(1)
+                    dept = get_department(proj)
 
                     if st == "ОШИБКА" and not err and proj in crashes:
                         err = " | ".join(crashes[proj][-2:])
@@ -165,10 +171,13 @@ def export_tracker_excel(conn: sqlite3.Connection | None = None) -> Path:
         conn.close()
     return TRACKER_XLSX
 
-def get_project_records(project: str) -> list[tuple]:
+def get_project_records(project: str, include_all: bool = False) -> list[tuple]:
     conn = _connect()
     cur = conn.cursor()
-    cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history WHERE project=? ORDER BY id DESC", (project,))
+    if include_all:
+        cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history ORDER BY id DESC")
+    else:
+        cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history WHERE project=? ORDER BY id DESC", (project,))
     res = cur.fetchall()
     conn.close()
     return res
