@@ -83,6 +83,7 @@
 ```text
 ai_helper/
 ├── _archive/
+│   └── ai_client.py
 ├── _link_repo/
 │   └── url.txt
 ├── src/
