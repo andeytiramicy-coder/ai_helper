@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 10:56:01
+ОБНОВЛЕНО: 2026-12-11 10:56:20
 ФАЙЛЫ (32):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3976,17 +3976,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 10:55:57",
+  "updated_at": "2026-12-11 10:56:15",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 0,
+        "pending": 2,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай config.py через READ и обнови через PATCH: замени домен 2gis.uz на 2gis.ru для городов Узбекистана."
+        "next_task": "Прочитай основной файл парсера (где формируется URL https://2gis.uz/search/...) через READ и замени в нём 2gis.uz на 2gis.ru."
       },
       "verify": {
         "checked_py": 26,

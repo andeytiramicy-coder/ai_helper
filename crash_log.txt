@@ -2394,3 +2394,7 @@ Changes not staged for commit:
 [10:55:46] ▶️ [ai_helper] Старт: Прочитай config.py через READ и обнови через PATCH: замени домен 2gis.uz на 2gis.ru для городов Узбекистана.
 [10:56:01] ♻️ Переписан: git_export.py
 [10:56:01] 🏁 Готово: Прочитай config.py через READ и обнови через PATCH: замени домен 2gis.uz на 2gis.ru для городов Узбекистана.
+[10:56:06] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[10:56:06] ▶️ [ai_helper] Старт: Прочитай основной файл парсера (где формируется URL https://2gis.uz/search/...) через READ и замени в нём 2gis.uz на 2gis.ru.
+[10:56:20] ♻️ Переписан: git_export.py
+[10:56:20] 🏁 Готово: Прочитай основной файл парсера (где формируется URL https://2gis.uz/search/...) через READ и замени в нём 2gis.uz на 2gis.ru.
