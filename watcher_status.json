@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:03:24",
+  "updated_at": "2026-12-11 15:05:26",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 2,
+        "pending": 3,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Почисти проект ai_helper от ненужных файлов: сначала обнови autopilot.py через PATCH (убери импорт и вызов start_control_window из mini_control), а затем удали через DELETE устаревшие файлы mini_control.py, seo_audit.py, beacon_url.txt, kvdb_bucket.txt, device_lock.txt и tunnel_err.log."
+        "next_task": "Обнови hub_runners.py через PATCH: добавь функции find_godot_exe(proj_dir: Path) -> str | None (ищет путь к Godot*.exe в PATH, стандартных папках C:\\Godot, Desktop, Downloads или в файлах _godot_paths.txt / _godot_dir.txt / _run.bat внутри проекта) и launch_godot_project(proj: str, on_log: Callable[[str], None], on_exit: Callable[[int | None], None]) -> subprocess.Popen | None (запускает найденный Godot*.exe с аргументами [\"--path\", str(PROJECTS_ROOT / proj)] и логирует вывод в run.log)."
       },
       "verify": {
         "checked_py": 28,

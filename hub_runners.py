@@ -3,6 +3,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
@@ -77,6 +78,83 @@ def restart_ai_helper() -> None:
             cwd=str(HELPER_DIR),
         )
     os._exit(0)
+
+
+def find_godot_exe(proj_dir: Path) -> str | None:
+    for cand in ("godot", "godot4", "Godot_v4"):
+        w = shutil.which(cand)
+        if w and Path(w).exists():
+            return str(w)
+    for fname in ("_godot_paths.txt", "_godot_dir.txt", "_run.bat"):
+        f = proj_dir / fname
+        if f.exists():
+            txt = f.read_bytes().replace(b"\x00", b"").decode("utf-8", errors="ignore")
+            for m in re.findall(r'[A-Za-z]:[\\/][^"\'\r\n]+?\.exe', txt, re.I):
+                if "godot" in m.lower() and Path(m).exists():
+                    return str(Path(m))
+    home = Path.home()
+    roots = [
+        Path(r"C:\Godot"),
+        Path(r"C:\Program Files\Godot"),
+        PROJECTS_ROOT,
+        home / "Desktop",
+        home / "Downloads",
+        home / "scoop" / "apps" / "godot",
+    ]
+    found: list[Path] = []
+    for root in roots:
+        if not root.exists():
+            continue
+        for exe in root.glob("*Godot*.exe"):
+            if exe.is_file() and "console" not in exe.name.lower():
+                found.append(exe)
+        for sub in root.iterdir():
+            if sub.is_dir() and "godot" in sub.name.lower():
+                for exe in sub.glob("*Godot*.exe"):
+                    if exe.is_file() and "console" not in exe.name.lower():
+                        found.append(exe)
+    if found:
+        return str(sorted(found, key=lambda p: p.name, reverse=True)[0])
+    return None
+
+
+def launch_godot_project(
+    proj: str,
+    on_log: Callable[[str], None],
+    on_exit: Callable[[int | None], None],
+) -> subprocess.Popen | None:
+    p_dir = PROJECTS_ROOT / proj
+    exe = find_godot_exe(p_dir)
+    if not exe:
+        on_log(f"❌ Godot*.exe не найден для {proj}. Положи путь в {proj}/_godot_dir.txt.\n")
+        return None
+    log_file = p_dir / "run.log"
+    proc = subprocess.Popen(
+        [exe, "--path", str(p_dir)],
+        cwd=str(p_dir),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+
+    def _reader() -> None:
+        try:
+            with open(log_file, "a", encoding="utf-8") as lf:
+                lf.write(f"\n=== GODOT START {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} ===\n")
+                if proc.stdout:
+                    for line in proc.stdout:
+                        lf.write(line)
+                        lf.flush()
+                        on_log(line)
+        except Exception as exc:
+            on_log(f"⚠️ Ошибка чтения потока Godot [{proj}]: {exc}\n")
+        finally:
+            on_exit(proc.poll())
+
+    threading.Thread(target=_reader, daemon=True).start()
+    return proc
 
 
 def find_archiver() -> tuple[str, str] | None:
