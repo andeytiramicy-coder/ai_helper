@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 14:48:24
+ОБНОВЛЕНО: 2026-12-11 14:49:10
 ФАЙЛЫ (36):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1397,12 +1397,22 @@ class AIControlCenter(tk.Tk):
 
         threading.Thread(target=_exec, daemon=True).start()
 
+    def _is_autopilot_running(self) -> bool:
+        if "autopilot" in self.svc_procs and self.svc_procs["autopilot"].poll() is None:
+            return True
+        ws_file = HELPER_DIR / "watcher_status.json"
+        if ws_file.exists():
+            import time
+            if (time.time() - ws_file.stat().st_mtime) < 15:
+                return True
+        return False
+
     def _update_svc_btns(self) -> None:
+        ap_alive = self._is_autopilot_running()
         for k, (lbl, _) in CORE_SERVICES.items():
-            alive = k in self.svc_procs and self.svc_procs[k].poll() is None
+            alive = ap_alive if k == "autopilot" else (k in self.svc_procs and self.svc_procs[k].poll() is None)
             self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
         if hasattr(self, "btn_factory_toggle"):
-            ap_alive = "autopilot" in self.svc_procs and self.svc_procs["autopilot"].poll() is None
             cur_p = STRICT_LOCK_FILE.read_text("utf-8").strip() if STRICT_LOCK_FILE.exists() else self.current_project
             self.lbl_factory_proj.configure(text=f"Проект: {cur_p}")
             self.lbl_factory_state.configure(
@@ -3521,6 +3531,7 @@ ai_helper/
 ├── recovery_guard.py
 ├── remote_bridge.py
 ├── remote_screen.py
+├── run.log
 ├── run_factory.bat
 ├── seo_audit.py
 ├── session_pin.txt
@@ -4791,17 +4802,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 14:48:23",
+  "updated_at": "2026-12-11 14:49:09",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 9,
+        "pending": 1,
+        "done": 10,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через PATCH: в add_task замени simpledialog.askstring на тёмное всплывающее окно с многострочным полем Text, кнопкой Вставить из буфера (clipboard_get) и привязкой Ctrl+V (Control-KeyPress), чтобы легко вставлять задачи на любой раскладке."
+        "next_task": "Обнови desktop_hub.py через PATCH: в _update_svc_btns проверяй реальную активность автопилота не только через self.svc_procs, но и через свежесть файла HELPER_DIR / \"watcher_status.json\" (mtime < 15 сек) или процесс autopilot.py, чтобы карточка AI FACTORY показывала 🟢 В РАБОТЕ даже при внешнем запуске."
       },
       "verify": {
         "checked_py": 30,

@@ -101,12 +101,22 @@ class AIControlCenter(tk.Tk):
 
         threading.Thread(target=_exec, daemon=True).start()
 
+    def _is_autopilot_running(self) -> bool:
+        if "autopilot" in self.svc_procs and self.svc_procs["autopilot"].poll() is None:
+            return True
+        ws_file = HELPER_DIR / "watcher_status.json"
+        if ws_file.exists():
+            import time
+            if (time.time() - ws_file.stat().st_mtime) < 15:
+                return True
+        return False
+
     def _update_svc_btns(self) -> None:
+        ap_alive = self._is_autopilot_running()
         for k, (lbl, _) in CORE_SERVICES.items():
-            alive = k in self.svc_procs and self.svc_procs[k].poll() is None
+            alive = ap_alive if k == "autopilot" else (k in self.svc_procs and self.svc_procs[k].poll() is None)
             self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
         if hasattr(self, "btn_factory_toggle"):
-            ap_alive = "autopilot" in self.svc_procs and self.svc_procs["autopilot"].poll() is None
             cur_p = STRICT_LOCK_FILE.read_text("utf-8").strip() if STRICT_LOCK_FILE.exists() else self.current_project
             self.lbl_factory_proj.configure(text=f"Проект: {cur_p}")
             self.lbl_factory_state.configure(

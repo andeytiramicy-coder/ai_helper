@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 14:48:23",
+  "updated_at": "2026-12-11 14:49:09",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 9,
+        "pending": 1,
+        "done": 10,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через PATCH: в add_task замени simpledialog.askstring на тёмное всплывающее окно с многострочным полем Text, кнопкой Вставить из буфера (clipboard_get) и привязкой Ctrl+V (Control-KeyPress), чтобы легко вставлять задачи на любой раскладке."
+        "next_task": "Обнови desktop_hub.py через PATCH: в _update_svc_btns проверяй реальную активность автопилота не только через self.svc_procs, но и через свежесть файла HELPER_DIR / \"watcher_status.json\" (mtime < 15 сек) или процесс autopilot.py, чтобы карточка AI FACTORY показывала 🟢 В РАБОТЕ даже при внешнем запуске."
       },
       "verify": {
         "checked_py": 30,

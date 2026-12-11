@@ -2740,3 +2740,7 @@ Changes not staged for commit:
 [14:47:51] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
 [14:48:24] ✅ Сохранен: desktop_hub.py
 [14:48:24] 🏁 Готово: Обнови desktop_hub.py через PATCH: в add_task замени simpledialog.askstring на тёмное всплывающее окно с многострочным полем Text, кнопкой Вставить из буфера (clipboard_get) и привязкой Ctrl+V (Control-KeyPress), чтобы легко вставлять задачи на любой раскладке.
+[14:48:24] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[14:48:24] ▶️ [ai_helper] Старт: Обнови desktop_hub.py через PATCH: в _update_svc_btns проверяй реальную активность автопилота не только через self.svc_procs, но и через свежесть файла HELPER_DIR / "watcher_status.json" (mtime < 15 сек) или процесс autopilot.py, чтобы карточка AI FACTORY показывала 🟢 В РАБОТЕ даже при внешнем запуске.
+[14:49:10] ✅ Сохранен: desktop_hub.py
+[14:49:10] 🏁 Готово: Обнови desktop_hub.py через PATCH: в _update_svc_btns проверяй реальную активность автопилота не только через self.svc_procs, но и через свежесть файла HELPER_DIR / "watcher_status.json" (mtime < 15 сек) или процесс autopilot.py, чтобы карточка AI FACTORY показывала 🟢 В РАБОТЕ даже при внешнем запуске.
