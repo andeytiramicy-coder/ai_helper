@@ -2342,3 +2342,38 @@ Changes not staged for commit:
 [19:25:12] ▶️ [ai_helper] Старт: В проекте ai_helper обнови конфиг наблюдения через REPLACE_ALL в файле watcher_config.json, добавив туда все 10 плагинов из C:\Projects (исключая упоминание других папок, просто список плагинов).
 [19:25:22] ♻️ Переписан: watcher_config.json
 [19:25:22] 🏁 Готово: В проекте ai_helper обнови конфиг наблюдения через REPLACE_ALL в файле watcher_config.json, добавив туда все 10 плагинов из C:\Projects (исключая упоминание других папок, просто список плагинов).
+[19:25:29] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[19:25:29] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[19:40:46] 💾 Очередь сохранена
+[19:40:48] 💾 Очередь сохранена
+[19:40:51] ▶️ [ai_helper] Старт: Прочитай config.py через READ и обнови через PATCH: замени домен 2gis.uz на 2gis.ru для городов Узбекистана.
+[19:41:00] 📥 Авто-добавлено задач в builders_parser: 2
+[19:41:00] ▶️ [builders_parser] Старт: В проекте builders_parser прочитай config.py через READ и обнови через PATCH: замени домен 2gis.uz на 2gis.ru для городов Узбекистана.
+[19:41:09] ▶️ [builders_parser] Старт: В проекте builders_parser прочитай config.py через READ и обнови через PATCH: замени домен 2gis.uz на 2gis.ru для городов Узбекистана.
+[19:41:18] 📖 Читаю config.py...
+[19:41:36] ✅ Сохранен: config.py
+[19:41:36] 🏁 Готово: В проекте builders_parser прочитай config.py через READ и обнови через PATCH: замени домен 2gis.uz на 2gis.ru для городов Узбекистана.
+[19:41:37] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[19:41:37] ▶️ [builders_parser] Старт: В проекте builders_parser прочитай файл парсера (где формируется URL для поиска) через READ и замени в нём 2gis.uz на 2gis.ru.
+[19:41:45] 📖 Читаю parser_2gis.py...
+[19:42:02] ✅ Сохранен: parser_2gis.py
+[19:42:02] 🏁 Готово: В проекте builders_parser прочитай файл парсера (где формируется URL для поиска) через READ и замени в нём 2gis.uz на 2gis.ru.
+[19:42:02] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[19:42:02] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[19:48:29] 📥 Авто-добавлено задач в builders_parser: 1
+[19:48:29] ▶️ [builders_parser] Старт: Прочитай storage.py через READ и создай небольшой скрипт reset_tashkent.py, который удаляет из таблицы пройденных поисков (где хранится mark_search_done) записи для city = 'Ташкент' и выводит сколько записей сброшено.
+[19:48:36] 📖 Читаю storage.py...
+[19:48:46] ✅ Сохранен: reset_tashkent.py
+[19:48:46] 🏁 Готово: Прочитай storage.py через READ и создай небольшой скрипт reset_tashkent.py, который удаляет из таблицы пройденных поисков (где хранится mark_search_done) записи для city = 'Ташкент' и выводит сколько записей сброшено.
+[19:48:46] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin)
+[19:48:46] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[10:51:33] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[10:51:33] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[10:51:35] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: builders_parser
+[10:51:35] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: builders_parser
+[10:51:38] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[10:51:40] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: builders_parser
+[10:51:40] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[10:51:40] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[10:51:42] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: builders_parser
+[10:51:42] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: builders_parser

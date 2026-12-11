@@ -1,9 +1,21 @@
-import re, shutil, subprocess
+import re
+import shutil
+import subprocess
 from datetime import datetime
 from pathlib import Path
 
-CODE_EXTS = {".py", ".gd", ".cs", ".shader", ".tscn", ".godot", ".html", ".css", ".js", ".json", ".sql", ".cpp", ".c", ".h", ".hpp", ".cmake"}
+CODE_EXTS = {
+    ".py", ".gd", ".cs", ".shader", ".tscn", ".godot",
+    ".html", ".css", ".js", ".json", ".sql",
+    ".cpp", ".c", ".h", ".hpp", ".cmake",
+    ".java", ".kt", ".kts", ".yml", ".yaml", ".xml", ".md", ".toml",
+}
 PATCH_PART_RE = re.compile(r"<<<\s*FIND\s*(.*?)\n===\s*REPLACE\s*(.*?)\n>>>\s*END", re.DOTALL)
+IGNORE_PROJECTS = {"logs", "unpack", "Работа", ".vscode", ".venv", "venv", "gidhubhelper", "github.com", "static", "ready_plugins"}
+SKIP_DIRS = {
+    ".backups", ".godot", "Library", "Temp", "Logs", "obj", "build",
+    "target", "out", "__pycache__", ".git", ".venv", "venv", ".idea", ".gradle",
+}
 
 
 def init_git_repo(proj: Path) -> bool:
@@ -32,6 +44,8 @@ def detect_stack(proj: Path) -> str:
         return "Unity (C# / XR, складывай скрипты в Assets/Scripts/)"
     if (proj / "project.godot").exists():
         return "Godot 4 (GDScript со строгой типизацией)"
+    if (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists() or (proj / "pom.xml").exists():
+        return "Java / PaperMC Plugin (Gradle / Maven)"
     if (proj / "CMakeLists.txt").exists() or any(proj.rglob("*.cpp")) or any(proj.rglob("*.hpp")):
         return "C++ (современный C++17/20, разделяй на .hpp и .cpp)"
     if any(proj.glob("*.html")):
@@ -39,11 +53,66 @@ def detect_stack(proj: Path) -> str:
     return "Python (чистый модульный код)"
 
 
+def _detect_run_hint(proj: Path) -> str:
+    if (proj / "gradlew.bat").exists():
+        return "gradlew.bat build"
+    if (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists():
+        return "gradle build"
+    if (proj / "pom.xml").exists():
+        return "mvn clean package"
+    if (proj / "project.godot").exists():
+        return "Открыть project.godot в Godot 4 и нажать F5"
+    for entry in ("autopilot.py", "main.py", "app.py", "bot.py", "run.py"):
+        if (proj / entry).exists():
+            return f"python {entry}"
+    return "См. структуру файлов проекта"
+
+
+def _build_tree_lines(root: Path, prefix: str = "") -> list[str]:
+    entries = sorted(
+        [
+            p for p in root.iterdir()
+            if p.name not in SKIP_DIRS
+            and p.name not in {"PROJECT_CONTEXT.txt", "tasks.txt", ".env", "all_code.txt", "ALL_CODE.txt", "study_code.txt"}
+            and not p.name.startswith(".")
+            and p.suffix not in {".zip", ".bak", ".uid", ".db"}
+        ],
+        key=lambda p: (p.is_file(), p.name.lower()),
+    )
+    lines: list[str] = []
+    for i, entry in enumerate(entries):
+        is_last = i == len(entries) - 1
+        conn = "└── " if is_last else "├── "
+        lines.append(f"{prefix}{conn}{entry.name}{'/' if entry.is_dir() else ''}")
+        if entry.is_dir():
+            ext = "    " if is_last else "│   "
+            lines.extend(_build_tree_lines(entry, prefix + ext))
+    return lines
+
+
+def ensure_project_readme(proj: Path) -> None:
+    rm = proj / "README.md"
+    if rm.exists() and rm.stat().st_size > 20:
+        return
+    tree = "\n".join([f"{proj.name}/"] + _build_tree_lines(proj))
+    content = (
+        f"# {proj.name}\n\n"
+        f"**Стек:** `{detect_stack(proj)}`\n\n"
+        f"## 🚀 Запуск / Сборка\n\n"
+        f"```bash\n{_detect_run_hint(proj)}\n```\n\n"
+        f"## 📂 Структура файлов\n\n"
+        f"```text\n{tree}\n```\n"
+    )
+    rm.write_text(content, encoding="utf-8")
+
+
 def export_context_doc(proj: Path) -> None:
+    if not proj.exists() or not proj.is_dir():
+        return
+    ensure_project_readme(proj)
     files_list, blocks = [], []
-    skip_dirs = {".backups", ".godot", "Library", "Temp", "Logs", "obj", "build", "__pycache__", ".git", ".venv"}
     for f in sorted(proj.rglob("*")):
-        if not f.is_file() or any(part in skip_dirs for part in f.parts):
+        if not f.is_file() or any(part in SKIP_DIRS for part in f.parts):
             continue
         if f.suffix in CODE_EXTS and f.name not in {"PROJECT_CONTEXT.txt", "study_code.txt", "ALL_CODE.txt"}:
             rel = f.relative_to(proj).as_posix()
@@ -54,7 +123,30 @@ def export_context_doc(proj: Path) -> None:
         f"ОБНОВЛЕНО: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
         f"ФАЙЛЫ ({len(files_list)}):\n" + "\n".join(files_list) + "\n\n"
     )
-    (proj / "PROJECT_CONTEXT.txt").write_text(header + "\n\n".join(blocks), encoding="utf-8")
+    out_file = proj / "PROJECT_CONTEXT.txt"
+    new_text = header + "\n\n".join(blocks)
+    if out_file.exists():
+        old_lines = out_file.read_text("utf-8", errors="ignore").splitlines()
+        new_lines = new_text.splitlines()
+        if len(old_lines) == len(new_lines) and old_lines[2:] == new_lines[2:]:
+            return
+    out_file.write_text(new_text, encoding="utf-8")
+
+
+def ensure_all_projects_readme(root_dir: Path) -> None:
+    if not root_dir.exists():
+        return
+    for d in sorted(root_dir.iterdir()):
+        if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
+            ensure_project_readme(d)
+
+
+def ensure_all_projects_context(root_dir: Path) -> None:
+    if not root_dir.exists():
+        return
+    for d in sorted(root_dir.iterdir()):
+        if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
+            export_context_doc(d)
 
 
 def apply_patch(tgt: Path, raw_patch: str) -> tuple[bool, str]:
