@@ -265,7 +265,11 @@ class AIControlCenter(tk.Tk):
         if is_java:
             self.btn_proc.pack_forget()
             self.btn_restart_proc.pack_forget()
+            if hasattr(self, "btn_build_all_jars") and not self.btn_build_all_jars.winfo_ismapped():
+                self.btn_build_all_jars.pack(side=tk.LEFT, padx=5, after=self.btn_build)
         else:
+            if hasattr(self, "btn_build_all_jars"):
+                self.btn_build_all_jars.pack_forget()
             if not self.btn_proc.winfo_ismapped():
                 self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
             if not self.btn_restart_proc.winfo_ismapped():
@@ -449,6 +453,39 @@ class AIControlCenter(tk.Tk):
         proj = self.current_project
         fn = build_twilight_jar if proj.startswith("Twilight") else build_project_archive
         fn(proj, lambda m: self.after(0, lambda x=m: self._log(x)), lambda: self.after(0, lambda: self.select_project(proj, force=True)))
+
+    def build_all_twilight_jars(self) -> None:
+        builder = HELPER_DIR / "jar_builder.py"
+        if not builder.exists():
+            self._log("❌ Файл jar_builder.py не найден.")
+            return
+        plugins = list(DEPARTMENTS.get("Minecraft TwilightFox", []))
+
+        def _run_all() -> None:
+            self.after(0, lambda: self._log(f"\n🚀 Пакетная сборка {len(plugins)} плагинов TwilightFox..."))
+            ok_list: list[str] = []
+            err_list: list[str] = []
+            for p in plugins:
+                p_dir = PROJECTS_ROOT / p
+                if not p_dir.exists():
+                    continue
+                self.after(0, lambda name=p: self._log(f"🔨 Сборка {name}..."))
+                res = subprocess.run([sys.executable, str(builder), p], cwd=str(HELPER_DIR), capture_output=True, text=True)
+                out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
+                if res.returncode == 0:
+                    ok_list.append(p)
+                    record_task_event(p, f"Сборка JAR ({p})", "ГОТОВО")
+                else:
+                    err_list.append(p)
+                    record_task_event(p, f"Сборка JAR ({p})", "ОШИБКА", error_log=out[-500:])
+                    self.after(0, lambda name=p, msg=out[-300:]: self._log(f"❌ Ошибка в {name}:\n{msg}"))
+            sync_all_history()
+            summary = f"\n📊 Итог сборки JAR: ✅ Успешно: {len(ok_list)} | ❌ С ошибками: {len(err_list)}"
+            if err_list:
+                summary += f" ({', '.join(err_list)})"
+            self.after(0, lambda: (self._log(summary), self.select_project(self.current_project, force=True)))
+
+        threading.Thread(target=_run_all, daemon=True).start()
 
     def restart_helper_app(self) -> None:
         self._log("🔄 Перезапуск AI Helper и всех фоновых служб...")

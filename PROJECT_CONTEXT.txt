@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:13:19
+ОБНОВЛЕНО: 2026-12-11 15:13:38
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1557,7 +1557,11 @@ class AIControlCenter(tk.Tk):
         if is_java:
             self.btn_proc.pack_forget()
             self.btn_restart_proc.pack_forget()
+            if hasattr(self, "btn_build_all_jars") and not self.btn_build_all_jars.winfo_ismapped():
+                self.btn_build_all_jars.pack(side=tk.LEFT, padx=5, after=self.btn_build)
         else:
+            if hasattr(self, "btn_build_all_jars"):
+                self.btn_build_all_jars.pack_forget()
             if not self.btn_proc.winfo_ismapped():
                 self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
             if not self.btn_restart_proc.winfo_ismapped():
@@ -1741,6 +1745,39 @@ class AIControlCenter(tk.Tk):
         proj = self.current_project
         fn = build_twilight_jar if proj.startswith("Twilight") else build_project_archive
         fn(proj, lambda m: self.after(0, lambda x=m: self._log(x)), lambda: self.after(0, lambda: self.select_project(proj, force=True)))
+
+    def build_all_twilight_jars(self) -> None:
+        builder = HELPER_DIR / "jar_builder.py"
+        if not builder.exists():
+            self._log("❌ Файл jar_builder.py не найден.")
+            return
+        plugins = list(DEPARTMENTS.get("Minecraft TwilightFox", []))
+
+        def _run_all() -> None:
+            self.after(0, lambda: self._log(f"\n🚀 Пакетная сборка {len(plugins)} плагинов TwilightFox..."))
+            ok_list: list[str] = []
+            err_list: list[str] = []
+            for p in plugins:
+                p_dir = PROJECTS_ROOT / p
+                if not p_dir.exists():
+                    continue
+                self.after(0, lambda name=p: self._log(f"🔨 Сборка {name}..."))
+                res = subprocess.run([sys.executable, str(builder), p], cwd=str(HELPER_DIR), capture_output=True, text=True)
+                out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
+                if res.returncode == 0:
+                    ok_list.append(p)
+                    record_task_event(p, f"Сборка JAR ({p})", "ГОТОВО")
+                else:
+                    err_list.append(p)
+                    record_task_event(p, f"Сборка JAR ({p})", "ОШИБКА", error_log=out[-500:])
+                    self.after(0, lambda name=p, msg=out[-300:]: self._log(f"❌ Ошибка в {name}:\n{msg}"))
+            sync_all_history()
+            summary = f"\n📊 Итог сборки JAR: ✅ Успешно: {len(ok_list)} | ❌ С ошибками: {len(err_list)}"
+            if err_list:
+                summary += f" ({', '.join(err_list)})"
+            self.after(0, lambda: (self._log(summary), self.select_project(self.current_project, force=True)))
+
+        threading.Thread(target=_run_all, daemon=True).start()
 
     def restart_helper_app(self) -> None:
         self._log("🔄 Перезапуск AI Helper и всех фоновых служб...")
@@ -2969,6 +3006,8 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.btn_restart_proc.pack(side=tk.LEFT, padx=5)
     app.btn_build = make_btn(act, "🔨 Собрать JAR", "#d97706", app.build_artifact)
     app.btn_build.pack(side=tk.LEFT, padx=5)
+    app.btn_build_all_jars = make_btn(act, "📦 Собрать ВСЕ JAR", "#b45309", app.build_all_twilight_jars)
+    app.btn_build_all_jars.pack(side=tk.LEFT, padx=5)
     make_btn(act, "📂 Папка", "#475569", lambda: os.startfile(str(PROJECTS_ROOT / app.current_project)) if (PROJECTS_ROOT / app.current_project).exists() else None).pack(side=tk.LEFT, padx=5)
 
     paned = tk.PanedWindow(right, orient=tk.VERTICAL, bg="#0f172a", sashwidth=5)
@@ -4815,17 +4854,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:13:16",
+  "updated_at": "2026-12-11 15:13:33",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 6,
+        "pending": 1,
+        "done": 7,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_ui.py и desktop_hub.py через PATCH: добавь контекстное меню по правой кнопке мыши (<Button-3>) для таблицы app.tree с пунктами \"🔄 Повторить задачу\", \"🗑 Удалить задачу\" и \"📋 Копировать текст задачи\", привязанными к reset_task_record и delete_task_record."
+        "next_task": "Обнови hub_ui.py и desktop_hub.py через PATCH: для отдела \"Minecraft TwilightFox\" добавь кнопку \"🔨 Собрать ВСЕ JAR\", которая последовательно запускает jar_builder.py для всех проектов отдела и выводит единый отчёт в лог."
       },
       "verify": {
         "checked_py": 28,

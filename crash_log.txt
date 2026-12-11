@@ -2866,3 +2866,8 @@ Changes not staged for commit:
 [15:13:10] ✅ Сохранен: hub_ui.py
 [15:13:19] ✅ Сохранен: desktop_hub.py
 [15:13:19] 🏁 Готово: Обнови hub_ui.py и desktop_hub.py через PATCH: добавь контекстное меню по правой кнопке мыши (<Button-3>) для таблицы app.tree с пунктами "🔄 Повторить задачу", "🗑 Удалить задачу" и "📋 Копировать текст задачи", привязанными к reset_task_record и delete_task_record.
+[15:13:19] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:13:19] ▶️ [ai_helper] Старт: Обнови hub_ui.py и desktop_hub.py через PATCH: для отдела "Minecraft TwilightFox" добавь кнопку "🔨 Собрать ВСЕ JAR", которая последовательно запускает jar_builder.py для всех проектов отдела и выводит единый отчёт в лог.
+[15:13:28] ✅ Сохранен: hub_ui.py
+[15:13:38] ✅ Сохранен: desktop_hub.py
+[15:13:38] 🏁 Готово: Обнови hub_ui.py и desktop_hub.py через PATCH: для отдела "Minecraft TwilightFox" добавь кнопку "🔨 Собрать ВСЕ JAR", которая последовательно запускает jar_builder.py для всех проектов отдела и выводит единый отчёт в лог.

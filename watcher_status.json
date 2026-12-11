@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:13:16",
+  "updated_at": "2026-12-11 15:13:33",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 6,
+        "pending": 1,
+        "done": 7,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_ui.py и desktop_hub.py через PATCH: добавь контекстное меню по правой кнопке мыши (<Button-3>) для таблицы app.tree с пунктами \"🔄 Повторить задачу\", \"🗑 Удалить задачу\" и \"📋 Копировать текст задачи\", привязанными к reset_task_record и delete_task_record."
+        "next_task": "Обнови hub_ui.py и desktop_hub.py через PATCH: для отдела \"Minecraft TwilightFox\" добавь кнопку \"🔨 Собрать ВСЕ JAR\", которая последовательно запускает jar_builder.py для всех проектов отдела и выводит единый отчёт в лог."
       },
       "verify": {
         "checked_py": 28,

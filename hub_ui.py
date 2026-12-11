@@ -78,6 +78,8 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.btn_restart_proc.pack(side=tk.LEFT, padx=5)
     app.btn_build = make_btn(act, "🔨 Собрать JAR", "#d97706", app.build_artifact)
     app.btn_build.pack(side=tk.LEFT, padx=5)
+    app.btn_build_all_jars = make_btn(act, "📦 Собрать ВСЕ JAR", "#b45309", app.build_all_twilight_jars)
+    app.btn_build_all_jars.pack(side=tk.LEFT, padx=5)
     make_btn(act, "📂 Папка", "#475569", lambda: os.startfile(str(PROJECTS_ROOT / app.current_project)) if (PROJECTS_ROOT / app.current_project).exists() else None).pack(side=tk.LEFT, padx=5)
 
     paned = tk.PanedWindow(right, orient=tk.VERTICAL, bg="#0f172a", sashwidth=5)
