@@ -1,7 +1,10 @@
 from datetime import datetime
+import importlib
 from pathlib import Path
 import re
 import winsound
+import file_ops
+import git_export
 from file_ops import (
     CODE_EXTS,
     apply_patch,
@@ -124,23 +127,15 @@ def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
         locked = lock_file.read_text("utf-8").strip()
         if locked and (PROJECTS_ROOT / locked).exists():
             return PROJECTS_ROOT / locked
-    if PROJECTS_ROOT.exists():
-        skip = {".git", ".venv", "venv", ".idea", "__pycache__"}
-        dirs = sorted(
-            [d for d in PROJECTS_ROOT.iterdir() if d.is_dir() and d.name not in skip],
-            key=lambda p: len(p.name),
-            reverse=True,
-        )
-        for d in dirs:
-            if re.search(rf"(?<![a-zA-Z0-9_-]){re.escape(d.name)}(?![a-zA-Z0-9_-])", task, re.IGNORECASE):
-                if d.name != default_proj.name:
-                    log(f"🔀 Автопереключение на проект: {d.name}")
-                return d
-    m_named = re.search(r"(?:В\s+проекте|Проект[:\s]+)\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
+    m_named = re.match(r"^\s*Проект\s*:\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
     if m_named:
         wanted = m_named.group(1)
-        if not (PROJECTS_ROOT / wanted).exists():
+        target = PROJECTS_ROOT / wanted
+        if not target.exists():
             return None
+        if wanted != default_proj.name:
+            log(f"🔀 Переключение на указанный проект: {wanted}")
+        return target
     return default_proj
 
 
@@ -178,6 +173,11 @@ def _fail_and_next(base_proj: Path, reason: str) -> dict:
 
 
 def handle_step(payload: dict) -> dict:
+    try:
+        importlib.reload(file_ops)
+        importlib.reload(git_export)
+    except Exception:
+        pass
     base_proj = get_project_dir()
     proj = Path(STATE["task_proj"]) if STATE.get("task_proj") else base_proj
     source = (

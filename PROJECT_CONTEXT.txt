@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:10:17
+ОБНОВЛЕНО: 2026-12-11 15:12:50
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1726,9 +1726,12 @@ if __name__ == "__main__":
 ФАЙЛ: engine.py
 ==================================================
 from datetime import datetime
+import importlib
 from pathlib import Path
 import re
 import winsound
+import file_ops
+import git_export
 from file_ops import (
     CODE_EXTS,
     apply_patch,
@@ -1851,23 +1854,15 @@ def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
         locked = lock_file.read_text("utf-8").strip()
         if locked and (PROJECTS_ROOT / locked).exists():
             return PROJECTS_ROOT / locked
-    if PROJECTS_ROOT.exists():
-        skip = {".git", ".venv", "venv", ".idea", "__pycache__"}
-        dirs = sorted(
-            [d for d in PROJECTS_ROOT.iterdir() if d.is_dir() and d.name not in skip],
-            key=lambda p: len(p.name),
-            reverse=True,
-        )
-        for d in dirs:
-            if re.search(rf"(?<![a-zA-Z0-9_-]){re.escape(d.name)}(?![a-zA-Z0-9_-])", task, re.IGNORECASE):
-                if d.name != default_proj.name:
-                    log(f"🔀 Автопереключение на проект: {d.name}")
-                return d
-    m_named = re.search(r"(?:В\s+проекте|Проект[:\s]+)\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
+    m_named = re.match(r"^\s*Проект\s*:\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
     if m_named:
         wanted = m_named.group(1)
-        if not (PROJECTS_ROOT / wanted).exists():
+        target = PROJECTS_ROOT / wanted
+        if not target.exists():
             return None
+        if wanted != default_proj.name:
+            log(f"🔀 Переключение на указанный проект: {wanted}")
+        return target
     return default_proj
 
 
@@ -1905,6 +1900,11 @@ def _fail_and_next(base_proj: Path, reason: str) -> dict:
 
 
 def handle_step(payload: dict) -> dict:
+    try:
+        importlib.reload(file_ops)
+        importlib.reload(git_export)
+    except Exception:
+        pass
     base_proj = get_project_dir()
     proj = Path(STATE["task_proj"]) if STATE.get("task_proj") else base_proj
     source = (
@@ -4712,17 +4712,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:10:12",
+  "updated_at": "2026-12-11 15:12:46",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 3,
+        "pending": 4,
+        "done": 4,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови git_export.py через PATCH в функции _ensure_github_remote: если cur_res.returncode == 0 и в cur_url есть f\"github.com{GITHUB_USER}\", принудительно обновляй origin на правильный repo_url через git remote set-url origin и возвращай (True, \"\")."
+        "next_task": "Обнови engine.py через PATCH: 1) в _resolve_target_project отключи автопереключение по случайным словам из текста задачи — разреши переключение только по явному префиксу \"Проект: <имя>\" или strict_project.lock, чтобы задачи строго принадлежали своему проекту; 2) добавь importlib.reload(file_ops) и importlib.reload(git_export) в начале handle_step для горячего применения правок без перезапуска служб."
       },
       "verify": {
         "checked_py": 28,

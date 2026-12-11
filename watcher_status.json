@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:10:12",
+  "updated_at": "2026-12-11 15:12:46",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 3,
+        "pending": 4,
+        "done": 4,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови git_export.py через PATCH в функции _ensure_github_remote: если cur_res.returncode == 0 и в cur_url есть f\"github.com{GITHUB_USER}\", принудительно обновляй origin на правильный repo_url через git remote set-url origin и возвращай (True, \"\")."
+        "next_task": "Обнови engine.py через PATCH: 1) в _resolve_target_project отключи автопереключение по случайным словам из текста задачи — разреши переключение только по явному префиксу \"Проект: <имя>\" или strict_project.lock, чтобы задачи строго принадлежали своему проекту; 2) добавь importlib.reload(file_ops) и importlib.reload(git_export) в начале handle_step для горячего применения правок без перезапуска служб."
       },
       "verify": {
         "checked_py": 28,

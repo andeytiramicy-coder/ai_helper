@@ -2851,3 +2851,9 @@ Changes not staged for commit:
 [15:09:58] ▶️ [ai_helper] Старт: Обнови git_export.py через PATCH в функции _ensure_github_remote: если cur_res.returncode == 0 и в cur_url есть f"github.com{GITHUB_USER}", принудительно обновляй origin на правильный repo_url через git remote set-url origin и возвращай (True, "").
 [15:10:17] ✅ Сохранен: git_export.py
 [15:10:17] 🏁 Готово: Обнови git_export.py через PATCH в функции _ensure_github_remote: если cur_res.returncode == 0 и в cur_url есть f"github.com{GITHUB_USER}", принудительно обновляй origin на правильный repo_url через git remote set-url origin и возвращай (True, "").
+[15:10:18] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:10:18] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:12:40] 📥 Авто-добавлено задач в ai_helper: 4
+[15:12:40] ▶️ [ai_helper] Старт: Обнови engine.py через PATCH: 1) в _resolve_target_project отключи автопереключение по случайным словам из текста задачи — разреши переключение только по явному префиксу "Проект: <имя>" или strict_project.lock, чтобы задачи строго принадлежали своему проекту; 2) добавь importlib.reload(file_ops) и importlib.reload(git_export) в начале handle_step для горячего применения правок без перезапуска служб.
+[15:12:50] ✅ Сохранен: engine.py
+[15:12:50] 🏁 Готово: Обнови engine.py через PATCH: 1) в _resolve_target_project отключи автопереключение по случайным словам из текста задачи — разреши переключение только по явному префиксу "Проект: <имя>" или strict_project.lock, чтобы задачи строго принадлежали своему проекту; 2) добавь importlib.reload(file_ops) и importlib.reload(git_export) в начале handle_step для горячего применения правок без перезапуска служб.
