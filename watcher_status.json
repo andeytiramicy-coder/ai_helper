@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 13:26:16",
+  "updated_at": "2026-12-11 13:32:29",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 0,
-        "failed": 1,
+        "pending": 0,
+        "done": 2,
+        "failed": 3,
         "skipped": 0,
-        "next_task": "Создай файл Start_AI_Control_Center.bat через CREATE: батник для запуска pythonw C:\\Projects\\ai_helper\\desktop_hub.py без консоли."
+        "next_task": null
       },
       "verify": {
         "checked_py": 28,
