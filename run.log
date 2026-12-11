@@ -2452,3 +2452,6 @@ ImportError: cannot import name 'git_push_repo_async' from 'git_export' (C:\Proj
 [18:27:21] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [18:27:22] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
 [18:27:26] 📖 Читаю desktop_hub.py...
+[18:27:42] ✅ Сохранен: desktop_hub.py
+[18:27:42] 🏁 Готово: Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 2-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): в методах select_project, toggle_proc и restart_proc не прячь кнопки Запустить/Рестарт для плагинов и привяжи их к единому запуску/остановке ядра AI Factory.
+[18:27:42] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.

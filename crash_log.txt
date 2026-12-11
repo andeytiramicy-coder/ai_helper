@@ -3558,3 +3558,4 @@ Changes not staged for commit:
 [18:27:26] 📖 Читаю desktop_hub.py...
 [18:27:42] ✅ Сохранен: desktop_hub.py
 [18:27:42] 🏁 Готово: Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 2-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): в методах select_project, toggle_proc и restart_proc не прячь кнопки Запустить/Рестарт для плагинов и привяжи их к единому запуску/остановке ядра AI Factory.
+[18:27:42] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
