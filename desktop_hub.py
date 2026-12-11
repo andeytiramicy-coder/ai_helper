@@ -16,7 +16,16 @@ from hub_runners import (
     stop_external_process,
 )
 from hub_ui import build_hub_widgets
-from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, TRACKER_XLSX, get_project_records, record_task_event, sync_all_history
+from tracker_excel import (
+    DEPARTMENTS,
+    PROJECTS_ROOT,
+    TRACKER_XLSX,
+    delete_task_record,
+    get_project_records,
+    record_task_event,
+    reset_task_record,
+    sync_all_history,
+)
 
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 STRICT_LOCK_FILE = HELPER_DIR / "strict_project.lock"
@@ -285,6 +294,44 @@ class AIControlCenter(tk.Tk):
                 self.log_box.insert("1.0", f"--- {proj}/run.log ---\n" + "\n".join(rl.read_text("utf-8", errors="ignore").splitlines()[-25:]) + "\n")
             elif recs:
                 self._show_rec(recs[0])
+
+    def _get_selected_task_text(self) -> str | None:
+        sel = self.tree.selection()
+        if not sel:
+            return None
+        vals = self.tree.item(sel[0], "values")
+        return str(vals[2]) if len(vals) > 2 else None
+
+    def show_tree_menu(self, event) -> None:
+        row_id = self.tree.identify_row(event.y)
+        if row_id:
+            self.tree.selection_set(row_id)
+            self.tree_menu.tk_popup(event.x_root, event.y_root)
+
+    def retry_selected_task(self) -> None:
+        task = self._get_selected_task_text()
+        if not task:
+            return
+        reset_task_record(self.current_project, task)
+        sync_all_history()
+        self.select_project(self.current_project, force=True)
+        self._log(f"🔄 Задача возвращена в очередь [{self.current_project}]: {task}")
+
+    def delete_selected_task(self) -> None:
+        task = self._get_selected_task_text()
+        if not task:
+            return
+        delete_task_record(self.current_project, task)
+        sync_all_history()
+        self.select_project(self.current_project, force=True)
+        self._log(f"🗑 Задача удалена из [{self.current_project}]: {task}")
+
+    def copy_selected_task(self) -> None:
+        task = self._get_selected_task_text()
+        if task:
+            self.clipboard_clear()
+            self.clipboard_append(task)
+            self._log("📋 Текст задачи скопирован в буфер.")
 
     def on_row_sel(self, _e=None) -> None:
         sel = self.tree.selection()

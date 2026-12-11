@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:13:01
+ОБНОВЛЕНО: 2026-12-11 15:13:19
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1308,7 +1308,16 @@ from hub_runners import (
     stop_external_process,
 )
 from hub_ui import build_hub_widgets
-from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, TRACKER_XLSX, get_project_records, record_task_event, sync_all_history
+from tracker_excel import (
+    DEPARTMENTS,
+    PROJECTS_ROOT,
+    TRACKER_XLSX,
+    delete_task_record,
+    get_project_records,
+    record_task_event,
+    reset_task_record,
+    sync_all_history,
+)
 
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 STRICT_LOCK_FILE = HELPER_DIR / "strict_project.lock"
@@ -1577,6 +1586,44 @@ class AIControlCenter(tk.Tk):
                 self.log_box.insert("1.0", f"--- {proj}/run.log ---\n" + "\n".join(rl.read_text("utf-8", errors="ignore").splitlines()[-25:]) + "\n")
             elif recs:
                 self._show_rec(recs[0])
+
+    def _get_selected_task_text(self) -> str | None:
+        sel = self.tree.selection()
+        if not sel:
+            return None
+        vals = self.tree.item(sel[0], "values")
+        return str(vals[2]) if len(vals) > 2 else None
+
+    def show_tree_menu(self, event) -> None:
+        row_id = self.tree.identify_row(event.y)
+        if row_id:
+            self.tree.selection_set(row_id)
+            self.tree_menu.tk_popup(event.x_root, event.y_root)
+
+    def retry_selected_task(self) -> None:
+        task = self._get_selected_task_text()
+        if not task:
+            return
+        reset_task_record(self.current_project, task)
+        sync_all_history()
+        self.select_project(self.current_project, force=True)
+        self._log(f"🔄 Задача возвращена в очередь [{self.current_project}]: {task}")
+
+    def delete_selected_task(self) -> None:
+        task = self._get_selected_task_text()
+        if not task:
+            return
+        delete_task_record(self.current_project, task)
+        sync_all_history()
+        self.select_project(self.current_project, force=True)
+        self._log(f"🗑 Задача удалена из [{self.current_project}]: {task}")
+
+    def copy_selected_task(self) -> None:
+        task = self._get_selected_task_text()
+        if task:
+            self.clipboard_clear()
+            self.clipboard_append(task)
+            self._log("📋 Текст задачи скопирован в буфер.")
 
     def on_row_sel(self, _e=None) -> None:
         sel = self.tree.selection()
@@ -2939,6 +2986,13 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
     sb.pack(side=tk.RIGHT, fill=tk.Y)
     app.tree.bind("<<TreeviewSelect>>", app.on_row_sel)
+
+    app.tree_menu = tk.Menu(app.tree, tearoff=0, bg="#1e293b", fg="#f8fafc", activebackground="#2563eb", activeforeground="#ffffff")
+    app.tree_menu.add_command(label="🔄 Повторить задачу", command=app.retry_selected_task)
+    app.tree_menu.add_command(label="🗑 Удалить задачу", command=app.delete_selected_task)
+    app.tree_menu.add_separator()
+    app.tree_menu.add_command(label="📋 Копировать текст задачи", command=app.copy_selected_task)
+    app.tree.bind("<Button-3>", app.show_tree_menu)
 
     lf = ttk.Frame(paned, style="Card.TFrame", padding=6)
     paned.add(lf, height=220)
@@ -4761,17 +4815,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:12:58",
+  "updated_at": "2026-12-11 15:13:16",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 5,
+        "pending": 2,
+        "done": 6,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови tracker_excel.py через PATCH: добавь функции delete_task_record(project: str, task_text: str) -> None и reset_task_record(project: str, task_text: str) -> None, которые удаляют задачу или возвращают ей статус \"В ОЧЕРЕДИ\" одновременно в файле tasks.txt проекта и в таблице task_history базы tracker.db."
+        "next_task": "Обнови hub_ui.py и desktop_hub.py через PATCH: добавь контекстное меню по правой кнопке мыши (<Button-3>) для таблицы app.tree с пунктами \"🔄 Повторить задачу\", \"🗑 Удалить задачу\" и \"📋 Копировать текст задачи\", привязанными к reset_task_record и delete_task_record."
       },
       "verify": {
         "checked_py": 28,

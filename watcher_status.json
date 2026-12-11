@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:12:58",
+  "updated_at": "2026-12-11 15:13:16",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 5,
+        "pending": 2,
+        "done": 6,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови tracker_excel.py через PATCH: добавь функции delete_task_record(project: str, task_text: str) -> None и reset_task_record(project: str, task_text: str) -> None, которые удаляют задачу или возвращают ей статус \"В ОЧЕРЕДИ\" одновременно в файле tasks.txt проекта и в таблице task_history базы tracker.db."
+        "next_task": "Обнови hub_ui.py и desktop_hub.py через PATCH: добавь контекстное меню по правой кнопке мыши (<Button-3>) для таблицы app.tree с пунктами \"🔄 Повторить задачу\", \"🗑 Удалить задачу\" и \"📋 Копировать текст задачи\", привязанными к reset_task_record и delete_task_record."
       },
       "verify": {
         "checked_py": 28,

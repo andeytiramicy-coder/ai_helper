@@ -96,6 +96,13 @@ def build_hub_widgets(app, core_services: dict) -> None:
     sb.pack(side=tk.RIGHT, fill=tk.Y)
     app.tree.bind("<<TreeviewSelect>>", app.on_row_sel)
 
+    app.tree_menu = tk.Menu(app.tree, tearoff=0, bg="#1e293b", fg="#f8fafc", activebackground="#2563eb", activeforeground="#ffffff")
+    app.tree_menu.add_command(label="🔄 Повторить задачу", command=app.retry_selected_task)
+    app.tree_menu.add_command(label="🗑 Удалить задачу", command=app.delete_selected_task)
+    app.tree_menu.add_separator()
+    app.tree_menu.add_command(label="📋 Копировать текст задачи", command=app.copy_selected_task)
+    app.tree.bind("<Button-3>", app.show_tree_menu)
+
     lf = ttk.Frame(paned, style="Card.TFrame", padding=6)
     paned.add(lf, height=220)
     lhead = ttk.Frame(lf, style="Card.TFrame")
