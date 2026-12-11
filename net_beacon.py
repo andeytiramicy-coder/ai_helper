@@ -6,7 +6,7 @@ import threading
 from pathlib import Path
 
 _STARTED = False
-
+_NO_WIN = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
 
 def get_local_ip() -> str:
     try:
@@ -15,7 +15,6 @@ def get_local_ip() -> str:
             return s.getsockname()[0]
     except Exception:
         return "127.0.0.1"
-
 
 def _publish_links(proj_dir: Path, public_url: str, local_url: str, log_fn) -> None:
     pin_file = proj_dir / "session_pin.txt"
@@ -28,12 +27,13 @@ def _publish_links(proj_dir: Path, public_url: str, local_url: str, log_fn) -> N
     link_repo = proj_dir / "_link_repo"
     if (link_repo / ".git").exists():
         (link_repo / "url.txt").write_text(text, encoding="utf-8")
-        has_origin = subprocess.run(["git", "remote", "get-url", "origin"], cwd=link_repo, capture_output=True).returncode == 0
-        if has_origin:
-            subprocess.run(["git", "add", "url.txt"], cwd=link_repo, capture_output=True)
-            subprocess.run(["git", "commit", "-m", "chore: update tunnel url"], cwd=link_repo, capture_output=True)
-            subprocess.run(["git", "push", "-u", "origin", "HEAD", "--force"], cwd=link_repo, capture_output=True, timeout=20)
-
+        def _push_link() -> None:
+            has_origin = subprocess.run(["git", "remote", "get-url", "origin"], cwd=link_repo, capture_output=True, creationflags=_NO_WIN).returncode == 0
+            if has_origin:
+                subprocess.run(["git", "add", "url.txt"], cwd=link_repo, capture_output=True, creationflags=_NO_WIN)
+                subprocess.run(["git", "commit", "-m", "chore: update tunnel url"], cwd=link_repo, capture_output=True, creationflags=_NO_WIN)
+                subprocess.run(["git", "push", "-u", "origin", "HEAD", "--force"], cwd=link_repo, capture_output=True, timeout=20, creationflags=_NO_WIN)
+        threading.Thread(target=_push_link, daemon=True).start()
 
 def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
     global _STARTED
@@ -51,7 +51,7 @@ def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
         if pid_file.exists():
             old_pid = pid_file.read_text("utf-8").strip()
             if old_pid.isdigit():
-                subprocess.run(["taskkill", "/F", "/PID", old_pid], capture_output=True, creationflags=0x08000000)
+                subprocess.run(["taskkill", "/F", "/PID", old_pid], capture_output=True, creationflags=_NO_WIN)
         log_path = proj_dir / "tunnel.log"
         log_path.write_text("", encoding="utf-8")
         proc = subprocess.Popen(
@@ -63,7 +63,7 @@ def start_tunnel_and_publish(proj_dir: Path, log_fn) -> None:
             bufsize=1,
             encoding="utf-8",
             errors="ignore",
-            creationflags=0x08000000,
+            creationflags=_NO_WIN,
         )
         pid_file.write_text(str(proc.pid), encoding="utf-8")
         atexit.register(proc.terminate)

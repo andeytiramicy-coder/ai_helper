@@ -63,3 +63,4 @@
 [DONE] Проект: ai_helper | Прочитай recovery_guard.py через READ и увеличь значение timeout в вызове maybe_nudge с 18.0 до 60.0 через PATCH
 [DONE] Проект: TwilightBreweryAddon | Прочитай src/main/java/ru/twilightfox/brewery/CauldronAnimations.java через READ и через REPLACE_ALL (не используй PATCH) верни полный код файла с добавленным import org.bukkit.entity.BlockDisplay; после import org.bukkit.block.Block;
 [DONE] Проект: ai_helper | Прочитай file_ops.py и engine.py через READ и добавь в apply_patch поддержку разделителей --- FIND / --- REPLACE / --- END наравне со старыми, чтобы веб-интерфейс не обрезал угловые скобки
+[DONE] Проект: ai_helper | Прочитай git_export.py и net_beacon.py через READ и обнови их через REPLACE_ALL (не используй PATCH): добавь creationflags=0x08000000 (CREATE_NO_WINDOW) во все вызовы subprocess.run с git и gh, чтобы в Windows никогда не вылезали чёрные окна командной строки, и оставь фоновый git_push_repo_async.
