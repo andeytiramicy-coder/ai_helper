@@ -41,7 +41,7 @@ def maybe_nudge(task: str | None, timeout: float = 18.0, max_nudges: int = 3) ->
             "action": "reply",
             "text": (
                 f"Продолжай! Выполни задачу: {task}\n"
-                "Отвечай строго 1 командой в блоке ```python ... ``` и поставь === DONE === в конце."
+                "Отвечай строго 1 командой в блоке ```python ... ``` и поставь === DONE === ВНУТРИ блока после === END ===."
             ),
         }
     return None

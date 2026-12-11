@@ -164,7 +164,7 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
         "=== APPEND: файл.ext ===\nпродолжение\n=== END ===\n"
         "=== PATCH: файл.ext ===\n<<< FIND\nстарое\n=== REPLACE\nновое\n>>> END\n=== END ===\n"
         "Совет: для правки существующего файла надёжнее сначала сделать READ, а затем REPLACE_ALL.\n"
-        "В конце ответа ставь === NEXT: дальше === или === DONE ===."
+        "В конце ответа ВНУТРИ блока ```python ... ``` после === END === обязательно ставь === NEXT: дальше === или === DONE ===."
     )
     return note_sent({"action": "reply", "text": prompt}, task)
 

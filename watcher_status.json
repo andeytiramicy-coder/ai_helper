@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 14:49:10",
+  "updated_at": "2026-12-11 14:59:01",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 10,
+        "pending": 2,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через PATCH: в _update_svc_btns проверяй реальную активность автопилота не только через self.svc_procs, но и через свежесть файла HELPER_DIR / \"watcher_status.json\" (mtime < 15 сек) или процесс autopilot.py, чтобы карточка AI FACTORY показывала 🟢 В РАБОТЕ даже при внешнем запуске."
+        "next_task": "Обнови в engine.py через PATCH текст промпта в start_task_prompt (и в nudge_guard.py в maybe_nudge): напиши \"В конце ответа ВНУТРИ блока ```python ... ``` после === END === обязательно ставь === NEXT: дальше === или === DONE ===\"."
       },
       "verify": {
         "checked_py": 30,

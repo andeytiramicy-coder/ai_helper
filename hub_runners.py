@@ -14,6 +14,53 @@ HELPER_DIR = Path(__file__).resolve().parent
 ARCHIVES_DIR = PROJECTS_ROOT / "ready_archives"
 
 
+def find_running_pids(pattern: str) -> list[int]:
+    if not pattern:
+        return []
+    safe_pat = pattern.replace("'", "''")
+    ps_cmd = (
+        f"Get-CimInstance Win32_Process | "
+        f"Where-Object {{ $_.CommandLine -like '*{safe_pat}*' }} | "
+        f"Select-Object -ExpandProperty ProcessId"
+    )
+    try:
+        res = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", ps_cmd],
+            capture_output=True,
+            text=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        pids: list[int] = []
+        my_pid = os.getpid()
+        for line in (res.stdout or "").splitlines():
+            line = line.strip()
+            if line.isdigit():
+                pid = int(line)
+                if pid != my_pid and pid not in pids:
+                    pids.append(pid)
+        return pids
+    except Exception:
+        return []
+
+
+def stop_external_process(pattern: str) -> int:
+    pids = find_running_pids(pattern)
+    stopped = 0
+    for pid in pids:
+        try:
+            res = subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(pid)],
+                capture_output=True,
+                text=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            if res.returncode == 0:
+                stopped += 1
+        except Exception:
+            pass
+    return stopped
+
+
 def find_archiver() -> tuple[str, str] | None:
     for exe in [shutil.which("7z"), r"C:\Program Files\7-Zip\7z.exe", r"C:\Program Files (x86)\7-Zip\7z.exe"]:
         if exe and Path(exe).exists():

@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 14:49:10
+ОБНОВЛЕНО: 2026-12-11 14:59:02
 ФАЙЛЫ (36):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1778,7 +1778,7 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
         "=== APPEND: файл.ext ===\nпродолжение\n=== END ===\n"
         "=== PATCH: файл.ext ===\n<<< FIND\nстарое\n=== REPLACE\nновое\n>>> END\n=== END ===\n"
         "Совет: для правки существующего файла надёжнее сначала сделать READ, а затем REPLACE_ALL.\n"
-        "В конце ответа ставь === NEXT: дальше === или === DONE ===."
+        "В конце ответа ВНУТРИ блока ```python ... ``` после === END === обязательно ставь === NEXT: дальше === или === DONE ===."
     )
     return note_sent({"action": "reply", "text": prompt}, task)
 
@@ -2469,6 +2469,53 @@ from tracker_excel import PROJECTS_ROOT, record_task_event, sync_all_history
 
 HELPER_DIR = Path(__file__).resolve().parent
 ARCHIVES_DIR = PROJECTS_ROOT / "ready_archives"
+
+
+def find_running_pids(pattern: str) -> list[int]:
+    if not pattern:
+        return []
+    safe_pat = pattern.replace("'", "''")
+    ps_cmd = (
+        f"Get-CimInstance Win32_Process | "
+        f"Where-Object {{ $_.CommandLine -like '*{safe_pat}*' }} | "
+        f"Select-Object -ExpandProperty ProcessId"
+    )
+    try:
+        res = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", ps_cmd],
+            capture_output=True,
+            text=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        pids: list[int] = []
+        my_pid = os.getpid()
+        for line in (res.stdout or "").splitlines():
+            line = line.strip()
+            if line.isdigit():
+                pid = int(line)
+                if pid != my_pid and pid not in pids:
+                    pids.append(pid)
+        return pids
+    except Exception:
+        return []
+
+
+def stop_external_process(pattern: str) -> int:
+    pids = find_running_pids(pattern)
+    stopped = 0
+    for pid in pids:
+        try:
+            res = subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(pid)],
+                capture_output=True,
+                text=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            if res.returncode == 0:
+                stopped += 1
+        except Exception:
+            pass
+    return stopped
 
 
 def find_archiver() -> tuple[str, str] | None:
@@ -3250,7 +3297,7 @@ def maybe_nudge(task: str | None, timeout: float = 18.0, max_nudges: int = 3) ->
             "action": "reply",
             "text": (
                 f"Продолжай! Выполни задачу: {task}\n"
-                "Отвечай строго 1 командой в блоке ```python ... ``` и поставь === DONE === в конце."
+                "Отвечай строго 1 командой в блоке ```python ... ``` и поставь === DONE === ВНУТРИ блока после === END ===."
             ),
         }
     return None
@@ -4802,17 +4849,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 14:49:09",
+  "updated_at": "2026-12-11 14:59:01",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 10,
+        "pending": 2,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через PATCH: в _update_svc_btns проверяй реальную активность автопилота не только через self.svc_procs, но и через свежесть файла HELPER_DIR / \"watcher_status.json\" (mtime < 15 сек) или процесс autopilot.py, чтобы карточка AI FACTORY показывала 🟢 В РАБОТЕ даже при внешнем запуске."
+        "next_task": "Обнови в engine.py через PATCH текст промпта в start_task_prompt (и в nudge_guard.py в maybe_nudge): напиши \"В конце ответа ВНУТРИ блока ```python ... ``` после === END === обязательно ставь === NEXT: дальше === или === DONE ===\"."
       },
       "verify": {
         "checked_py": 30,

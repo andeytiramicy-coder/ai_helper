@@ -2744,3 +2744,36 @@ Changes not staged for commit:
 [14:48:24] ▶️ [ai_helper] Старт: Обнови desktop_hub.py через PATCH: в _update_svc_btns проверяй реальную активность автопилота не только через self.svc_procs, но и через свежесть файла HELPER_DIR / "watcher_status.json" (mtime < 15 сек) или процесс autopilot.py, чтобы карточка AI FACTORY показывала 🟢 В РАБОТЕ даже при внешнем запуске.
 [14:49:10] ✅ Сохранен: desktop_hub.py
 [14:49:10] 🏁 Готово: Обнови desktop_hub.py через PATCH: в _update_svc_btns проверяй реальную активность автопилота не только через self.svc_procs, но и через свежесть файла HELPER_DIR / "watcher_status.json" (mtime < 15 сек) или процесс autopilot.py, чтобы карточка AI FACTORY показывала 🟢 В РАБОТЕ даже при внешнем запуске.
+[14:49:11] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[14:49:11] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:51:42] 📥 Авто-добавлено задач в ai_helper: 3
+[14:51:42] ▶️ [ai_helper] Старт: Добавь в hub_runners.py через PATCH функцию find_running_pids(pattern: str) -> list[int] и stop_external_process(pattern: str) -> int (через PowerShell Get-CimInstance Win32_Process по CommandLine), чтобы находить и останавливать процессы проектов и служб в Windows, даже если они запущены снаружи окна.
+[14:52:16] ⏰ Авто-пинок при простое (1/3)
+[14:52:25] 🔄 Рестарт ядра...
+[14:52:25] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[14:52:27] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[14:52:35] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[14:52:36] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[14:53:11] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[14:53:13] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[14:53:13] ▶️ [ai_helper] Старт: Добавь в hub_runners.py через PATCH функцию find_running_pids(pattern: str) -> list[int] и stop_external_process(pattern: str) -> int (через PowerShell Get-CimInstance Win32_Process по CommandLine), чтобы находить и останавливать процессы проектов и служб в Windows, даже если они запущены снаружи окна.
+[14:53:19] 📖 Читаю hub_runners.py...
+[14:53:26] ✅ Сохранен: hub_runners.py
+[14:53:32] ⏰ Авто-пинок при простое (1/3)
+[14:53:58] ⏰ Авто-пинок после дубля (2/3)
+[14:54:17] ⏰ Авто-пинок при простое (3/3)
+[14:55:13] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[14:55:14] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[14:55:29] 🔄 Сброс шага
+[14:55:30] ▶️ [ai_helper] Старт: Добавь в hub_runners.py через PATCH функцию find_running_pids(pattern: str) -> list[int] и stop_external_process(pattern: str) -> int (через PowerShell Get-CimInstance Win32_Process по CommandLine), чтобы находить и останавливать процессы проектов и служб в Windows, даже если они запущены снаружи окна.
+[14:56:11] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[14:56:13] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[14:56:23] 🔄 Сброс шага
+[14:56:24] ▶️ [ai_helper] Старт: Добавь в hub_runners.py через PATCH функцию find_running_pids(pattern: str) -> list[int] и stop_external_process(pattern: str) -> int (через PowerShell Get-CimInstance Win32_Process по CommandLine), чтобы находить и останавливать процессы проектов и служб в Windows, даже если они запущены снаружи окна.
+[14:58:06] 💾 Очередь сохранена
+[14:58:08] 🔄 Сброс шага
+[14:58:09] ▶️ Запуск
+[14:58:13] ▶️ [ai_helper] Старт: Обнови в engine.py через PATCH текст промпта в start_task_prompt (и в nudge_guard.py в maybe_nudge): напиши "В конце ответа ВНУТРИ блока ```python ... ``` после === END === обязательно ставь === NEXT: дальше === или === DONE ===".
+[14:58:22] ✅ Сохранен: engine.py
+[14:59:02] ✅ Сохранен: nudge_guard.py
+[14:59:02] 🏁 Готово: Обнови в engine.py через PATCH текст промпта в start_task_prompt (и в nudge_guard.py в maybe_nudge): напиши "В конце ответа ВНУТРИ блока ```python ... ``` после === END === обязательно ставь === NEXT: дальше === или === DONE ===".
