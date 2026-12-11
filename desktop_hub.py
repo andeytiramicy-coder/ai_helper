@@ -7,7 +7,7 @@ from pathlib import Path
 from tkinter import messagebox, simpledialog
 
 from git_export import git_push_all_projects, git_push_repo
-from hub_runners import HELPER_DIR, build_project_archive, build_twilight_jar, spawn_logged_process
+from hub_runners import HELPER_DIR, build_project_archive, build_twilight_jar, restart_ai_helper, spawn_logged_process
 from hub_ui import build_hub_widgets
 from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, TRACKER_XLSX, get_project_records, record_task_event, sync_all_history
 
@@ -343,6 +343,10 @@ class AIControlCenter(tk.Tk):
         proj = self.current_project
         fn = build_twilight_jar if proj.startswith("Twilight") else build_project_archive
         fn(proj, lambda m: self.after(0, lambda x=m: self._log(x)), lambda: self.after(0, lambda: self.select_project(proj, force=True)))
+
+    def restart_helper_app(self) -> None:
+        self._log("🔄 Перезапуск AI Helper и всех фоновых служб...")
+        threading.Thread(target=restart_ai_helper, daemon=True).start()
 
     def open_excel(self) -> None:
         sync_all_history()

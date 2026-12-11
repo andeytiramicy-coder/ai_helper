@@ -61,6 +61,24 @@ def stop_external_process(pattern: str) -> int:
     return stopped
 
 
+def restart_ai_helper() -> None:
+    for script in ("autopilot.py", "task_watcher.py", "remote_bridge.py"):
+        stop_external_process(script)
+    bat = HELPER_DIR / "Start_AI_Control_Center.bat"
+    if bat.exists():
+        subprocess.Popen(
+            ["cmd.exe", "/c", str(bat)],
+            cwd=str(HELPER_DIR),
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    else:
+        subprocess.Popen(
+            [sys.executable, str(HELPER_DIR / "desktop_hub.py")],
+            cwd=str(HELPER_DIR),
+        )
+    os._exit(0)
+
+
 def find_archiver() -> tuple[str, str] | None:
     for exe in [shutil.which("7z"), r"C:\Program Files\7-Zip\7z.exe", r"C:\Program Files (x86)\7-Zip\7z.exe"]:
         if exe and Path(exe).exists():

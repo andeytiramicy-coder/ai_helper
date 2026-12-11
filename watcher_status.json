@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:02:25",
+  "updated_at": "2026-12-11 15:02:47",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 0,
+        "pending": 2,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_ui.py и desktop_hub.py через PATCH: прокачай терминал в AI Control Center — добавь для term_entry горячие клавиши Ctrl+V/C/A по физическому keycode (для русской раскладки), историю команд по стрелкам Up/Down, кнопку остановки текущей команды терминала, UTF-8 вывод PowerShell ([Console]::OutputEncoding = [System.Text.Encoding]::UTF8) и сделай так, чтобы клик по задаче в таблице не затирал вывод терминала (добавь кнопку очистки лога)."
+        "next_task": "Обнови hub_runners.py, hub_ui.py и desktop_hub.py через PATCH: добавь функцию restart_ai_helper() (останавливает процессы autopilot.py, task_watcher.py, remote_bridge.py через stop_external_process и перезапускает Start_AI_Control_Center.bat / desktop_hub.py) и добавь в верхнюю панель AI Control Center кнопку \"🔄 Рестарт AI Helper\"."
       },
       "verify": {
         "checked_py": 30,

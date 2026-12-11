@@ -2789,3 +2789,9 @@ Changes not staged for commit:
 [15:02:16] ✅ Сохранен: hub_ui.py
 [15:02:26] ✅ Сохранен: desktop_hub.py
 [15:02:26] 🏁 Готово: Обнови hub_ui.py и desktop_hub.py через PATCH: прокачай терминал в AI Control Center — добавь для term_entry горячие клавиши Ctrl+V/C/A по физическому keycode (для русской раскладки), историю команд по стрелкам Up/Down, кнопку остановки текущей команды терминала, UTF-8 вывод PowerShell ([Console]::OutputEncoding = [System.Text.Encoding]::UTF8) и сделай так, чтобы клик по задаче в таблице не затирал вывод терминала (добавь кнопку очистки лога).
+[15:02:28] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Локальный commit готов, но не создан репо GitHub: GraphQL: You have created too many repositories, too quickly. Please try again later. (createRepository)
+[15:02:28] ▶️ [ai_helper] Старт: Обнови hub_runners.py, hub_ui.py и desktop_hub.py через PATCH: добавь функцию restart_ai_helper() (останавливает процессы autopilot.py, task_watcher.py, remote_bridge.py через stop_external_process и перезапускает Start_AI_Control_Center.bat / desktop_hub.py) и добавь в верхнюю панель AI Control Center кнопку "🔄 Рестарт AI Helper".
+[15:02:35] ✅ Сохранен: hub_runners.py
+[15:02:41] ✅ Сохранен: hub_ui.py
+[15:02:49] ✅ Сохранен: desktop_hub.py
+[15:02:49] 🏁 Готово: Обнови hub_runners.py, hub_ui.py и desktop_hub.py через PATCH: добавь функцию restart_ai_helper() (останавливает процессы autopilot.py, task_watcher.py, remote_bridge.py через stop_external_process и перезапускает Start_AI_Control_Center.bat / desktop_hub.py) и добавь в верхнюю панель AI Control Center кнопку "🔄 Рестарт AI Helper".
