@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:07:04
+ОБНОВЛЕНО: 2026-12-11 15:08:33
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1426,6 +1426,8 @@ class AIControlCenter(tk.Tk):
         self._log(f"\nPS {cwd}> {cmd}")
 
         def _exec() -> None:
+            import time
+            t0 = time.perf_counter()
             env = os.environ.copy()
             env["PYTHONIOENCODING"] = "utf-8"
             venv_scripts = PROJECTS_ROOT / ".venv" / "Scripts"
@@ -1445,13 +1447,21 @@ class AIControlCenter(tk.Tk):
                 env=env,
             )
             self.term_proc = proc
+            has_output = False
             if proc.stdout:
                 for line in proc.stdout:
+                    has_output = True
                     self.after(0, lambda l=line: self._log(l.rstrip("\n")))
             rc = proc.wait()
+            dt = time.perf_counter() - t0
             if self.term_proc is proc:
                 self.term_proc = None
-            self.after(0, lambda: self._log(f"[Завершено с кодом {rc}]"))
+            if rc == 0:
+                extra = " (команда не вернула текста)" if not has_output else ""
+                msg = f"✅ Выполнено успешно (код 0, за {dt:.2f}с){extra}"
+            else:
+                msg = f"❌ Ошибка выполнения (код {rc}, за {dt:.2f}с)"
+            self.after(0, lambda m=msg: self._log(m))
 
         threading.Thread(target=_exec, daemon=True).start()
 
@@ -4694,17 +4704,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:07:02",
+  "updated_at": "2026-12-11 15:08:31",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 4,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через PATCH: убери вызов find_running_pids(proj) из select_project (чтобы интерфейс не фризил каждые 3 секунды при запуске PowerShell), вместо этого проверяй в select_project только self.procs[proj].poll() is None, а остановку внешних процессов оставь только при нажатии кнопок Стоп/Рестарт; также удали метод restart_helper_app."
+        "next_task": "Обнови desktop_hub.py через PATCH в методе run_terminal_command: замеряй время выполнения команды (time.perf_counter()) и выводи в конце понятный статус — если rc == 0, пиши \"✅ Выполнено успешно (код 0, за X.XXс)\", иначе \"❌ Ошибка выполнения (код {rc}, за X.XXс)\"."
       },
       "verify": {
         "checked_py": 28,

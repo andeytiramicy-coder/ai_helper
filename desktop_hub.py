@@ -134,6 +134,8 @@ class AIControlCenter(tk.Tk):
         self._log(f"\nPS {cwd}> {cmd}")
 
         def _exec() -> None:
+            import time
+            t0 = time.perf_counter()
             env = os.environ.copy()
             env["PYTHONIOENCODING"] = "utf-8"
             venv_scripts = PROJECTS_ROOT / ".venv" / "Scripts"
@@ -153,13 +155,21 @@ class AIControlCenter(tk.Tk):
                 env=env,
             )
             self.term_proc = proc
+            has_output = False
             if proc.stdout:
                 for line in proc.stdout:
+                    has_output = True
                     self.after(0, lambda l=line: self._log(l.rstrip("\n")))
             rc = proc.wait()
+            dt = time.perf_counter() - t0
             if self.term_proc is proc:
                 self.term_proc = None
-            self.after(0, lambda: self._log(f"[Завершено с кодом {rc}]"))
+            if rc == 0:
+                extra = " (команда не вернула текста)" if not has_output else ""
+                msg = f"✅ Выполнено успешно (код 0, за {dt:.2f}с){extra}"
+            else:
+                msg = f"❌ Ошибка выполнения (код {rc}, за {dt:.2f}с)"
+            self.after(0, lambda m=msg: self._log(m))
 
         threading.Thread(target=_exec, daemon=True).start()
 
