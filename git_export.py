@@ -125,36 +125,36 @@ def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
 def git_push_repo(proj: Path, remote_url: str = "") -> str:
     try:
         if not (proj / ".git").exists():
-            subprocess.run(["git", "init"], cwd=proj, capture_output=True)
+            _run_silent(["git", "init"], cwd=proj)
         _ensure_git_identity(proj)
         _ensure_gitignore(proj)
         _update_readme_architecture(proj)
 
-        br_res = subprocess.run(["git", "branch", "--show-current"], cwd=proj, capture_output=True, text=True)
+        br_res = _run_silent(["git", "branch", "--show-current"], cwd=proj)
         branch = br_res.stdout.strip() or "main"
         if not br_res.stdout.strip():
-            subprocess.run(["git", "branch", "-M", branch], cwd=proj, capture_output=True)
+            _run_silent(["git", "branch", "-M", branch], cwd=proj)
 
-        subprocess.run(["git", "add", "-A"], cwd=proj, capture_output=True)
-        st_res = subprocess.run(["git", "status", "--porcelain"], cwd=proj, capture_output=True, text=True)
+        _run_silent(["git", "add", "-A"], cwd=proj)
+        st_res = _run_silent(["git", "status", "--porcelain"], cwd=proj)
         if st_res.stdout.strip():
-            cm_res = subprocess.run(["git", "commit", "-m", "feat: auto sync"], cwd=proj, capture_output=True, text=True)
+            cm_res = _run_silent(["git", "commit", "-m", "feat: auto sync"], cwd=proj)
             if cm_res.returncode != 0:
                 return f"⚠️ [{proj.name}] Ошибка Commit: {(cm_res.stderr or cm_res.stdout).strip()[:140]}"
 
         if remote_url.strip():
-            subprocess.run(["git", "remote", "remove", "origin"], cwd=proj, capture_output=True)
-            subprocess.run(["git", "remote", "add", "origin", remote_url.strip()], cwd=proj, capture_output=True)
+            _run_silent(["git", "remote", "remove", "origin"], cwd=proj)
+            _run_silent(["git", "remote", "add", "origin", remote_url.strip()], cwd=proj)
         else:
             ok_remote, err_remote = _ensure_github_remote(proj)
             if not ok_remote:
                 return f"⚠️ [{proj.name}] Локальный commit готов, но не создан репо GitHub: {err_remote}"
 
-        pull_res = subprocess.run(["git", "pull", "--rebase", "origin", branch], cwd=proj, capture_output=True, text=True, timeout=25)
+        pull_res = _run_silent(["git", "pull", "--rebase", "origin", branch], cwd=proj, timeout=25)
         if pull_res.returncode != 0 and "couldn't find remote ref" not in (pull_res.stderr or "").lower():
-            subprocess.run(["git", "rebase", "--abort"], cwd=proj, capture_output=True)
+            _run_silent(["git", "rebase", "--abort"], cwd=proj)
 
-        res = subprocess.run(["git", "push", "-u", "origin", branch], cwd=proj, capture_output=True, text=True, timeout=25)
+        res = _run_silent(["git", "push", "-u", "origin", branch], cwd=proj, timeout=25)
         if res.returncode == 0:
             _sync_github_meta(proj)
             return f"✅ [{proj.name}] Отправлено на GitHub ({branch})!"
@@ -165,10 +165,10 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
 def _has_pending_git_changes(proj: Path) -> bool:
     if not (proj / ".git").exists():
         return any(p.is_file() for p in proj.iterdir())
-    st = subprocess.run(["git", "status", "--porcelain"], cwd=proj, capture_output=True, text=True)
+    st = _run_silent(["git", "status", "--porcelain"], cwd=proj)
     if st.stdout.strip():
         return True
-    ahead = subprocess.run(["git", "rev-list", "--count", "@{u}..HEAD"], cwd=proj, capture_output=True, text=True)
+    ahead = _run_silent(["git", "rev-list", "--count", "@{u}..HEAD"], cwd=proj)
     if ahead.returncode != 0:
         return True
     return int(ahead.stdout.strip() or "0") > 0

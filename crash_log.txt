@@ -3670,3 +3670,11 @@ Changes not staged for commit:
 [20:00:54] ✅ Сохранен: git_export.py
 [20:00:54] 🏁 Готово: Проект: ai_helper | Прочитай через READ task_watcher.py и git_export.py, найди абсолютно все вызовы subprocess.Popen, subprocess.run, subprocess.call и os.system и добавь везде скрытый запуск без консольного окна на Windows (CREATE_NO_WINDOW = 0x08000000 + STARTUPINFO с STARTF_USESHOWWINDOW и wShowWindow = 0), а также замени python.exe на pythonw.exe там, где запускаются фоновые скрипты.
 [20:00:54] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[20:01:00] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[20:01:28] 📥 Авто-добавлено задач в ai_helper: 1
+[20:01:28] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай через READ git_export.py (полностью) и file_ops.py, замени абсолютно все оставшиеся вызовы subprocess.run на вызов через _run_silent (с creationflags=0x08000000 и STARTUPINFO с wShowWindow=0), чтобы автопуш на GitHub выполнялся полностью в фоне и ни одно консольное окно git/gh не появлялось на экране.
+[20:01:42] 📖 Читаю git_export.py...
+[20:02:04] ✅ Сохранен: git_export.py
+[20:02:18] 📖 Читаю file_ops.py...
+[20:02:36] ✅ Сохранен: file_ops.py
+[20:02:36] 🏁 Готово: Проект: ai_helper | Прочитай через READ git_export.py (полностью) и file_ops.py, замени абсолютно все оставшиеся вызовы subprocess.run на вызов через _run_silent (с creationflags=0x08000000 и STARTUPINFO с wShowWindow=0), чтобы автопуш на GitHub выполнялся полностью в фоне и ни одно консольное окно git/gh не появлялось на экране.

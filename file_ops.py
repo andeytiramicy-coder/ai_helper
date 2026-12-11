@@ -18,15 +18,26 @@ SKIP_DIRS = {
 }
 
 
+def _silent_startupinfo():
+    import os
+    if os.name != "nt":
+        return None
+    si = subprocess.STARTUPINFO()
+    si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    si.wShowWindow = 0
+    return si
+
+
 def init_git_repo(proj: Path) -> bool:
     if (proj / ".git").exists():
         return False
     no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    si = _silent_startupinfo()
     try:
         (proj / ".gitignore").write_text(".backups/\n.godot/\nLibrary/\nTemp/\nLogs/\nobj/\nbuild/\n__pycache__/\n", encoding="utf-8")
-        subprocess.run(["git", "init"], cwd=proj, capture_output=True, creationflags=no_win)
-        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True, creationflags=no_win)
-        subprocess.run(["git", "commit", "-m", "init: project created"], cwd=proj, capture_output=True, creationflags=no_win)
+        subprocess.run(["git", "init"], cwd=proj, capture_output=True, creationflags=no_win, startupinfo=si)
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True, creationflags=no_win, startupinfo=si)
+        subprocess.run(["git", "commit", "-m", "init: project created"], cwd=proj, capture_output=True, creationflags=no_win, startupinfo=si)
         return True
     except Exception:
         return False
@@ -34,9 +45,10 @@ def init_git_repo(proj: Path) -> bool:
 
 def git_commit(proj: Path, msg: str) -> None:
     no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    si = _silent_startupinfo()
     try:
-        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True, creationflags=no_win)
-        subprocess.run(["git", "commit", "-m", msg[:72]], cwd=proj, capture_output=True, creationflags=no_win)
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True, creationflags=no_win, startupinfo=si)
+        subprocess.run(["git", "commit", "-m", msg[:72]], cwd=proj, capture_output=True, creationflags=no_win, startupinfo=si)
     except Exception:
         pass
 

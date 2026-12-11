@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 20:00:49",
+  "updated_at": "2026-12-11 20:02:30",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 70,
+        "done": 71,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай через READ task_watcher.py и git_export.py, найди абсолютно все вызовы subprocess.Popen, subprocess.run, subprocess.call и os.system и добавь везде скрытый запуск без консольного окна на Windows (CREATE_NO_WINDOW = 0x08000000 + STARTUPINFO с STARTF_USESHOWWINDOW и wShowWindow = 0), а также замени python.exe на pythonw.exe там, где запускаются фоновые скрипты."
+        "next_task": "Проект: ai_helper | Прочитай через READ git_export.py (полностью) и file_ops.py, замени абсолютно все оставшиеся вызовы subprocess.run на вызов через _run_silent (с creationflags=0x08000000 и STARTUPINFO с wShowWindow=0), чтобы автопуш на GitHub выполнялся полностью в фоне и ни одно консольное окно git/gh не появлялось на экране."
       },
       "verify": {
         "checked_py": 19,
