@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:20:34",
+  "updated_at": "2026-12-11 15:20:46",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 11,
+        "pending": 1,
+        "done": 12,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper. Обнови hub_runners.py через PATCH в функции build_twilight_jar: после успешной сборки JAR копируй итоговый .jar в папку PROJECTS_ROOT.joinpath(\"ready_\" + \"plugins\") и автоматически открывай её в Проводнике через os.startfile."
+        "next_task": "Проект: ai_helper. Почисти проект от мусора: удали через DELETE устаревшие файлы _archive/ai_client.py, _archive/assistant.py, _archive/auto_bot.py, _archive/bot_actions.py, _archive/bridge.py, _archive/clipboard_utils.py, _archive/config.json, _archive/config_manager.py, _archive/main.py, _archive/scanner.py и src/main/java/ru/twilightfox/brewery/CauldronStirManager.java."
       },
       "verify": {
         "checked_py": 19,
