@@ -119,6 +119,11 @@ def _get_projects_tree() -> str:
 
 
 def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
+    lock_file = HELPER_DIR / "strict_project.lock"
+    if lock_file.exists():
+        locked = lock_file.read_text("utf-8").strip()
+        if locked and (PROJECTS_ROOT / locked).exists():
+            return PROJECTS_ROOT / locked
     if PROJECTS_ROOT.exists():
         skip = {".git", ".venv", "venv", ".idea", "__pycache__"}
         dirs = sorted(

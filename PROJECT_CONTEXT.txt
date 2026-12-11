@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 13:36:38
+ОБНОВЛЕНО: 2026-12-11 13:37:33
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1650,6 +1650,11 @@ def _get_projects_tree() -> str:
 
 
 def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
+    lock_file = HELPER_DIR / "strict_project.lock"
+    if lock_file.exists():
+        locked = lock_file.read_text("utf-8").strip()
+        if locked and (PROJECTS_ROOT / locked).exists():
+            return PROJECTS_ROOT / locked
     if PROJECTS_ROOT.exists():
         skip = {".git", ".venv", "venv", ".idea", "__pycache__"}
         dirs = sorted(
@@ -3181,6 +3186,7 @@ ai_helper/
 ├── seo_audit.py
 ├── session_pin.txt
 ├── Start_AI_Control_Center.bat
+├── strict_project.lock
 ├── task_watcher.py
 ├── tracker_excel.py
 ├── tunnel.log
@@ -4409,7 +4415,7 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 13:36:37",
+  "updated_at": "2026-12-11 13:37:30",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -4592,11 +4598,11 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 0,
+        "pending": 2,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "В проекте ai_helper прочитай file_ops.py через READ и обнови через REPLACE_ALL: добавь в CODE_EXTS расширения \".java\", \".kt\", \".kts\", \".yml\", \".yaml\", \".xml\", \".md\", \".toml\" и функцию ensure_all_projects_context(root_dir: Path), которая обходит все подпапки проектов (пропуская папки с точкой в начале, системные кэши и папки без исходников) и вызывает export_context_doc(d), если PROJECT_CONTEXT.txt отсутствует или любой исходник в папке новее него."
+        "next_task": "В проекте ai_helper прочитай engine.py через READ и обнови через PATCH: в обработчике ADD_TASKS вызывай export_context_doc(t_proj) для каждого проекта."
       },
       "verify": {
         "checked_py": 0,

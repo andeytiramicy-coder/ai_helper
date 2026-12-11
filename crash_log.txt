@@ -2616,3 +2616,9 @@ Changes not staged for commit:
 [13:36:13] 📖 Читаю file_ops.py...
 [13:36:38] ✅ Сохранен: file_ops.py
 [13:36:38] 🏁 Готово: В проекте ai_helper прочитай file_ops.py через READ и обнови через REPLACE_ALL: добавь в CODE_EXTS расширения ".java", ".kt", ".kts", ".yml", ".yaml", ".xml", ".md", ".toml" и функцию ensure_all_projects_context(root_dir: Path), которая обходит все подпапки проектов (пропуская папки с точкой в начале, системные кэши и папки без исходников) и вызывает export_context_doc(d), если PROJECT_CONTEXT.txt отсутствует или любой исходник в папке новее него.
+[13:36:39] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[13:36:39] 🔀 Автопереключение на проект: ai_helper
+[13:36:39] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай engine.py через READ и обнови через PATCH: в обработчике ADD_TASKS вызывай export_context_doc(t_proj) для каждого проекта.
+[13:37:10] 📖 Читаю engine.py...
+[13:37:33] ✅ Сохранен: engine.py
+[13:37:33] 🏁 Готово: В проекте ai_helper прочитай engine.py через READ и обнови через PATCH: в обработчике ADD_TASKS вызывай export_context_doc(t_proj) для каждого проекта.
