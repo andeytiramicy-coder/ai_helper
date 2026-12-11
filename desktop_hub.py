@@ -63,7 +63,7 @@ class AIControlCenter(tk.Tk):
     def _btn(self, p, t: str, bg: str, cmd) -> tk.Button:
         return tk.Button(p, text=t, bg=bg, fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=cmd)
 
-def _build_ui(self) -> None:
+    def _build_ui(self) -> None:
         top = ttk.Frame(self, padding=10)
         top.pack(fill=tk.X)
         ttk.Label(top, text="AI CONTROL CENTER", style="Header.TLabel").pack(side=tk.LEFT)
@@ -133,7 +133,7 @@ def _build_ui(self) -> None:
         self.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=8)
         self.log_box.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
 
-def select_department(self, dept: str) -> None:
+    def select_department(self, dept: str) -> None:
         self.current_dept = dept
         for d, b in self.dept_btns.items():
             b.configure(bg="#2563eb" if d == dept else "#1e293b")
@@ -229,3 +229,4 @@ def select_department(self, dept: str) -> None:
 
 if __name__ == "__main__":
     AIControlCenter().mainloop()
+

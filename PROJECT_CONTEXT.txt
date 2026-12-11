@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 13:32:29
+ОБНОВЛЕНО: 2026-12-11 13:36:38
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1357,7 +1357,7 @@ class AIControlCenter(tk.Tk):
     def _btn(self, p, t: str, bg: str, cmd) -> tk.Button:
         return tk.Button(p, text=t, bg=bg, fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=cmd)
 
-def _build_ui(self) -> None:
+    def _build_ui(self) -> None:
         top = ttk.Frame(self, padding=10)
         top.pack(fill=tk.X)
         ttk.Label(top, text="AI CONTROL CENTER", style="Header.TLabel").pack(side=tk.LEFT)
@@ -1427,7 +1427,7 @@ def _build_ui(self) -> None:
         self.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=8)
         self.log_box.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
 
-def select_department(self, dept: str) -> None:
+    def select_department(self, dept: str) -> None:
         self.current_dept = dept
         for d, b in self.dept_btns.items():
             b.configure(bg="#2563eb" if d == dept else "#1e293b")
@@ -1523,6 +1523,7 @@ def select_department(self, dept: str) -> None:
 
 if __name__ == "__main__":
     AIControlCenter().mainloop()
+
 
 
 ==================================================
@@ -2101,7 +2102,23 @@ def ensure_all_projects_context(root_dir: Path) -> None:
     if not root_dir.exists():
         return
     for d in sorted(root_dir.iterdir()):
-        if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
+        if not d.is_dir() or d.name in IGNORE_PROJECTS or d.name.startswith("."):
+            continue
+        ctx_file = d / "PROJECT_CONTEXT.txt"
+        src_files = [
+            f for f in d.rglob("*")
+            if f.is_file()
+            and not any(part in SKIP_DIRS for part in f.parts)
+            and f.suffix in CODE_EXTS
+            and f.name not in {"PROJECT_CONTEXT.txt", "study_code.txt", "ALL_CODE.txt"}
+        ]
+        if not src_files:
+            continue
+        if not ctx_file.exists():
+            export_context_doc(d)
+            continue
+        ctx_mtime = ctx_file.stat().st_mtime
+        if any(f.stat().st_mtime > ctx_mtime for f in src_files):
             export_context_doc(d)
 
 
@@ -2128,6 +2145,7 @@ def write_with_backup(proj: Path, tgt: Path, clean_code: str) -> None:
         tgt.write_text("", encoding="utf-8")
     tgt.write_text(clean_code + "\n", encoding="utf-8")
     export_context_doc(proj)
+
 
 ==================================================
 ФАЙЛ: git_export.py
@@ -4391,7 +4409,7 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 13:32:29",
+  "updated_at": "2026-12-11 13:36:37",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -4405,10 +4423,8 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
       },
       "verify": {
         "checked_py": 28,
-        "syntax_ok": false,
-        "syntax_errors": [
-          "desktop_hub.py: строка 147 (unindent does not match any outer indentation level)"
-        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
         "smoke": []
       }
     },

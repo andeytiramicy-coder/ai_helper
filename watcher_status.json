@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 13:32:29",
+  "updated_at": "2026-12-11 13:36:37",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -13,10 +13,8 @@
       },
       "verify": {
         "checked_py": 28,
-        "syntax_ok": false,
-        "syntax_errors": [
-          "desktop_hub.py: строка 147 (unindent does not match any outer indentation level)"
-        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
         "smoke": []
       }
     },

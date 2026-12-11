@@ -145,7 +145,23 @@ def ensure_all_projects_context(root_dir: Path) -> None:
     if not root_dir.exists():
         return
     for d in sorted(root_dir.iterdir()):
-        if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
+        if not d.is_dir() or d.name in IGNORE_PROJECTS or d.name.startswith("."):
+            continue
+        ctx_file = d / "PROJECT_CONTEXT.txt"
+        src_files = [
+            f for f in d.rglob("*")
+            if f.is_file()
+            and not any(part in SKIP_DIRS for part in f.parts)
+            and f.suffix in CODE_EXTS
+            and f.name not in {"PROJECT_CONTEXT.txt", "study_code.txt", "ALL_CODE.txt"}
+        ]
+        if not src_files:
+            continue
+        if not ctx_file.exists():
+            export_context_doc(d)
+            continue
+        ctx_mtime = ctx_file.stat().st_mtime
+        if any(f.stat().st_mtime > ctx_mtime for f in src_files):
             export_context_doc(d)
 
 
