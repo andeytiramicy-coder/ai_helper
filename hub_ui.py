@@ -98,7 +98,8 @@ def build_hub_widgets(app, core_services: dict) -> None:
     paned.add(lf, height=220)
     lhead = ttk.Frame(lf, style="Card.TFrame")
     lhead.pack(fill=tk.X)
-    ttk.Label(lhead, text="Терминал проекта и живой лог (Ctrl+C работает):", style="Sub.TLabel").pack(side=tk.LEFT)
+    ttk.Label(lhead, text="Терминал проекта и живой лог (Ctrl+C/V, ↑/↓ история):", style="Sub.TLabel").pack(side=tk.LEFT)
+    make_btn(lhead, "🧹 Очистить", "#475569", app.clear_log).pack(side=tk.RIGHT, padx=(4, 0))
     make_btn(lhead, "📋 Копировать лог", "#334155", app.copy_log_to_clipboard).pack(side=tk.RIGHT)
 
     tbar = ttk.Frame(lf, style="Card.TFrame")
@@ -108,7 +109,12 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.term_entry = tk.Entry(tbar, bg="#0f172a", fg="#f8fafc", insertbackground="#38bdf8", font=("Consolas", 10), relief=tk.FLAT)
     app.term_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, ipady=4)
     app.term_entry.bind("<Return>", lambda _e: app.run_terminal_command())
+    app.term_entry.bind("<Up>", lambda _e: app.term_history_nav(-1))
+    app.term_entry.bind("<Down>", lambda _e: app.term_history_nav(1))
+    app.term_entry.bind("<Control-KeyPress>", app.on_term_ctrl_key)
     make_btn(tbar, "▶ Выполнить", "#16a34a", app.run_terminal_command).pack(side=tk.LEFT, padx=(6, 0))
+    app.btn_term_stop = make_btn(tbar, "⏹ Стоп", "#dc2626", app.stop_terminal_command)
+    app.btn_term_stop.pack(side=tk.LEFT, padx=(4, 0))
 
     app.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=6)
     app.log_box.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(4, 0))

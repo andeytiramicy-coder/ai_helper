@@ -39,6 +39,9 @@ class AIControlCenter(tk.Tk):
         self.configure(bg="#0f172a")
         self.procs: dict[str, subprocess.Popen] = {}
         self.svc_procs: dict[str, subprocess.Popen] = {}
+        self.term_proc: subprocess.Popen | None = None
+        self.term_history: list[str] = []
+        self.term_hist_idx: int = 0
         self.current_dept = list(DEPARTMENTS.keys())[0]
         self.current_project = DEPARTMENTS[self.current_dept][0]
         self._last_snapshot = None
@@ -59,6 +62,48 @@ class AIControlCenter(tk.Tk):
         self.log_box.insert(tk.END, text if text.endswith("\n") else text + "\n")
         self.log_box.see(tk.END)
 
+    def clear_log(self) -> None:
+        self.log_box.delete("1.0", tk.END)
+
+    def on_term_ctrl_key(self, event) -> str | None:
+        if event.state & 0x20000:
+            return None
+        if event.keycode == 86:
+            try:
+                self.term_entry.insert(tk.INSERT, self.clipboard_get())
+            except Exception:
+                pass
+            return "break"
+        if event.keycode == 67:
+            self.term_entry.event_generate("<<Copy>>")
+            return "break"
+        if event.keycode == 65:
+            self.term_entry.select_range(0, tk.END)
+            self.term_entry.icursor(tk.END)
+            return "break"
+        return None
+
+    def term_history_nav(self, delta: int) -> str:
+        if not self.term_history:
+            return "break"
+        self.term_hist_idx = max(0, min(len(self.term_history), self.term_hist_idx + delta))
+        self.term_entry.delete(0, tk.END)
+        if self.term_hist_idx < len(self.term_history):
+            self.term_entry.insert(0, self.term_history[self.term_hist_idx])
+        return "break"
+
+    def stop_terminal_command(self) -> None:
+        if self.term_proc and self.term_proc.poll() is None:
+            try:
+                subprocess.run(
+                    ["taskkill", "/F", "/T", "/PID", str(self.term_proc.pid)],
+                    capture_output=True,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+            except Exception:
+                self.term_proc.terminate()
+            self._log("⏹ Команда терминала принудительно остановлена.")
+
     def copy_log_to_clipboard(self) -> None:
         try:
             sel = self.log_box.get(tk.SEL_FIRST, tk.SEL_LAST)
@@ -74,29 +119,39 @@ class AIControlCenter(tk.Tk):
         if not cmd:
             return
         self.term_entry.delete(0, tk.END)
+        if not self.term_history or self.term_history[-1] != cmd:
+            self.term_history.append(cmd)
+        self.term_hist_idx = len(self.term_history)
         cwd = PROJECTS_ROOT / self.current_project
         cwd.mkdir(parents=True, exist_ok=True)
         self._log(f"\nPS {cwd}> {cmd}")
 
         def _exec() -> None:
             env = os.environ.copy()
+            env["PYTHONIOENCODING"] = "utf-8"
             venv_scripts = PROJECTS_ROOT / ".venv" / "Scripts"
             if venv_scripts.exists():
                 env["PATH"] = f"{venv_scripts};{env.get('PATH', '')}"
+            ps_full = f"[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; {cmd}"
             proc = subprocess.Popen(
-                ["powershell", "-NoProfile", "-Command", cmd],
+                ["powershell", "-NoProfile", "-Command", ps_full],
                 cwd=str(cwd),
+                stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 env=env,
             )
+            self.term_proc = proc
             if proc.stdout:
                 for line in proc.stdout:
                     self.after(0, lambda l=line: self._log(l.rstrip("\n")))
             rc = proc.wait()
+            if self.term_proc is proc:
+                self.term_proc = None
             self.after(0, lambda: self._log(f"[Завершено с кодом {rc}]"))
 
         threading.Thread(target=_exec, daemon=True).start()
@@ -215,8 +270,7 @@ class AIControlCenter(tk.Tk):
                     break
 
     def _show_rec(self, r: tuple) -> None:
-        self.log_box.delete("1.0", tk.END)
-        self.log_box.insert("1.0", f"ID #{r[0]} | {r[1]} | {r[3] or '-'} -> {r[4] or '-'}\nЗадача: {r[2]}\n{'-'*60}\n{r[6] or 'Ошибок нет.'}")
+        self._log(f"\n📌 ID #{r[0]} | {r[1]} | {r[3] or '-'} -> {r[4] or '-'}\nЗадача: {r[2]}\n{'-'*60}\n{r[6] or 'Ошибок нет.'}")
 
     def start_strict(self) -> None:
         p = PROJECTS_ROOT / self.current_project

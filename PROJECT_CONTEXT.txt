@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 14:59:17
+ОБНОВЛЕНО: 2026-12-11 15:02:26
 ФАЙЛЫ (36):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1335,6 +1335,9 @@ class AIControlCenter(tk.Tk):
         self.configure(bg="#0f172a")
         self.procs: dict[str, subprocess.Popen] = {}
         self.svc_procs: dict[str, subprocess.Popen] = {}
+        self.term_proc: subprocess.Popen | None = None
+        self.term_history: list[str] = []
+        self.term_hist_idx: int = 0
         self.current_dept = list(DEPARTMENTS.keys())[0]
         self.current_project = DEPARTMENTS[self.current_dept][0]
         self._last_snapshot = None
@@ -1355,6 +1358,48 @@ class AIControlCenter(tk.Tk):
         self.log_box.insert(tk.END, text if text.endswith("\n") else text + "\n")
         self.log_box.see(tk.END)
 
+    def clear_log(self) -> None:
+        self.log_box.delete("1.0", tk.END)
+
+    def on_term_ctrl_key(self, event) -> str | None:
+        if event.state & 0x20000:
+            return None
+        if event.keycode == 86:
+            try:
+                self.term_entry.insert(tk.INSERT, self.clipboard_get())
+            except Exception:
+                pass
+            return "break"
+        if event.keycode == 67:
+            self.term_entry.event_generate("<<Copy>>")
+            return "break"
+        if event.keycode == 65:
+            self.term_entry.select_range(0, tk.END)
+            self.term_entry.icursor(tk.END)
+            return "break"
+        return None
+
+    def term_history_nav(self, delta: int) -> str:
+        if not self.term_history:
+            return "break"
+        self.term_hist_idx = max(0, min(len(self.term_history), self.term_hist_idx + delta))
+        self.term_entry.delete(0, tk.END)
+        if self.term_hist_idx < len(self.term_history):
+            self.term_entry.insert(0, self.term_history[self.term_hist_idx])
+        return "break"
+
+    def stop_terminal_command(self) -> None:
+        if self.term_proc and self.term_proc.poll() is None:
+            try:
+                subprocess.run(
+                    ["taskkill", "/F", "/T", "/PID", str(self.term_proc.pid)],
+                    capture_output=True,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+            except Exception:
+                self.term_proc.terminate()
+            self._log("⏹ Команда терминала принудительно остановлена.")
+
     def copy_log_to_clipboard(self) -> None:
         try:
             sel = self.log_box.get(tk.SEL_FIRST, tk.SEL_LAST)
@@ -1370,29 +1415,39 @@ class AIControlCenter(tk.Tk):
         if not cmd:
             return
         self.term_entry.delete(0, tk.END)
+        if not self.term_history or self.term_history[-1] != cmd:
+            self.term_history.append(cmd)
+        self.term_hist_idx = len(self.term_history)
         cwd = PROJECTS_ROOT / self.current_project
         cwd.mkdir(parents=True, exist_ok=True)
         self._log(f"\nPS {cwd}> {cmd}")
 
         def _exec() -> None:
             env = os.environ.copy()
+            env["PYTHONIOENCODING"] = "utf-8"
             venv_scripts = PROJECTS_ROOT / ".venv" / "Scripts"
             if venv_scripts.exists():
                 env["PATH"] = f"{venv_scripts};{env.get('PATH', '')}"
+            ps_full = f"[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; {cmd}"
             proc = subprocess.Popen(
-                ["powershell", "-NoProfile", "-Command", cmd],
+                ["powershell", "-NoProfile", "-Command", ps_full],
                 cwd=str(cwd),
+                stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 env=env,
             )
+            self.term_proc = proc
             if proc.stdout:
                 for line in proc.stdout:
                     self.after(0, lambda l=line: self._log(l.rstrip("\n")))
             rc = proc.wait()
+            if self.term_proc is proc:
+                self.term_proc = None
             self.after(0, lambda: self._log(f"[Завершено с кодом {rc}]"))
 
         threading.Thread(target=_exec, daemon=True).start()
@@ -1511,8 +1566,7 @@ class AIControlCenter(tk.Tk):
                     break
 
     def _show_rec(self, r: tuple) -> None:
-        self.log_box.delete("1.0", tk.END)
-        self.log_box.insert("1.0", f"ID #{r[0]} | {r[1]} | {r[3] or '-'} -> {r[4] or '-'}\nЗадача: {r[2]}\n{'-'*60}\n{r[6] or 'Ошибок нет.'}")
+        self._log(f"\n📌 ID #{r[0]} | {r[1]} | {r[3] or '-'} -> {r[4] or '-'}\nЗадача: {r[2]}\n{'-'*60}\n{r[6] or 'Ошибок нет.'}")
 
     def start_strict(self) -> None:
         p = PROJECTS_ROOT / self.current_project
@@ -2729,7 +2783,8 @@ def build_hub_widgets(app, core_services: dict) -> None:
     paned.add(lf, height=220)
     lhead = ttk.Frame(lf, style="Card.TFrame")
     lhead.pack(fill=tk.X)
-    ttk.Label(lhead, text="Терминал проекта и живой лог (Ctrl+C работает):", style="Sub.TLabel").pack(side=tk.LEFT)
+    ttk.Label(lhead, text="Терминал проекта и живой лог (Ctrl+C/V, ↑/↓ история):", style="Sub.TLabel").pack(side=tk.LEFT)
+    make_btn(lhead, "🧹 Очистить", "#475569", app.clear_log).pack(side=tk.RIGHT, padx=(4, 0))
     make_btn(lhead, "📋 Копировать лог", "#334155", app.copy_log_to_clipboard).pack(side=tk.RIGHT)
 
     tbar = ttk.Frame(lf, style="Card.TFrame")
@@ -2739,7 +2794,12 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.term_entry = tk.Entry(tbar, bg="#0f172a", fg="#f8fafc", insertbackground="#38bdf8", font=("Consolas", 10), relief=tk.FLAT)
     app.term_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, ipady=4)
     app.term_entry.bind("<Return>", lambda _e: app.run_terminal_command())
+    app.term_entry.bind("<Up>", lambda _e: app.term_history_nav(-1))
+    app.term_entry.bind("<Down>", lambda _e: app.term_history_nav(1))
+    app.term_entry.bind("<Control-KeyPress>", app.on_term_ctrl_key)
     make_btn(tbar, "▶ Выполнить", "#16a34a", app.run_terminal_command).pack(side=tk.LEFT, padx=(6, 0))
+    app.btn_term_stop = make_btn(tbar, "⏹ Стоп", "#dc2626", app.stop_terminal_command)
+    app.btn_term_stop.pack(side=tk.LEFT, padx=(4, 0))
 
     app.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=6)
     app.log_box.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(4, 0))
@@ -4849,17 +4909,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 14:59:16",
+  "updated_at": "2026-12-11 15:02:25",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 1,
+        "pending": 3,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови в hub_runners.py через PATCH функцию find_running_pids: добавь в Where-Object проверку \"$_.ProcessId -ne $PID\", чтобы PowerShell не находил сам себя."
+        "next_task": "Обнови hub_ui.py и desktop_hub.py через PATCH: прокачай терминал в AI Control Center — добавь для term_entry горячие клавиши Ctrl+V/C/A по физическому keycode (для русской раскладки), историю команд по стрелкам Up/Down, кнопку остановки текущей команды терминала, UTF-8 вывод PowerShell ([Console]::OutputEncoding = [System.Text.Encoding]::UTF8) и сделай так, чтобы клик по задаче в таблице не затирал вывод терминала (добавь кнопку очистки лога)."
       },
       "verify": {
         "checked_py": 30,

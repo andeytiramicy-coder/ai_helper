@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 14:59:16",
+  "updated_at": "2026-12-11 15:02:25",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 1,
+        "pending": 3,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови в hub_runners.py через PATCH функцию find_running_pids: добавь в Where-Object проверку \"$_.ProcessId -ne $PID\", чтобы PowerShell не находил сам себя."
+        "next_task": "Обнови hub_ui.py и desktop_hub.py через PATCH: прокачай терминал в AI Control Center — добавь для term_entry горячие клавиши Ctrl+V/C/A по физическому keycode (для русской раскладки), историю команд по стрелкам Up/Down, кнопку остановки текущей команды терминала, UTF-8 вывод PowerShell ([Console]::OutputEncoding = [System.Text.Encoding]::UTF8) и сделай так, чтобы клик по задаче в таблице не затирал вывод терминала (добавь кнопку очистки лога)."
       },
       "verify": {
         "checked_py": 30,
