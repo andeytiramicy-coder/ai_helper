@@ -3463,3 +3463,4 @@ Changes not staged for commit:
 [17:23:46] ✅ Сохранен: hub_ui.py
 [17:23:58] ✅ Сохранен: desktop_hub.py
 [17:23:58] 🏁 Готово: Проект: ai_helper | Прочитай hub_runners.py, hub_ui.py и desktop_hub.py через READ. Доработай логирование сборки JAR для плагинов Minecraft TwilightFox: 1) В hub_runners.py (build_twilight_jar) и desktop_hub.py (build_all_twilight_jars) генерируй уникальный ID сборки (например JAR-HHMMSS), пиши полный вывод компиляции в <проект>/jar_build.log и записывай в record_task_event задачу вида "[JAR-HHMMSS] Сборка JAR (<проект>)" с полным хвостом ошибки (до 2500 символов). 2) В desktop_hub.py при выборе проекта в отделе Minecraft TwilightFox (select_project) подгружай в нижнее окно лога последние 40 строк из <проект>/jar_build.log. 3) В hub_ui.py рядом с кнопками сборки JAR добавь кнопку "📄 Лог JAR" (видимую только для Java-плагинов), которая выводит полный jar_build.log текущего плагина в окно лога.
+[17:23:58] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
