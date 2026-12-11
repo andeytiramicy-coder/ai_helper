@@ -31,6 +31,7 @@ def build_hub_widgets(app, core_services: dict) -> None:
         b.pack(side=tk.LEFT, padx=3)
     make_btn(bar, "🚀 Запушить ВСЁ", "#7c3aed", app.push_all_git).pack(side=tk.LEFT, padx=4)
     make_btn(bar, "📊 Excel-трекер", "#0284c7", app.open_excel).pack(side=tk.LEFT, padx=4)
+    make_btn(bar, "🧠 Промпт для ИИ", "#0d9488", app.copy_ai_system_prompt).pack(side=tk.LEFT, padx=4)
 
     dbar = ttk.Frame(app, padding=(10, 0, 10, 8))
     dbar.pack(fill=tk.X)

@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 16:21:45",
+  "updated_at": "2026-12-11 16:29:43",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 36,
+        "done": 37,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови через PATCH: сохраняй новые задачи из add_task в единый файл PROJECTS_ROOT / \"ai_helper\" / \"tasks.txt\" с префиксом \"Проект: {self.current_project} | \", а в select_project реализуй фильтрацию записей по выбранному режиму (\"Все задачи\" vs \"Только ai_helper\") и выбранному статусу (\"ВСЕ\", \"В ОЧЕРЕДИ\", \"ГОТОВО\", \"ОШИБКА\")."
+        "next_task": "Проект: ai_helper | Прочитай hub_ui.py через READ и обнови через PATCH: добавь в верхнюю панель кнопок (рядом с \"📊 Excel-трекер\") кнопку \"🧠 Промпт для ИИ\", вызывающую app.copy_ai_system_prompt."
       },
       "verify": {
         "checked_py": 19,

@@ -126,6 +126,31 @@ class AIControlCenter(tk.Tk):
             except Exception:
                 self.term_proc.terminate()
             self._log("⏹ Команда терминала принудительно остановлена.")
+    def copy_ai_system_prompt(self) -> None:
+        prompt_text = (
+            "Ты ИИ-разработчик в автономной фабрике кода AI Control Center (корень проектов: C:\\Projects).\n"
+            "АРХИТЕКТУРА СИСТЕМЫ:\n"
+            "1. Единая очередь задач хранится в C:\\Projects\\ai_helper\\tasks.txt. Каждая задача имеет префикс вида:\n"
+            "   Проект: <ИмяПроекта> | <Описание задачи>\n"
+            "2. Ключевые модули ядра (C:\\Projects\\ai_helper):\n"
+            "   - autopilot.py — HTTP-сервер (порт 8765) и веб-панель;\n"
+            "   - engine.py — оркестратор очереди, парсинг команд и автопереключение проектов;\n"
+            "   - file_ops.py — чтение/запись/патчинг файлов с бэкапами в .backups/;\n"
+            "   - desktop_hub.py / hub_ui.py / hub_runners.py — десктопный центр управления AI Control Center;\n"
+            "   - tracker_excel.py — синхронизация задач в SQLite (tracker.db) и Excel (PROJECT_TRACKER.xlsx);\n"
+            "   - task_watcher.py — фоновый аудит проектов и проверка синтаксиса;\n"
+            "   - jar_builder.py — сборка Java/PaperMC плагинов (.jar) в C:\\Projects\\ready_plugins.\n"
+            "3. Формат ответов для автопилота (строго 1 команда в блоке ```python ... ```):\n"
+            "   - Чтение файла: === READ: путь/файл.ext ===\nпусто\n=== END ===\n"
+            "   - Полная перезапись: === REPLACE_ALL: путь/файл.ext ===\nкод\n=== END ===\n"
+            "   - Точечная правка: === PATCH: путь/файл.ext ===\n<<< FIND\nстарое\n=== REPLACE\nновое\n>>> END\n=== END ===\n"
+            "   - Создание файла: === CREATE: путь/файл.ext ===\nкод\n=== END ===\n"
+            "   - Массовое добавление задач в очередь: === ADD_TASKS: ai_helper ===\nПроект: Имя | Задача\n=== END ===\n"
+            "   В конце каждого блока обязательно ставь === NEXT: дальше === (если будут ещё шаги) или === DONE === (если задача завершена)."
+        )
+        self.clipboard_clear()
+        self.clipboard_append(prompt_text)
+        self._log("🧠 Системная инструкция для ИИ скопирована в буфер обмена!")
 
     def copy_log_to_clipboard(self) -> None:
         try:
@@ -451,7 +476,8 @@ class AIControlCenter(tk.Tk):
                 self.procs[proj].terminate()
             except Exception:
                 pass
-        stop_external_process(proj)
+        target_pattern = ENTRY_SCRIPTS.get(proj, proj)
+        stop_external_process(target_pattern)
 
     def _start_proj_process(self, proj: str) -> None:
         on_line = lambda l: self.after(0, lambda x=l: self._log(x)) if self.current_project == proj else None
