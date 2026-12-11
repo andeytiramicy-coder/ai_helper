@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-11 13:07:31",
+  "updated_at": "2026-12-11 13:09:06",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 0,
-        "failed": 0,
+        "failed": 1,
         "skipped": 0,
-        "next_task": "Прочитай engine.py через READ и обнови через PATCH: в handle_step, если в source есть начало команды (=== CREATE:, === REPLACE_ALL:, === PATCH: или === APPEND:), но нет закрывающего"
+        "next_task": "Прочитай desktop_hub.py через READ и, если файл не заканчивается на AIControlCenter().mainloop(), допиши недостающий конец через APPEND (методы add_task, toggle_proc, build_jar, open_excel, refresh_all и запуск AIControlCenter().mainloop())."
       },
       "verify": {
-        "checked_py": 27,
+        "checked_py": 28,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
