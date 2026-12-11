@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 13:05:30",
+  "updated_at": "2026-12-11 13:07:31",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 2,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Создай файл desktop_hub.py через CREATE: нативное GUI-приложение на tkinter/ttk (тёмная тема, без внешних зависимостей) с 4 вкладками отделов (Minecraft TwilightFox, Бизнес-отдел, Хелпер и Инфра, Игровой отдел). Внутри отдела список проектов/плагинов (все 10 плагинов Twilight* сгруппированы в отдел Minecraft), панель хронологии выполненных задач и ошибок по выбранному плагину/проекту, кнопки: Запустить/Остановить процесс проекта, Начать работу автопилота строго в выбранном проекте, Добавить задачу в очередь, Открыть PROJECT_TRACKER.xlsx, Собрать JAR (для Twilight*). Также при первом запуске создаёт ярлык AI Control Center.lnk на Рабочем столе Windows."
+        "next_task": "Прочитай engine.py через READ и обнови через PATCH: в handle_step, если в source есть начало команды (=== CREATE:, === REPLACE_ALL:, === PATCH: или === APPEND:), но нет закрывающего"
       },
       "verify": {
         "checked_py": 27,

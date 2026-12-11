@@ -1,1 +1,2 @@
 
+[FAILED] Прочитай engine.py через READ и обнови через PATCH: в handle_step, если в source есть начало команды (=== CREATE:, === REPLACE_ALL:, === PATCH: или === APPEND:), но нет закрывающего (ошибка PATCH)
