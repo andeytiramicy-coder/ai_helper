@@ -1889,3 +1889,6 @@ ImportError: cannot import name 'git_push_repo_async' from 'git_export' (C:\Proj
 [19:58:18] 📖 Читаю jar_builder.py...
 [19:58:34] 📖 Читаю hub_runners.py...
 [19:58:49] ✅ Сохранен: jar_builder.py
+[19:59:03] ✅ Сохранен: hub_runners.py
+[19:59:03] 🏁 Готово: Проект: ai_helper | Прочитай через READ jar_builder.py и hub_runners.py, найди все вызовы subprocess.Popen / subprocess.run и добавь в них создание процессов без окна консоли (creationflags=subprocess.CREATE_NO_WINDOW и STARTUPINFO с SW_HIDE на Windows), чтобы консольные окна при сборке JAR и запуске скриптов никогда не всплывали на экране и не перехватывали фокус мыши.
+[19:59:03] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
