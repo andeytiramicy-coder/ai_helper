@@ -69,8 +69,7 @@ def build_hub_widgets(app, core_services: dict) -> None:
 
     act = ttk.Frame(ctrl, style="Card.TFrame")
     act.pack(fill=tk.X)
-    make_btn(act, "🔒 Работать строго здесь", "#16a34a", app.start_strict).pack(side=tk.LEFT, padx=(0, 5))
-    make_btn(act, "➕ Задача", "#2563eb", app.add_task).pack(side=tk.LEFT, padx=5)
+    make_btn(act, "➕ Задача", "#2563eb", app.add_task).pack(side=tk.LEFT, padx=(0, 5))
     make_btn(act, "📦 Commit & Push", "#6d28d9", app.push_current_git).pack(side=tk.LEFT, padx=5)
     app.btn_proc = make_btn(act, "🚀 Запустить", "#0d9488", app.toggle_proc)
     app.btn_proc.pack(side=tk.LEFT, padx=5)

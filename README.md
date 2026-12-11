@@ -94,6 +94,7 @@ ai_helper/
 ├── active_project.txt
 ├── api_actions.py
 ├── auto_start.vbs
+├── autopilot.log
 ├── autopilot.py
 ├── bridge.log
 ├── browser_driver.py
