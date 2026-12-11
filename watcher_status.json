@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:28:34",
+  "updated_at": "2026-12-11 15:28:46",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 5,
-        "done": 13,
+        "pending": 4,
+        "done": 14,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай hub_runners.py через READ и обнови через PATCH: добавь creationflags=getattr(subprocess, \"CREATE_NO_WINDOW\", 0) в subprocess.Popen внутри spawn_logged_process и убери вызов os.startfile(str(ready_dir)) в build_twilight_jar, чтобы сборка JAR проходила тихо в фоне без всплывающих окон."
+        "next_task": "Прочитай api_actions.py через READ и обнови через PATCH: в маршруте /api/restart замени subprocess.CREATE_NEW_CONSOLE на getattr(subprocess, \"CREATE_NO_WINDOW\", 0), чтобы при рестарте ядра AI Factory не открывалось отдельное консольное окно."
       },
       "verify": {
         "checked_py": 20,

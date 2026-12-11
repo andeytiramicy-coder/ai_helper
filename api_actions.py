@@ -41,10 +41,11 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         def _do_restart():
             time.sleep(0.25)
             bat = Path(__file__).parent / "run_factory.bat"
+            no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
             if bat.exists():
-                subprocess.Popen(["cmd.exe", "/c", str(bat)], cwd=str(bat.parent), creationflags=subprocess.CREATE_NEW_CONSOLE)
+                subprocess.Popen(["cmd.exe", "/c", str(bat)], cwd=str(bat.parent), creationflags=no_win)
             else:
-                subprocess.Popen([sys.executable, str(Path(__file__).parent / "autopilot.py")], cwd=str(Path(__file__).parent))
+                subprocess.Popen([sys.executable, str(Path(__file__).parent / "autopilot.py")], cwd=str(Path(__file__).parent), creationflags=no_win)
             os._exit(42)
         threading.Thread(target=_do_restart, daemon=True).start()
         return {"ok": True}

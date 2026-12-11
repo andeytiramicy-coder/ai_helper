@@ -2918,3 +2918,8 @@ Changes not staged for commit:
 [15:28:29] 📖 Читаю hub_runners.py...
 [15:28:37] ✅ Сохранен: hub_runners.py
 [15:28:37] 🏁 Готово: Прочитай hub_runners.py через READ и обнови через PATCH: добавь creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) в subprocess.Popen внутри spawn_logged_process и убери вызов os.startfile(str(ready_dir)) в build_twilight_jar, чтобы сборка JAR проходила тихо в фоне без всплывающих окон.
+[15:28:37] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:28:37] ▶️ [ai_helper] Старт: Прочитай api_actions.py через READ и обнови через PATCH: в маршруте /api/restart замени subprocess.CREATE_NEW_CONSOLE на getattr(subprocess, "CREATE_NO_WINDOW", 0), чтобы при рестарте ядра AI Factory не открывалось отдельное консольное окно.
+[15:28:44] 📖 Читаю api_actions.py...
+[15:28:52] ✅ Сохранен: api_actions.py
+[15:28:52] 🏁 Готово: Прочитай api_actions.py через READ и обнови через PATCH: в маршруте /api/restart замени subprocess.CREATE_NEW_CONSOLE на getattr(subprocess, "CREATE_NO_WINDOW", 0), чтобы при рестарте ядра AI Factory не открывалось отдельное консольное окно.
