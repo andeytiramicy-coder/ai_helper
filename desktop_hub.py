@@ -306,9 +306,13 @@ class AIControlCenter(tk.Tk):
         self._log(f"🔒 Строгий режим: автопилот зафиксирован в {self.current_project}.")
 
     def add_task(self) -> None:
+        self.update_idletasks()
         dlg = tk.Toplevel(self)
         dlg.title(f"Новые задачи -> {self.current_project}")
-        dlg.geometry("540x290")
+        w, h = 540, 290
+        x = self.winfo_rootx() + (self.winfo_width() - w) // 2
+        y = self.winfo_rooty() + (self.winfo_height() - h) // 2
+        dlg.geometry(f"{w}x{h}+{max(0, x)}+{max(0, y)}")
         dlg.configure(bg="#0f172a")
         dlg.transient(self)
         dlg.grab_set()

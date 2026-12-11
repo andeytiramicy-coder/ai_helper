@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:08:33
+ОБНОВЛЕНО: 2026-12-11 15:09:17
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1598,9 +1598,13 @@ class AIControlCenter(tk.Tk):
         self._log(f"🔒 Строгий режим: автопилот зафиксирован в {self.current_project}.")
 
     def add_task(self) -> None:
+        self.update_idletasks()
         dlg = tk.Toplevel(self)
         dlg.title(f"Новые задачи -> {self.current_project}")
-        dlg.geometry("540x290")
+        w, h = 540, 290
+        x = self.winfo_rootx() + (self.winfo_width() - w) // 2
+        y = self.winfo_rooty() + (self.winfo_height() - h) // 2
+        dlg.geometry(f"{w}x{h}+{max(0, x)}+{max(0, y)}")
         dlg.configure(bg="#0f172a")
         dlg.transient(self)
         dlg.grab_set()
@@ -4704,17 +4708,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:08:31",
+  "updated_at": "2026-12-11 15:09:13",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 0,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через PATCH в методе run_terminal_command: замеряй время выполнения команды (time.perf_counter()) и выводи в конце понятный статус — если rc == 0, пиши \"✅ Выполнено успешно (код 0, за X.XXс)\", иначе \"❌ Ошибка выполнения (код {rc}, за X.XXс)\"."
+        "next_task": "Обнови desktop_hub.py через PATCH в методе add_task: центрируй всплывающее окно dlg ровно по центру родительского окна self (вычисли координаты x = self.winfo_rootx() + (self.winfo_width() - 540) // 2 и y = self.winfo_rooty() + (self.winfo_height() - 290) // 2 и задай dlg.geometry(f\"540x290+{max(0, x)}+{max(0, y)}\") после self.update_idletasks())."
       },
       "verify": {
         "checked_py": 28,
