@@ -1683,3 +1683,209 @@ ImportError: cannot import name 'git_push_repo_async' from 'git_export' (C:\Proj
 [18:37:22] ✅ Сохранен: api_actions.py
 [18:37:22] 🏁 Готово: Проект: ai_helper | Прочитай engine.py и api_actions.py через READ и добавь дедупликацию при добавлении задач в tasks.txt: если задача с таким же проектом и текстом уже есть в очереди, не добавлять её повторно.
 [18:37:22] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[18:37:27] ⚠️ [ai_helper] В очереди: 0, Готово: 69, Провалено: 3 | Проверено .py: 19
+[18:37:27] ✅ [Hunterjob] В очереди: 0, Готово: 3, Провалено: 0 | Проверено .py: 9
+[18:37:27] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[18:37:27] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[18:37:27] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[18:37:27] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:37:27] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:37:27] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:37:27] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:37:27] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:37:27] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[18:37:27] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:37:27] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:37:27] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:37:27] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:37:28] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[19:50:00] 📥 Авто-добавлено задач в TwilightBreweryAddon: 5
+[19:50:00] ▶️ [TwilightBreweryAddon] Старт: Проект: TwilightBreweryAddon | Прочитай через READ src/main/resources/config.yml, src/main/java/ru/twilightfox/brewery/recipes/CustomDrinkRegistry.java, src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameManager.java и src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameListener.java.
+[19:50:00] ⚠️ [ai_helper] В очереди: 0, Готово: 69, Провалено: 3 | Проверено .py: 19
+[19:50:00] ✅ [Hunterjob] В очереди: 0, Готово: 3, Провалено: 0 | Проверено .py: 9
+[19:50:00] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[19:50:00] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[19:50:00] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[19:50:00] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:50:00] ✅ [TwilightBreweryAddon] В очереди: 5, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:50:00] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:50:00] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:50:00] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:50:00] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[19:50:00] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:50:00] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:50:00] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:50:00] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:50:15] 📖 Читаю src/main/resources/config.yml...
+[19:50:31] 📖 Читаю src/main/java/ru/twilightfox/brewery/recipes/CustomDrinkRegistry.java...
+[19:50:48] 📖 Читаю src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameManager.java...
+[19:51:04] 📖 Читаю src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameListener.java...
+[19:51:31] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[19:51:46] 📖 Читаю src/main/java/ru/twilightfox/brewery/DrinkItemFactory.java...
+[19:52:00] 📖 Читаю src/main/java/ru/twilightfox/brewery/DrinkConsumeListener.java...
+[19:52:15] 📖 Читаю src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java...
+[19:52:31] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronState.java...
+[19:52:34] ⏰ Авто-пинок при простое (1/3)
+[19:52:40] 🏁 Готово: Проект: TwilightBreweryAddon | Прочитай через READ src/main/resources/config.yml, src/main/java/ru/twilightfox/brewery/recipes/CustomDrinkRegistry.java, src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameManager.java и src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameListener.java.
+[19:52:40] ▶️ [TwilightBreweryAddon] Старт: Проект: TwilightBreweryAddon | Прочитай через READ src/main/java/ru/twilightfox/brewery/CauldronStirManager.java, src/main/java/ru/twilightfox/brewery/DrinkItemFactory.java, src/main/java/ru/twilightfox/brewery/DrinkConsumeListener.java и src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java.
+[19:52:44] ⚠️ [ai_helper] В очереди: 0, Готово: 69, Провалено: 3 | Проверено .py: 19
+[19:52:44] ✅ [Hunterjob] В очереди: 0, Готово: 3, Провалено: 0 | Проверено .py: 9
+[19:52:44] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[19:52:44] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[19:52:44] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[19:52:44] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:44] ✅ [TwilightBreweryAddon] В очереди: 4, Готово: 1, Провалено: 0 | Проверено .py: 0
+[19:52:44] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:44] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:44] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:44] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[19:52:44] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:44] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:44] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:44] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:46] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronState.java
+[19:52:46] 🏁 Готово: Проект: TwilightBreweryAddon | Прочитай через READ src/main/java/ru/twilightfox/brewery/CauldronStirManager.java, src/main/java/ru/twilightfox/brewery/DrinkItemFactory.java, src/main/java/ru/twilightfox/brewery/DrinkConsumeListener.java и src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java.
+[19:52:46] ▶️ [TwilightBreweryAddon] Старт: Проект: TwilightBreweryAddon | Обнови CauldronAnimations.java и CauldronStirManager.java: убери блок фиолетового стекла, сделай мягкие фиолетовые частицы, плавное покачивание 3D-ингредиентов в воде и закручивание по кругу при помешивании палочкой, а при заборе напитка выдавай строго 1 склянку из котла.
+[19:52:50] ⚠️ [ai_helper] В очереди: 0, Готово: 69, Провалено: 3 | Проверено .py: 19
+[19:52:50] ✅ [Hunterjob] В очереди: 0, Готово: 3, Провалено: 0 | Проверено .py: 9
+[19:52:50] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[19:52:50] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[19:52:50] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[19:52:50] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:50] ✅ [TwilightBreweryAddon] В очереди: 3, Готово: 2, Провалено: 0 | Проверено .py: 0
+[19:52:50] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:50] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:50] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:50] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[19:52:50] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:50] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:50] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:50] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:52:53] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Отправлено на GitHub (master)!
+[19:53:00] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronAnimations.java...
+[19:53:21] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronAnimations.java
+[19:53:31] ⏰ Авто-пинок при простое (1/3)
+[19:53:34] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[19:53:49] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[19:53:49] 🏁 Готово: Проект: TwilightBreweryAddon | Обнови CauldronAnimations.java и CauldronStirManager.java: убери блок фиолетового стекла, сделай мягкие фиолетовые частицы, плавное покачивание 3D-ингредиентов в воде и закручивание по кругу при помешивании палочкой, а при заборе напитка выдавай строго 1 склянку из котла.
+[19:53:49] ▶️ [TwilightBreweryAddon] Старт: Проект: TwilightBreweryAddon | Доработай мини-игру приготовления (BrewMinigameManager, BrewMinigameListener, CauldronStirManager) с расчётом шанса на успех и 3 тирами качества (Плохое 0-1 звезда с длительностью 5-10 сек, Хорошее 2-3 звезды, Отличное 4-5 звезд) и % крепости: чем хуже соблюдены условия мини-игры и варки, тем ниже шанс на звёзды.
+[19:53:54] ⚠️ [ai_helper] В очереди: 0, Готово: 69, Провалено: 3 | Проверено .py: 19
+[19:53:54] ✅ [Hunterjob] В очереди: 0, Готово: 3, Провалено: 0 | Проверено .py: 9
+[19:53:54] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[19:53:54] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[19:53:54] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[19:53:54] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:53:54] ✅ [TwilightBreweryAddon] В очереди: 2, Готово: 3, Провалено: 0 | Проверено .py: 0
+[19:53:54] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:53:54] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:53:54] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:53:54] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[19:53:54] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:53:54] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:53:54] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:53:54] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:53:55] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Отправлено на GitHub (master)!
+[19:54:08] ⏰ Авто-пинок при простое (1/3)
+[19:54:09] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/DrinkItemFactory.java
+[19:54:25] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/DrinkConsumeListener.java
+[19:54:28] ⏰ Авто-пинок при простое (2/3)
+[19:54:37] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[19:54:47] ⏰ Авто-пинок при простое (3/3)
+[19:54:55] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[19:54:55] 🏁 Готово: Проект: TwilightBreweryAddon | Доработай мини-игру приготовления (BrewMinigameManager, BrewMinigameListener, CauldronStirManager) с расчётом шанса на успех и 3 тирами качества (Плохое 0-1 звезда с длительностью 5-10 сек, Хорошее 2-3 звезды, Отличное 4-5 звезд) и % крепости: чем хуже соблюдены условия мини-игры и варки, тем ниже шанс на звёзды.
+[19:54:55] ▶️ [TwilightBreweryAddon] Старт: Проект: TwilightBreweryAddon | Расширь src/main/resources/config.yml и CustomDrinkRegistry.java: сделай полную настройку рецептов, ингредиентов, времени варки, сложности мини-игры и результатов по тирам качества, добавь 5-6 новых уникальных алкогольных напитков с индивидуальными параметрами, исправь предупреждения загрузки в TwilightBreweryPlugin.java и собери JAR.
+[19:54:57] ⚠️ [ai_helper] В очереди: 0, Готово: 69, Провалено: 3 | Проверено .py: 19
+[19:54:57] ✅ [Hunterjob] В очереди: 0, Готово: 3, Провалено: 0 | Проверено .py: 9
+[19:54:57] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[19:54:57] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[19:54:57] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[19:54:57] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:54:57] ✅ [TwilightBreweryAddon] В очереди: 1, Готово: 4, Провалено: 0 | Проверено .py: 0
+[19:54:57] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:54:57] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:54:57] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:54:57] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[19:54:57] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:54:57] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:54:57] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:54:57] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:55:02] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Отправлено на GitHub (master)!
+[19:55:19] ⏰ Авто-пинок при простое (2/3)
+[19:55:28] ✅ Сохранен: src/main/resources/config.yml
+[19:55:42] 📖 Читаю src/main/java/ru/twilightfox/brewery/recipes/CustomDrinkRegistry.java...
+[19:56:00] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java
+[19:56:00] 🏁 Готово: Проект: TwilightBreweryAddon | Расширь src/main/resources/config.yml и CustomDrinkRegistry.java: сделай полную настройку рецептов, ингредиентов, времени варки, сложности мини-игры и результатов по тирам качества, добавь 5-6 новых уникальных алкогольных напитков с индивидуальными параметрами, исправь предупреждения загрузки в TwilightBreweryPlugin.java и собери JAR.
+[19:56:00] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[19:56:00] ⚠️ [ai_helper] В очереди: 0, Готово: 69, Провалено: 3 | Проверено .py: 19
+[19:56:00] ✅ [Hunterjob] В очереди: 0, Готово: 3, Провалено: 0 | Проверено .py: 9
+[19:56:00] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[19:56:00] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[19:56:00] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[19:56:00] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:56:00] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 0
+[19:56:00] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:56:00] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:56:00] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:56:00] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[19:56:00] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:56:00] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:56:00] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:56:00] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:56:06] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Отправлено на GitHub (master)!
+[19:56:58] 📥 Авто-добавлено задач в TwilightBreweryAddon: 1
+[19:56:58] ▶️ [TwilightBreweryAddon] Старт: Проект: TwilightBreweryAddon | Прочитай через READ src/main/java/ru/twilightfox/brewery/CauldronStirManager.java и добавь публичный метод public CauldronState getState(Block b) { return b == null ? null : activeCauldrons.get(key(b)); }, затем собери JAR.
+[19:57:03] ⚠️ [ai_helper] В очереди: 0, Готово: 69, Провалено: 3 | Проверено .py: 19
+[19:57:03] ✅ [Hunterjob] В очереди: 0, Готово: 3, Провалено: 0 | Проверено .py: 9
+[19:57:03] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[19:57:03] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[19:57:03] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[19:57:03] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:03] ✅ [TwilightBreweryAddon] В очереди: 1, Готово: 5, Провалено: 0 | Проверено .py: 0
+[19:57:03] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:03] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:03] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:03] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[19:57:03] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:03] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:03] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:03] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:13] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronStirManager.java...
+[19:57:28] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[19:57:28] 🏁 Готово: Проект: TwilightBreweryAddon | Прочитай через READ src/main/java/ru/twilightfox/brewery/CauldronStirManager.java и добавь публичный метод public CauldronState getState(Block b) { return b == null ? null : activeCauldrons.get(key(b)); }, затем собери JAR.
+[19:57:28] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[19:57:34] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Отправлено на GitHub (master)!
+[19:57:34] ⚠️ [ai_helper] В очереди: 0, Готово: 69, Провалено: 3 | Проверено .py: 19
+[19:57:34] ✅ [Hunterjob] В очереди: 0, Готово: 3, Провалено: 0 | Проверено .py: 9
+[19:57:34] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[19:57:34] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[19:57:34] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[19:57:34] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:34] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 0
+[19:57:34] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:34] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:34] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:34] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[19:57:34] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:34] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:34] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:57:34] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:58:03] 📥 Авто-добавлено задач в ai_helper: 1
+[19:58:03] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай через READ jar_builder.py и hub_runners.py, найди все вызовы subprocess.Popen / subprocess.run и добавь в них создание процессов без окна консоли (creationflags=subprocess.CREATE_NO_WINDOW и STARTUPINFO с SW_HIDE на Windows), чтобы консольные окна при сборке JAR и запуске скриптов никогда не всплывали на экране и не перехватывали фокус мыши.
+[19:58:06] ⚠️ [ai_helper] В очереди: 1, Готово: 69, Провалено: 3 | Проверено .py: 19
+[19:58:06] ✅ [Hunterjob] В очереди: 0, Готово: 3, Провалено: 0 | Проверено .py: 9
+[19:58:06] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[19:58:06] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[19:58:06] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[19:58:06] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:58:06] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 0
+[19:58:06] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:58:06] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:58:06] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:58:06] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[19:58:06] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:58:06] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:58:06] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:58:06] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[19:58:18] 📖 Читаю jar_builder.py...
+[19:58:34] 📖 Читаю hub_runners.py...
+[19:58:49] ✅ Сохранен: jar_builder.py

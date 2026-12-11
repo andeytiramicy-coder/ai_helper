@@ -99,6 +99,11 @@ def build_jar_project(proj: Path, log_fn=print, open_dir: bool = False) -> bool:
     log_fn(f"🚀 Запуск сборки в {proj}...")
     log_fn(f"▶ Команда: {' '.join(cmd[2:])}\n")
 
+    si = subprocess.STARTUPINFO() if os.name == "nt" else None
+    if si is not None:
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0
+
     proc = subprocess.Popen(
         cmd,
         cwd=str(proj),
@@ -108,6 +113,7 @@ def build_jar_project(proj: Path, log_fn=print, open_dir: bool = False) -> bool:
         text=True,
         encoding="cp866",
         errors="replace",
+        startupinfo=si,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 

@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 18:37:21",
+  "updated_at": "2026-12-11 19:59:02",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 68,
+        "done": 69,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай engine.py и api_actions.py через READ и добавь дедупликацию при добавлении задач в tasks.txt: если задача с таким же проектом и текстом уже есть в очереди, не добавлять её повторно."
+        "next_task": "Проект: ai_helper | Прочитай через READ jar_builder.py и hub_runners.py, найди все вызовы subprocess.Popen / subprocess.run и добавь в них создание процессов без окна консоли (creationflags=subprocess.CREATE_NO_WINDOW и STARTUPINFO с SW_HIDE на Windows), чтобы консольные окна при сборке JAR и запуске скриптов никогда не всплывали на экране и не перехватывали фокус мыши."
       },
       "verify": {
         "checked_py": 19,
@@ -115,7 +115,7 @@
       "autoconfigure": [],
       "tasks": {
         "pending": 0,
-        "done": 0,
+        "done": 6,
         "failed": 0,
         "skipped": 0,
         "next_task": null

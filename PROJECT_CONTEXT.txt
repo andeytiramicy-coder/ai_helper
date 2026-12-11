@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 18:37:22
+ОБНОВЛЕНО: 2026-12-11 19:59:03
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -2145,6 +2145,11 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
         p_dir.mkdir(parents=True, exist_ok=True)
         jar_log_file = p_dir / "jar_build.log"
         on_log(f"🔨 [{build_id}] Сборка JAR для {proj}...\n")
+        si = subprocess.STARTUPINFO() if os.name == "nt" else None
+        if si is not None:
+            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            si.wShowWindow = 0
+
         res = subprocess.run(
             [sys.executable, str(builder), proj],
             cwd=str(HELPER_DIR),
@@ -2152,6 +2157,7 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
             text=True,
             encoding="utf-8",
             errors="replace",
+            startupinfo=si,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
@@ -2488,6 +2494,11 @@ def build_jar_project(proj: Path, log_fn=print, open_dir: bool = False) -> bool:
     log_fn(f"🚀 Запуск сборки в {proj}...")
     log_fn(f"▶ Команда: {' '.join(cmd[2:])}\n")
 
+    si = subprocess.STARTUPINFO() if os.name == "nt" else None
+    if si is not None:
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0
+
     proc = subprocess.Popen(
         cmd,
         cwd=str(proj),
@@ -2497,6 +2508,7 @@ def build_jar_project(proj: Path, log_fn=print, open_dir: bool = False) -> bool:
         text=True,
         encoding="cp866",
         errors="replace",
+        startupinfo=si,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 
@@ -4036,17 +4048,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 18:37:21",
+  "updated_at": "2026-12-11 19:59:02",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 68,
+        "done": 69,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай engine.py и api_actions.py через READ и добавь дедупликацию при добавлении задач в tasks.txt: если задача с таким же проектом и текстом уже есть в очереди, не добавлять её повторно."
+        "next_task": "Проект: ai_helper | Прочитай через READ jar_builder.py и hub_runners.py, найди все вызовы subprocess.Popen / subprocess.run и добавь в них создание процессов без окна консоли (creationflags=subprocess.CREATE_NO_WINDOW и STARTUPINFO с SW_HIDE на Windows), чтобы консольные окна при сборке JAR и запуске скриптов никогда не всплывали на экране и не перехватывали фокус мыши."
       },
       "verify": {
         "checked_py": 19,
@@ -4152,7 +4164,7 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
       "autoconfigure": [],
       "tasks": {
         "pending": 0,
-        "done": 0,
+        "done": 6,
         "failed": 0,
         "skipped": 0,
         "next_task": null

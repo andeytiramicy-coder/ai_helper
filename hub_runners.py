@@ -222,6 +222,11 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
         p_dir.mkdir(parents=True, exist_ok=True)
         jar_log_file = p_dir / "jar_build.log"
         on_log(f"🔨 [{build_id}] Сборка JAR для {proj}...\n")
+        si = subprocess.STARTUPINFO() if os.name == "nt" else None
+        if si is not None:
+            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            si.wShowWindow = 0
+
         res = subprocess.run(
             [sys.executable, str(builder), proj],
             cwd=str(HELPER_DIR),
@@ -229,6 +234,7 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
             text=True,
             encoding="utf-8",
             errors="replace",
+            startupinfo=si,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
