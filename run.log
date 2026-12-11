@@ -1482,3 +1482,5 @@
 [16:36:15] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [16:36:15] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [16:36:21] 📖 Читаю tracker_excel.py...
+[16:36:33] ✅ Сохранен: tracker_excel.py
+[16:36:33] 🏁 Готово: Проект: ai_helper | Прочитай tracker_excel.py через READ и обнови через PATCH функции delete_task_record и reset_task_record так, чтобы задачи удалялись и сбрасывались как из проекта, так и из общей очереди ai_helper/tasks.txt и базы tracker.db
