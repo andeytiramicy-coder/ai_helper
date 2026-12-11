@@ -2964,3 +2964,10 @@ Changes not staged for commit:
 [15:32:23] 📖 Читаю git_export.py...
 [15:33:08] ✅ Сохранен: git_export.py
 [15:33:08] 🏁 Готово: Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote убедись, что base_gh собирается строго как "https://github.com" + GITHUB_USER, а при обнаружении кривого URL без слэша (github.comandeytiramicy-coder) принудительно обновляй origin на https://github.com{GITHUB_USER}/{proj.name}.git.
+[15:33:09] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:33:09] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:33:17] 📥 Авто-добавлено задач в ai_helper: 1
+[15:33:17] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote замени проверку cur_res на безусловное приведение origin к repo_url = f"https://github.com{GITHUB_USER}/{proj.name}.git" (если cur_res.returncode == 0 и cur_res.stdout.strip() != repo_url, делай git remote set-url origin repo_url и возвращай True, "").
+[15:33:26] 📖 Читаю git_export.py...
+[15:33:35] ✅ Сохранен: git_export.py
+[15:33:35] 🏁 Готово: Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote замени проверку cur_res на безусловное приведение origin к repo_url = f"https://github.com{GITHUB_USER}/{proj.name}.git" (если cur_res.returncode == 0 и cur_res.stdout.strip() != repo_url, делай git remote set-url origin repo_url и возвращай True, "").
