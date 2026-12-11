@@ -101,14 +101,14 @@ def build_hub_widgets(app, core_services: dict) -> None:
     ttk.Label(lhead, text="Терминал проекта и живой лог (Ctrl+C работает):", style="Sub.TLabel").pack(side=tk.LEFT)
     make_btn(lhead, "📋 Копировать лог", "#334155", app.copy_log_to_clipboard).pack(side=tk.RIGHT)
 
-    app.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=8)
-    app.log_box.pack(fill=tk.BOTH, expand=True, pady=4)
-
     tbar = ttk.Frame(lf, style="Card.TFrame")
-    tbar.pack(fill=tk.X)
+    tbar.pack(side=tk.BOTTOM, fill=tk.X, pady=(4, 0))
     app.lbl_term_cwd = tk.Label(tbar, text="PS >", bg="#1e293b", fg="#38bdf8", font=("Consolas", 9, "bold"))
     app.lbl_term_cwd.pack(side=tk.LEFT, padx=(0, 6))
     app.term_entry = tk.Entry(tbar, bg="#0f172a", fg="#f8fafc", insertbackground="#38bdf8", font=("Consolas", 10), relief=tk.FLAT)
     app.term_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, ipady=4)
     app.term_entry.bind("<Return>", lambda _e: app.run_terminal_command())
     make_btn(tbar, "▶ Выполнить", "#16a34a", app.run_terminal_command).pack(side=tk.LEFT, padx=(6, 0))
+
+    app.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=6)
+    app.log_box.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(4, 0))
