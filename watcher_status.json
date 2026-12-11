@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 14:35:21",
+  "updated_at": "2026-12-11 14:36:03",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 2,
+        "pending": 2,
+        "done": 3,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай remote_bridge.py через READ и исправь причину падения при запуске (если не хватает модуля или порта — оберни в безопасный запуск и выведи понятный статус)."
+        "next_task": "Обнови hub_ui.py через PATCH: добавь внизу левой колонки (под списком app.proj_list) встроенную компактную карточку AI FACTORY с индикатором статуса (app.lbl_factory_proj, app.lbl_factory_state) и кнопкой Старт/Стоп (app.btn_factory_toggle)."
       },
       "verify": {
         "checked_py": 30,

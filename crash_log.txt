@@ -2697,3 +2697,7 @@ Changes not staged for commit:
 [14:34:42] 📖 Читаю remote_bridge.py...
 [14:35:22] ➕ Дописан: remote_bridge.py
 [14:35:22] 🏁 Готово: Прочитай remote_bridge.py через READ и исправь причину падения при запуске (если не хватает модуля или порта — оберни в безопасный запуск и выведи понятный статус).
+[14:35:23] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[14:35:23] ▶️ [ai_helper] Старт: Обнови hub_ui.py через PATCH: добавь внизу левой колонки (под списком app.proj_list) встроенную компактную карточку AI FACTORY с индикатором статуса (app.lbl_factory_proj, app.lbl_factory_state) и кнопкой Старт/Стоп (app.btn_factory_toggle).
+[14:36:04] ✅ Сохранен: hub_ui.py
+[14:36:04] 🏁 Готово: Обнови hub_ui.py через PATCH: добавь внизу левой колонки (под списком app.proj_list) встроенную компактную карточку AI FACTORY с индикатором статуса (app.lbl_factory_proj, app.lbl_factory_state) и кнопкой Старт/Стоп (app.btn_factory_toggle).

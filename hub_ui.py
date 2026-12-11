@@ -48,6 +48,16 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.proj_list.pack(fill=tk.BOTH, expand=True)
     app.proj_list.bind("<<ListboxSelect>>", lambda _e: app.select_project(app.proj_list.get(app.proj_list.curselection()[0]), force=True) if app.proj_list.curselection() else None)
 
+    fbox = tk.Frame(left, bg="#0f172a", padx=8, pady=8, highlightbackground="#334155", highlightthickness=1)
+    fbox.pack(fill=tk.X, pady=(8, 0))
+    tk.Label(fbox, text="⚡ AI FACTORY", bg="#0f172a", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W)
+    app.lbl_factory_proj = tk.Label(fbox, text="Проект: —", bg="#0f172a", fg="#cbd5e1", font=("Segoe UI", 8))
+    app.lbl_factory_proj.pack(anchor=tk.W, pady=(2, 0))
+    app.lbl_factory_state = tk.Label(fbox, text="⚪ ОСТАНОВЛЕН", bg="#0f172a", fg="#94a3b8", font=("Segoe UI", 9, "bold"))
+    app.lbl_factory_state.pack(anchor=tk.W, pady=(2, 6))
+    app.btn_factory_toggle = make_btn(fbox, "▶ Запустить", "#16a34a", lambda: app.toggle_core_service("autopilot"))
+    app.btn_factory_toggle.pack(fill=tk.X)
+
     right = ttk.Frame(body)
     right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
     ctrl = ttk.Frame(right, style="Card.TFrame", padding=10)
