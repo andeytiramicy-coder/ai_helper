@@ -2138,3 +2138,6 @@ ImportError: cannot import name 'git_push_repo_async' from 'git_export' (C:\Proj
 [17:31:19] 📖 Читаю git_export.py...
 [17:31:34] ⏰ Авто-пинок при простое (1/3)
 [17:31:41] 📖 Читаю net_beacon.py...
+[17:31:52] ♻️ Переписан: net_beacon.py
+[17:31:52] 🏁 Готово: Проект: ai_helper | Прочитай git_export.py и net_beacon.py через READ и обнови их через REPLACE_ALL (не используй PATCH): добавь creationflags=0x08000000 (CREATE_NO_WINDOW) во все вызовы subprocess.run с git и gh, чтобы в Windows никогда не вылезали чёрные окна командной строки, и оставь фоновый git_push_repo_async.
+[17:31:52] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
