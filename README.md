@@ -83,16 +83,6 @@
 ```text
 ai_helper/
 ├── _archive/
-│   ├── ai_client.py
-│   ├── assistant.py
-│   ├── auto_bot.py
-│   ├── bot_actions.py
-│   ├── bridge.py
-│   ├── clipboard_utils.py
-│   ├── config.json
-│   ├── config_manager.py
-│   ├── main.py
-│   └── scanner.py
 ├── _link_repo/
 │   └── url.txt
 ├── src/
@@ -101,7 +91,6 @@ ai_helper/
 │           └── ru/
 │               └── twilightfox/
 │                   └── brewery/
-│                       └── CauldronStirManager.java
 ├── active_project.txt
 ├── api_actions.py
 ├── auto_start.vbs
