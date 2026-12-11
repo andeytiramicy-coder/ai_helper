@@ -1,4 +1,2 @@
-
-[FAILED] Прочитай engine.py через READ и обнови через PATCH: в handle_step, если в source есть начало команды (=== CREATE:, === REPLACE_ALL:, === PATCH: или === APPEND:), но нет закрывающего (ошибка PATCH)
-[DONE] Прочитай desktop_hub.py через READ и, если файл не заканчивается на AIControlCenter().mainloop(), допиши недостающий конец через APPEND (методы add_task, toggle_proc, build_jar, open_excel, refresh_all и запуск AIControlCenter().mainloop()).
-Прочитай git_export.py через READ и обнови через PATCH: в _ensure_github_remote исправь repo_url на chr(47).join(["https:", "", "github.com", GITHUB_USER, f"{proj.name}.git"]) и перезаписывай origin, если в нём нет слеша перед GITHUB_USER.
+[FAILED] Прочитай desktop_hub.py через READ и исправь IndentationError вокруг строки 147 (метод select_project и соседние методы внутри класса AIControlCenter) через REPLACE_ALL (если файл длинный — разрежь на CREATE первой половины и APPEND второй половины с ровными отступами в 4 пробела), а также добавь определение пути Рабочего стола через реестр Windows (Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders -> Desktop) для создания ярлыка AI Control Center.lnk. (ошибка валидации)
+[DONE] Создай файл Start_AI_Control_Center.bat через CREATE: батник для запуска pythonw C:\Projects\ai_helper\desktop_hub.py без консоли.

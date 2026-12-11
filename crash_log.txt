@@ -2573,3 +2573,18 @@ Changes not staged for commit:
 [13:08:49] ⏰ Авто-пинок при простое (2/3)
 [13:09:07] ➕ Дописан: desktop_hub.py
 [13:09:07] 🏁 Готово: Прочитай desktop_hub.py через READ и, если файл не заканчивается на AIControlCenter().mainloop(), допиши недостающий конец через APPEND (методы add_task, toggle_proc, build_jar, open_excel, refresh_all и запуск AIControlCenter().mainloop()).
+[13:09:08] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[13:09:08] 🔀 Автопереключение на проект: github.com
+[13:09:08] ▶️ [github.com] Старт: Прочитай git_export.py через READ и обнови через PATCH: в _ensure_github_remote исправь repo_url на chr(47).join(["https:", "", "github.com", GITHUB_USER, f"{proj.name}.git"]) и перезаписывай origin, если в нём нет слеша перед GITHUB_USER.
+[13:09:24] 🏁 Готово: Прочитай git_export.py через READ и обнови через PATCH: в _ensure_github_remote исправь repo_url на chr(47).join(["https:", "", "github.com", GITHUB_USER, f"{proj.name}.git"]) и перезаписывай origin, если в нём нет слеша перед GITHUB_USER.
+[13:09:24] ☁️ Авто-GitHub (github.com): ⚠️ [github.com] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/github.com.git/': Could not resolve host: github.comandeytiramicy-coder
+[13:09:24] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:21:48] ⏸ ПАУЗА (включена через мини-окно)
+[13:24:37] ▶️ ЗАПУСК (возобновлено через мини-окно)
+[13:24:53] 💾 Очередь сохранена
+[13:24:54] ▶️ [ai_helper] Старт: Прочитай desktop_hub.py через READ и исправь IndentationError вокруг строки 147 (метод select_project и соседние методы внутри класса AIControlCenter) через REPLACE_ALL (если файл длинный — разрежь на CREATE первой половины и APPEND второй половины с ровными отступами в 4 пробела), а также добавь определение пути Рабочего стола через реестр Windows (Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders -> Desktop) для создания ярлыка AI Control Center.lnk.
+[13:25:12] 📖 Читаю desktop_hub.py...
+[13:26:00] ⚠️ Валидация (3/3): Синтаксическая ошибка Python в desktop_hub.py (строка 147): unindent does not match any outer indentation level. Исправь и пришли заново.
+[13:26:00] ▶️ [ai_helper] Старт: Создай файл Start_AI_Control_Center.bat через CREATE: батник для запуска pythonw C:\Projects\ai_helper\desktop_hub.py без консоли.
+[13:26:16] ✅ Сохранен: Start_AI_Control_Center.bat
+[13:26:16] 🏁 Готово: Создай файл Start_AI_Control_Center.bat через CREATE: батник для запуска pythonw C:\Projects\ai_helper\desktop_hub.py без консоли.

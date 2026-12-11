@@ -1,20 +1,22 @@
 {
-  "updated_at": "2026-12-11 13:09:06",
+  "updated_at": "2026-12-11 13:26:16",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 0,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Прочитай desktop_hub.py через READ и, если файл не заканчивается на AIControlCenter().mainloop(), допиши недостающий конец через APPEND (методы add_task, toggle_proc, build_jar, open_excel, refresh_all и запуск AIControlCenter().mainloop())."
+        "next_task": "Создай файл Start_AI_Control_Center.bat через CREATE: батник для запуска pythonw C:\\Projects\\ai_helper\\desktop_hub.py без консоли."
       },
       "verify": {
         "checked_py": 28,
-        "syntax_ok": true,
-        "syntax_errors": [],
+        "syntax_ok": false,
+        "syntax_errors": [
+          "desktop_hub.py: строка 147 (unindent does not match any outer indentation level)"
+        ],
         "smoke": []
       }
     },

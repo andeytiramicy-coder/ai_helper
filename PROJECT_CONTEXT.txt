@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 13:09:07
+ОБНОВЛЕНО: 2026-12-11 13:26:15
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3140,6 +3140,7 @@ ai_helper/
 ├── beacon_url.txt
 ├── browser_driver.py
 ├── crash_log.txt
+├── desktop_hub.py
 ├── device_lock.txt
 ├── devtunnel.exe
 ├── engine.py
@@ -4389,22 +4390,24 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 13:09:06",
+  "updated_at": "2026-12-11 13:26:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 0,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Прочитай desktop_hub.py через READ и, если файл не заканчивается на AIControlCenter().mainloop(), допиши недостающий конец через APPEND (методы add_task, toggle_proc, build_jar, open_excel, refresh_all и запуск AIControlCenter().mainloop())."
+        "next_task": "Создай файл Start_AI_Control_Center.bat через CREATE: батник для запуска pythonw C:\\Projects\\ai_helper\\desktop_hub.py без консоли."
       },
       "verify": {
         "checked_py": 28,
-        "syntax_ok": true,
-        "syntax_errors": [],
+        "syntax_ok": false,
+        "syntax_errors": [
+          "desktop_hub.py: строка 147 (unindent does not match any outer indentation level)"
+        ],
         "smoke": []
       }
     },
