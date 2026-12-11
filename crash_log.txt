@@ -2377,3 +2377,20 @@ Changes not staged for commit:
 [10:51:40] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
 [10:51:42] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: builders_parser
 [10:51:42] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: builders_parser
+[10:53:43] ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)! | ⚠️ [builders_parser] Ошибка Git Commit: On branch master
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes i | ✅ [chaosvale] Закоммичено и отправлено на GitHub (main)! | ✅ [chaosvale-3-ddddd] Закоммичено и отправлено на GitHub (main)! | ✅ [chaosvaletest] Закоммичено и отправлено на GitHub (main)! | ✅ [Exchange] Закоммичено и отправлено на GitHub (main)! | ✅ [godot_souls] Закоммичено и отправлено на GitHub (main)! | ✅ [Hunterjob] Закоммичено и отправлено на GitHub (main)! | ✅ [my_bot] Закоммичено и отправлено на GitHub (main)! | ✅ [ready_plugins] Локальный commit готов (ветка master, не привязан origin) | ✅ [Swordtest] Закоммичено и отправлено на GitHub (main)! | ✅ [TwilightArtifacts] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightCrafts] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightEvents] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightFurniture] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightHub] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightProfessions] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightRaces] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightResourceWorld] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightShop] Локальный commit готов (ветка master, не привязан origin) | ✅ [wb_stocks_service] Закоммичено и отправлено на GitHub (main)! | ✅ [сайт] Закоммичено и отправлено на GitHub (main)!
+[10:55:04] 💾 Очередь сохранена
+[10:55:06] 🔀 Автопереключение на проект: github.com
+[10:55:06] ▶️ [github.com] Старт: Прочитай git_export.py через READ и обнови через REPLACE_ALL: добавь константы GITHUB_USER = "andeytiramicy-coder" и GITHUB_EMAIL = "andeytiramicy-coder@https://github.com", функцию _ensure_git_identity(proj), а также в git_push_repo при отсутствии origin автоматически создавай приватный репозиторий через gh repo create andeytiramicy-coder/{proj.name} --private, добавляй origin https://github.com{proj.name}.git и пушь ветку main.
+[10:55:16] ⚠️ Кривая или оборванная команда (1/3)
+[10:55:30] ♻️ Переписан: git_export.py
+[10:55:30] 🏁 Готово: Прочитай git_export.py через READ и обнови через REPLACE_ALL: добавь константы GITHUB_USER = "andeytiramicy-coder" и GITHUB_EMAIL = "andeytiramicy-coder@https://github.com", функцию _ensure_git_identity(proj), а также в git_push_repo при отсутствии origin автоматически создавай приватный репозиторий через gh repo create andeytiramicy-coder/{proj.name} --private, добавляй origin https://github.com{proj.name}.git и пушь ветку main.
+[10:55:30] ☁️ Авто-GitHub (github.com): ✅ [github.com] Локальный commit готов (ветка main, не привязан origin)
+[10:55:30] ▶️ [builders_parser] Старт: Запусти git_push_all_projects для C:\Projects или подготовь всё к кнопке Закоммитить ВСЁ.
+[10:55:39] 📥 Авто-добавлено задач в ai_helper: 1
+[10:55:39] ▶️ [ai_helper] Старт: Прочитай config.py через READ и обнови через PATCH: замени домен 2gis.uz на 2gis.ru для городов Узбекистана.
+[10:55:46] ▶️ [ai_helper] Старт: Прочитай config.py через READ и обнови через PATCH: замени домен 2gis.uz на 2gis.ru для городов Узбекистана.
+[10:56:01] ♻️ Переписан: git_export.py
+[10:56:01] 🏁 Готово: Прочитай config.py через READ и обнови через PATCH: замени домен 2gis.uz на 2gis.ru для городов Узбекистана.

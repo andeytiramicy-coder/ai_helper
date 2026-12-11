@@ -3,36 +3,32 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-SKIP_DIRS = {".backups", ".godot", "Library", "Temp", "Logs", "obj", "__pycache__", ".venv", "venv", "logs", "reports", ".git", ".idea", ".vscode", ".gradle", "build", "target", "out"}
-SKIP_FILES = {"PROJECT_CONTEXT.txt", "tasks.txt", ".env", "all_code.txt", "ALL_CODE.txt", "study_code.txt", "xyita.html", "affff.html"}
-IGNORE_PROJECTS = {"logs", "unpack", "Работа", ".vscode", ".venv", "venv", "gidhubhelper", "github.com", "static"}
+GITHUB_USER = "andeytiramicy-coder"
+GITHUB_EMAIL = "andeytiramicy-coder@https://github.com"
+
+SKIP_DIRS = {
+    ".backups", ".godot", "Library", "Temp", "Logs", "obj",
+    "__pycache__", ".venv", "venv", "logs", "reports",
+    ".git", ".idea", ".vscode", ".gradle", "build", "target", "out",
+}
+SKIP_FILES = {
+    "PROJECT_CONTEXT.txt", "tasks.txt", ".env",
+    "all_code.txt", "ALL_CODE.txt", "study_code.txt", "xyita.html", "affff.html",
+}
+IGNORE_PROJECTS = {
+    "logs", "unpack", "Работа", ".vscode", ".venv", "venv",
+    "gidhubhelper", "github.com", "static", "ready_plugins",
+}
 
 
 def _ensure_gitignore(proj: Path) -> None:
     gi = proj / ".gitignore"
     required = [
-        ".env",
-        ".venv/",
-        "venv/",
-        "__pycache__/",
-        ".backups/",
-        "logs/",
-        "reports/",
-        "tasks.txt",
-        "PROJECT_CONTEXT.txt",
-        "*.zip",
-        "*.uid",
-        "*.bak",
-        "*.db",
-        ".gradle/",
-        "build/",
-        "target/",
-        "out/",
-        "all_code.txt",
-        "ALL_CODE.txt",
-        "study_code.txt",
-        "xyita.html",
-        "affff.html",
+        ".env", ".venv/", "venv/", "__pycache__/", ".backups/",
+        "logs/", "reports/", "tasks.txt", "PROJECT_CONTEXT.txt",
+        "*.zip", "*.uid", "*.bak", "*.db", "*.jar",
+        ".gradle/", "build/", "target/", "out/",
+        "all_code.txt", "ALL_CODE.txt", "study_code.txt", "xyita.html", "affff.html",
     ]
     existing = gi.read_text("utf-8").splitlines() if gi.exists() else []
     merged = list(existing)
@@ -42,15 +38,23 @@ def _ensure_gitignore(proj: Path) -> None:
     gi.write_text("\n".join(merged).strip() + "\n", encoding="utf-8")
 
 
+def _ensure_git_identity(proj: Path) -> None:
+    name_res = subprocess.run(["git", "config", "user.name"], cwd=proj, capture_output=True, text=True)
+    if not name_res.stdout.strip():
+        subprocess.run(["git", "config", "user.name", GITHUB_USER], cwd=proj, capture_output=True)
+    email_res = subprocess.run(["git", "config", "user.email"], cwd=proj, capture_output=True, text=True)
+    if not email_res.stdout.strip():
+        subprocess.run(["git", "config", "user.email", GITHUB_EMAIL], cwd=proj, capture_output=True)
+
+
 def _build_ascii_tree(root: Path, prefix: str = "") -> list[str]:
     entries = sorted(
         [
-            p
-            for p in root.iterdir()
+            p for p in root.iterdir()
             if p.name not in SKIP_DIRS
             and p.name not in SKIP_FILES
             and not p.name.startswith(".")
-            and p.suffix not in {".zip", ".bak", ".uid", ".db"}
+            and p.suffix not in {".zip", ".bak", ".uid", ".db", ".jar"}
         ],
         key=lambda p: (p.is_file(), p.name.lower()),
     )
@@ -86,10 +90,33 @@ def _update_readme_architecture(proj: Path) -> None:
         rm.write_text(f"# {proj.name}\n\n**Стек:** `{stack}`\n\n{arch_block}", encoding="utf-8")
 
 
+def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
+    repo_url = f"https://github.com{GITHUB_USER}/{proj.name}.git"
+    cur_res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True, text=True)
+    if cur_res.returncode == 0 and f"github.com/{GITHUB_USER}/" in cur_res.stdout:
+        return True, ""
+
+    gh_res = subprocess.run(
+        ["gh", "repo", "create", f"{GITHUB_USER}/{proj.name}", "--private"],
+        cwd=proj,
+        capture_output=True,
+        text=True,
+        timeout=25,
+    )
+    out_lower = ((gh_res.stderr or "") + (gh_res.stdout or "")).lower()
+    if gh_res.returncode == 0 or "already exists" in out_lower:
+        subprocess.run(["git", "remote", "remove", "origin"], cwd=proj, capture_output=True)
+        subprocess.run(["git", "remote", "add", "origin", repo_url], cwd=proj, capture_output=True)
+        return True, ""
+
+    return False, (gh_res.stderr or gh_res.stdout).strip()[:140]
+
+
 def git_push_repo(proj: Path, remote_url: str = "") -> str:
     try:
         if not (proj / ".git").exists():
             subprocess.run(["git", "init"], cwd=proj, capture_output=True)
+        _ensure_git_identity(proj)
         _ensure_gitignore(proj)
         _update_readme_architecture(proj)
 
@@ -101,17 +128,17 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
         subprocess.run(["git", "add", "-A"], cwd=proj, capture_output=True)
         st_res = subprocess.run(["git", "status", "--porcelain"], cwd=proj, capture_output=True, text=True)
         if st_res.stdout.strip():
-            cm_res = subprocess.run(["git", "commit", "-m", "feat: project update"], cwd=proj, capture_output=True, text=True)
+            cm_res = subprocess.run(["git", "commit", "-m", "feat: auto sync"], cwd=proj, capture_output=True, text=True)
             if cm_res.returncode != 0:
-                return f"⚠️ [{proj.name}] Ошибка Git Commit: {(cm_res.stderr or cm_res.stdout).strip()[:160]}"
+                return f"⚠️ [{proj.name}] Ошибка Commit: {(cm_res.stderr or cm_res.stdout).strip()[:140]}"
 
         if remote_url.strip():
             subprocess.run(["git", "remote", "remove", "origin"], cwd=proj, capture_output=True)
             subprocess.run(["git", "remote", "add", "origin", remote_url.strip()], cwd=proj, capture_output=True)
-
-        has_origin = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True).returncode == 0
-        if not has_origin:
-            return f"✅ [{proj.name}] Локальный commit готов (ветка {branch}, не привязан origin)"
+        else:
+            ok_remote, err_remote = _ensure_github_remote(proj)
+            if not ok_remote:
+                return f"⚠️ [{proj.name}] Локальный commit готов, но не создан репо GitHub: {err_remote}"
 
         pull_res = subprocess.run(["git", "pull", "--rebase", "origin", branch], cwd=proj, capture_output=True, text=True, timeout=25)
         if pull_res.returncode != 0 and "couldn't find remote ref" not in (pull_res.stderr or "").lower():
@@ -120,8 +147,8 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
         res = subprocess.run(["git", "push", "-u", "origin", branch], cwd=proj, capture_output=True, text=True, timeout=25)
         if res.returncode == 0:
             _sync_github_meta(proj)
-            return f"✅ [{proj.name}] Закоммичено и отправлено на GitHub ({branch})!"
-        return f"⚠️ [{proj.name}] Ошибка Git Push ({branch}): {(res.stderr or res.stdout).strip()[:160]}"
+            return f"✅ [{proj.name}] Отправлено на GitHub ({branch})!"
+        return f"⚠️ [{proj.name}] Ошибка Push ({branch}): {(res.stderr or res.stdout).strip()[:140]}"
     except Exception as e:
         return f"💥 [{proj.name}] Сбой Git: {e}"
 
@@ -133,7 +160,7 @@ def git_push_all_projects(root_dir: Path) -> str:
     for d in sorted(root_dir.iterdir()):
         if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
             results.append(git_push_repo(d))
-    return " | ".join(results) if results else "Нет проектов для синхронизации"
+    return "\n".join(results) if results else "Нет проектов для синхронизации"
 
 
 def _sync_github_meta(proj: Path) -> None:

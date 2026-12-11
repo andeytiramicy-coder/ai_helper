@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-11 10:52:34",
+  "updated_at": "2026-12-11 10:55:57",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 3,
         "done": 0,
         "failed": 0,
         "skipped": 0,
