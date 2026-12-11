@@ -2957,3 +2957,10 @@ Changes not staged for commit:
 [15:32:01] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
 [15:32:01] ▶️ [ai_helper] Старт: Проект: ai_helper | Удали неиспользуемые файлы kvdb_bucket.txt и device_lock.txt из корня проекта через DELETE.
 [15:32:08] 🏁 Готово: Проект: ai_helper | Удали неиспользуемые файлы kvdb_bucket.txt и device_lock.txt из корня проекта через DELETE.
+[15:32:09] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:32:09] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:32:16] 📥 Авто-добавлено задач в ai_helper: 1
+[15:32:16] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote убедись, что base_gh собирается строго как "https://github.com" + GITHUB_USER, а при обнаружении кривого URL без слэша (github.comandeytiramicy-coder) принудительно обновляй origin на https://github.com{GITHUB_USER}/{proj.name}.git.
+[15:32:23] 📖 Читаю git_export.py...
+[15:33:08] ✅ Сохранен: git_export.py
+[15:33:08] 🏁 Готово: Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote убедись, что base_gh собирается строго как "https://github.com" + GITHUB_USER, а при обнаружении кривого URL без слэша (github.comandeytiramicy-coder) принудительно обновляй origin на https://github.com{GITHUB_USER}/{proj.name}.git.

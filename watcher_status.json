@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:32:08",
+  "updated_at": "2026-12-11 15:33:08",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 20,
+        "done": 21,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Удали неиспользуемые файлы kvdb_bucket.txt и device_lock.txt из корня проекта через DELETE."
+        "next_task": "Проект: ai_helper | Прочитай git_export.py через READ и обнови через PATCH: в функции _ensure_github_remote убедись, что base_gh собирается строго как \"https://github.com\" + GITHUB_USER, а при обнаружении кривого URL без слэша (github.comandeytiramicy-coder) принудительно обновляй origin на https://github.com{GITHUB_USER}/{proj.name}.git."
       },
       "verify": {
         "checked_py": 19,
