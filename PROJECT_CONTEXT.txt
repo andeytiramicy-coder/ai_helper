@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 17:31:52
+ОБНОВЛЕНО: 2026-12-11 17:42:53
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -3977,17 +3977,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 17:31:50",
+  "updated_at": "2026-12-11 17:42:48",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 62,
+        "done": 63,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай git_export.py и net_beacon.py через READ и обнови их через REPLACE_ALL (не используй PATCH): добавь creationflags=0x08000000 (CREATE_NO_WINDOW) во все вызовы subprocess.run с git и gh, чтобы в Windows никогда не вылезали чёрные окна командной строки, и оставь фоновый git_push_repo_async."
+        "next_task": "Проект: ai_helper | Прочитай recovery_guard.py и engine.py через READ и обнови их через компактный PATCH (формат --- FIND / --- REPLACE / --- END): 1) В recovery_guard.py при оборванном ответе (без === END === / === NEXT: дальше === / === DONE ===) проси не повторять весь файл целиком, а либо дописать остаток через === APPEND: файл ===, либо сделать точечный === PATCH: файл ===, либо разбить код на несколько небольших файлов по 120-150 строк. 2) В engine.py (start_task_prompt) добавь в ПРАВИЛА требование не выводить в REPLACE_ALL более 150 строк за раз, а использовать PATCH или разбивать большие модули на несколько файлов."
       },
       "verify": {
         "checked_py": 19,
