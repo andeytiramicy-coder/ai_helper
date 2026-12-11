@@ -1,11 +1,18 @@
 import ast
 import json
+import os
 import shutil
 import subprocess
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
+
+_NO_WIN_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+_SI = subprocess.STARTUPINFO() if os.name == "nt" else None
+if _SI is not None:
+    _SI.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    _SI.wShowWindow = 0
 
 from file_ops import ensure_all_projects_context
 
@@ -67,7 +74,7 @@ def autoconfigure_project(proj: Path, cfg: dict) -> list[str]:
 
     if ac.get("init_git_if_missing", True):
         if not (proj / ".git").exists():
-            subprocess.run(["git", "init"], cwd=proj, capture_output=True)
+            subprocess.run(["git", "init"], cwd=proj, capture_output=True, creationflags=_NO_WIN_FLAGS, startupinfo=_SI)
             actions.append("инициализирован git")
 
     if ac.get("auto_install_requirements", True):
@@ -83,6 +90,8 @@ def autoconfigure_project(proj: Path, cfg: dict) -> list[str]:
                     capture_output=True,
                     text=True,
                     timeout=120,
+                    creationflags=_NO_WIN_FLAGS,
+                    startupinfo=_SI,
                 )
                 if res.returncode == 0:
                     marker.write_text(mtime, encoding="utf-8")
@@ -125,6 +134,8 @@ def verify_project_files(proj: Path, cfg: dict) -> dict:
                         capture_output=True,
                         text=True,
                         timeout=timeout,
+                        creationflags=_NO_WIN_FLAGS,
+                        startupinfo=_SI,
                     )
                     smoke_results.append({
                         "script": cand,

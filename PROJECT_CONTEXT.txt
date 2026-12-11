@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 19:59:03
+ОБНОВЛЕНО: 2026-12-11 20:00:54
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -1685,9 +1685,24 @@ def write_with_backup(proj: Path, tgt: Path, clean_code: str) -> None:
 ФАЙЛ: git_export.py
 ==================================================
 import io
+import os
 import subprocess
 import zipfile
 from pathlib import Path
+
+_NO_WIN_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+_SI = subprocess.STARTUPINFO() if os.name == "nt" else None
+if _SI is not None:
+    _SI.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    _SI.wShowWindow = 0
+
+def _run_silent(cmd: list[str], cwd: Path, **kwargs) -> subprocess.CompletedProcess:
+    kwargs.setdefault("capture_output", True)
+    kwargs.setdefault("text", True)
+    kwargs.setdefault("creationflags", _NO_WIN_FLAGS)
+    if _SI is not None:
+        kwargs.setdefault("startupinfo", _SI)
+    return subprocess.run(cmd, cwd=cwd, **kwargs)
 
 GITHUB_USER = "andeytiramicy-coder"
 GITHUB_EMAIL = "andeytiramicy-coder@https://github.com"
@@ -1774,23 +1789,21 @@ def _update_readme_architecture(proj: Path) -> None:
 def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
     base_gh = "/".join(["https://github.com", GITHUB_USER])
     repo_url = f"{base_gh}/{proj.name}.git"
-    cur_res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True, text=True)
+    cur_res = _run_silent(["git", "remote", "get-url", "origin"], cwd=proj)
     if cur_res.returncode == 0:
         if cur_res.stdout.strip() != repo_url:
-            subprocess.run(["git", "remote", "set-url", "origin", repo_url], cwd=proj, capture_output=True)
+            _run_silent(["git", "remote", "set-url", "origin", repo_url], cwd=proj)
         return True, ""
 
-    gh_res = subprocess.run(
+    gh_res = _run_silent(
         ["gh", "repo", "create", f"{GITHUB_USER}/{proj.name}", "--private"],
         cwd=proj,
-        capture_output=True,
-        text=True,
         timeout=25,
     )
     out_lower = ((gh_res.stderr or "") + (gh_res.stdout or "")).lower()
     if gh_res.returncode == 0 or "already exists" in out_lower:
-        subprocess.run(["git", "remote", "remove", "origin"], cwd=proj, capture_output=True)
-        subprocess.run(["git", "remote", "add", "origin", repo_url], cwd=proj, capture_output=True)
+        _run_silent(["git", "remote", "remove", "origin"], cwd=proj)
+        _run_silent(["git", "remote", "add", "origin", repo_url], cwd=proj)
         return True, ""
 
     return False, (gh_res.stderr or gh_res.stdout).strip()[:140]
@@ -3454,12 +3467,19 @@ def handle_input(data: dict) -> None:
 ==================================================
 import ast
 import json
+import os
 import shutil
 import subprocess
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
+
+_NO_WIN_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+_SI = subprocess.STARTUPINFO() if os.name == "nt" else None
+if _SI is not None:
+    _SI.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    _SI.wShowWindow = 0
 
 from file_ops import ensure_all_projects_context
 
@@ -3521,7 +3541,7 @@ def autoconfigure_project(proj: Path, cfg: dict) -> list[str]:
 
     if ac.get("init_git_if_missing", True):
         if not (proj / ".git").exists():
-            subprocess.run(["git", "init"], cwd=proj, capture_output=True)
+            subprocess.run(["git", "init"], cwd=proj, capture_output=True, creationflags=_NO_WIN_FLAGS, startupinfo=_SI)
             actions.append("инициализирован git")
 
     if ac.get("auto_install_requirements", True):
@@ -3537,6 +3557,8 @@ def autoconfigure_project(proj: Path, cfg: dict) -> list[str]:
                     capture_output=True,
                     text=True,
                     timeout=120,
+                    creationflags=_NO_WIN_FLAGS,
+                    startupinfo=_SI,
                 )
                 if res.returncode == 0:
                     marker.write_text(mtime, encoding="utf-8")
@@ -3579,6 +3601,8 @@ def verify_project_files(proj: Path, cfg: dict) -> dict:
                         capture_output=True,
                         text=True,
                         timeout=timeout,
+                        creationflags=_NO_WIN_FLAGS,
+                        startupinfo=_SI,
                     )
                     smoke_results.append({
                         "script": cand,
@@ -4048,17 +4072,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 19:59:02",
+  "updated_at": "2026-12-11 20:00:49",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 69,
+        "done": 70,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай через READ jar_builder.py и hub_runners.py, найди все вызовы subprocess.Popen / subprocess.run и добавь в них создание процессов без окна консоли (creationflags=subprocess.CREATE_NO_WINDOW и STARTUPINFO с SW_HIDE на Windows), чтобы консольные окна при сборке JAR и запуске скриптов никогда не всплывали на экране и не перехватывали фокус мыши."
+        "next_task": "Проект: ai_helper | Прочитай через READ task_watcher.py и git_export.py, найди абсолютно все вызовы subprocess.Popen, subprocess.run, subprocess.call и os.system и добавь везде скрытый запуск без консольного окна на Windows (CREATE_NO_WINDOW = 0x08000000 + STARTUPINFO с STARTF_USESHOWWINDOW и wShowWindow = 0), а также замени python.exe на pythonw.exe там, где запускаются фоновые скрипты."
       },
       "verify": {
         "checked_py": 19,

@@ -1,7 +1,22 @@
 import io
+import os
 import subprocess
 import zipfile
 from pathlib import Path
+
+_NO_WIN_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+_SI = subprocess.STARTUPINFO() if os.name == "nt" else None
+if _SI is not None:
+    _SI.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    _SI.wShowWindow = 0
+
+def _run_silent(cmd: list[str], cwd: Path, **kwargs) -> subprocess.CompletedProcess:
+    kwargs.setdefault("capture_output", True)
+    kwargs.setdefault("text", True)
+    kwargs.setdefault("creationflags", _NO_WIN_FLAGS)
+    if _SI is not None:
+        kwargs.setdefault("startupinfo", _SI)
+    return subprocess.run(cmd, cwd=cwd, **kwargs)
 
 GITHUB_USER = "andeytiramicy-coder"
 GITHUB_EMAIL = "andeytiramicy-coder@https://github.com"
@@ -88,23 +103,21 @@ def _update_readme_architecture(proj: Path) -> None:
 def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
     base_gh = "/".join(["https://github.com", GITHUB_USER])
     repo_url = f"{base_gh}/{proj.name}.git"
-    cur_res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True, text=True)
+    cur_res = _run_silent(["git", "remote", "get-url", "origin"], cwd=proj)
     if cur_res.returncode == 0:
         if cur_res.stdout.strip() != repo_url:
-            subprocess.run(["git", "remote", "set-url", "origin", repo_url], cwd=proj, capture_output=True)
+            _run_silent(["git", "remote", "set-url", "origin", repo_url], cwd=proj)
         return True, ""
 
-    gh_res = subprocess.run(
+    gh_res = _run_silent(
         ["gh", "repo", "create", f"{GITHUB_USER}/{proj.name}", "--private"],
         cwd=proj,
-        capture_output=True,
-        text=True,
         timeout=25,
     )
     out_lower = ((gh_res.stderr or "") + (gh_res.stdout or "")).lower()
     if gh_res.returncode == 0 or "already exists" in out_lower:
-        subprocess.run(["git", "remote", "remove", "origin"], cwd=proj, capture_output=True)
-        subprocess.run(["git", "remote", "add", "origin", repo_url], cwd=proj, capture_output=True)
+        _run_silent(["git", "remote", "remove", "origin"], cwd=proj)
+        _run_silent(["git", "remote", "add", "origin", repo_url], cwd=proj)
         return True, ""
 
     return False, (gh_res.stderr or gh_res.stdout).strip()[:140]
