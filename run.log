@@ -1146,3 +1146,5 @@
 [16:16:59] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
 [16:17:01] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: исправь _resolve_target_project, get_project_dir и mark_task так, чтобы при наличии в задаче префикса "Проект: <Имя>" (например TwilightEvents) целевой проект переключался на C:\Projects\<Имя>, ACTIVE_FILE обновлялся, а mark_task искал и закрывал задачу в tasks.txt обоих проектов (исходного и целевого).
 [16:17:08] 📖 Читаю engine.py...
+[16:17:17] ✅ Сохранен: engine.py
+[16:17:17] 🏁 Готово: Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: исправь _resolve_target_project, get_project_dir и mark_task так, чтобы при наличии в задаче префикса "Проект: <Имя>" (например TwilightEvents) целевой проект переключался на C:\Projects\<Имя>, ACTIVE_FILE обновлялся, а mark_task искал и закрывал задачу в tasks.txt обоих проектов (исходного и целевого).
