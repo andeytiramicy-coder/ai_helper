@@ -2,14 +2,143 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, scrolledtext
 
 CONFIG_PATH = Path(__file__).parent / "jar_builder_cfg.json"
+PROJECTS_ROOT = Path(r"C:\Projects")
 DEFAULT_PROJECT = r"C:\Projects\TwilightBreweryAddon"
 READY_DIR = Path(r"C:\Projects\ready_plugins")
+
+
+def find_java_home() -> str | None:
+    env_java = os.environ.get("JAVA_HOME", "").strip()
+    if env_java and (Path(env_java) / "bin" / "java.exe").exists():
+        return env_java
+
+    java_which = shutil.which("java")
+    if java_which:
+        parent = Path(java_which).resolve().parent.parent
+        if (parent / "bin" / "java.exe").exists():
+            return str(parent)
+
+    search_roots = [
+        Path(r"C:\Program Files\Java"),
+        Path(r"C:\Program Files\Eclipse Adoptium"),
+        Path(r"C:\Program Files\Microsoft"),
+        Path(r"C:\Program Files\BellSoft"),
+        Path(r"C:\Program Files\Amazon Corretto"),
+        Path.home() / ".jdks",
+        Path.home() / "AppData" / "Local" / "Programs",
+    ]
+    candidates: list[Path] = []
+    for root in search_roots:
+        if root.exists():
+            for exe in root.rglob("bin/java.exe"):
+                candidates.append(exe.parent.parent)
+
+    if not candidates:
+        return None
+
+    jdk21 = [c for c in candidates if "21" in c.name]
+    best = sorted(jdk21 or candidates, key=lambda p: p.name, reverse=True)[0]
+    return str(best)
+
+
+def find_gradle_exe() -> str:
+    if shutil.which("gradle"):
+        return "gradle"
+    search_roots = [
+        Path.home() / ".gradle" / "wrapper" / "dists",
+        Path(r"C:\Gradle"),
+        Path(r"C:\Program Files\Gradle"),
+        Path.home() / "scoop" / "apps" / "gradle",
+    ]
+    for root in search_roots:
+        if root.exists():
+            found = sorted(root.rglob("gradle.bat"), reverse=True)
+            if found:
+                return str(found[0])
+    return "gradle"
+
+
+def detect_build_command(proj: Path) -> tuple[list[str], Path] | None:
+    if (proj / "gradlew.bat").exists():
+        return ["cmd.exe", "/c", "gradlew.bat", "build", "--no-daemon"], proj / "build" / "libs"
+    if (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists():
+        gradle_bin = find_gradle_exe()
+        return ["cmd.exe", "/c", gradle_bin, "build", "--no-daemon"], proj / "build" / "libs"
+    if (proj / "pom.xml").exists():
+        return ["cmd.exe", "/c", "mvn", "clean", "package"], proj / "target"
+    return None
+
+
+def build_jar_project(proj: Path, log_fn=print, open_dir: bool = False) -> bool:
+    if not proj.exists() or not proj.is_dir():
+        log_fn(f"❌ Папка не найдена: {proj}")
+        return False
+
+    detected = detect_build_command(proj)
+    if not detected:
+        log_fn("❌ В выбранной папке не найден build.gradle(.kts) или pom.xml!")
+        return False
+
+    env = os.environ.copy()
+    java_home = find_java_home()
+    if java_home:
+        env["JAVA_HOME"] = java_home
+        env["PATH"] = f"{java_home}\\bin;{env.get('PATH', '')}"
+        log_fn(f"☕ JAVA_HOME: {java_home}")
+    else:
+        log_fn("⚠️ JDK не найден автоматически, пробую системный PATH...")
+
+    cmd, out_dir = detected
+    log_fn(f"🚀 Запуск сборки в {proj}...")
+    log_fn(f"▶ Команда: {' '.join(cmd[2:])}\n")
+
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(proj),
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="cp866",
+        errors="replace",
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        log_fn(line.rstrip())
+
+    code = proc.wait()
+    if code != 0:
+        log_fn(f"\n💥 ОШИБКА СБОРКИ (код выхода: {code}). Проверь лог выше!")
+        return False
+
+    jars = [
+        f for f in out_dir.glob("*.jar")
+        if not f.name.endswith(("-plain.jar", "-sources.jar", "-javadoc.jar"))
+    ] if out_dir.exists() else []
+
+    if not jars:
+        log_fn(f"\n⚠️ Сборка завершилась, но .jar не найден в {out_dir}")
+        return False
+
+    newest_jar = max(jars, key=lambda f: f.stat().st_mtime)
+    READY_DIR.mkdir(parents=True, exist_ok=True)
+    dest = READY_DIR / newest_jar.name
+    shutil.copy2(newest_jar, dest)
+
+    log_fn(f"\n✅ ГОТОВО! Собран плагин: {newest_jar.name}")
+    log_fn(f"📦 Скопировано в: {dest}")
+    if open_dir:
+        os.startfile(str(READY_DIR))
+    return True
 
 
 class JarBuilderApp(tk.Tk):
@@ -148,128 +277,26 @@ class JarBuilderApp(tk.Tk):
         self.btn_build.configure(state="disabled", text="⏳ Идёт сборка...")
         threading.Thread(target=self._build_worker, args=(proj,), daemon=True).start()
 
-    def _find_java_home(self) -> str | None:
-        env_java = os.environ.get("JAVA_HOME", "").strip()
-        if env_java and (Path(env_java) / "bin" / "java.exe").exists():
-            return env_java
-
-        java_which = shutil.which("java")
-        if java_which:
-            parent = Path(java_which).resolve().parent.parent
-            if (parent / "bin" / "java.exe").exists():
-                return str(parent)
-
-        search_roots = [
-            Path(r"C:\Program Files\Java"),
-            Path(r"C:\Program Files\Eclipse Adoptium"),
-            Path(r"C:\Program Files\Microsoft"),
-            Path(r"C:\Program Files\BellSoft"),
-            Path(r"C:\Program Files\Amazon Corretto"),
-            Path.home() / ".jdks",
-            Path(r"C:\Users\User\AppData\Local\Programs"),
-        ]
-        candidates: list[Path] = []
-        for root in search_roots:
-            if root.exists():
-                for exe in root.rglob("bin/java.exe"):
-                    candidates.append(exe.parent.parent)
-
-        if not candidates:
-            return None
-
-        jdk21 = [c for c in candidates if "21" in c.name]
-        best = sorted(jdk21 or candidates, key=lambda p: p.name, reverse=True)[0]
-        return str(best)
-
-    def _find_gradle_exe(self) -> str:
-        if shutil.which("gradle"):
-            return "gradle"
-        search_roots = [
-            Path.home() / ".gradle" / "wrapper" / "dists",
-            Path(r"C:\Gradle"),
-            Path(r"C:\Program Files\Gradle"),
-            Path.home() / "scoop" / "apps" / "gradle",
-        ]
-        for root in search_roots:
-            if root.exists():
-                found = sorted(root.rglob("gradle.bat"), reverse=True)
-                if found:
-                    return str(found[0])
-        return "gradle"
-
-    def _detect_command(self, proj: Path) -> tuple[list[str], Path] | None:
-        if (proj / "gradlew.bat").exists():
-            return ["cmd.exe", "/c", "gradlew.bat", "build", "--no-daemon"], proj / "build" / "libs"
-        if (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists():
-            gradle_bin = self._find_gradle_exe()
-            return ["cmd.exe", "/c", gradle_bin, "build", "--no-daemon"], proj / "build" / "libs"
-        if (proj / "pom.xml").exists():
-            return ["cmd.exe", "/c", "mvn", "clean", "package"], proj / "target"
-        return None
-
     def _build_worker(self, proj: Path):
         try:
-            detected = self._detect_command(proj)
-            if not detected:
-                self._log("❌ В выбранной папке не найден build.gradle(.kts) или pom.xml!")
-                return
-
-            env = os.environ.copy()
-            java_home = self._find_java_home()
-            if java_home:
-                env["JAVA_HOME"] = java_home
-                env["PATH"] = f"{java_home}\\bin;{env.get('PATH', '')}"
-                self._log(f"☕ JAVA_HOME: {java_home}")
-            else:
-                self._log("⚠️ JDK не найден автоматически, пробую системный PATH...")
-
-            cmd, out_dir = detected
-            self._log(f"🚀 Запуск сборки в {proj}...")
-            self._log(f"▶ Команда: {' '.join(cmd[2:])}\n")
-
-            proc = subprocess.Popen(
-                cmd,
-                cwd=str(proj),
-                env=env,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                encoding="cp866",
-                errors="replace",
-                creationflags=0x08000000,
-            )
-
-            assert proc.stdout is not None
-            for line in proc.stdout:
-                self._log(line.rstrip())
-
-            code = proc.wait()
-            if code != 0:
-                self._log(f"\n💥 ОШИБКА СБОРКИ (код выхода: {code}). Проверь лог выше!")
-                return
-
-            jars = [
-                f for f in out_dir.glob("*.jar")
-                if not f.name.endswith(("-plain.jar", "-sources.jar", "-javadoc.jar"))
-            ] if out_dir.exists() else []
-
-            if not jars:
-                self._log(f"\n⚠️ Сборка завершилась, но .jar не найден в {out_dir}")
-                return
-
-            newest_jar = max(jars, key=lambda f: f.stat().st_mtime)
-            READY_DIR.mkdir(parents=True, exist_ok=True)
-            dest = READY_DIR / newest_jar.name
-            shutil.copy2(newest_jar, dest)
-
-            self._log(f"\n✅ ГОТОВО! Собран плагин: {newest_jar.name}")
-            self._log(f"📦 Скопировано в: {dest}")
-            os.startfile(str(READY_DIR))
+            build_jar_project(proj, log_fn=self._log, open_dir=True)
         except Exception as e:
             self._log(f"\n💥 Сбой сборщика: {e}")
         finally:
             self.after(0, lambda: self.btn_build.configure(state="normal", text="🔨 СОБРАТЬ .JAR"))
 
 
+def _resolve_cli_project(arg: str) -> Path:
+    raw = arg.strip().strip('"')
+    p = Path(raw)
+    if p.exists() and p.is_dir():
+        return p
+    return PROJECTS_ROOT / raw
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        target_proj = _resolve_cli_project(sys.argv[1])
+        ok = build_jar_project(target_proj, log_fn=lambda m: print(m, flush=True), open_dir=False)
+        sys.exit(0 if ok else 1)
     JarBuilderApp().mainloop()
