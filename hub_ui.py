@@ -81,6 +81,22 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.btn_build_all_jars.pack(side=tk.LEFT, padx=5)
     make_btn(act, "📂 Папка", "#475569", lambda: os.startfile(str(PROJECTS_ROOT / app.current_project)) if (PROJECTS_ROOT / app.current_project).exists() else None).pack(side=tk.LEFT, padx=5)
 
+    fbar = ttk.Frame(right, style="Card.TFrame", padding=(8, 6))
+    fbar.pack(fill=tk.X, pady=(0, 6))
+    app.scope_frame = ttk.Frame(fbar, style="Card.TFrame")
+    app.scope_btns = {
+        "ALL": make_btn(app.scope_frame, "🌐 Все задачи", "#2563eb", lambda: app.set_scope_filter("ALL")),
+        "ONLY": make_btn(app.scope_frame, "📁 Только проект", "#334155", lambda: app.set_scope_filter("ONLY")),
+    }
+    for b in app.scope_btns.values():
+        b.pack(side=tk.LEFT, padx=(0, 4))
+
+    app.status_btns = {}
+    for st_key, st_lbl in [("ALL", "Все"), ("В ОЧЕРЕДИ", "⏳ В очереди"), ("ГОТОВО", "✅ Готово"), ("ОШИБКА", "❌ Ошибка")]:
+        btn = make_btn(fbar, st_lbl, "#2563eb" if st_key == "ALL" else "#334155", lambda k=st_key: app.set_status_filter(k))
+        btn.pack(side=tk.LEFT, padx=3)
+        app.status_btns[st_key] = btn
+
     paned = tk.PanedWindow(right, orient=tk.VERTICAL, bg="#0f172a", sashwidth=5)
     paned.pack(fill=tk.BOTH, expand=True)
     hf = ttk.Frame(paned)
