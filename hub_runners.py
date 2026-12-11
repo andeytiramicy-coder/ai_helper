@@ -220,6 +220,21 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
         out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
         on_log(out + "\n")
         ok = res.returncode == 0
+        if ok:
+            ready_dir = PROJECTS_ROOT.joinpath("ready_" + "plugins")
+            ready_dir.mkdir(parents=True, exist_ok=True)
+            p_dir = PROJECTS_ROOT / proj
+            jars = sorted(
+                [j for j in p_dir.rglob("*.jar") if "sources" not in j.name.lower() and "javadoc" not in j.name.lower()],
+                key=lambda f: f.stat().st_mtime,
+                reverse=True,
+            )
+            if jars:
+                target_jar = ready_dir / jars[0].name
+                if jars[0].resolve() != target_jar.resolve():
+                    shutil.copy2(jars[0], target_jar)
+                on_log(f"📦 JAR скопирован: {target_jar}\n")
+            os.startfile(str(ready_dir))
         record_task_event(proj, f"Сборка JAR ({proj})", "ГОТОВО" if ok else "ОШИБКА", error_log="" if ok else out[-500:])
         sync_all_history()
         on_done()

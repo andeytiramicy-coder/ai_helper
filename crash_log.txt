@@ -2894,3 +2894,15 @@ Changes not staged for commit:
 [15:18:26] 🗑️ Удален: _archive/scanner.py
 [15:18:37] 🗑️ Удален: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
 [15:18:37] 🏁 Готово: Почисти проект ai_helper от мусора: удали через DELETE устаревшие файлы _archive/ai_client.py, _archive/assistant.py, _archive/auto_bot.py, _archive/bot_actions.py, _archive/bridge.py, _archive/clipboard_utils.py, _archive/config.json, _archive/config_manager.py, _archive/main.py, _archive/scanner.py и случайный файл src/main/java/ru/twilightfox/brewery/CauldronStirManager.java.
+[15:18:39] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:18:39] 🔀 Автопереключение на проект: ready_plugins
+[15:18:39] ▶️ [ready_plugins] Старт: Обнови tracker_excel.py через PATCH: убедись, что папка ready_plugins и архивные/временные папки исключены из списка проектов во всех отделах.
+[15:18:49] ⚠️ Кривая или оборванная команда (1/3)
+[15:19:08] ⏰ Авто-пинок при простое (2/3)
+[15:20:08] ⏰ Авто-пинок при простое (3/3)
+[15:20:20] ✅ Сохранен: tasks.txt
+[15:20:20] 🏁 Готово: Обнови tracker_excel.py через PATCH: убедись, что папка ready_plugins и архивные/временные папки исключены из списка проектов во всех отделах.
+[15:20:25] ☁️ Авто-GitHub (ready_plugins): ⚠️ [ready_plugins] Ошибка Push (master): fatal: unable to access 'https://github.comandeytiramicy-coder/ready_plugins.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:20:25] ▶️ [ai_helper] Старт: Проект: ai_helper. Обнови hub_runners.py через PATCH в функции build_twilight_jar: после успешной сборки JAR копируй итоговый .jar в папку PROJECTS_ROOT.joinpath("ready_" + "plugins") и автоматически открывай её в Проводнике через os.startfile.
+[15:20:38] ✅ Сохранен: hub_runners.py
+[15:20:38] 🏁 Готово: Проект: ai_helper. Обнови hub_runners.py через PATCH в функции build_twilight_jar: после успешной сборки JAR копируй итоговый .jar в папку PROJECTS_ROOT.joinpath("ready_" + "plugins") и автоматически открывай её в Проводнике через os.startfile.

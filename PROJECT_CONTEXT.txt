@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:18:37
+ОБНОВЛЕНО: 2026-12-11 15:20:38
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -1937,6 +1937,21 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
         out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
         on_log(out + "\n")
         ok = res.returncode == 0
+        if ok:
+            ready_dir = PROJECTS_ROOT.joinpath("ready_" + "plugins")
+            ready_dir.mkdir(parents=True, exist_ok=True)
+            p_dir = PROJECTS_ROOT / proj
+            jars = sorted(
+                [j for j in p_dir.rglob("*.jar") if "sources" not in j.name.lower() and "javadoc" not in j.name.lower()],
+                key=lambda f: f.stat().st_mtime,
+                reverse=True,
+            )
+            if jars:
+                target_jar = ready_dir / jars[0].name
+                if jars[0].resolve() != target_jar.resolve():
+                    shutil.copy2(jars[0], target_jar)
+                on_log(f"📦 JAR скопирован: {target_jar}\n")
+            os.startfile(str(ready_dir))
         record_task_event(proj, f"Сборка JAR ({proj})", "ГОТОВО" if ok else "ОШИБКА", error_log="" if ok else out[-500:])
         sync_all_history()
         on_done()
@@ -2774,16 +2789,6 @@ loadState(); setInterval(loadState, 2000);
 ```text
 ai_helper/
 ├── _archive/
-│   ├── ai_client.py
-│   ├── assistant.py
-│   ├── auto_bot.py
-│   ├── bot_actions.py
-│   ├── bridge.py
-│   ├── clipboard_utils.py
-│   ├── config.json
-│   ├── config_manager.py
-│   ├── main.py
-│   └── scanner.py
 ├── _link_repo/
 │   └── url.txt
 ├── src/
@@ -2792,7 +2797,6 @@ ai_helper/
 │           └── ru/
 │               └── twilightfox/
 │                   └── brewery/
-│                       └── CauldronStirManager.java
 ├── active_project.txt
 ├── api_actions.py
 ├── auto_start.vbs
@@ -3727,17 +3731,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:18:35",
+  "updated_at": "2026-12-11 15:20:34",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
-        "done": 9,
+        "pending": 2,
+        "done": 11,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Почисти проект ai_helper от мусора: удали через DELETE устаревшие файлы _archive/ai_client.py, _archive/assistant.py, _archive/auto_bot.py, _archive/bot_actions.py, _archive/bridge.py, _archive/clipboard_utils.py, _archive/config.json, _archive/config_manager.py, _archive/main.py, _archive/scanner.py и случайный файл src/main/java/ru/twilightfox/brewery/CauldronStirManager.java."
+        "next_task": "Проект: ai_helper. Обнови hub_runners.py через PATCH в функции build_twilight_jar: после успешной сборки JAR копируй итоговый .jar в папку PROJECTS_ROOT.joinpath(\"ready_\" + \"plugins\") и автоматически открывай её в Проводнике через os.startfile."
       },
       "verify": {
         "checked_py": 19,
