@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 16:40:06",
+  "updated_at": "2026-12-11 16:51:48",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 44,
+        "done": 46,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай hub_runners.py через READ и обнови build_twilight_jar через PATCH так, чтобы после успешной сборки и копирования JAR в ready_plugins автоматически открывалась папка ready_plugins через os.startfile(str(ready_dir))"
+        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: установи MAX_LINES = 250, а при обрыве ответа (когда открыт блок === CREATE/REPLACE_ALL/PATCH, но нет закрывающего === END ===) сразу возвращай сообщение с просьбой повторить ответ или использовать короткий PATCH"
       },
       "verify": {
         "checked_py": 19,

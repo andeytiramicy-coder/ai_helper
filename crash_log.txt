@@ -3262,3 +3262,39 @@ Changes not staged for commit:
 [16:40:02] 📖 Читаю hub_runners.py...
 [16:40:11] ✅ Сохранен: hub_runners.py
 [16:40:11] 🏁 Готово: Проект: ai_helper | Прочитай hub_runners.py через READ и обнови build_twilight_jar через PATCH так, чтобы после успешной сборки и копирования JAR в ready_plugins автоматически открывалась папка ready_plugins через os.startfile(str(ready_dir))
+[16:40:17] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[16:40:17] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:42:42] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:42:44] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:43:19] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:43:21] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:43:26] 🔀 Переключение на указанный проект: TwilightBreweryAddon
+[16:43:26] ▶️ [TwilightBreweryAddon] Старт: Проект: TwilightBreweryAddon | Прочитай .java файлы проекта через READ, найди и исправь ошибку компиляции Gradle возле фрагмента "(key, 0) + delta));" через REPLACE_ALL или PATCH
+[16:43:33] 📖 Читаю src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameManager.java...
+[16:43:42] ✅ Сохранен: src/main/java/ru/twilightfox/brewery/minigame/BrewMinigameManager.java
+[16:43:42] 🏁 Готово: Проект: TwilightBreweryAddon | Прочитай .java файлы проекта через READ, найди и исправь ошибку компиляции Gradle возле фрагмента "(key, 0) + delta));" через REPLACE_ALL или PATCH
+[16:44:38] ☁️ Авто-GitHub (TwilightBreweryAddon): 💥 [TwilightBreweryAddon] Сбой Git: Command '['git', 'push', '-u', 'origin', 'master']' timed out after 25 seconds
+[16:44:38] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:46:49] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:46:50] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightBreweryAddon
+[16:47:15] 🌐 Автопереключение на очередь проекта: ai_helper
+[16:47:15] 🔀 Переключение на указанный проект: TwilightBreweryAddon
+[16:47:15] ▶️ [TwilightBreweryAddon] Старт: Проект: TwilightBreweryAddon | Прочитай DrinkItemFactory.java, BrewBookFactory.java и config.yml через READ, обнови оформление текстов: добавь фирменный акцентный цвет #C227F5 для префикса чата и названий напитков, а также полностью отключи курсив (TextDecoration.ITALIC, false / <!italic>) у всех названий и lore напитков и книги рецептов
+[16:47:23] 📖 Читаю src/main/java/ru/twilightfox/brewery/DrinkItemFactory.java...
+[16:47:32] ♻️ Переписан: src/main/java/ru/twilightfox/brewery/DrinkItemFactory.java
+[16:47:32] 🏁 Готово: Проект: TwilightBreweryAddon | Прочитай DrinkItemFactory.java, BrewBookFactory.java и config.yml через READ, обнови оформление текстов: добавь фирменный акцентный цвет #C227F5 для префикса чата и названий напитков, а также полностью отключи курсив (TextDecoration.ITALIC, false / <!italic>) у всех названий и lore напитков и книги рецептов
+[16:47:38] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Отправлено на GitHub (master)!
+[16:47:38] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:48:13] 📥 Авто-добавлено задач в ai_helper: 1
+[16:48:13] 🔀 Переключение на указанный проект: TwilightBreweryAddon
+[16:48:13] ▶️ [TwilightBreweryAddon] Старт: Проект: TwilightBreweryAddon | Прочитай TwilightBreweryPlugin.java, BrewBookFactory.java и src/main/resources/plugin.yml через READ и добавь подкоманду give <игрок> <id_напитка|book> [количество] для выдачи напитков и книги рецептов как из игры, так и из консоли сервера, с таб-комплитом и оформлением сообщений в цвете #C227F5
+[16:48:21] 📖 Читаю src/main/java/ru/twilightfox/brewery/TwilightBreweryPlugin.java...
+[16:48:36] ⏰ Авто-пинок при простое (1/3)
+[16:48:57] ⏰ Авто-пинок при простое (2/3)
+[16:49:17] ⏰ Авто-пинок при простое (3/3)
+[16:51:11] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:51:13] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightBreweryAddon
+[16:51:27] 🌐 Автопереключение на очередь проекта: ai_helper
+[16:51:27] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: установи MAX_LINES = 250, а при обрыве ответа (когда открыт блок === CREATE/REPLACE_ALL/PATCH, но нет закрывающего === END ===) сразу возвращай сообщение с просьбой повторить ответ или использовать короткий PATCH
+[16:51:36] 📖 Читаю engine.py...
+[16:51:50] 🏁 Готово: Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: установи MAX_LINES = 250, а при обрыве ответа (когда открыт блок === CREATE/REPLACE_ALL/PATCH, но нет закрывающего === END ===) сразу возвращай сообщение с просьбой повторить ответ или использовать короткий PATCH

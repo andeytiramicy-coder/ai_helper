@@ -43,3 +43,5 @@
 [DONE] Проект: ai_helper | Прочитай hub_ui.py через READ и добавь привязку клавиши Delete для удаления выбранной задачи через PATCH
 [DONE] Проект: ai_helper | Прочитай jar_builder.py через READ и добавь в блок if __name__ == "__main__": поддержку аргумента sys.argv[1] (имя или путь проекта) для тихой консольной сборки без открытия GUI-окна с выводом в stdout и возвратом кода ошибки через sys.exit
 [DONE] Проект: ai_helper | Прочитай hub_runners.py через READ и обнови build_twilight_jar через PATCH так, чтобы после успешной сборки и копирования JAR в ready_plugins автоматически открывалась папка ready_plugins через os.startfile(str(ready_dir))
+[DONE] Проект: TwilightBreweryAddon | Прочитай .java файлы проекта через READ, найди и исправь ошибку компиляции Gradle возле фрагмента "(key, 0) + delta));" через REPLACE_ALL или PATCH
+[DONE] Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: установи MAX_LINES = 250, а при обрыве ответа (когда открыт блок === CREATE/REPLACE_ALL/PATCH, но нет закрывающего === END ===) сразу возвращай сообщение с просьбой повторить ответ или использовать короткий PATCH
