@@ -131,6 +131,7 @@ ai_helper/
 ├── seo_audit.py
 ├── session_pin.txt
 ├── task_watcher.py
+├── tracker_excel.py
 ├── tunnel.log
 ├── tunnel.pid
 ├── tunnel_err.log
