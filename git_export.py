@@ -212,3 +212,21 @@ def build_project_zip(proj: Path) -> bytes:
     data = buf.getvalue()
     (proj / submit_name).write_bytes(data)
     return data
+
+
+import threading
+def git_push_repo_async(proj, log_fn=None, remote_url=""):
+    def _w():
+        r = git_push_repo(proj, remote_url)
+        if log_fn:
+            log_fn(f"☁️ Авто-GitHub ({proj.name}): {r}")
+    threading.Thread(target=_w, daemon=True).start()
+
+
+import threading
+def git_push_repo_async(proj, log_fn=None, remote_url=""):
+    def _w():
+        r = git_push_repo(proj, remote_url)
+        if log_fn:
+            log_fn(f"☁️ Авто-GitHub ({proj.name}): {r}")
+    threading.Thread(target=_w, daemon=True).start()

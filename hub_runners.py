@@ -216,15 +216,34 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
         return
 
     def _run() -> None:
-        on_log(f"🔨 Сборка JAR для {proj}...\n")
-        res = subprocess.run([sys.executable, str(builder), proj], cwd=str(HELPER_DIR), capture_output=True, text=True)
+        build_id = f"JAR-{datetime.now().strftime('%H%M%S')}"
+        stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        p_dir = PROJECTS_ROOT / proj
+        p_dir.mkdir(parents=True, exist_ok=True)
+        jar_log_file = p_dir / "jar_build.log"
+        on_log(f"🔨 [{build_id}] Сборка JAR для {proj}...\n")
+        res = subprocess.run(
+            [sys.executable, str(builder), proj],
+            cwd=str(HELPER_DIR),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
         out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
-        on_log(out + "\n")
         ok = res.returncode == 0
+        status_label = "ГОТОВО" if ok else "ОШИБКА"
+        header = f"\n=== [{build_id}] {stamp} | {proj} | {status_label} ===\n"
+        try:
+            with open(jar_log_file, "a", encoding="utf-8") as jf:
+                jf.write(header + out + "\n")
+        except Exception:
+            pass
+        on_log(out + "\n")
         if ok:
             ready_dir = PROJECTS_ROOT.joinpath("ready_" + "plugins")
             ready_dir.mkdir(parents=True, exist_ok=True)
-            p_dir = PROJECTS_ROOT / proj
             jars = sorted(
                 [j for j in p_dir.rglob("*.jar") if "sources" not in j.name.lower() and "javadoc" not in j.name.lower()],
                 key=lambda f: f.stat().st_mtime,
@@ -234,9 +253,15 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
                 target_jar = ready_dir / jars[0].name
                 if jars[0].resolve() != target_jar.resolve():
                     shutil.copy2(jars[0], target_jar)
-                on_log(f"📦 JAR скопирован: {target_jar}\n")
+                on_log(f"📦 [{build_id}] JAR скопирован: {target_jar}\n")
                 os.startfile(str(ready_dir))
-        record_task_event(proj, f"Сборка JAR ({proj})", "ГОТОВО" if ok else "ОШИБКА", error_log="" if ok else out[-500:])
+        record_task_event(
+            proj,
+            f"[{build_id}] Сборка JAR ({proj})",
+            status_label,
+            finished_at=datetime.now().strftime("%Y-%m-%d %H:%M"),
+            error_log="" if ok else out[-2500:],
+        )
         sync_all_history()
         on_done()
 

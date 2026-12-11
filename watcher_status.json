@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 17:13:28",
+  "updated_at": "2026-12-11 17:23:54",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 54,
-        "failed": 1,
+        "done": 58,
+        "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай engine.py и git_export.py через READ. Сделай git_push_repo полностью фоновым через threading.Thread(daemon=True) (с защитой от одновременного пуша одного проекта через threading.Lock), убери вывод результата git_push_repo из ответов в чат (оставь запись только в log), а в git_export.py и file_ops.py добавь creationflags=getattr(subprocess, \"CREATE_NO_WINDOW\", 0) во все вызовы subprocess.run, чтобы в Windows не мелькали окна консоли."
+        "next_task": "Проект: ai_helper | Прочитай hub_runners.py, hub_ui.py и desktop_hub.py через READ. Доработай логирование сборки JAR для плагинов Minecraft TwilightFox: 1) В hub_runners.py (build_twilight_jar) и desktop_hub.py (build_all_twilight_jars) генерируй уникальный ID сборки (например JAR-HHMMSS), пиши полный вывод компиляции в <проект>/jar_build.log и записывай в record_task_event задачу вида \"[JAR-HHMMSS] Сборка JAR (<проект>)\" с полным хвостом ошибки (до 2500 символов). 2) В desktop_hub.py при выборе проекта в отделе Minecraft TwilightFox (select_project) подгружай в нижнее окно лога последние 40 строк из <проект>/jar_build.log. 3) В hub_ui.py рядом с кнопками сборки JAR добавь кнопку \"📄 Лог JAR\" (видимую только для Java-плагинов), которая выводит полный jar_build.log текущего плагина в окно лога."
       },
       "verify": {
         "checked_py": 19,

@@ -327,9 +327,13 @@ class AIControlCenter(tk.Tk):
             self.btn_restart_proc.pack_forget()
             if hasattr(self, "btn_build_all_jars") and not self.btn_build_all_jars.winfo_ismapped():
                 self.btn_build_all_jars.pack(side=tk.LEFT, padx=5, after=self.btn_build)
+            if hasattr(self, "btn_jar_log") and not self.btn_jar_log.winfo_ismapped():
+                self.btn_jar_log.pack(side=tk.LEFT, padx=5, after=self.btn_build_all_jars)
         else:
             if hasattr(self, "btn_build_all_jars"):
                 self.btn_build_all_jars.pack_forget()
+            if hasattr(self, "btn_jar_log"):
+                self.btn_jar_log.pack_forget()
             if not self.btn_proc.winfo_ismapped():
                 self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
             if not self.btn_restart_proc.winfo_ismapped():
@@ -354,9 +358,13 @@ class AIControlCenter(tk.Tk):
         if target:
             self.tree.selection_set(target)
         elif force:
+            jl = PROJECTS_ROOT / proj / "jar_build.log"
             rl = PROJECTS_ROOT / proj / "run.log"
             self.log_box.delete("1.0", tk.END)
-            if rl.exists():
+            if is_java and jl.exists():
+                self.log_box.insert("1.0", f"--- {proj}/jar_build.log (последние 40 строк) ---\n" + "\n".join(jl.read_text("utf-8", errors="ignore").splitlines()[-40:]) + "\n")
+                self.log_box.see(tk.END)
+            elif rl.exists():
                 self.log_box.insert("1.0", f"--- {proj}/run.log ---\n" + "\n".join(rl.read_text("utf-8", errors="ignore").splitlines()[-25:]) + "\n")
             elif recs:
                 self._show_rec(recs[0])
@@ -518,6 +526,16 @@ class AIControlCenter(tk.Tk):
         self._stop_proj_process(proj)
         self.after(300, lambda: (self._start_proj_process(proj), self.select_project(proj, force=True)))
 
+    def show_jar_build_log(self) -> None:
+        proj = self.current_project
+        jl = PROJECTS_ROOT / proj / "jar_build.log"
+        self.log_box.delete("1.0", tk.END)
+        if not jl.exists():
+            self.log_box.insert("1.0", f"ℹ️ Лог сборки {proj}/jar_build.log ещё не создан. Нажми «🔨 Собрать JAR».\n")
+            return
+        self.log_box.insert("1.0", f"=== ПОЛНЫЙ ЛОГ СБОРКИ {proj}/jar_build.log ===\n" + jl.read_text("utf-8", errors="ignore") + "\n")
+        self.log_box.see(tk.END)
+
     def build_artifact(self) -> None:
         proj = self.current_project
         fn = build_twilight_jar if proj.startswith("Twilight") else build_project_archive
@@ -531,25 +549,45 @@ class AIControlCenter(tk.Tk):
         plugins = list(DEPARTMENTS.get("Minecraft TwilightFox", []))
 
         def _run_all() -> None:
-            self.after(0, lambda: self._log(f"\n🚀 Пакетная сборка {len(plugins)} плагинов TwilightFox..."))
+            from datetime import datetime
+            batch_id = f"JAR-{datetime.now().strftime('%H%M%S')}"
+            stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            fin_stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+            self.after(0, lambda: self._log(f"\n🚀 [{batch_id}] Пакетная сборка {len(plugins)} плагинов TwilightFox..."))
             ok_list: list[str] = []
             err_list: list[str] = []
-            for p in plugins:
+            for idx, p in enumerate(plugins, 1):
                 p_dir = PROJECTS_ROOT / p
                 if not p_dir.exists():
                     continue
-                self.after(0, lambda name=p: self._log(f"🔨 Сборка {name}..."))
-                res = subprocess.run([sys.executable, str(builder), p], cwd=str(HELPER_DIR), capture_output=True, text=True)
+                item_id = f"{batch_id}-{idx:02d}"
+                self.after(0, lambda name=p, bid=item_id: self._log(f"🔨 [{bid}] Сборка {name}..."))
+                res = subprocess.run(
+                    [sys.executable, str(builder), p],
+                    cwd=str(HELPER_DIR),
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
                 out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
-                if res.returncode == 0:
+                ok = res.returncode == 0
+                status_label = "ГОТОВО" if ok else "ОШИБКА"
+                try:
+                    with open(p_dir / "jar_build.log", "a", encoding="utf-8") as jf:
+                        jf.write(f"\n=== [{item_id}] {stamp} | {p} | {status_label} ===\n{out}\n")
+                except Exception:
+                    pass
+                if ok:
                     ok_list.append(p)
-                    record_task_event(p, f"Сборка JAR ({p})", "ГОТОВО")
+                    record_task_event(p, f"[{item_id}] Сборка JAR ({p})", "ГОТОВО", finished_at=fin_stamp)
                 else:
                     err_list.append(p)
-                    record_task_event(p, f"Сборка JAR ({p})", "ОШИБКА", error_log=out[-500:])
-                    self.after(0, lambda name=p, msg=out[-300:]: self._log(f"❌ Ошибка в {name}:\n{msg}"))
+                    record_task_event(p, f"[{item_id}] Сборка JAR ({p})", "ОШИБКА", finished_at=fin_stamp, error_log=out[-2500:])
+                    self.after(0, lambda name=p, bid=item_id, msg=out[-500:]: self._log(f"❌ [{bid}] Ошибка в {name}:\n{msg}"))
             sync_all_history()
-            summary = f"\n📊 Итог сборки JAR: ✅ Успешно: {len(ok_list)} | ❌ С ошибками: {len(err_list)}"
+            summary = f"\n📊 [{batch_id}] Итог сборки JAR: ✅ Успешно: {len(ok_list)} | ❌ С ошибками: {len(err_list)}"
             if err_list:
                 summary += f" ({', '.join(err_list)})"
             self.after(0, lambda: (self._log(summary), self.select_project(self.current_project, force=True)))
