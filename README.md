@@ -131,6 +131,7 @@ ai_helper/
 ├── recovery_guard.py
 ├── remote_bridge.py
 ├── remote_screen.py
+├── run.log
 ├── run_factory.bat
 ├── seo_audit.py
 ├── session_pin.txt
