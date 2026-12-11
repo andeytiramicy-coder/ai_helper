@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-11 15:20:46",
+  "updated_at": "2026-12-11 15:28:34",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 12,
+        "pending": 5,
+        "done": 13,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper. Почисти проект от мусора: удали через DELETE устаревшие файлы _archive/ai_client.py, _archive/assistant.py, _archive/auto_bot.py, _archive/bot_actions.py, _archive/bridge.py, _archive/clipboard_utils.py, _archive/config.json, _archive/config_manager.py, _archive/main.py, _archive/scanner.py и src/main/java/ru/twilightfox/brewery/CauldronStirManager.java."
+        "next_task": "Прочитай hub_runners.py через READ и обнови через PATCH: добавь creationflags=getattr(subprocess, \"CREATE_NO_WINDOW\", 0) в subprocess.Popen внутри spawn_logged_process и убери вызов os.startfile(str(ready_dir)) в build_twilight_jar, чтобы сборка JAR проходила тихо в фоне без всплывающих окон."
       },
       "verify": {
-        "checked_py": 19,
+        "checked_py": 20,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

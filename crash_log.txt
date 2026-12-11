@@ -2910,3 +2910,11 @@ Changes not staged for commit:
 [15:20:39] ▶️ [ai_helper] Старт: Проект: ai_helper. Почисти проект от мусора: удали через DELETE устаревшие файлы _archive/ai_client.py, _archive/assistant.py, _archive/auto_bot.py, _archive/bot_actions.py, _archive/bridge.py, _archive/clipboard_utils.py, _archive/config.json, _archive/config_manager.py, _archive/main.py, _archive/scanner.py и src/main/java/ru/twilightfox/brewery/CauldronStirManager.java.
 [15:20:50] ✅ Сохранен: _archive/ai_client.py
 [15:20:50] 🏁 Готово: Проект: ai_helper. Почисти проект от мусора: удали через DELETE устаревшие файлы _archive/ai_client.py, _archive/assistant.py, _archive/auto_bot.py, _archive/bot_actions.py, _archive/bridge.py, _archive/clipboard_utils.py, _archive/config.json, _archive/config_manager.py, _archive/main.py, _archive/scanner.py и src/main/java/ru/twilightfox/brewery/CauldronStirManager.java.
+[15:20:51] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:20:51] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:24:40] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[15:24:42] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[15:28:23] ▶️ [ai_helper] Старт: Прочитай hub_runners.py через READ и обнови через PATCH: добавь creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) в subprocess.Popen внутри spawn_logged_process и убери вызов os.startfile(str(ready_dir)) в build_twilight_jar, чтобы сборка JAR проходила тихо в фоне без всплывающих окон.
+[15:28:29] 📖 Читаю hub_runners.py...
+[15:28:37] ✅ Сохранен: hub_runners.py
+[15:28:37] 🏁 Готово: Прочитай hub_runners.py через READ и обнови через PATCH: добавь creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) в subprocess.Popen внутри spawn_logged_process и убери вызов os.startfile(str(ready_dir)) в build_twilight_jar, чтобы сборка JAR проходила тихо в фоне без всплывающих окон.

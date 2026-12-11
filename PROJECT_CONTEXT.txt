@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:20:50
+ОБНОВЛЕНО: 2026-12-11 15:28:37
 ФАЙЛЫ (24):
 - _archive/ai_client.py
 - api_actions.py
@@ -1911,6 +1911,7 @@ def spawn_logged_process(
         text=True,
         encoding="utf-8",
         errors="replace",
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         env=env,
     )
 
@@ -1958,7 +1959,6 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
                 if jars[0].resolve() != target_jar.resolve():
                     shutil.copy2(jars[0], target_jar)
                 on_log(f"📦 JAR скопирован: {target_jar}\n")
-            os.startfile(str(ready_dir))
         record_task_event(proj, f"Сборка JAR ({proj})", "ГОТОВО" if ok else "ОШИБКА", error_log="" if ok else out[-500:])
         sync_all_history()
         on_done()
@@ -2796,6 +2796,7 @@ loadState(); setInterval(loadState, 2000);
 ```text
 ai_helper/
 ├── _archive/
+│   └── ai_client.py
 ├── _link_repo/
 │   └── url.txt
 ├── src/
@@ -3738,20 +3739,20 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:20:46",
+  "updated_at": "2026-12-11 15:28:34",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 12,
+        "pending": 5,
+        "done": 13,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper. Почисти проект от мусора: удали через DELETE устаревшие файлы _archive/ai_client.py, _archive/assistant.py, _archive/auto_bot.py, _archive/bot_actions.py, _archive/bridge.py, _archive/clipboard_utils.py, _archive/config.json, _archive/config_manager.py, _archive/main.py, _archive/scanner.py и src/main/java/ru/twilightfox/brewery/CauldronStirManager.java."
+        "next_task": "Прочитай hub_runners.py через READ и обнови через PATCH: добавь creationflags=getattr(subprocess, \"CREATE_NO_WINDOW\", 0) в subprocess.Popen внутри spawn_logged_process и убери вызов os.startfile(str(ready_dir)) в build_twilight_jar, чтобы сборка JAR проходила тихо в фоне без всплывающих окон."
       },
       "verify": {
-        "checked_py": 19,
+        "checked_py": 20,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

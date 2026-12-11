@@ -187,6 +187,7 @@ def spawn_logged_process(
         text=True,
         encoding="utf-8",
         errors="replace",
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         env=env,
     )
 
@@ -234,7 +235,6 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
                 if jars[0].resolve() != target_jar.resolve():
                     shutil.copy2(jars[0], target_jar)
                 on_log(f"📦 JAR скопирован: {target_jar}\n")
-            os.startfile(str(ready_dir))
         record_task_event(proj, f"Сборка JAR ({proj})", "ГОТОВО" if ok else "ОШИБКА", error_log="" if ok else out[-500:])
         sync_all_history()
         on_done()
