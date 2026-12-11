@@ -100,7 +100,6 @@ ai_helper/
 ├── browser_driver.py
 ├── crash_log.txt
 ├── desktop_hub.py
-├── device_lock.txt
 ├── devtunnel.exe
 ├── engine.py
 ├── file_ops.py
