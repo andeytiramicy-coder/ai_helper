@@ -1,2 +1,2 @@
 [DONE] Обнови в engine.py через PATCH текст промпта в start_task_prompt (и в nudge_guard.py в maybe_nudge): напиши "В конце ответа ВНУТРИ блока ```python ... ``` после === END === обязательно ставь === NEXT: дальше === или === DONE ===".
-Обнови в hub_runners.py через PATCH функцию find_running_pids: добавь в Where-Object проверку "$_.ProcessId -ne $PID", чтобы PowerShell не находил сам себя.
+[DONE] Обнови в hub_runners.py через PATCH функцию find_running_pids: добавь в Where-Object проверку "$_.ProcessId -ne $PID", чтобы PowerShell не находил сам себя.

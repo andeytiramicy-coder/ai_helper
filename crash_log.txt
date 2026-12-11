@@ -2777,3 +2777,7 @@ Changes not staged for commit:
 [14:58:22] ✅ Сохранен: engine.py
 [14:59:02] ✅ Сохранен: nudge_guard.py
 [14:59:02] 🏁 Готово: Обнови в engine.py через PATCH текст промпта в start_task_prompt (и в nudge_guard.py в maybe_nudge): напиши "В конце ответа ВНУТРИ блока ```python ... ``` после === END === обязательно ставь === NEXT: дальше === или === DONE ===".
+[14:59:03] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[14:59:03] ▶️ [ai_helper] Старт: Обнови в hub_runners.py через PATCH функцию find_running_pids: добавь в Where-Object проверку "$_.ProcessId -ne $PID", чтобы PowerShell не находил сам себя.
+[14:59:17] ✅ Сохранен: hub_runners.py
+[14:59:17] 🏁 Готово: Обнови в hub_runners.py через PATCH функцию find_running_pids: добавь в Where-Object проверку "$_.ProcessId -ne $PID", чтобы PowerShell не находил сам себя.

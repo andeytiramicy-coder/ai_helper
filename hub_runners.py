@@ -20,7 +20,7 @@ def find_running_pids(pattern: str) -> list[int]:
     safe_pat = pattern.replace("'", "''")
     ps_cmd = (
         f"Get-CimInstance Win32_Process | "
-        f"Where-Object {{ $_.CommandLine -like '*{safe_pat}*' }} | "
+        f"Where-Object {{ $_.ProcessId -ne $PID -and $_.CommandLine -like '*{safe_pat}*' }} | "
         f"Select-Object -ExpandProperty ProcessId"
     )
     try:
