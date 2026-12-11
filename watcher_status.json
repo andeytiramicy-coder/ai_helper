@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 14:36:03",
+  "updated_at": "2026-12-11 14:36:09",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 3,
+        "pending": 1,
+        "done": 4,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_ui.py через PATCH: добавь внизу левой колонки (под списком app.proj_list) встроенную компактную карточку AI FACTORY с индикатором статуса (app.lbl_factory_proj, app.lbl_factory_state) и кнопкой Старт/Стоп (app.btn_factory_toggle)."
+        "next_task": "Обнови desktop_hub.py через PATCH: свяжи встроенную карточку AI FACTORY с запуском/остановкой autopilot.py (и закрытием старого окна mini_control.py при старте), а также при падении любой службы из CORE_SERVICES сразу выводи последние 10 строк её лога в нижнее окно."
       },
       "verify": {
         "checked_py": 30,

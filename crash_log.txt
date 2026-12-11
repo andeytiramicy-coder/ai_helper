@@ -2701,3 +2701,5 @@ Changes not staged for commit:
 [14:35:23] ▶️ [ai_helper] Старт: Обнови hub_ui.py через PATCH: добавь внизу левой колонки (под списком app.proj_list) встроенную компактную карточку AI FACTORY с индикатором статуса (app.lbl_factory_proj, app.lbl_factory_state) и кнопкой Старт/Стоп (app.btn_factory_toggle).
 [14:36:04] ✅ Сохранен: hub_ui.py
 [14:36:04] 🏁 Готово: Обнови hub_ui.py через PATCH: добавь внизу левой колонки (под списком app.proj_list) встроенную компактную карточку AI FACTORY с индикатором статуса (app.lbl_factory_proj, app.lbl_factory_state) и кнопкой Старт/Стоп (app.btn_factory_toggle).
+[14:36:05] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[14:36:05] ▶️ [ai_helper] Старт: Обнови desktop_hub.py через PATCH: свяжи встроенную карточку AI FACTORY с запуском/остановкой autopilot.py (и закрытием старого окна mini_control.py при старте), а также при падении любой службы из CORE_SERVICES сразу выводи последние 10 строк её лога в нижнее окно.
