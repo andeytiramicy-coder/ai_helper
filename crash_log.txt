@@ -3464,3 +3464,23 @@ Changes not staged for commit:
 [17:23:58] ✅ Сохранен: desktop_hub.py
 [17:23:58] 🏁 Готово: Проект: ai_helper | Прочитай hub_runners.py, hub_ui.py и desktop_hub.py через READ. Доработай логирование сборки JAR для плагинов Minecraft TwilightFox: 1) В hub_runners.py (build_twilight_jar) и desktop_hub.py (build_all_twilight_jars) генерируй уникальный ID сборки (например JAR-HHMMSS), пиши полный вывод компиляции в <проект>/jar_build.log и записывай в record_task_event задачу вида "[JAR-HHMMSS] Сборка JAR (<проект>)" с полным хвостом ошибки (до 2500 символов). 2) В desktop_hub.py при выборе проекта в отделе Minecraft TwilightFox (select_project) подгружай в нижнее окно лога последние 40 строк из <проект>/jar_build.log. 3) В hub_ui.py рядом с кнопками сборки JAR добавь кнопку "📄 Лог JAR" (видимую только для Java-плагинов), которая выводит полный jar_build.log текущего плагина в окно лога.
 [17:23:58] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[17:24:04] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[17:25:42] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[17:25:43] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[17:25:53] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[17:25:55] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[17:26:59] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[17:27:01] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[17:27:07] 🔀 Переключение на указанный проект: TwilightBreweryAddon
+[17:27:07] ▶️ [TwilightBreweryAddon] Старт: Проект: TwilightBreweryAddon | Прочитай src/main/java/ru/twilightfox/brewery/CauldronAnimations.java через READ и через REPLACE_ALL добавь в блок импортов строку import org.bukkit.entity.BlockDisplay; после import org.bukkit.block.Block;
+[17:27:14] 📖 Читаю src/main/java/ru/twilightfox/brewery/CauldronAnimations.java...
+[17:27:31] ⏰ Авто-пинок после дубля (2/3)
+[17:27:50] ⏰ Авто-пинок при простое (3/3)
+[17:28:11] ⏰ Авто-пинок при простое (4/3)
+[17:28:11] ❌ Задача провалена (таймаут ожидания ответа): Проект: TwilightBreweryAddon | Прочитай src/main/java/ru/twilightfox/brewery/CauldronAnimations.java через READ и через REPLACE_ALL добавь в блок импортов строку import org.bukkit.entity.BlockDisplay; после import org.bukkit.block.Block;
+[17:28:17] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[17:28:23] ☁️ Авто-GitHub (TwilightBreweryAddon): ✅ [TwilightBreweryAddon] Отправлено на GitHub (master)!
+[17:28:36] 📥 Авто-добавлено задач в ai_helper: 2
+[17:28:36] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай recovery_guard.py через READ и увеличь значение timeout в вызове maybe_nudge с 18.0 до 60.0 через PATCH
+[17:28:41] 📖 Читаю recovery_guard.py...
+[17:28:50] 🏁 Готово: Проект: ai_helper | Прочитай recovery_guard.py через READ и увеличь значение timeout в вызове maybe_nudge с 18.0 до 60.0 через PATCH
