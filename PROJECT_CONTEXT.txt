@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 16:39:49
+ОБНОВЛЕНО: 2026-12-11 16:40:11
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -2044,6 +2044,7 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
                 if jars[0].resolve() != target_jar.resolve():
                     shutil.copy2(jars[0], target_jar)
                 on_log(f"📦 JAR скопирован: {target_jar}\n")
+                os.startfile(str(ready_dir))
         record_task_event(proj, f"Сборка JAR ({proj})", "ГОТОВО" if ok else "ОШИБКА", error_log="" if ok else out[-500:])
         sync_all_history()
         on_done()
@@ -3894,17 +3895,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 16:39:48",
+  "updated_at": "2026-12-11 16:40:06",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 43,
+        "pending": 1,
+        "done": 44,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай jar_builder.py через READ и добавь в блок if __name__ == \"__main__\": поддержку аргумента sys.argv[1] (имя или путь проекта) для тихой консольной сборки без открытия GUI-окна с выводом в stdout и возвратом кода ошибки через sys.exit"
+        "next_task": "Проект: ai_helper | Прочитай hub_runners.py через READ и обнови build_twilight_jar через PATCH так, чтобы после успешной сборки и копирования JAR в ready_plugins автоматически открывалась папка ready_plugins через os.startfile(str(ready_dir))"
       },
       "verify": {
         "checked_py": 19,
