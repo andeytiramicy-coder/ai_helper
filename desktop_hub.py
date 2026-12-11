@@ -7,7 +7,16 @@ from pathlib import Path
 from tkinter import messagebox, simpledialog
 
 from git_export import git_push_all_projects, git_push_repo
-from hub_runners import HELPER_DIR, build_project_archive, build_twilight_jar, restart_ai_helper, spawn_logged_process
+from hub_runners import (
+    HELPER_DIR,
+    build_project_archive,
+    build_twilight_jar,
+    find_running_pids,
+    launch_godot_project,
+    restart_ai_helper,
+    spawn_logged_process,
+    stop_external_process,
+)
 from hub_ui import build_hub_widgets
 from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, TRACKER_XLSX, get_project_records, record_task_event, sync_all_history
 
@@ -234,9 +243,18 @@ class AIControlCenter(tk.Tk):
         self.lbl_title.configure(text=f"📁 {proj} ({self.current_dept})")
         if hasattr(self, "lbl_term_cwd"):
             self.lbl_term_cwd.configure(text=f"PS {proj}>")
-        self.btn_build.configure(text="🔨 Собрать JAR" if proj.startswith("Twilight") else "🗜 Собрать архив", bg="#d97706" if proj.startswith("Twilight") else "#0284c7")
-        run = proj in self.procs and self.procs[proj].poll() is None
-        self.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
+        is_java = self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
+        self.btn_build.configure(text="🔨 Собрать JAR" if is_java else "🗜 Собрать архив", bg="#d97706" if is_java else "#0284c7")
+        if is_java:
+            self.btn_proc.pack_forget()
+            self.btn_restart_proc.pack_forget()
+        else:
+            if not self.btn_proc.winfo_ismapped():
+                self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
+            if not self.btn_restart_proc.winfo_ismapped():
+                self.btn_restart_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
+            run = (proj in self.procs and self.procs[proj].poll() is None) or bool(find_running_pids(proj))
+            self.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
         recs = get_project_records(proj)
         snap = (proj, tuple((r[0], r[1], r[4], r[6]) for r in recs))
         if not force and snap == self._last_snapshot:
@@ -325,19 +343,48 @@ class AIControlCenter(tk.Tk):
         tk.Button(bar, text="📋 Вставить из буфера", bg="#334155", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=_paste).pack(side=tk.LEFT)
         tk.Button(bar, text="✅ Добавить в очередь", bg="#16a34a", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=5, cursor="hand2", command=_save).pack(side=tk.RIGHT)
 
-    def toggle_proc(self) -> None:
-        proj = self.current_project
+    def _is_proj_running(self, proj: str) -> bool:
+        return (proj in self.procs and self.procs[proj].poll() is None) or bool(find_running_pids(proj))
+
+    def _stop_proj_process(self, proj: str) -> None:
         if proj in self.procs and self.procs[proj].poll() is None:
-            self.procs[proj].terminate()
-            self.select_project(proj, force=True)
+            try:
+                self.procs[proj].terminate()
+            except Exception:
+                pass
+        stop_external_process(proj)
+
+    def _start_proj_process(self, proj: str) -> None:
+        on_line = lambda l: self.after(0, lambda x=l: self._log(x)) if self.current_project == proj else None
+        on_exit = lambda rc: self.after(0, lambda: (self._log(f"⏹ [{proj}] завершён ({rc})."), self.select_project(self.current_project, force=True)))
+        if self.current_dept == "Игровой отдел":
+            self._log(f"🎮 Запуск Godot для {proj}...")
+            proc = launch_godot_project(proj, on_line, on_exit)
+            if proc:
+                self.procs[proj] = proc
             return
         sp = PROJECTS_ROOT / proj / ENTRY_SCRIPTS.get(proj, "main.py")
         if not sp.exists():
             messagebox.showwarning("Нет скрипта", f"Не найден: {sp}")
             return
         self._log(f"🚀 Запуск {sp.name} (лог: {proj}/run.log)...")
-        self.procs[proj] = spawn_logged_process(proj, sp, "run.log", lambda l: self.after(0, lambda x=l: self._log(x)) if self.current_project == proj else None, lambda rc: self.after(0, lambda: (self._log(f"⏹ [{proj}] завершён ({rc})."), self.select_project(self.current_project, force=True))))
+        self.procs[proj] = spawn_logged_process(proj, sp, "run.log", on_line, on_exit)
+
+    def toggle_proc(self) -> None:
+        proj = self.current_project
+        if self._is_proj_running(proj):
+            self._stop_proj_process(proj)
+            self._log(f"⏹ [{proj}] остановлен.")
+            self.select_project(proj, force=True)
+            return
+        self._start_proj_process(proj)
         self.select_project(proj, force=True)
+
+    def restart_proc(self) -> None:
+        proj = self.current_project
+        self._log(f"🔄 Рестарт [{proj}]...")
+        self._stop_proj_process(proj)
+        self.after(300, lambda: (self._start_proj_process(proj), self.select_project(proj, force=True)))
 
     def build_artifact(self) -> None:
         proj = self.current_project

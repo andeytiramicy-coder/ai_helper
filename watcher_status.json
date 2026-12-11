@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:05:32",
+  "updated_at": "2026-12-11 15:05:44",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 1,
+        "pending": 1,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_ui.py через PATCH: добавь в панель действий проекта кнопку app.btn_restart_proc = make_btn(act, \"🔄 Рестарт\", \"#d97706\", app.restart_proc) сразу после app.btn_proc."
+        "next_task": "Обнови desktop_hub.py через PATCH: настрой кнопки запуска и рестарта по отделам — 1) для отдела \"Minecraft TwilightFox\" скрывай btn_proc и btn_restart_proc через pack_forget(); 2) для отдела \"Игровой отдел\" в toggle_proc и restart_proc запускай проект через launch_godot_project и останавливай через stop_external_process(proj); 3) для остальных отделов в restart_proc останавливай процесс через stop_external_process(proj) и запускай скрипт заново."
       },
       "verify": {
         "checked_py": 28,
