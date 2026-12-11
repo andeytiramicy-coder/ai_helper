@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 14:26:42",
+  "updated_at": "2026-12-11 14:31:02",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -9,10 +9,10 @@
         "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Создай файл hub_runners.py через CREATE: модуль запуска скриптов с записью живого вывода в <проект>/run.log и сборки артефактов (build_twilight_jar для плагинов Minecraft TwilightFox и build_project_archive для всех остальных отделов — упаковка в C:\\Projects\\ready_archives\\<проект>_<дата>.7z через 7z/WinRAR или .zip через build_project_zip)."
+        "next_task": "Создай файл hub_ui.py через CREATE (строго до 80 строк): функция build_hub_widgets(app) для создания виджетов окна AIControlCenter (шапка с кнопками служб, Запушить ВСЁ, Excel-трекер; вкладки отделов; список проектов слева; панель кнопок проекта; таблица Treeview; нижнее окно логов Text)."
       },
       "verify": {
-        "checked_py": 28,
+        "checked_py": 29,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

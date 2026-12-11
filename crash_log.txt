@@ -2674,3 +2674,15 @@ Changes not staged for commit:
 [14:26:13] ▶️ [ai_helper] Старт: Создай файл hub_runners.py через CREATE: модуль запуска скриптов с записью живого вывода в <проект>/run.log и сборки артефактов (build_twilight_jar для плагинов Minecraft TwilightFox и build_project_archive для всех остальных отделов — упаковка в C:\Projects\ready_archives\<проект>_<дата>.7z через 7z/WinRAR или .zip через build_project_zip).
 [14:26:45] ✅ Сохранен: hub_runners.py
 [14:26:45] 🏁 Готово: Создай файл hub_runners.py через CREATE: модуль запуска скриптов с записью живого вывода в <проект>/run.log и сборки артефактов (build_twilight_jar для плагинов Minecraft TwilightFox и build_project_archive для всех остальных отделов — упаковка в C:\Projects\ready_archives\<проект>_<дата>.7z через 7z/WinRAR или .zip через build_project_zip).
+[14:26:45] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[14:26:45] ▶️ [ai_helper] Старт: Обнови desktop_hub.py через REPLACE_ALL (компактно, до 160 строк, импортируя функции из hub_runners): 4 вкладки отделов, переключатели фоновых служб (Автопилот, Наблюдатель, Мобильный мост), кнопки Commit & Push проект и Запушить ВСЁ, кнопка Собрать JAR (только для Minecraft TwilightFox) или Собрать архив (для остальных отделов), живой вывод логов и автообновление каждые 3 секунды.
+[14:27:22] ⏰ Авто-пинок при простое (1/3)
+[14:28:00] ⏰ Авто-пинок при простое (2/3)
+[14:28:39] ⏰ Авто-пинок при простое (3/3)
+[14:29:39] ⏸ ПАУЗА (включена через мини-окно)
+[14:30:11] 💾 Очередь сохранена
+[14:30:19] ▶️ ЗАПУСК (возобновлено через мини-окно)
+[14:30:22] 🔄 Сброс шага
+[14:30:25] ▶️ [ai_helper] Старт: Создай файл hub_ui.py через CREATE (строго до 80 строк): функция build_hub_widgets(app) для создания виджетов окна AIControlCenter (шапка с кнопками служб, Запушить ВСЁ, Excel-трекер; вкладки отделов; список проектов слева; панель кнопок проекта; таблица Treeview; нижнее окно логов Text).
+[14:31:03] ✅ Сохранен: hub_ui.py
+[14:31:03] 🏁 Готово: Создай файл hub_ui.py через CREATE (строго до 80 строк): функция build_hub_widgets(app) для создания виджетов окна AIControlCenter (шапка с кнопками служб, Запушить ВСЁ, Excel-трекер; вкладки отделов; список проектов слева; панель кнопок проекта; таблица Treeview; нижнее окно логов Text).

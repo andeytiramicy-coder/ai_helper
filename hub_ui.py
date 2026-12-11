@@ -1,0 +1,91 @@
+import os
+import tkinter as tk
+from tkinter import ttk
+from tracker_excel import DEPARTMENTS, PROJECTS_ROOT
+
+def make_btn(p, t: str, bg: str, cmd) -> tk.Button:
+    return tk.Button(p, text=t, bg=bg, fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=cmd)
+
+def build_hub_widgets(app, core_services: dict) -> None:
+    s = ttk.Style(app)
+    s.theme_use("clam")
+    for k, bg, fg, f in [
+        ("TFrame", "#0f172a", None, None), ("Card.TFrame", "#1e293b", None, None),
+        ("TLabel", "#0f172a", "#f8fafc", ("Segoe UI", 10)), ("Header.TLabel", "#0f172a", "#38bdf8", ("Segoe UI", 14, "bold")),
+        ("Sub.TLabel", "#1e293b", "#94a3b8", ("Segoe UI", 9)), ("Treeview", "#1e293b", "#f1f5f9", ("Segoe UI", 9)),
+        ("Treeview.Heading", "#334155", "#f8fafc", ("Segoe UI", 9, "bold")),
+    ]:
+        kw = {"background": bg} | ({"foreground": fg} if fg else {}) | ({"font": f} if f else {})
+        if k == "Treeview":
+            kw |= {"fieldbackground": bg, "rowheight": 26}
+        s.configure(k, **kw)
+    s.map("Treeview", background=[("selected", "#2563eb")])
+
+    top = ttk.Frame(app, padding=10)
+    top.pack(fill=tk.X)
+    ttk.Label(top, text="AI CONTROL CENTER", style="Header.TLabel").pack(side=tk.LEFT)
+    bar = ttk.Frame(top)
+    bar.pack(side=tk.RIGHT)
+    app.svc_btns = {k: make_btn(bar, f"⚪ {lbl}", "#334155", lambda x=k: app.toggle_core_service(x)) for k, (lbl, _) in core_services.items()}
+    for b in app.svc_btns.values():
+        b.pack(side=tk.LEFT, padx=3)
+    make_btn(bar, "🚀 Запушить ВСЁ", "#7c3aed", app.push_all_git).pack(side=tk.LEFT, padx=4)
+    make_btn(bar, "📊 Excel-трекер", "#0284c7", app.open_excel).pack(side=tk.LEFT, padx=4)
+
+    dbar = ttk.Frame(app, padding=(10, 0, 10, 8))
+    dbar.pack(fill=tk.X)
+    app.dept_btns = {d: tk.Button(dbar, text=d, font=("Segoe UI", 10, "bold"), bg="#1e293b", fg="#e2e8f0", relief=tk.FLAT, padx=14, pady=6, cursor="hand2", command=lambda x=d: app.select_department(x)) for d in DEPARTMENTS}
+    for b in app.dept_btns.values():
+        b.pack(side=tk.LEFT, padx=4)
+
+    body = ttk.Frame(app, padding=(10, 4, 10, 10))
+    body.pack(fill=tk.BOTH, expand=True)
+    left = ttk.Frame(body, width=250, style="Card.TFrame", padding=8)
+    left.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 8))
+    left.pack_propagate(False)
+    ttk.Label(left, text="Проекты / Плагины", background="#1e293b", foreground="#38bdf8", font=("Segoe UI", 10, "bold")).pack(anchor=tk.W, pady=(0, 6))
+    app.proj_list = tk.Listbox(left, bg="#0f172a", fg="#f8fafc", selectbackground="#2563eb", font=("Segoe UI", 10), relief=tk.FLAT, highlightthickness=0)
+    app.proj_list.pack(fill=tk.BOTH, expand=True)
+    app.proj_list.bind("<<ListboxSelect>>", lambda _e: app.select_project(app.proj_list.get(app.proj_list.curselection()[0]), force=True) if app.proj_list.curselection() else None)
+
+    right = ttk.Frame(body)
+    right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+    ctrl = ttk.Frame(right, style="Card.TFrame", padding=10)
+    ctrl.pack(fill=tk.X, pady=(0, 8))
+    app.lbl_title = ttk.Label(ctrl, text="", background="#1e293b", foreground="#fff", font=("Segoe UI", 12, "bold"))
+    app.lbl_title.pack(anchor=tk.W)
+    app.lbl_stat = ttk.Label(ctrl, text="", style="Sub.TLabel")
+    app.lbl_stat.pack(anchor=tk.W, pady=(2, 8))
+
+    act = ttk.Frame(ctrl, style="Card.TFrame")
+    act.pack(fill=tk.X)
+    make_btn(act, "🔒 Работать строго здесь", "#16a34a", app.start_strict).pack(side=tk.LEFT, padx=(0, 5))
+    make_btn(act, "➕ Задача", "#2563eb", app.add_task).pack(side=tk.LEFT, padx=5)
+    make_btn(act, "📦 Commit & Push", "#6d28d9", app.push_current_git).pack(side=tk.LEFT, padx=5)
+    app.btn_proc = make_btn(act, "🚀 Запустить", "#0d9488", app.toggle_proc)
+    app.btn_proc.pack(side=tk.LEFT, padx=5)
+    app.btn_build = make_btn(act, "🔨 Собрать JAR", "#d97706", app.build_artifact)
+    app.btn_build.pack(side=tk.LEFT, padx=5)
+    make_btn(act, "📂 Папка", "#475569", lambda: os.startfile(str(PROJECTS_ROOT / app.current_project)) if (PROJECTS_ROOT / app.current_project).exists() else None).pack(side=tk.LEFT, padx=5)
+
+    paned = tk.PanedWindow(right, orient=tk.VERTICAL, bg="#0f172a", sashwidth=5)
+    paned.pack(fill=tk.BOTH, expand=True)
+    hf = ttk.Frame(paned)
+    paned.add(hf, height=340)
+    app.tree = ttk.Treeview(hf, columns=("id", "status", "task", "fin", "err"), show="headings")
+    for c, t, w in [("id", "ID", 45), ("status", "Статус", 100), ("task", "Задача", 440), ("fin", "Время", 125), ("err", "Ошибка / Лог", 230)]:
+        app.tree.heading(c, text=t)
+        app.tree.column(c, width=w, anchor=tk.CENTER if c in ("id", "status", "fin") else tk.W)
+    for tag, bg, fg in [("ГОТОВО", "#14532d", "#dcfce7"), ("ОШИБКА", "#7f1d1d", "#fee2e2"), ("В ОЧЕРЕДИ", "#1e293b", "#fde047")]:
+        app.tree.tag_configure(tag, background=bg, foreground=fg)
+    sb = ttk.Scrollbar(hf, orient=tk.VERTICAL, command=app.tree.yview)
+    app.tree.configure(yscrollcommand=sb.set)
+    app.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+    sb.pack(side=tk.RIGHT, fill=tk.Y)
+    app.tree.bind("<<TreeviewSelect>>", app.on_row_sel)
+
+    lf = ttk.Frame(paned, style="Card.TFrame", padding=6)
+    paned.add(lf, height=190)
+    ttk.Label(lf, text="Живая консоль запуска (run.log) и детали ошибки проекта:", style="Sub.TLabel").pack(anchor=tk.W)
+    app.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=9)
+    app.log_box.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
