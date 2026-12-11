@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 17:42:54",
+  "updated_at": "2026-12-11 18:27:14",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 63,
+        "pending": 2,
+        "done": 64,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай recovery_guard.py и engine.py через READ и обнови их через компактный PATCH (формат --- FIND / --- REPLACE / --- END): 1) В recovery_guard.py при оборванном ответе (без === END === / === NEXT: дальше === / === DONE ===) проси не повторять весь файл целиком, а либо дописать остаток через === APPEND: файл ===, либо сделать точечный === PATCH: файл ===, либо разбить код на несколько небольших файлов по 120-150 строк. 2) В engine.py (start_task_prompt) добавь в ПРАВИЛА требование не выводить в REPLACE_ALL более 150 строк за раз, а использовать PATCH или разбивать большие модули на несколько файлов."
+        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 1-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): добавь импорт find_running_pids и замени методы _is_autopilot_running, _update_svc_btns и toggle_core_service на единое управление всеми 3 службами (autopilot, watcher, bridge) с проверкой реальных PID."
       },
       "verify": {
         "checked_py": 19,

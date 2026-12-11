@@ -12,6 +12,7 @@ from hub_runners import (
     build_project_archive,
     build_twilight_jar,
     launch_godot_project,
+    find_running_pids,
     restart_ai_helper,
     spawn_logged_process,
     stop_external_process,
@@ -214,20 +215,63 @@ class AIControlCenter(tk.Tk):
 
         threading.Thread(target=_exec, daemon=True).start()
 
-    def _is_autopilot_running(self) -> bool:
-        if "autopilot" in self.svc_procs and self.svc_procs["autopilot"].poll() is None:
+    def _is_service_alive(self, key: str) -> bool:
+        if key in self.svc_procs and self.svc_procs[key].poll() is None:
             return True
-        ws_file = HELPER_DIR / "watcher_status.json"
-        if ws_file.exists():
-            import time
-            if (time.time() - ws_file.stat().st_mtime) < 15:
-                return True
-        return False
+        _, scr = CORE_SERVICES[key]
+        return len(find_running_pids(scr)) > 0
+
+    def _is_autopilot_running(self) -> bool:
+        return self._is_service_alive("autopilot")
+
+    def _is_factory_mode_project(self, proj: str) -> bool:
+        return proj == "ai_helper" or self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
+
+    def _start_single_service(self, key: str) -> None:
+        if self._is_service_alive(key):
+            return
+        lbl, scr = CORE_SERVICES[key]
+        sp = HELPER_DIR / scr
+        if not sp.exists():
+            return
+        self._log(f"🚀 Запуск [{lbl}]...")
+        self.svc_procs[key] = spawn_logged_process(
+            key,
+            sp,
+            f"{key}.log",
+            lambda l: self.after(0, lambda x=l: self._log(x)),
+            lambda rc, k=key, lb=lbl: self.after(0, lambda: self._on_service_exit(k, lb, rc)),
+        )
+
+    def _stop_single_service(self, key: str) -> None:
+        lbl, scr = CORE_SERVICES[key]
+        if key in self.svc_procs and self.svc_procs[key].poll() is None:
+            try:
+                self.svc_procs[key].terminate()
+            except Exception:
+                pass
+        self.svc_procs.pop(key, None)
+        stop_external_process(scr)
+        self._log(f"⏹ Служба [{lbl}] остановлена.")
+
+    def set_factory_running(self, should_run: bool) -> None:
+        if should_run:
+            for k in CORE_SERVICES:
+                self._start_single_service(k)
+        else:
+            for k in CORE_SERVICES:
+                self._stop_single_service(k)
+        self._update_svc_btns()
+
+    def restart_factory(self) -> None:
+        self._log("🔄 Перезапуск AI Factory (все 3 службы)...")
+        self.set_factory_running(False)
+        self.after(450, lambda: self.set_factory_running(True))
 
     def _update_svc_btns(self) -> None:
         ap_alive = self._is_autopilot_running()
         for k, (lbl, _) in CORE_SERVICES.items():
-            alive = ap_alive if k == "autopilot" else (k in self.svc_procs and self.svc_procs[k].poll() is None)
+            alive = ap_alive if k == "autopilot" else self._is_service_alive(k)
             self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
         if hasattr(self, "btn_factory_toggle"):
             cur_p = Path(ACTIVE_FILE.read_text("utf-8").strip()).name if ACTIVE_FILE.exists() and ACTIVE_FILE.read_text("utf-8").strip() else self.current_project
@@ -248,6 +292,11 @@ class AIControlCenter(tk.Tk):
                 text="⏹ Стоп" if ap_alive else "▶ Запустить",
                 bg="#dc2626" if ap_alive else "#16a34a",
             )
+        if hasattr(self, "btn_proc") and self._is_factory_mode_project(self.current_project):
+            self.btn_proc.configure(
+                text="⏹ Стоп" if ap_alive else "🚀 Запустить",
+                bg="#dc2626" if ap_alive else "#0d9488",
+            )
 
     def _on_service_exit(self, key: str, lbl: str, rc: int | None) -> None:
         self._update_svc_btns()
@@ -255,26 +304,15 @@ class AIControlCenter(tk.Tk):
             lf = HELPER_DIR / f"{key}.log"
             tail = "\n".join(lf.read_text("utf-8", errors="ignore").splitlines()[-10:]) if lf.exists() else ""
             self._log(f"❌ Служба [{lbl}] упала (код {rc}):\n{tail}")
-        else:
-            self._log(f"⏹ Служба [{lbl}] остановлена (код {rc}).")
 
     def toggle_core_service(self, key: str) -> None:
-        lbl, scr = CORE_SERVICES[key]
-        if key in self.svc_procs and self.svc_procs[key].poll() is None:
-            self.svc_procs[key].terminate()
-            self._log(f"⏹ Служба [{lbl}] остановлена.")
+        if key == "autopilot":
+            self.set_factory_running(not self._is_autopilot_running())
+            return
+        if self._is_service_alive(key):
+            self._stop_single_service(key)
         else:
-            sp = HELPER_DIR / scr
-            if not sp.exists():
-                return
-            self._log(f"🚀 Запуск [{lbl}]...")
-            self.svc_procs[key] = spawn_logged_process(
-                key,
-                sp,
-                f"{key}.log",
-                lambda l: self.after(0, lambda x=l: self._log(x)),
-                lambda rc, k=key, lb=lbl: self.after(0, lambda: self._on_service_exit(k, lb, rc)),
-            )
+            self._start_single_service(key)
         self._update_svc_btns()
 
     def push_current_git(self) -> None:
