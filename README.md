@@ -109,6 +109,7 @@ ai_helper/
 ├── beacon_url.txt
 ├── browser_driver.py
 ├── crash_log.txt
+├── desktop_hub.py
 ├── device_lock.txt
 ├── devtunnel.exe
 ├── engine.py
