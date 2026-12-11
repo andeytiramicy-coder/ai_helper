@@ -131,6 +131,7 @@ ai_helper/
 ├── run_factory.bat
 ├── seo_audit.py
 ├── session_pin.txt
+├── Start_AI_Control_Center.bat
 ├── task_watcher.py
 ├── tracker_excel.py
 ├── tunnel.log
