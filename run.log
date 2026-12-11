@@ -1579,3 +1579,5 @@
 [16:39:54] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [16:39:54] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [16:40:02] 📖 Читаю hub_runners.py...
+[16:40:11] ✅ Сохранен: hub_runners.py
+[16:40:11] 🏁 Готово: Проект: ai_helper | Прочитай hub_runners.py через READ и обнови build_twilight_jar через PATCH так, чтобы после успешной сборки и копирования JAR в ready_plugins автоматически открывалась папка ready_plugins через os.startfile(str(ready_dir))
