@@ -1,2 +1,2 @@
 [DONE] Создай файл hub_ui.py через CREATE (строго до 80 строк): функция build_hub_widgets(app) для создания виджетов окна AIControlCenter (шапка с кнопками служб, Запушить ВСЁ, Excel-трекер; вкладки отделов; список проектов слева; панель кнопок проекта; таблица Treeview; нижнее окно логов Text).
-Обнови desktop_hub.py через REPLACE_ALL (строго до 90 строк): импортирует build_hub_widgets из hub_ui и функции из hub_runners, реализует обработчики кнопок, автообновление каждые 3 секунды и запуск AIControlCenter().mainloop().
+[DONE] Обнови desktop_hub.py через REPLACE_ALL (строго до 90 строк): импортирует build_hub_widgets из hub_ui и функции из hub_runners, реализует обработчики кнопок, автообновление каждые 3 секунды и запуск AIControlCenter().mainloop().
