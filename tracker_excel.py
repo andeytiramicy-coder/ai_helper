@@ -173,5 +173,54 @@ def get_project_records(project: str) -> list[tuple]:
     conn.close()
     return res
 
+def _strip_task_prefix(line: str) -> str:
+    s = line.strip()
+    for pfx in ("[DONE]", "[FAILED]", "[SKIPPED]"):
+        if s.startswith(pfx):
+            s = s[len(pfx):].strip()
+            if pfx == "[FAILED]":
+                s = re.sub(r"\s*\([^()]+\)\s*$", "", s).strip()
+            return s
+    return s
+
+def delete_task_record(project: str, task_text: str) -> None:
+    clean = task_text.strip()
+    tf = PROJECTS_ROOT / project / "tasks.txt"
+    if tf.exists():
+        lines = tf.read_text("utf-8", errors="ignore").splitlines()
+        new_lines = [ln for ln in lines if _strip_task_prefix(ln) != clean]
+        tf.write_text("\n".join(new_lines) + ("\n" if new_lines else ""), encoding="utf-8")
+    conn = _connect()
+    conn.execute("DELETE FROM task_history WHERE project=? AND task_text=?", (project, clean))
+    conn.commit()
+    conn.close()
+
+def reset_task_record(project: str, task_text: str) -> None:
+    clean = task_text.strip()
+    tf = PROJECTS_ROOT / project / "tasks.txt"
+    found_in_file = False
+    if tf.exists():
+        lines = tf.read_text("utf-8", errors="ignore").splitlines()
+        new_lines: list[str] = []
+        for ln in lines:
+            if _strip_task_prefix(ln) == clean:
+                new_lines.append(clean)
+                found_in_file = True
+            else:
+                new_lines.append(ln)
+        if not found_in_file:
+            new_lines.append(clean)
+        tf.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+    else:
+        tf.parent.mkdir(parents=True, exist_ok=True)
+        tf.write_text(clean + "\n", encoding="utf-8")
+    conn = _connect()
+    conn.execute(
+        "UPDATE task_history SET status='В ОЧЕРЕДИ', started_at='', finished_at='', error_log='' WHERE project=? AND task_text=?",
+        (project, clean),
+    )
+    conn.commit()
+    conn.close()
+
 if __name__ == "__main__":
     print("OK:", sync_all_history())
