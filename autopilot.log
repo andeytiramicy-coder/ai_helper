@@ -1928,3 +1928,6 @@ ImportError: cannot import name 'git_push_repo_async' from 'git_export' (C:\Proj
 [19:59:49] 📖 Читаю task_watcher.py...
 [20:00:04] 📖 Читаю git_export.py...
 [20:00:36] ✅ Сохранен: task_watcher.py
+[20:00:54] ✅ Сохранен: git_export.py
+[20:00:54] 🏁 Готово: Проект: ai_helper | Прочитай через READ task_watcher.py и git_export.py, найди абсолютно все вызовы subprocess.Popen, subprocess.run, subprocess.call и os.system и добавь везде скрытый запуск без консольного окна на Windows (CREATE_NO_WINDOW = 0x08000000 + STARTUPINFO с STARTF_USESHOWWINDOW и wShowWindow = 0), а также замени python.exe на pythonw.exe там, где запускаются фоновые скрипты.
+[20:00:54] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
