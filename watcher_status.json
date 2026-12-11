@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 14:42:47",
+  "updated_at": "2026-12-11 14:44:25",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 6,
+        "pending": 1,
+        "done": 7,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_ui.py через PATCH: добавь в нижнюю панель логов кнопку \"📋 Копировать лог\" и встроенную строку терминала (app.term_entry + кнопка \"▶ Выполнить\" по Enter), чтобы выполнять любые shell/PowerShell команды в папке выбранного проекта без VS Code."
+        "next_task": "Обнови desktop_hub.py через PATCH: добавь обработчик run_terminal_command() для выполнения команд из app.term_entry в рабочей директории PROJECTS_ROOT / self.current_project с выводом результата в окно логов и поддержкой Ctrl+C копирования."
       },
       "verify": {
         "checked_py": 30,

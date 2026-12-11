@@ -2720,3 +2720,9 @@ Changes not staged for commit:
 [14:42:06] ▶️ [ai_helper] Старт: Обнови hub_ui.py через PATCH: добавь в нижнюю панель логов кнопку "📋 Копировать лог" и встроенную строку терминала (app.term_entry + кнопка "▶ Выполнить" по Enter), чтобы выполнять любые shell/PowerShell команды в папке выбранного проекта без VS Code.
 [14:42:48] ✅ Сохранен: hub_ui.py
 [14:42:48] 🏁 Готово: Обнови hub_ui.py через PATCH: добавь в нижнюю панель логов кнопку "📋 Копировать лог" и встроенную строку терминала (app.term_entry + кнопка "▶ Выполнить" по Enter), чтобы выполнять любые shell/PowerShell команды в папке выбранного проекта без VS Code.
+[14:42:48] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[14:42:48] ▶️ [ai_helper] Старт: Обнови desktop_hub.py через PATCH: добавь обработчик run_terminal_command() для выполнения команд из app.term_entry в рабочей директории PROJECTS_ROOT / self.current_project с выводом результата в окно логов и поддержкой Ctrl+C копирования.
+[14:43:34] ✅ Сохранен: desktop_hub.py
+[14:43:40] ⏰ Авто-пинок при простое (1/3)
+[14:44:25] ✅ Сохранен: desktop_hub.py
+[14:44:25] 🏁 Готово: Обнови desktop_hub.py через PATCH: добавь обработчик run_terminal_command() для выполнения команд из app.term_entry в рабочей директории PROJECTS_ROOT / self.current_project с выводом результата в окно логов и поддержкой Ctrl+C копирования.

@@ -59,6 +59,48 @@ class AIControlCenter(tk.Tk):
         self.log_box.insert(tk.END, text if text.endswith("\n") else text + "\n")
         self.log_box.see(tk.END)
 
+    def copy_log_to_clipboard(self) -> None:
+        try:
+            sel = self.log_box.get(tk.SEL_FIRST, tk.SEL_LAST)
+        except tk.TclError:
+            sel = self.log_box.get("1.0", tk.END).strip()
+        if sel:
+            self.clipboard_clear()
+            self.clipboard_append(sel)
+            self._log("📋 Текст скопирован в буфер обмена.")
+
+    def run_terminal_command(self) -> None:
+        cmd = self.term_entry.get().strip()
+        if not cmd:
+            return
+        self.term_entry.delete(0, tk.END)
+        cwd = PROJECTS_ROOT / self.current_project
+        cwd.mkdir(parents=True, exist_ok=True)
+        self._log(f"\nPS {cwd}> {cmd}")
+
+        def _exec() -> None:
+            env = os.environ.copy()
+            venv_scripts = PROJECTS_ROOT / ".venv" / "Scripts"
+            if venv_scripts.exists():
+                env["PATH"] = f"{venv_scripts};{env.get('PATH', '')}"
+            proc = subprocess.Popen(
+                ["powershell", "-NoProfile", "-Command", cmd],
+                cwd=str(cwd),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env=env,
+            )
+            if proc.stdout:
+                for line in proc.stdout:
+                    self.after(0, lambda l=line: self._log(l.rstrip("\n")))
+            rc = proc.wait()
+            self.after(0, lambda: self._log(f"[Завершено с кодом {rc}]"))
+
+        threading.Thread(target=_exec, daemon=True).start()
+
     def _update_svc_btns(self) -> None:
         for k, (lbl, _) in CORE_SERVICES.items():
             alive = k in self.svc_procs and self.svc_procs[k].poll() is None
@@ -125,6 +167,8 @@ class AIControlCenter(tk.Tk):
     def select_project(self, proj: str, force: bool = False) -> None:
         self.current_project = proj
         self.lbl_title.configure(text=f"📁 {proj} ({self.current_dept})")
+        if hasattr(self, "lbl_term_cwd"):
+            self.lbl_term_cwd.configure(text=f"PS {proj}>")
         self.btn_build.configure(text="🔨 Собрать JAR" if proj.startswith("Twilight") else "🗜 Собрать архив", bg="#d97706" if proj.startswith("Twilight") else "#0284c7")
         run = proj in self.procs and self.procs[proj].poll() is None
         self.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
