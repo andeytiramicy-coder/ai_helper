@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 17:28:49
+ОБНОВЛЕНО: 2026-12-11 17:30:41
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -3977,17 +3977,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 17:28:46",
+  "updated_at": "2026-12-11 17:30:39",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 59,
+        "pending": 1,
+        "done": 61,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай recovery_guard.py через READ и увеличь значение timeout в вызове maybe_nudge с 18.0 до 60.0 через PATCH"
+        "next_task": "Проект: ai_helper | Прочитай file_ops.py и engine.py через READ и добавь в apply_patch поддержку разделителей --- FIND / --- REPLACE / --- END наравне со старыми, чтобы веб-интерфейс не обрезал угловые скобки"
       },
       "verify": {
         "checked_py": 19,
