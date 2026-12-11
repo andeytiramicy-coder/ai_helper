@@ -3678,3 +3678,4 @@ Changes not staged for commit:
 [20:02:18] 📖 Читаю file_ops.py...
 [20:02:36] ✅ Сохранен: file_ops.py
 [20:02:36] 🏁 Готово: Проект: ai_helper | Прочитай через READ git_export.py (полностью) и file_ops.py, замени абсолютно все оставшиеся вызовы subprocess.run на вызов через _run_silent (с creationflags=0x08000000 и STARTUPINFO с wShowWindow=0), чтобы автопуш на GitHub выполнялся полностью в фоне и ни одно консольное окно git/gh не появлялось на экране.
+[20:02:36] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
