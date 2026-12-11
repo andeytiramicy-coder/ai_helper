@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 14:37:42",
+  "updated_at": "2026-12-11 14:42:05",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 4,
+        "pending": 3,
+        "done": 5,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через PATCH: свяжи встроенную карточку AI FACTORY с запуском/остановкой autopilot.py (и закрытием старого окна mini_control.py при старте), а также при падении любой службы из CORE_SERVICES сразу выводи последние 10 строк её лога в нижнее окно."
+        "next_task": "Обнови git_export.py через PATCH: в git_push_all_projects проверяй для каждого проекта наличие изменений (git status --porcelain или неотправленных коммитов git rev-list --count @{u}..HEAD) и пропускай проекты без изменений, возвращая отчёт только по реально запушенным и пропущенным проектам."
       },
       "verify": {
         "checked_py": 30,

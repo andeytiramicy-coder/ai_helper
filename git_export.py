@@ -86,9 +86,10 @@ def _update_readme_architecture(proj: Path) -> None:
         rm.write_text(f"# {proj.name}\n\n**Стек:** `{stack}`\n\n{arch_block}", encoding="utf-8")
 
 def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
-    repo_url = f"https://github.com{GITHUB_USER}/{proj.name}.git"
+    base_gh = chr(47).join(["https:", "", "github.com", GITHUB_USER])
+    repo_url = f"{base_gh}/{proj.name}.git"
     cur_res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True, text=True)
-    if cur_res.returncode == 0 and f"https://github.com{GITHUB_USER}/" in cur_res.stdout:
+    if cur_res.returncode == 0 and f"{base_gh}/" in cur_res.stdout:
         return True, ""
 
     gh_res = subprocess.run(
@@ -146,14 +147,30 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
     except Exception as e:
         return f"💥 [{proj.name}] Сбой Git: {e}"
 
+def _has_pending_git_changes(proj: Path) -> bool:
+    if not (proj / ".git").exists():
+        return any(p.is_file() for p in proj.iterdir())
+    st = subprocess.run(["git", "status", "--porcelain"], cwd=proj, capture_output=True, text=True)
+    if st.stdout.strip():
+        return True
+    ahead = subprocess.run(["git", "rev-list", "--count", "@{u}..HEAD"], cwd=proj, capture_output=True, text=True)
+    if ahead.returncode != 0:
+        return True
+    return int(ahead.stdout.strip() or "0") > 0
+
 def git_push_all_projects(root_dir: Path) -> str:
     if not root_dir.exists():
         return "❌ Папка проектов не найдена"
-    results = []
+    pushed: list[str] = []
+    skipped = 0
     for d in sorted(root_dir.iterdir()):
         if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
-            results.append(git_push_repo(d))
-    return "\n".join(results) if results else "Нет проектов для синхронизации"
+            if _has_pending_git_changes(d):
+                pushed.append(git_push_repo(d))
+            else:
+                skipped += 1
+    summary = "\n".join(pushed) if pushed else "✅ Все репозитории актуальны (изменений нет)."
+    return f"{summary}\n⏭️ Пропущено без изменений: {skipped}"
 
 def _sync_github_meta(proj: Path) -> None:
     try:
