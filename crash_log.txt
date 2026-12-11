@@ -2946,3 +2946,11 @@ Changes not staged for commit:
 [15:30:19] 📖 Читаю desktop_hub.py...
 [15:30:26] ✅ Сохранен: desktop_hub.py
 [15:30:26] 🏁 Готово: Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови через PATCH: добавь restart_ai_helper в импорт из hub_runners и убедись, что запуск AI Factory работает строго в фоне без отдельных консольных окон.
+[15:30:27] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:30:27] ▶️ [ai_helper] Старт: Проект: ai_helper | Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper.
+[15:30:34] 🗑️ Удален: _archive/ai_client.py
+[15:31:46] 📥 Авто-добавлено задач в ai_helper: 1
+[15:31:46] ▶️ [ai_helper] Старт: Проект: ai_helper | Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper.
+[15:31:54] 🗑️ Удален: kvdb_bucket.txt
+[15:32:01] ✅ Сохранен: device_lock.txt
+[15:32:01] 🏁 Готово: Проект: ai_helper | Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper.

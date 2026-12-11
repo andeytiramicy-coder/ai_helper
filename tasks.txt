@@ -17,4 +17,5 @@
 [DONE] Прочитай desktop_hub.py через READ и обнови через PATCH: добавь restart_ai_helper в импорт из hub_runners и убедись, что запуск AI Factory работает строго в фоне без отдельных консольных окон.
 [DONE] Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper.
 [DONE] Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови через PATCH: добавь restart_ai_helper в импорт из hub_runners и убедись, что запуск AI Factory работает строго в фоне без отдельных консольных окон.
-Проект: ai_helper | Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper.
+[DONE] Проект: ai_helper | Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper.
+Проект: ai_helper | Удали неиспользуемые файлы kvdb_bucket.txt и device_lock.txt из корня проекта через DELETE.
