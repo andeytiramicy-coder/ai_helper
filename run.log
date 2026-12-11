@@ -1230,3 +1230,5 @@
 [16:20:26] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [16:20:29] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай tracker_excel.py через READ и обнови через PATCH: при синхронизации sync_all_history извлекай имя целевого проекта из префикса "Проект: <Имя> |" в строках tasks.txt, чтобы задача сохранялась в БД под указанным проектом (а не под папкой, где лежит tasks.txt), и добавь в get_project_records(project, include_all=False) поддержку выборки всех записей при include_all=True.
 [16:20:47] 📖 Читаю tracker_excel.py...
+[16:20:59] ✅ Сохранен: tracker_excel.py
+[16:20:59] 🏁 Готово: Проект: ai_helper | Прочитай tracker_excel.py через READ и обнови через PATCH: при синхронизации sync_all_history извлекай имя целевого проекта из префикса "Проект: <Имя> |" в строках tasks.txt, чтобы задача сохранялась в БД под указанным проектом (а не под папкой, где лежит tasks.txt), и добавь в get_project_records(project, include_all=False) поддержку выборки всех записей при include_all=True.
