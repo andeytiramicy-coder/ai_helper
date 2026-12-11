@@ -16,5 +16,5 @@
 [DONE] Прочитай jar_builder.py через READ и перепиши через REPLACE_ALL: добавь поддержку запуска из командной строки (sys.argv[1] как имя или путь проекта) в тихом консольном режиме без открытия окна Tkinter, чтобы сборка JAR из AI Control Center сразу клала готовый .jar в C:\Projects\ready_plugins и возвращала код 0 или 1.
 [DONE] Прочитай desktop_hub.py через READ и обнови через PATCH: добавь restart_ai_helper в импорт из hub_runners и убедись, что запуск AI Factory работает строго в фоне без отдельных консольных окон.
 [DONE] Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper.
-Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови через PATCH: добавь restart_ai_helper в импорт из hub_runners и убедись, что запуск AI Factory работает строго в фоне без отдельных консольных окон.
+[DONE] Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови через PATCH: добавь restart_ai_helper в импорт из hub_runners и убедись, что запуск AI Factory работает строго в фоне без отдельных консольных окон.
 Проект: ai_helper | Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper.

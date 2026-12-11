@@ -71,7 +71,12 @@ class AIControlCenter(tk.Tk):
     def _close_legacy_mini_window(self) -> None:
         try:
             ps = 'Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*mini_control.py*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }'
-            subprocess.Popen(["powershell", "-NoProfile", "-Command", ps], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.Popen(
+                ["powershell", "-NoProfile", "-Command", ps],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
         except Exception:
             pass
 

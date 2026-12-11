@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:30:11
+ОБНОВЛЕНО: 2026-12-11 15:30:26
 ФАЙЛЫ (24):
 - _archive/ai_client.py
 - api_actions.py
@@ -430,7 +430,12 @@ class AIControlCenter(tk.Tk):
     def _close_legacy_mini_window(self) -> None:
         try:
             ps = 'Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*mini_control.py*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }'
-            subprocess.Popen(["powershell", "-NoProfile", "-Command", ps], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.Popen(
+                ["powershell", "-NoProfile", "-Command", ps],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
         except Exception:
             pass
 
@@ -2815,7 +2820,6 @@ ai_helper/
 ├── browser_driver.py
 ├── crash_log.txt
 ├── desktop_hub.py
-├── device_lock.txt
 ├── devtunnel.exe
 ├── engine.py
 ├── file_ops.py
@@ -3741,17 +3745,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:30:10",
+  "updated_at": "2026-12-11 15:30:24",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 17,
+        "pending": 2,
+        "done": 18,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper."
+        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови через PATCH: добавь restart_ai_helper в импорт из hub_runners и убедись, что запуск AI Factory работает строго в фоне без отдельных консольных окон."
       },
       "verify": {
         "checked_py": 20,

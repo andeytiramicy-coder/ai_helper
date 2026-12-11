@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 15:30:10",
+  "updated_at": "2026-12-11 15:30:24",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 17,
+        "pending": 2,
+        "done": 18,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper."
+        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови через PATCH: добавь restart_ai_helper в импорт из hub_runners и убедись, что запуск AI Factory работает строго в фоне без отдельных консольных окон."
       },
       "verify": {
         "checked_py": 20,
