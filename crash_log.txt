@@ -2838,3 +2838,16 @@ Changes not staged for commit:
 [15:09:10] ▶️ [ai_helper] Старт: Обнови desktop_hub.py через PATCH в методе add_task: центрируй всплывающее окно dlg ровно по центру родительского окна self (вычисли координаты x = self.winfo_rootx() + (self.winfo_width() - 540) // 2 и y = self.winfo_rooty() + (self.winfo_height() - 290) // 2 и задай dlg.geometry(f"540x290+{max(0, x)}+{max(0, y)}") после self.update_idletasks()).
 [15:09:17] ✅ Сохранен: desktop_hub.py
 [15:09:17] 🏁 Готово: Обнови desktop_hub.py через PATCH в методе add_task: центрируй всплывающее окно dlg ровно по центру родительского окна self (вычисли координаты x = self.winfo_rootx() + (self.winfo_width() - 540) // 2 и y = self.winfo_rooty() + (self.winfo_height() - 290) // 2 и задай dlg.geometry(f"540x290+{max(0, x)}+{max(0, y)}") после self.update_idletasks()).
+[15:09:18] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:09:18] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:09:25] 📥 Авто-добавлено задач в ai_helper: 1
+[15:09:25] 🔀 Автопереключение на проект: github.com
+[15:09:25] ▶️ [github.com] Старт: Обнови git_export.py через PATCH в функции _ensure_github_remote: если cur_res.returncode == 0 и в cur_res.stdout есть "github.com" без слэша ("github.com" + GITHUB_USER), принудительно обновляй origin на правильный repo_url с помощью git remote set-url origin.
+[15:09:46] ✅ Сохранен: git_export.py
+[15:09:46] 🏁 Готово: Обнови git_export.py через PATCH в функции _ensure_github_remote: если cur_res.returncode == 0 и в cur_res.stdout есть "github.com" без слэша ("github.com" + GITHUB_USER), принудительно обновляй origin на правильный repo_url с помощью git remote set-url origin.
+[15:09:46] ☁️ Авто-GitHub (github.com): ⚠️ [github.com] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/github.com.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:09:46] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:09:58] 📥 Авто-добавлено задач в ai_helper: 1
+[15:09:58] ▶️ [ai_helper] Старт: Обнови git_export.py через PATCH в функции _ensure_github_remote: если cur_res.returncode == 0 и в cur_url есть f"github.com{GITHUB_USER}", принудительно обновляй origin на правильный repo_url через git remote set-url origin и возвращай (True, "").
+[15:10:17] ✅ Сохранен: git_export.py
+[15:10:17] 🏁 Готово: Обнови git_export.py через PATCH в функции _ensure_github_remote: если cur_res.returncode == 0 и в cur_url есть f"github.com{GITHUB_USER}", принудительно обновляй origin на правильный repo_url через git remote set-url origin и возвращай (True, "").

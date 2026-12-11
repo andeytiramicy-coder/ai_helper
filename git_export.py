@@ -89,8 +89,12 @@ def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
     base_gh = chr(47).join(["https:", "", "github.com", GITHUB_USER])
     repo_url = f"{base_gh}/{proj.name}.git"
     cur_res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True, text=True)
-    if cur_res.returncode == 0 and f"{base_gh}/" in cur_res.stdout:
-        return True, ""
+    if cur_res.returncode == 0:
+        if f"github.com{GITHUB_USER}" in cur_res.stdout:
+            subprocess.run(["git", "remote", "set-url", "origin", repo_url], cwd=proj, capture_output=True)
+            return True, ""
+        if f"{base_gh}/" in cur_res.stdout:
+            return True, ""
 
     gh_res = subprocess.run(
         ["gh", "repo", "create", f"{GITHUB_USER}/{proj.name}", "--private"],

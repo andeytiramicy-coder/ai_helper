@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:09:17
+ОБНОВЛЕНО: 2026-12-11 15:10:17
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -2442,8 +2442,12 @@ def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
     base_gh = chr(47).join(["https:", "", "github.com", GITHUB_USER])
     repo_url = f"{base_gh}/{proj.name}.git"
     cur_res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True, text=True)
-    if cur_res.returncode == 0 and f"{base_gh}/" in cur_res.stdout:
-        return True, ""
+    if cur_res.returncode == 0:
+        if f"github.com{GITHUB_USER}" in cur_res.stdout:
+            subprocess.run(["git", "remote", "set-url", "origin", repo_url], cwd=proj, capture_output=True)
+            return True, ""
+        if f"{base_gh}/" in cur_res.stdout:
+            return True, ""
 
     gh_res = subprocess.run(
         ["gh", "repo", "create", f"{GITHUB_USER}/{proj.name}", "--private"],
@@ -4708,17 +4712,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:09:13",
+  "updated_at": "2026-12-11 15:10:12",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 1,
+        "done": 3,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через PATCH в методе add_task: центрируй всплывающее окно dlg ровно по центру родительского окна self (вычисли координаты x = self.winfo_rootx() + (self.winfo_width() - 540) // 2 и y = self.winfo_rooty() + (self.winfo_height() - 290) // 2 и задай dlg.geometry(f\"540x290+{max(0, x)}+{max(0, y)}\") после self.update_idletasks())."
+        "next_task": "Обнови git_export.py через PATCH в функции _ensure_github_remote: если cur_res.returncode == 0 и в cur_url есть f\"github.com{GITHUB_USER}\", принудительно обновляй origin на правильный repo_url через git remote set-url origin и возвращай (True, \"\")."
       },
       "verify": {
         "checked_py": 28,
