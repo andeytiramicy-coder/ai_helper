@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:32:00
+ОБНОВЛЕНО: 2026-12-11 15:32:06
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -2796,7 +2796,6 @@ loadState(); setInterval(loadState, 2000);
 ```text
 ai_helper/
 ├── _archive/
-│   └── ai_client.py
 ├── _link_repo/
 │   └── url.txt
 ├── src/
@@ -2813,6 +2812,7 @@ ai_helper/
 ├── browser_driver.py
 ├── crash_log.txt
 ├── desktop_hub.py
+├── device_lock.txt
 ├── devtunnel.exe
 ├── engine.py
 ├── file_ops.py
@@ -2822,7 +2822,6 @@ ai_helper/
 ├── iphone_link.txt
 ├── jar_builder.py
 ├── jar_builder_cfg.json
-├── kvdb_bucket.txt
 ├── mobile_url.txt
 ├── net_beacon.py
 ├── nudge_guard.py
@@ -3738,17 +3737,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:31:56",
+  "updated_at": "2026-12-11 15:32:02",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 19,
+        "pending": 1,
+        "done": 20,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Удали пустой устаревший файл _archive/ai_client.py через DELETE, а также удали неиспользуемые рудименты kvdb_bucket.txt и device_lock.txt, если они есть в корне ai_helper."
+        "next_task": "Проект: ai_helper | Удали неиспользуемые файлы kvdb_bucket.txt и device_lock.txt из корня проекта через DELETE."
       },
       "verify": {
         "checked_py": 19,
