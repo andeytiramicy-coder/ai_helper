@@ -81,13 +81,22 @@ def get_next_task(proj: Path) -> str | None:
 
 
 def mark_task(proj: Path, task: str, status: str, reason: str = "") -> None:
-    tf = proj / "tasks.txt"
-    lines = tf.read_text("utf-8").splitlines()
-    for i, line in enumerate(lines):
-        if line.strip() == task:
-            lines[i] = f"[{status}] {task}" + (f" ({reason})" if reason else "")
-            break
-    tf.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    targets = {proj / "tasks.txt", HELPER_DIR / "tasks.txt"}
+    if STATE.get("task_proj"):
+        targets.add(Path(STATE["task_proj"]) / "tasks.txt")
+    if STATE.get("queue_proj"):
+        targets.add(Path(STATE["queue_proj"]) / "tasks.txt")
+    for tf in targets:
+        if not tf.exists():
+            continue
+        lines = tf.read_text("utf-8").splitlines()
+        changed = False
+        for i, line in enumerate(lines):
+            if line.strip() == task:
+                lines[i] = f"[{status}] {task}" + (f" ({reason})" if reason else "")
+                changed = True
+        if changed:
+            tf.write_text("\n".join(lines) + "\n", encoding="utf-8")
     STATE["current_task"], STATE["retries"] = None, 0
 
 
@@ -148,6 +157,8 @@ def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
             return None
         if wanted != default_proj.name:
             log(f"🔀 Переключение на указанный проект: {wanted}")
+        ACTIVE_FILE.write_text(str(target), encoding="utf-8")
+        STATE["last_proj"] = str(target)
         return target
     return default_proj
 
@@ -157,9 +168,9 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
     if proj is None:
         log(f"⏭️ Пропуск задачи (папка проекта не найдена в C:\\Projects): {task}")
         mark_task(base_proj, task, "SKIPPED", "папка не найдена")
-        nxt = get_next_task(base_proj)
-        return start_task_prompt(base_proj, nxt) if nxt else {"action": "idle"}
-    STATE["current_task"], STATE["retries"], STATE["task_proj"] = task, 0, str(proj)
+        found = _find_global_next_task(base_proj)
+        return start_task_prompt(*found) if found else {"action": "idle"}
+    STATE["current_task"], STATE["retries"], STATE["task_proj"], STATE["queue_proj"] = task, 0, str(proj), str(base_proj)
     log(f"▶️ [{proj.name}] Старт: {task}")
     prompt = (
         f"ПРОЕКТ: {proj.name} | СТЕК: {detect_stack(proj)}\n"

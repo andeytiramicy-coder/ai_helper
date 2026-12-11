@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 16:10:54
+ОБНОВЛЕНО: 2026-12-11 16:17:17
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -960,13 +960,22 @@ def get_next_task(proj: Path) -> str | None:
 
 
 def mark_task(proj: Path, task: str, status: str, reason: str = "") -> None:
-    tf = proj / "tasks.txt"
-    lines = tf.read_text("utf-8").splitlines()
-    for i, line in enumerate(lines):
-        if line.strip() == task:
-            lines[i] = f"[{status}] {task}" + (f" ({reason})" if reason else "")
-            break
-    tf.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    targets = {proj / "tasks.txt", HELPER_DIR / "tasks.txt"}
+    if STATE.get("task_proj"):
+        targets.add(Path(STATE["task_proj"]) / "tasks.txt")
+    if STATE.get("queue_proj"):
+        targets.add(Path(STATE["queue_proj"]) / "tasks.txt")
+    for tf in targets:
+        if not tf.exists():
+            continue
+        lines = tf.read_text("utf-8").splitlines()
+        changed = False
+        for i, line in enumerate(lines):
+            if line.strip() == task:
+                lines[i] = f"[{status}] {task}" + (f" ({reason})" if reason else "")
+                changed = True
+        if changed:
+            tf.write_text("\n".join(lines) + "\n", encoding="utf-8")
     STATE["current_task"], STATE["retries"] = None, 0
 
 
@@ -1027,6 +1036,8 @@ def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
             return None
         if wanted != default_proj.name:
             log(f"🔀 Переключение на указанный проект: {wanted}")
+        ACTIVE_FILE.write_text(str(target), encoding="utf-8")
+        STATE["last_proj"] = str(target)
         return target
     return default_proj
 
@@ -1036,9 +1047,9 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
     if proj is None:
         log(f"⏭️ Пропуск задачи (папка проекта не найдена в C:\\Projects): {task}")
         mark_task(base_proj, task, "SKIPPED", "папка не найдена")
-        nxt = get_next_task(base_proj)
-        return start_task_prompt(base_proj, nxt) if nxt else {"action": "idle"}
-    STATE["current_task"], STATE["retries"], STATE["task_proj"] = task, 0, str(proj)
+        found = _find_global_next_task(base_proj)
+        return start_task_prompt(*found) if found else {"action": "idle"}
+    STATE["current_task"], STATE["retries"], STATE["task_proj"], STATE["queue_proj"] = task, 0, str(proj), str(base_proj)
     log(f"▶️ [{proj.name}] Старт: {task}")
     prompt = (
         f"ПРОЕКТ: {proj.name} | СТЕК: {detect_stack(proj)}\n"
@@ -2847,7 +2858,6 @@ ai_helper/
 ├── run_factory.bat
 ├── session_pin.txt
 ├── Start_AI_Control_Center.bat
-├── strict_project.lock
 ├── task_watcher.py
 ├── tracker_excel.py
 ├── tunnel.log
@@ -3750,17 +3760,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 16:10:49",
+  "updated_at": "2026-12-11 16:17:16",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 28,
+        "done": 33,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Удали файл strict_project.lock из корня ai_helper через DELETE."
+        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: исправь _resolve_target_project, get_project_dir и mark_task так, чтобы при наличии в задаче префикса \"Проект: <Имя>\" (например TwilightEvents) целевой проект переключался на C:\\Projects\\<Имя>, ACTIVE_FILE обновлялся, а mark_task искал и закрывал задачу в tasks.txt обоих проектов (исходного и целевого)."
       },
       "verify": {
         "checked_py": 19,
@@ -3933,11 +3943,11 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 0,
         "done": 12,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: TwilightEvents | Прочитай все .java и .yml файлы проекта через READ, оптимизируй таймеры ивент-менеджера, добавь очистку боссбаров и сущностей ивента при остановке/перезагрузке плагина и таб-комплитеры."
+        "next_task": null
       },
       "verify": {
         "checked_py": 0,

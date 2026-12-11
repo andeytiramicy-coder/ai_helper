@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 16:10:49",
+  "updated_at": "2026-12-11 16:17:16",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 28,
+        "done": 33,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Удали файл strict_project.lock из корня ai_helper через DELETE."
+        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: исправь _resolve_target_project, get_project_dir и mark_task так, чтобы при наличии в задаче префикса \"Проект: <Имя>\" (например TwilightEvents) целевой проект переключался на C:\\Projects\\<Имя>, ACTIVE_FILE обновлялся, а mark_task искал и закрывал задачу в tasks.txt обоих проектов (исходного и целевого)."
       },
       "verify": {
         "checked_py": 19,
@@ -182,11 +182,11 @@
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 0,
         "done": 12,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: TwilightEvents | Прочитай все .java и .yml файлы проекта через READ, оптимизируй таймеры ивент-менеджера, добавь очистку боссбаров и сущностей ивента при остановке/перезагрузке плагина и таб-комплитеры."
+        "next_task": null
       },
       "verify": {
         "checked_py": 0,
