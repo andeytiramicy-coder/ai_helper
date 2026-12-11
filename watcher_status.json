@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-11 15:13:33",
+  "updated_at": "2026-12-11 15:18:35",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 7,
+        "pending": 4,
+        "done": 9,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_ui.py и desktop_hub.py через PATCH: для отдела \"Minecraft TwilightFox\" добавь кнопку \"🔨 Собрать ВСЕ JAR\", которая последовательно запускает jar_builder.py для всех проектов отдела и выводит единый отчёт в лог."
+        "next_task": "Почисти проект ai_helper от мусора: удали через DELETE устаревшие файлы _archive/ai_client.py, _archive/assistant.py, _archive/auto_bot.py, _archive/bot_actions.py, _archive/bridge.py, _archive/clipboard_utils.py, _archive/config.json, _archive/config_manager.py, _archive/main.py, _archive/scanner.py и случайный файл src/main/java/ru/twilightfox/brewery/CauldronStirManager.java."
       },
       "verify": {
-        "checked_py": 28,
+        "checked_py": 19,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

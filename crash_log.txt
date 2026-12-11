@@ -2871,3 +2871,26 @@ Changes not staged for commit:
 [15:13:28] ✅ Сохранен: hub_ui.py
 [15:13:38] ✅ Сохранен: desktop_hub.py
 [15:13:38] 🏁 Готово: Обнови hub_ui.py и desktop_hub.py через PATCH: для отдела "Minecraft TwilightFox" добавь кнопку "🔨 Собрать ВСЕ JAR", которая последовательно запускает jar_builder.py для всех проектов отдела и выводит единый отчёт в лог.
+[15:13:39] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:13:39] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:14:45] ▶️ [ai_helper] Старт: Обнови hub_ui.py через PATCH: добавь компактную кнопку "🔄" (app.btn_restart) рядом с app.btn_proc на панели проекта и компактную кнопку "🔄 Рестарт" (app.btn_factory_restart) рядом с app.btn_factory_toggle в карточке AI FACTORY.
+[15:16:22] 📥 Авто-добавлено задач в ai_helper: 3
+[15:16:22] 🔀 Автопереключение на проект: ready_plugins
+[15:16:22] ▶️ [ready_plugins] Старт: Обнови hub_runners.py через PATCH в функции build_twilight_jar: после успешной сборки JAR копируй итоговый .jar в папку PROJECTS_ROOT / "ready_plugins" и автоматически открывай эту папку в Проводнике через os.startfile (как в build_project_archive).
+[15:16:40] 📥 Авто-добавлено задач в ai_helper: 2
+[15:16:40] 🔀 Автопереключение на проект: ready_plugins
+[15:16:40] ▶️ [ready_plugins] Старт: Обнови hub_runners.py через PATCH в функции build_twilight_jar: после успешной сборки JAR копируй итоговый .jar в папку PROJECTS_ROOT / "ready_plugins" и автоматически открывай эту папку в Проводнике через os.startfile (как в build_project_archive).
+[15:16:50] 🏁 Готово: Обнови hub_runners.py через PATCH в функции build_twilight_jar: после успешной сборки JAR копируй итоговый .jar в папку PROJECTS_ROOT / "ready_plugins" и автоматически открывай эту папку в Проводнике через os.startfile (как в build_project_archive).
+[15:16:50] ▶️ [ai_helper] Старт: Почисти проект ai_helper от мусора: удали через DELETE устаревшие файлы _archive/ai_client.py, _archive/assistant.py, _archive/auto_bot.py, _archive/bot_actions.py, _archive/bridge.py, _archive/clipboard_utils.py, _archive/config.json, _archive/config_manager.py, _archive/main.py, _archive/scanner.py и случайный файл src/main/java/ru/twilightfox/brewery/CauldronStirManager.java.
+[15:16:59] 🗑️ Удален: _archive/ai_client.py
+[15:17:08] 🗑️ Удален: _archive/assistant.py
+[15:17:17] 🗑️ Удален: _archive/auto_bot.py
+[15:17:26] 🗑️ Удален: _archive/bot_actions.py
+[15:17:35] 🗑️ Удален: _archive/bridge.py
+[15:17:44] 🗑️ Удален: _archive/clipboard_utils.py
+[15:17:55] 🗑️ Удален: _archive/config.json
+[15:18:05] 🗑️ Удален: _archive/config_manager.py
+[15:18:16] 🗑️ Удален: _archive/main.py
+[15:18:26] 🗑️ Удален: _archive/scanner.py
+[15:18:37] 🗑️ Удален: src/main/java/ru/twilightfox/brewery/CauldronStirManager.java
+[15:18:37] 🏁 Готово: Почисти проект ai_helper от мусора: удали через DELETE устаревшие файлы _archive/ai_client.py, _archive/assistant.py, _archive/auto_bot.py, _archive/bot_actions.py, _archive/bridge.py, _archive/clipboard_utils.py, _archive/config.json, _archive/config_manager.py, _archive/main.py, _archive/scanner.py и случайный файл src/main/java/ru/twilightfox/brewery/CauldronStirManager.java.
