@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 13:38:17
+ОБНОВЛЕНО: 2026-12-11 13:41:15
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1299,19 +1299,30 @@ import threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox, simpledialog, ttk
+from git_export import git_push_all_projects, git_push_repo
 from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, TRACKER_XLSX, get_project_records, record_task_event, sync_all_history
 
 HELPER_DIR = Path(__file__).resolve().parent
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 STRICT_LOCK_FILE = HELPER_DIR / "strict_project.lock"
 ENTRY_SCRIPTS = {"ai_helper": "autopilot.py", "builders_parser": "main.py", "Hunterjob": "app.py", "my_bot": "main.py", "wb_stocks_service": "main.py", "сайт": "main.py"}
+CORE_SERVICES = {"autopilot": ("Автопилот", "autopilot.py"), "watcher": ("Наблюдатель", "task_watcher.py"), "bridge": ("Мобильный мост", "remote_bridge.py")}
+
+def _get_windows_desktop() -> Path:
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as key:
+            val, _ = winreg.QueryValueEx(key, "Desktop")
+            return Path(os.path.expandvars(val))
+    except Exception:
+        return Path(os.path.expanduser("~")) / "Desktop"
 
 def create_desktop_shortcut() -> None:
     try:
-        desktop = Path(os.path.expanduser("~")) / "Desktop"
-        lnk = desktop / "AI Control Center.lnk"
-        if not desktop.exists() or lnk.exists():
+        desktop = _get_windows_desktop()
+        if not desktop.exists():
             return
+        lnk = desktop / "AI Control Center.lnk"
         pyw = Path(sys.executable).with_name("pythonw.exe")
         tgt = str(pyw if pyw.exists() else sys.executable)
         scr = str(Path(__file__).resolve())
@@ -1324,11 +1335,13 @@ class AIControlCenter(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title("AI Control Center")
-        self.geometry("1160x720")
+        self.geometry("1220x750")
         self.configure(bg="#0f172a")
         self.procs: dict[str, subprocess.Popen] = {}
+        self.svc_procs: dict[str, subprocess.Popen] = {}
         self.current_dept = list(DEPARTMENTS.keys())[0]
         self.current_project = DEPARTMENTS[self.current_dept][0]
+        self._last_snapshot = None
         s = ttk.Style(self)
         s.theme_use("clam")
         for k, bg, fg, f in [
@@ -1353,18 +1366,24 @@ class AIControlCenter(tk.Tk):
         self._build_ui()
         create_desktop_shortcut()
         self.refresh_all()
+        self.after(3000, self._auto_tick)
 
     def _btn(self, p, t: str, bg: str, cmd) -> tk.Button:
         return tk.Button(p, text=t, bg=bg, fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=cmd)
 
-    def _build_ui(self) -> None:
+def _build_ui(self) -> None:
         top = ttk.Frame(self, padding=10)
         top.pack(fill=tk.X)
         ttk.Label(top, text="AI CONTROL CENTER", style="Header.TLabel").pack(side=tk.LEFT)
         bar = ttk.Frame(top)
         bar.pack(side=tk.RIGHT)
-        self._btn(bar, "Excel-трекер", "#0284c7", self.open_excel).pack(side=tk.LEFT, padx=4)
-        self._btn(bar, "Синхронизировать", "#334155", self.refresh_all).pack(side=tk.LEFT, padx=4)
+        self.svc_btns: dict[str, tk.Button] = {}
+        for key, (label, _scr) in CORE_SERVICES.items():
+            b = self._btn(bar, f"● {label}", "#334155", lambda k=key: self.toggle_core_service(k))
+            b.pack(side=tk.LEFT, padx=3)
+            self.svc_btns[key] = b
+        self._btn(bar, "🚀 Запушить ВСЁ", "#7c3aed", self.push_all_git).pack(side=tk.LEFT, padx=4)
+        self._btn(bar, "📊 Excel-трекер", "#0284c7", self.open_excel).pack(side=tk.LEFT, padx=4)
 
         dbar = ttk.Frame(self, padding=(10, 0, 10, 8))
         dbar.pack(fill=tk.X)
@@ -1396,21 +1415,22 @@ class AIControlCenter(tk.Tk):
 
         act = ttk.Frame(ctrl, style="Card.TFrame")
         act.pack(fill=tk.X)
-        self._btn(act, "Работать строго здесь", "#16a34a", self.start_strict).pack(side=tk.LEFT, padx=(0, 5))
-        self._btn(act, "+ Задача", "#2563eb", self.add_task).pack(side=tk.LEFT, padx=5)
+        self._btn(act, "🔒 Работать строго здесь", "#16a34a", self.start_strict).pack(side=tk.LEFT, padx=(0, 5))
+        self._btn(act, "➕ Задача", "#2563eb", self.add_task).pack(side=tk.LEFT, padx=5)
+        self._btn(act, "📦 Commit & Push проект", "#6d28d9", self.push_current_git).pack(side=tk.LEFT, padx=5)
         self.btn_proc = self._btn(act, "Запустить", "#0d9488", self.toggle_proc)
         self.btn_proc.pack(side=tk.LEFT, padx=5)
-        self.btn_jar = self._btn(act, "Собрать JAR", "#d97706", self.build_jar)
+        self.btn_jar = self._btn(act, "🔨 Собрать JAR", "#d97706", self.build_jar)
         self.btn_jar.pack(side=tk.LEFT, padx=5)
-        self._btn(act, "Папка", "#475569", lambda: os.startfile(str(PROJECTS_ROOT / self.current_project)) if (PROJECTS_ROOT / self.current_project).exists() else None).pack(side=tk.LEFT, padx=5)
+        self._btn(act, "📂 Папка", "#475569", lambda: os.startfile(str(PROJECTS_ROOT / self.current_project)) if (PROJECTS_ROOT / self.current_project).exists() else None).pack(side=tk.LEFT, padx=5)
 
         paned = tk.PanedWindow(right, orient=tk.VERTICAL, bg="#0f172a", sashwidth=5)
         paned.pack(fill=tk.BOTH, expand=True)
         hf = ttk.Frame(paned)
-        paned.add(hf, height=340)
+        paned.add(hf, height=350)
 
         self.tree = ttk.Treeview(hf, columns=("id", "status", "task", "fin", "err"), show="headings")
-        for c, t, w in [("id", "ID", 45), ("status", "Статус", 100), ("task", "Задача", 420), ("fin", "Время", 125), ("err", "Ошибка / Лог", 220)]:
+        for c, t, w in [("id", "ID", 45), ("status", "Статус", 100), ("task", "Задача", 440), ("fin", "Время", 125), ("err", "Ошибка / Лог", 230)]:
             self.tree.heading(c, text=t)
             self.tree.column(c, width=w, anchor=tk.CENTER if c in ("id", "status", "fin") else tk.W)
         for tag, bg, fg in [("ГОТОВО", "#14532d", "#dcfce7"), ("ОШИБКА", "#7f1d1d", "#fee2e2"), ("В ОЧЕРЕДИ", "#1e293b", "#fde047")]:
@@ -1422,10 +1442,52 @@ class AIControlCenter(tk.Tk):
         self.tree.bind("<<TreeviewSelect>>", self._on_row_sel)
 
         lf = ttk.Frame(paned, style="Card.TFrame", padding=6)
-        paned.add(lf, height=170)
-        ttk.Label(lf, text="Детальный лог и ошибка выбранной задачи:", style="Sub.TLabel").pack(anchor=tk.W)
+        paned.add(lf, height=180)
+        ttk.Label(lf, text="Детальный лог, статус Git и ошибка выбранной задачи:", style="Sub.TLabel").pack(anchor=tk.W)
         self.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=8)
         self.log_box.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
+
+def _update_service_buttons(self) -> None:
+        for key, (label, _scr) in CORE_SERVICES.items():
+            alive = key in self.svc_procs and self.svc_procs[key].poll() is None
+            self.svc_btns[key].configure(
+                text=f"🟢 {label}" if alive else f"⚪ {label}",
+                bg="#15803d" if alive else "#334155",
+            )
+
+    def toggle_core_service(self, key: str) -> None:
+        label, scr = CORE_SERVICES[key]
+        if key in self.svc_procs and self.svc_procs[key].poll() is None:
+            self.svc_procs[key].terminate()
+            self._append_log(f"⏹ Служба [{label}] остановлена.")
+        else:
+            sp = HELPER_DIR / scr
+            if not sp.exists():
+                messagebox.showwarning("Не найдено", f"Скрипт не найден: {sp}")
+                return
+            self.svc_procs[key] = subprocess.Popen([sys.executable, str(sp)], cwd=str(HELPER_DIR))
+            self._append_log(f"🚀 Служба [{label}] запущена в фоне без браузера.")
+        self._update_service_buttons()
+
+    def push_current_git(self) -> None:
+        proj = self.current_project
+        p_dir = PROJECTS_ROOT / proj
+        def _run():
+            self.after(0, lambda: self._append_log(f"📦 Commit & Push для [{proj}]..."))
+            res = git_push_repo(p_dir)
+            self.after(0, lambda: self._append_log(res))
+        threading.Thread(target=_run, daemon=True).start()
+
+    def push_all_git(self) -> None:
+        def _run():
+            self.after(0, lambda: self._append_log("🚀 Запуск массового Commit & Push по всем отделам..."))
+            res = git_push_all_projects(PROJECTS_ROOT)
+            self.after(0, lambda: self._append_log(res))
+        threading.Thread(target=_run, daemon=True).start()
+
+    def _append_log(self, msg: str) -> None:
+        self.log_box.insert(tk.END, f"\n{msg}\n")
+        self.log_box.see(tk.END)
 
     def select_department(self, dept: str) -> None:
         self.current_dept = dept
@@ -1436,21 +1498,33 @@ class AIControlCenter(tk.Tk):
             self.proj_list.insert(tk.END, p)
         if DEPARTMENTS[dept]:
             self.proj_list.selection_set(0)
-            self.select_project(DEPARTMENTS[dept][0])
+            self.select_project(DEPARTMENTS[dept][0], force=True)
 
-    def select_project(self, proj: str) -> None:
+    def select_project(self, proj: str, force: bool = False) -> None:
         self.current_project = proj
-        self.lbl_title.configure(text=f"{proj} ({self.current_dept})")
+        self.lbl_title.configure(text=f"📁 {proj} ({self.current_dept})")
         self.btn_jar.configure(state=tk.NORMAL if proj.startswith("Twilight") else tk.DISABLED)
         run = proj in self.procs and self.procs[proj].poll() is None
-        self.btn_proc.configure(text="Стоп" if run else "Запустить", bg="#dc2626" if run else "#0d9488")
+        self.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
         recs = get_project_records(proj)
-        self.lbl_stat.configure(text=f"Готово: {sum(r[1]=='ГОТОВО' for r in recs)} | В очереди: {sum(r[1]=='В ОЧЕРЕДИ' for r in recs)} | Ошибок: {sum(r[1]=='ОШИБКА' for r in recs)}")
+        snap = (proj, tuple((r[0], r[1], r[4], r[6]) for r in recs))
+        if not force and snap == self._last_snapshot:
+            return
+        self._last_snapshot = snap
+        self.lbl_stat.configure(text=f"✅ Готово: {sum(r[1]=='ГОТОВО' for r in recs)} | ⏳ В очереди: {sum(r[1]=='В ОЧЕРЕДИ' for r in recs)} | ❌ Ошибок: {sum(r[1]=='ОШИБКА' for r in recs)}")
+        sel_tid = None
+        sel = self.tree.selection()
+        if sel:
+            sel_tid = str(self.tree.item(sel[0], "values")[0])
         self.tree.delete(*self.tree.get_children())
+        target_iid = None
         for r in recs:
-            self.tree.insert("", tk.END, values=(r[0], r[1], r[2], r[4], r[6]), tags=(r[1],))
-        self.log_box.delete("1.0", tk.END)
-        if recs:
+            iid = self.tree.insert("", tk.END, values=(r[0], r[1], r[2], r[4], r[6]), tags=(r[1],))
+            if sel_tid and str(r[0]) == sel_tid:
+                target_iid = iid
+        if target_iid:
+            self.tree.selection_set(target_iid)
+        elif recs and force:
             self._show_rec(recs[0])
 
     def _on_row_sel(self, _e=None) -> None:
@@ -1471,7 +1545,7 @@ class AIControlCenter(tk.Tk):
         p.mkdir(parents=True, exist_ok=True)
         ACTIVE_FILE.write_text(str(p), encoding="utf-8")
         STRICT_LOCK_FILE.write_text(self.current_project, encoding="utf-8")
-        messagebox.showinfo("Строгий режим", f"Автопилот зафиксирован строго в {self.current_project}.")
+        self._append_log(f"🔒 Строгий режим: автопилот зафиксирован в {self.current_project}.")
 
     def add_task(self) -> None:
         txt = simpledialog.askstring("Новая задача", f"Задача для {self.current_project}:", parent=self)
@@ -1484,20 +1558,20 @@ class AIControlCenter(tk.Tk):
             tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + c + "\n", encoding="utf-8")
             record_task_event(self.current_project, c, "В ОЧЕРЕДИ")
             sync_all_history()
-            self.select_project(self.current_project)
+            self.select_project(self.current_project, force=True)
 
     def toggle_proc(self) -> None:
         proj = self.current_project
         if proj in self.procs and self.procs[proj].poll() is None:
             self.procs[proj].terminate()
-            self.select_project(proj)
+            self.select_project(proj, force=True)
             return
         sp = PROJECTS_ROOT / proj / ENTRY_SCRIPTS.get(proj, "main.py")
         if not sp.exists():
             messagebox.showwarning("Нет скрипта", f"Не найден: {sp}")
             return
         self.procs[proj] = subprocess.Popen([sys.executable, str(sp)], cwd=str(sp.parent))
-        self.select_project(proj)
+        self.select_project(proj, force=True)
 
     def build_jar(self) -> None:
         proj = self.current_project
@@ -1505,11 +1579,12 @@ class AIControlCenter(tk.Tk):
         if not b.exists():
             return
         def _run():
+            self.after(0, lambda: self._append_log(f"🔨 Сборка JAR для {proj}..."))
             res = subprocess.run([sys.executable, str(b), proj], cwd=str(HELPER_DIR), capture_output=True, text=True)
             out = (res.stdout or "") + "\n" + (res.stderr or "")
             record_task_event(proj, f"Сборка JAR ({proj})", "ГОТОВО" if res.returncode == 0 else "ОШИБКА", error_log="" if res.returncode == 0 else out[-500:])
             sync_all_history()
-            self.after(0, lambda: self.select_project(proj))
+            self.after(0, lambda: self.select_project(proj, force=True))
         threading.Thread(target=_run, daemon=True).start()
 
     def open_excel(self) -> None:
@@ -1519,11 +1594,20 @@ class AIControlCenter(tk.Tk):
 
     def refresh_all(self) -> None:
         sync_all_history()
+        self._update_service_buttons()
         self.select_department(self.current_dept)
+
+    def _auto_tick(self) -> None:
+        try:
+            sync_all_history()
+            self._update_service_buttons()
+            self.select_project(self.current_project, force=False)
+        except Exception:
+            pass
+        self.after(3000, self._auto_tick)
 
 if __name__ == "__main__":
     AIControlCenter().mainloop()
-
 
 
 ==================================================
@@ -4415,17 +4499,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 13:38:12",
+  "updated_at": "2026-12-11 13:41:12",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 0,
+        "pending": 2,
         "done": 2,
         "failed": 3,
         "skipped": 0,
-        "next_task": null
+        "next_task": "Прочитай desktop_hub.py через READ и обнови через REPLACE_ALL (если длинный — через CREATE первой половины и APPEND второй половины): добавь автообновление таблицы и статусов каждые 3 секунды без потери выделения, кнопки \"Commit & Push проект\" и \"Запушить ВСЁ\" (вызывающие git_push_repo и git_push_all_projects из git_export), а также в верхней панели кнопки запуска/остановки фоновых служб без браузера (Автопилот autopilot.py, Наблюдатель task_watcher.py, Мобильный мост remote_bridge.py) с индикацией их статуса."
       },
       "verify": {
         "checked_py": 28,
@@ -4598,11 +4682,11 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 2,
+        "pending": 0,
+        "done": 3,
         "failed": 0,
         "skipped": 0,
-        "next_task": "В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once()."
+        "next_task": null
       },
       "verify": {
         "checked_py": 0,

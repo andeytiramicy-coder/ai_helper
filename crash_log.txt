@@ -2630,3 +2630,14 @@ Changes not staged for commit:
 [13:37:33] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once().
 [13:37:55] 📖 Читаю task_watcher.py...
 [13:38:18] 🏁 Готово: В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once().
+[13:38:18] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[13:38:18] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:39:34] 📥 Авто-добавлено задач в ai_helper: 2
+[13:39:34] ▶️ [ai_helper] Старт: Прочитай desktop_hub.py через READ и обнови через REPLACE_ALL (если длинный — через CREATE первой половины и APPEND второй половины): добавь автообновление таблицы и статусов каждые 3 секунды без потери выделения, кнопки "Commit & Push проект" и "Запушить ВСЁ" (вызывающие git_push_repo и git_push_all_projects из git_export), а также в верхней панели кнопки запуска/остановки фоновых служб без браузера (Автопилот autopilot.py, Наблюдатель task_watcher.py, Мобильный мост remote_bridge.py) с индикацией их статуса.
+[13:39:51] ▶️ [ai_helper] Старт: Прочитай desktop_hub.py через READ и обнови через REPLACE_ALL (если длинный — через CREATE первой половины и APPEND второй половины): добавь автообновление таблицы и статусов каждые 3 секунды без потери выделения, кнопки "Commit & Push проект" и "Запушить ВСЁ" (вызывающие git_push_repo и git_push_all_projects из git_export), а также в верхней панели кнопки запуска/остановки фоновых служб без браузера (Автопилот autopilot.py, Наблюдатель task_watcher.py, Мобильный мост remote_bridge.py) с индикацией их статуса.
+[13:40:10] ✅ Сохранен: desktop_hub.py
+[13:40:16] ⏰ Авто-пинок при простое (1/3)
+[13:40:42] ➕ Дописан: desktop_hub.py
+[13:40:48] ⏰ Авто-пинок при простое (2/3)
+[13:41:15] ➕ Дописан: desktop_hub.py
+[13:41:15] 🏁 Готово: Прочитай desktop_hub.py через READ и обнови через REPLACE_ALL (если длинный — через CREATE первой половины и APPEND второй половины): добавь автообновление таблицы и статусов каждые 3 секунды без потери выделения, кнопки "Commit & Push проект" и "Запушить ВСЁ" (вызывающие git_push_repo и git_push_all_projects из git_export), а также в верхней панели кнопки запуска/остановки фоновых служб без браузера (Автопилот autopilot.py, Наблюдатель task_watcher.py, Мобильный мост remote_bridge.py) с индикацией их статуса.

@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 13:38:12",
+  "updated_at": "2026-12-11 13:41:12",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 0,
+        "pending": 2,
         "done": 2,
         "failed": 3,
         "skipped": 0,
-        "next_task": null
+        "next_task": "Прочитай desktop_hub.py через READ и обнови через REPLACE_ALL (если длинный — через CREATE первой половины и APPEND второй половины): добавь автообновление таблицы и статусов каждые 3 секунды без потери выделения, кнопки \"Commit & Push проект\" и \"Запушить ВСЁ\" (вызывающие git_push_repo и git_push_all_projects из git_export), а также в верхней панели кнопки запуска/остановки фоновых служб без браузера (Автопилот autopilot.py, Наблюдатель task_watcher.py, Мобильный мост remote_bridge.py) с индикацией их статуса."
       },
       "verify": {
         "checked_py": 28,
@@ -182,11 +182,11 @@
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 2,
+        "pending": 0,
+        "done": 3,
         "failed": 0,
         "skipped": 0,
-        "next_task": "В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once()."
+        "next_task": null
       },
       "verify": {
         "checked_py": 0,
