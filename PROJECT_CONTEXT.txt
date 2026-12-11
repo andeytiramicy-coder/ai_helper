@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 16:51:50
+ОБНОВЛЕНО: 2026-12-11 17:13:30
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -954,7 +954,7 @@ from file_ops import (
     init_git_repo,
     write_with_backup,
 )
-from git_export import git_push_repo
+from git_export import git_push_repo_async
 from nudge_guard import maybe_nudge, track_reply
 from recovery_guard import check_stalled_or_broken, note_sent
 from validator import clean_markdown, validate_code
@@ -1232,8 +1232,7 @@ def handle_step(payload: dict) -> dict:
         if STATE.get("task_proj"):
             finished_proj = Path(STATE["task_proj"])
             STATE["task_proj"] = None
-            res_git = git_push_repo(finished_proj)
-            log(f"☁️ Авто-GitHub ({finished_proj.name}): {res_git}")
+            git_push_repo_async(finished_proj, log)
             log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
             try:
                 winsound.MessageBeep()
@@ -1241,7 +1240,7 @@ def handle_step(payload: dict) -> dict:
                 pass
             return {
                 "action": "reply",
-                "text": f"✅ Все задачи выполнены! {res_git} (Не забудь проверить README.md и сдачу проекта).",
+                "text": "✅ Все задачи выполнены! (Не забудь проверить README.md и сдачу проекта).",
             }
         return {"action": "idle"}
 
@@ -1256,8 +1255,7 @@ def handle_step(payload: dict) -> dict:
             if found:
                 return start_task_prompt(*found)
             STATE["task_proj"] = None
-            res_git = git_push_repo(proj)
-            log(f"☁️ Авто-GitHub ({proj.name}): {res_git}")
+            git_push_repo_async(proj, log)
             log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
             try:
                 winsound.MessageBeep()
@@ -1265,7 +1263,7 @@ def handle_step(payload: dict) -> dict:
                 pass
             return {
                 "action": "reply",
-                "text": f"✅ Все задачи выполнены! {res_git} (Не забудь проверить README.md и сдачу проекта).",
+                "text": "✅ Все задачи выполнены! (Не забудь проверить README.md и сдачу проекта).",
             }
         rec = check_stalled_or_broken(
             source, STATE, PROCESSED, MAX_RETRIES, log,
@@ -1372,8 +1370,7 @@ def handle_step(payload: dict) -> dict:
         log(f"🏁 Готово: {done_t}")
         mark_task(base_proj, done_t, "DONE")
         git_commit(proj, f"feat: {done_t}")
-        res_git = git_push_repo(proj)
-        log(f"☁️ Авто-GitHub ({proj.name}): {res_git}")
+        git_push_repo_async(proj, log)
         found = _find_global_next_task(base_proj)
         if found:
             return start_task_prompt(*found)
@@ -1385,7 +1382,7 @@ def handle_step(payload: dict) -> dict:
             pass
         return {
             "action": "reply",
-            "text": f"✅ Все задачи выполнены! {res_git}",
+            "text": "✅ Все задачи выполнены!",
         }
     return {"action": "wait"}
 
@@ -1416,20 +1413,22 @@ SKIP_DIRS = {
 def init_git_repo(proj: Path) -> bool:
     if (proj / ".git").exists():
         return False
+    no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
         (proj / ".gitignore").write_text(".backups/\n.godot/\nLibrary/\nTemp/\nLogs/\nobj/\nbuild/\n__pycache__/\n", encoding="utf-8")
-        subprocess.run(["git", "init"], cwd=proj, capture_output=True)
-        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
-        subprocess.run(["git", "commit", "-m", "init: project created"], cwd=proj, capture_output=True)
+        subprocess.run(["git", "init"], cwd=proj, capture_output=True, creationflags=no_win)
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True, creationflags=no_win)
+        subprocess.run(["git", "commit", "-m", "init: project created"], cwd=proj, capture_output=True, creationflags=no_win)
         return True
     except Exception:
         return False
 
 
 def git_commit(proj: Path, msg: str) -> None:
+    no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
-        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
-        subprocess.run(["git", "commit", "-m", msg[:72]], cwd=proj, capture_output=True)
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True, creationflags=no_win)
+        subprocess.run(["git", "commit", "-m", msg[:72]], cwd=proj, capture_output=True, creationflags=no_win)
     except Exception:
         pass
 
@@ -3895,17 +3894,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 16:51:48",
+  "updated_at": "2026-12-11 17:13:28",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 46,
-        "failed": 0,
+        "done": 54,
+        "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови через PATCH: установи MAX_LINES = 250, а при обрыве ответа (когда открыт блок === CREATE/REPLACE_ALL/PATCH, но нет закрывающего === END ===) сразу возвращай сообщение с просьбой повторить ответ или использовать короткий PATCH"
+        "next_task": "Проект: ai_helper | Прочитай engine.py и git_export.py через READ. Сделай git_push_repo полностью фоновым через threading.Thread(daemon=True) (с защитой от одновременного пуша одного проекта через threading.Lock), убери вывод результата git_push_repo из ответов в чат (оставь запись только в log), а в git_export.py и file_ops.py добавь creationflags=getattr(subprocess, \"CREATE_NO_WINDOW\", 0) во все вызовы subprocess.run, чтобы в Windows не мелькали окна консоли."
       },
       "verify": {
         "checked_py": 19,

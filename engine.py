@@ -14,7 +14,7 @@ from file_ops import (
     init_git_repo,
     write_with_backup,
 )
-from git_export import git_push_repo
+from git_export import git_push_repo_async
 from nudge_guard import maybe_nudge, track_reply
 from recovery_guard import check_stalled_or_broken, note_sent
 from validator import clean_markdown, validate_code
@@ -292,8 +292,7 @@ def handle_step(payload: dict) -> dict:
         if STATE.get("task_proj"):
             finished_proj = Path(STATE["task_proj"])
             STATE["task_proj"] = None
-            res_git = git_push_repo(finished_proj)
-            log(f"☁️ Авто-GitHub ({finished_proj.name}): {res_git}")
+            git_push_repo_async(finished_proj, log)
             log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
             try:
                 winsound.MessageBeep()
@@ -301,7 +300,7 @@ def handle_step(payload: dict) -> dict:
                 pass
             return {
                 "action": "reply",
-                "text": f"✅ Все задачи выполнены! {res_git} (Не забудь проверить README.md и сдачу проекта).",
+                "text": "✅ Все задачи выполнены! (Не забудь проверить README.md и сдачу проекта).",
             }
         return {"action": "idle"}
 
@@ -316,8 +315,7 @@ def handle_step(payload: dict) -> dict:
             if found:
                 return start_task_prompt(*found)
             STATE["task_proj"] = None
-            res_git = git_push_repo(proj)
-            log(f"☁️ Авто-GitHub ({proj.name}): {res_git}")
+            git_push_repo_async(proj, log)
             log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
             try:
                 winsound.MessageBeep()
@@ -325,7 +323,7 @@ def handle_step(payload: dict) -> dict:
                 pass
             return {
                 "action": "reply",
-                "text": f"✅ Все задачи выполнены! {res_git} (Не забудь проверить README.md и сдачу проекта).",
+                "text": "✅ Все задачи выполнены! (Не забудь проверить README.md и сдачу проекта).",
             }
         rec = check_stalled_or_broken(
             source, STATE, PROCESSED, MAX_RETRIES, log,
@@ -432,8 +430,7 @@ def handle_step(payload: dict) -> dict:
         log(f"🏁 Готово: {done_t}")
         mark_task(base_proj, done_t, "DONE")
         git_commit(proj, f"feat: {done_t}")
-        res_git = git_push_repo(proj)
-        log(f"☁️ Авто-GitHub ({proj.name}): {res_git}")
+        git_push_repo_async(proj, log)
         found = _find_global_next_task(base_proj)
         if found:
             return start_task_prompt(*found)
@@ -445,6 +442,6 @@ def handle_step(payload: dict) -> dict:
             pass
         return {
             "action": "reply",
-            "text": f"✅ Все задачи выполнены! {res_git}",
+            "text": "✅ Все задачи выполнены!",
         }
     return {"action": "wait"}

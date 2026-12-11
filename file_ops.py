@@ -21,20 +21,22 @@ SKIP_DIRS = {
 def init_git_repo(proj: Path) -> bool:
     if (proj / ".git").exists():
         return False
+    no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
         (proj / ".gitignore").write_text(".backups/\n.godot/\nLibrary/\nTemp/\nLogs/\nobj/\nbuild/\n__pycache__/\n", encoding="utf-8")
-        subprocess.run(["git", "init"], cwd=proj, capture_output=True)
-        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
-        subprocess.run(["git", "commit", "-m", "init: project created"], cwd=proj, capture_output=True)
+        subprocess.run(["git", "init"], cwd=proj, capture_output=True, creationflags=no_win)
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True, creationflags=no_win)
+        subprocess.run(["git", "commit", "-m", "init: project created"], cwd=proj, capture_output=True, creationflags=no_win)
         return True
     except Exception:
         return False
 
 
 def git_commit(proj: Path, msg: str) -> None:
+    no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
-        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True)
-        subprocess.run(["git", "commit", "-m", msg[:72]], cwd=proj, capture_output=True)
+        subprocess.run(["git", "add", "."], cwd=proj, capture_output=True, creationflags=no_win)
+        subprocess.run(["git", "commit", "-m", msg[:72]], cwd=proj, capture_output=True, creationflags=no_win)
     except Exception:
         pass
 
