@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 13:41:12",
+  "updated_at": "2026-12-11 14:26:42",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 2,
-        "done": 2,
-        "failed": 3,
+        "done": 0,
+        "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай desktop_hub.py через READ и обнови через REPLACE_ALL (если длинный — через CREATE первой половины и APPEND второй половины): добавь автообновление таблицы и статусов каждые 3 секунды без потери выделения, кнопки \"Commit & Push проект\" и \"Запушить ВСЁ\" (вызывающие git_push_repo и git_push_all_projects из git_export), а также в верхней панели кнопки запуска/остановки фоновых служб без браузера (Автопилот autopilot.py, Наблюдатель task_watcher.py, Мобильный мост remote_bridge.py) с индикацией их статуса."
+        "next_task": "Создай файл hub_runners.py через CREATE: модуль запуска скриптов с записью живого вывода в <проект>/run.log и сборки артефактов (build_twilight_jar для плагинов Minecraft TwilightFox и build_project_archive для всех остальных отделов — упаковка в C:\\Projects\\ready_archives\\<проект>_<дата>.7z через 7z/WinRAR или .zip через build_project_zip)."
       },
       "verify": {
         "checked_py": 28,

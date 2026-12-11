@@ -168,8 +168,8 @@ def ensure_all_projects_context(root_dir: Path) -> None:
 def apply_patch(tgt: Path, raw_patch: str) -> tuple[bool, str]:
     if not tgt.exists():
         return False, f"Файл {tgt.name} не найден. Создай его через === CREATE: {tgt.as_posix()} ===."
-    content = tgt.read_text("utf-8").replace("\(\r\\)n", "\n").replace("\t", "    ")
-    parts = PATCH_PART_RE.findall(raw_patch.replace("\xa0", " ").replace("\(\r\\)n", "\n").replace("\t", "    "))
+    content = tgt.read_text("utf-8").replace("\r\n", "\n").replace("\t", "    ")
+    parts = PATCH_PART_RE.findall(raw_patch.replace("\xa0", " ").replace("\r\n", "\n").replace("\t", "    "))
     if not parts:
         return False, "Неверный формат PATCH. Используй <<< FIND ... === REPLACE ... >>> END."
     for old_chunk, new_chunk in parts:
