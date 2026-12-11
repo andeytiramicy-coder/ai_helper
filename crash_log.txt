@@ -2398,3 +2398,8 @@ Changes not staged for commit:
 [10:56:06] ▶️ [ai_helper] Старт: Прочитай основной файл парсера (где формируется URL https://2gis.uz/search/...) через READ и замени в нём 2gis.uz на 2gis.ru.
 [10:56:20] ♻️ Переписан: git_export.py
 [10:56:20] 🏁 Готово: Прочитай основной файл парсера (где формируется URL https://2gis.uz/search/...) через READ и замени в нём 2gis.uz на 2gis.ru.
+[10:56:25] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)!
+[10:56:25] 🔀 Автопереключение на проект: github.com
+[10:56:25] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь в _ensure_github_remote строку repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git" и GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" через PATCH.
+[11:00:49] 💾 Очередь сохранена
+[11:00:51] 🔄 Сброс шага
