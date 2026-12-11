@@ -2822,3 +2822,7 @@ Changes not staged for commit:
 [15:06:46] ▶️ [ai_helper] Старт: Обнови hub_ui.py через PATCH: убери кнопку "🔄 Рестарт AI Helper" (make_btn(bar, "🔄 Рестарт AI Helper", ...)) из верхней панели.
 [15:06:53] ✅ Сохранен: hub_ui.py
 [15:06:53] 🏁 Готово: Обнови hub_ui.py через PATCH: убери кнопку "🔄 Рестарт AI Helper" (make_btn(bar, "🔄 Рестарт AI Helper", ...)) из верхней панели.
+[15:06:55] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[15:06:55] ▶️ [ai_helper] Старт: Обнови desktop_hub.py через PATCH: убери вызов find_running_pids(proj) из select_project (чтобы интерфейс не фризил каждые 3 секунды при запуске PowerShell), вместо этого проверяй в select_project только self.procs[proj].poll() is None, а остановку внешних процессов оставь только при нажатии кнопок Стоп/Рестарт; также удали метод restart_helper_app.
+[15:07:04] ✅ Сохранен: desktop_hub.py
+[15:07:04] 🏁 Готово: Обнови desktop_hub.py через PATCH: убери вызов find_running_pids(proj) из select_project (чтобы интерфейс не фризил каждые 3 секунды при запуске PowerShell), вместо этого проверяй в select_project только self.procs[proj].poll() is None, а остановку внешних процессов оставь только при нажатии кнопок Стоп/Рестарт; также удали метод restart_helper_app.

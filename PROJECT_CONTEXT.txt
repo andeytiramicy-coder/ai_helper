@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:06:53
+ОБНОВЛЕНО: 2026-12-11 15:07:04
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -1303,9 +1303,7 @@ from hub_runners import (
     HELPER_DIR,
     build_project_archive,
     build_twilight_jar,
-    find_running_pids,
     launch_godot_project,
-    restart_ai_helper,
     spawn_logged_process,
     stop_external_process,
 )
@@ -1545,7 +1543,7 @@ class AIControlCenter(tk.Tk):
                 self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
             if not self.btn_restart_proc.winfo_ismapped():
                 self.btn_restart_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
-            run = (proj in self.procs and self.procs[proj].poll() is None) or bool(find_running_pids(proj))
+            run = proj in self.procs and self.procs[proj].poll() is None
             self.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
         recs = get_project_records(proj)
         snap = (proj, tuple((r[0], r[1], r[4], r[6]) for r in recs))
@@ -1636,7 +1634,7 @@ class AIControlCenter(tk.Tk):
         tk.Button(bar, text="✅ Добавить в очередь", bg="#16a34a", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=5, cursor="hand2", command=_save).pack(side=tk.RIGHT)
 
     def _is_proj_running(self, proj: str) -> bool:
-        return (proj in self.procs and self.procs[proj].poll() is None) or bool(find_running_pids(proj))
+        return proj in self.procs and self.procs[proj].poll() is None
 
     def _stop_proj_process(self, proj: str) -> None:
         if proj in self.procs and self.procs[proj].poll() is None:
@@ -4696,17 +4694,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:06:50",
+  "updated_at": "2026-12-11 15:07:02",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 3,
+        "pending": 1,
+        "done": 4,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_ui.py через PATCH: убери кнопку \"🔄 Рестарт AI Helper\" (make_btn(bar, \"🔄 Рестарт AI Helper\", ...)) из верхней панели."
+        "next_task": "Обнови desktop_hub.py через PATCH: убери вызов find_running_pids(proj) из select_project (чтобы интерфейс не фризил каждые 3 секунды при запуске PowerShell), вместо этого проверяй в select_project только self.procs[proj].poll() is None, а остановку внешних процессов оставь только при нажатии кнопок Стоп/Рестарт; также удали метод restart_helper_app."
       },
       "verify": {
         "checked_py": 28,

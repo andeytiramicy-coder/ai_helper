@@ -11,9 +11,7 @@ from hub_runners import (
     HELPER_DIR,
     build_project_archive,
     build_twilight_jar,
-    find_running_pids,
     launch_godot_project,
-    restart_ai_helper,
     spawn_logged_process,
     stop_external_process,
 )
@@ -253,7 +251,7 @@ class AIControlCenter(tk.Tk):
                 self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
             if not self.btn_restart_proc.winfo_ismapped():
                 self.btn_restart_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
-            run = (proj in self.procs and self.procs[proj].poll() is None) or bool(find_running_pids(proj))
+            run = proj in self.procs and self.procs[proj].poll() is None
             self.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
         recs = get_project_records(proj)
         snap = (proj, tuple((r[0], r[1], r[4], r[6]) for r in recs))
@@ -344,7 +342,7 @@ class AIControlCenter(tk.Tk):
         tk.Button(bar, text="✅ Добавить в очередь", bg="#16a34a", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=5, cursor="hand2", command=_save).pack(side=tk.RIGHT)
 
     def _is_proj_running(self, proj: str) -> bool:
-        return (proj in self.procs and self.procs[proj].poll() is None) or bool(find_running_pids(proj))
+        return proj in self.procs and self.procs[proj].poll() is None
 
     def _stop_proj_process(self, proj: str) -> None:
         if proj in self.procs and self.procs[proj].poll() is None:
