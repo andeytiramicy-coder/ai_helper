@@ -384,13 +384,20 @@ class AIControlCenter(tk.Tk):
         self._log(f"🔄 Задача возвращена в очередь [{self.current_project}]: {task}")
 
     def delete_selected_task(self) -> None:
-        task = self._get_selected_task_text()
-        if not task:
+        sel = self.tree.selection()
+        if not sel:
             return
-        delete_task_record(self.current_project, task)
+        items = list(sel)
+        tasks = [str(self.tree.item(iid, "values")[2]) for iid in items if len(self.tree.item(iid, "values")) > 2]
+        if not tasks:
+            return
+        for iid in items:
+            self.tree.delete(iid)
+        for task in tasks:
+            delete_task_record(self.current_project, task)
+            self._log(f"🗑 Задача удалена из [{self.current_project}]: {task}")
         sync_all_history()
         self.select_project(self.current_project, force=True)
-        self._log(f"🗑 Задача удалена из [{self.current_project}]: {task}")
 
     def copy_selected_task(self) -> None:
         task = self._get_selected_task_text()

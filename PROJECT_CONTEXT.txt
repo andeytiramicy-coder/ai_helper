@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 16:36:33
+ОБНОВЛЕНО: 2026-12-11 16:36:53
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -736,13 +736,20 @@ class AIControlCenter(tk.Tk):
         self._log(f"🔄 Задача возвращена в очередь [{self.current_project}]: {task}")
 
     def delete_selected_task(self) -> None:
-        task = self._get_selected_task_text()
-        if not task:
+        sel = self.tree.selection()
+        if not sel:
             return
-        delete_task_record(self.current_project, task)
+        items = list(sel)
+        tasks = [str(self.tree.item(iid, "values")[2]) for iid in items if len(self.tree.item(iid, "values")) > 2]
+        if not tasks:
+            return
+        for iid in items:
+            self.tree.delete(iid)
+        for task in tasks:
+            delete_task_record(self.current_project, task)
+            self._log(f"🗑 Задача удалена из [{self.current_project}]: {task}")
         sync_all_history()
         self.select_project(self.current_project, force=True)
-        self._log(f"🗑 Задача удалена из [{self.current_project}]: {task}")
 
     def copy_selected_task(self) -> None:
         task = self._get_selected_task_text()
@@ -2936,6 +2943,7 @@ ai_helper/
 ├── tunnel.pid
 ├── tunnel_err.log
 ├── validator.py
+├── watcher.log
 ├── watcher_config.json
 └── watcher_status.json
 ```
@@ -3858,17 +3866,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 16:36:33",
+  "updated_at": "2026-12-11 16:36:52",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 40,
+        "pending": 2,
+        "done": 41,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай tracker_excel.py через READ и обнови через PATCH функции delete_task_record и reset_task_record так, чтобы задачи удалялись и сбрасывались как из проекта, так и из общей очереди ai_helper/tasks.txt и базы tracker.db"
+        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови delete_selected_task через PATCH для мгновенного удаления строки из таблицы и синхронизации"
       },
       "verify": {
         "checked_py": 19,

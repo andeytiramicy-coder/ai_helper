@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 16:36:33",
+  "updated_at": "2026-12-11 16:36:52",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 40,
+        "pending": 2,
+        "done": 41,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай tracker_excel.py через READ и обнови через PATCH функции delete_task_record и reset_task_record так, чтобы задачи удалялись и сбрасывались как из проекта, так и из общей очереди ai_helper/tasks.txt и базы tracker.db"
+        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови delete_selected_task через PATCH для мгновенного удаления строки из таблицы и синхронизации"
       },
       "verify": {
         "checked_py": 19,
