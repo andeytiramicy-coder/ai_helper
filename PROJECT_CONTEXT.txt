@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:05:26
+ОБНОВЛЕНО: 2026-12-11 15:05:35
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -2856,6 +2856,8 @@ def build_hub_widgets(app, core_services: dict) -> None:
     make_btn(act, "📦 Commit & Push", "#6d28d9", app.push_current_git).pack(side=tk.LEFT, padx=5)
     app.btn_proc = make_btn(act, "🚀 Запустить", "#0d9488", app.toggle_proc)
     app.btn_proc.pack(side=tk.LEFT, padx=5)
+    app.btn_restart_proc = make_btn(act, "🔄 Рестарт", "#d97706", app.restart_proc)
+    app.btn_restart_proc.pack(side=tk.LEFT, padx=5)
     app.btn_build = make_btn(act, "🔨 Собрать JAR", "#d97706", app.build_artifact)
     app.btn_build.pack(side=tk.LEFT, padx=5)
     make_btn(act, "📂 Папка", "#475569", lambda: os.startfile(str(PROJECTS_ROOT / app.current_project)) if (PROJECTS_ROOT / app.current_project).exists() else None).pack(side=tk.LEFT, padx=5)
@@ -4648,17 +4650,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:05:26",
+  "updated_at": "2026-12-11 15:05:32",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 0,
+        "pending": 2,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови hub_runners.py через PATCH: добавь функции find_godot_exe(proj_dir: Path) -> str | None (ищет путь к Godot*.exe в PATH, стандартных папках C:\\Godot, Desktop, Downloads или в файлах _godot_paths.txt / _godot_dir.txt / _run.bat внутри проекта) и launch_godot_project(proj: str, on_log: Callable[[str], None], on_exit: Callable[[int | None], None]) -> subprocess.Popen | None (запускает найденный Godot*.exe с аргументами [\"--path\", str(PROJECTS_ROOT / proj)] и логирует вывод в run.log)."
+        "next_task": "Обнови hub_ui.py через PATCH: добавь в панель действий проекта кнопку app.btn_restart_proc = make_btn(act, \"🔄 Рестарт\", \"#d97706\", app.restart_proc) сразу после app.btn_proc."
       },
       "verify": {
         "checked_py": 28,
