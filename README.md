@@ -106,7 +106,6 @@ ai_helper/
 ├── api_actions.py
 ├── auto_start.vbs
 ├── autopilot.py
-├── beacon_url.txt
 ├── bridge.log
 ├── browser_driver.py
 ├── crash_log.txt
@@ -122,7 +121,6 @@ ai_helper/
 ├── jar_builder.py
 ├── jar_builder_cfg.json
 ├── kvdb_bucket.txt
-├── mini_control.py
 ├── mobile_url.txt
 ├── net_beacon.py
 ├── nudge_guard.py
@@ -133,7 +131,6 @@ ai_helper/
 ├── remote_screen.py
 ├── run.log
 ├── run_factory.bat
-├── seo_audit.py
 ├── session_pin.txt
 ├── Start_AI_Control_Center.bat
 ├── strict_project.lock
