@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 13:37:30",
+  "updated_at": "2026-12-11 13:38:12",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -182,11 +182,11 @@
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 1,
+        "pending": 1,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "В проекте ai_helper прочитай engine.py через READ и обнови через PATCH: в обработчике ADD_TASKS вызывай export_context_doc(t_proj) для каждого проекта."
+        "next_task": "В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once()."
       },
       "verify": {
         "checked_py": 0,

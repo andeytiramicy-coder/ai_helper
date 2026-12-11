@@ -2622,3 +2622,11 @@ Changes not staged for commit:
 [13:37:10] 📖 Читаю engine.py...
 [13:37:33] ✅ Сохранен: engine.py
 [13:37:33] 🏁 Готово: В проекте ai_helper прочитай engine.py через READ и обнови через PATCH: в обработчике ADD_TASKS вызывай export_context_doc(t_proj) для каждого проекта.
+[13:37:33] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Commit: On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to
+[13:37:33] 🔀 Автопереключение на проект: ai_helper
+[13:37:33] ▶️ [ai_helper] Старт: В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once().
+[13:37:55] 📖 Читаю task_watcher.py...
+[13:38:18] 🏁 Готово: В проекте ai_helper прочитай task_watcher.py через READ и обнови через PATCH: импортируй ensure_all_projects_context из file_ops и вызывай ensure_all_projects_context(root) в начале scan_once().
