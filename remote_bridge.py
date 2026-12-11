@@ -38,3 +38,40 @@ def try_bind_device(handler, log_fn) -> str | None:
         log_fn("🔓 Вход с телефона по PIN выполнен!")
         return PAIR_PIN
     return None
+
+if __name__ == "__main__":
+    import socket
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class _MobileBridgeHandler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            if not is_allowed_req(self):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(PIN_HTML.encode("utf-8"))
+                return
+            try_bind_device(self, lambda m: print(f"[BRIDGE] {m}", flush=True))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Set-Cookie", f"auth={PAIR_PIN}; Path=/")
+            self.end_headers()
+            body = "<html><body style='background:#0f172a;color:#38bdf8;font-family:sans-serif;padding:20px'><h2>📱 Мобильный мост AI Control Center активен</h2><p>Подключение по PIN подтверждено.</p></body></html>"
+            self.wfile.write(body.encode("utf-8"))
+
+        def log_message(self, format: str, *args) -> None:
+            pass
+
+    port = 8766
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))
+        lan_ip = s.getsockname()[0]
+    except Exception:
+        lan_ip = "127.0.0.1"
+    finally:
+        s.close()
+
+    print(f"📱 Мобильный мост запущен: http://{lan_ip}:{port} (PIN: {PAIR_PIN})", flush=True)
+    server = ThreadingHTTPServer(("0.0.0.0", port), _MobileBridgeHandler)
+    server.serve_forever()

@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 14:31:38",
+  "updated_at": "2026-12-11 14:35:21",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 1,
+        "pending": 3,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через REPLACE_ALL (строго до 90 строк): импортирует build_hub_widgets из hub_ui и функции из hub_runners, реализует обработчики кнопок, автообновление каждые 3 секунды и запуск AIControlCenter().mainloop()."
+        "next_task": "Прочитай remote_bridge.py через READ и исправь причину падения при запуске (если не хватает модуля или порта — оберни в безопасный запуск и выведи понятный статус)."
       },
       "verify": {
         "checked_py": 30,

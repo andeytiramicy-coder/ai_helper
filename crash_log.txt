@@ -2690,3 +2690,10 @@ Changes not staged for commit:
 [14:31:03] ▶️ [ai_helper] Старт: Обнови desktop_hub.py через REPLACE_ALL (строго до 90 строк): импортирует build_hub_widgets из hub_ui и функции из hub_runners, реализует обработчики кнопок, автообновление каждые 3 секунды и запуск AIControlCenter().mainloop().
 [14:31:39] ♻️ Переписан: desktop_hub.py
 [14:31:39] 🏁 Готово: Обнови desktop_hub.py через REPLACE_ALL (строго до 90 строк): импортирует build_hub_widgets из hub_ui и функции из hub_runners, реализует обработчики кнопок, автообновление каждые 3 секунды и запуск AIControlCenter().mainloop().
+[14:31:40] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
+[14:31:40] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[14:34:04] 📥 Авто-добавлено задач в ai_helper: 3
+[14:34:04] ▶️ [ai_helper] Старт: Прочитай remote_bridge.py через READ и исправь причину падения при запуске (если не хватает модуля или порта — оберни в безопасный запуск и выведи понятный статус).
+[14:34:42] 📖 Читаю remote_bridge.py...
+[14:35:22] ➕ Дописан: remote_bridge.py
+[14:35:22] 🏁 Готово: Прочитай remote_bridge.py через READ и исправь причину падения при запуске (если не хватает модуля или порта — оберни в безопасный запуск и выведи понятный статус).

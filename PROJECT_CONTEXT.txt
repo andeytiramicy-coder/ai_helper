@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 14:31:39
+ОБНОВЛЕНО: 2026-12-11 14:35:22
 ФАЙЛЫ (36):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -3486,6 +3486,43 @@ def try_bind_device(handler, log_fn) -> str | None:
         return PAIR_PIN
     return None
 
+if __name__ == "__main__":
+    import socket
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class _MobileBridgeHandler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            if not is_allowed_req(self):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(PIN_HTML.encode("utf-8"))
+                return
+            try_bind_device(self, lambda m: print(f"[BRIDGE] {m}", flush=True))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Set-Cookie", f"auth={PAIR_PIN}; Path=/")
+            self.end_headers()
+            body = "<html><body style='background:#0f172a;color:#38bdf8;font-family:sans-serif;padding:20px'><h2>📱 Мобильный мост AI Control Center активен</h2><p>Подключение по PIN подтверждено.</p></body></html>"
+            self.wfile.write(body.encode("utf-8"))
+
+        def log_message(self, format: str, *args) -> None:
+            pass
+
+    port = 8766
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))
+        lan_ip = s.getsockname()[0]
+    except Exception:
+        lan_ip = "127.0.0.1"
+    finally:
+        s.close()
+
+    print(f"📱 Мобильный мост запущен: http://{lan_ip}:{port} (PIN: {PAIR_PIN})", flush=True)
+    server = ThreadingHTTPServer(("0.0.0.0", port), _MobileBridgeHandler)
+    server.serve_forever()
+
 
 ==================================================
 ФАЙЛ: remote_screen.py
@@ -4601,17 +4638,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 14:31:38",
+  "updated_at": "2026-12-11 14:35:21",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 1,
+        "pending": 3,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через REPLACE_ALL (строго до 90 строк): импортирует build_hub_widgets из hub_ui и функции из hub_runners, реализует обработчики кнопок, автообновление каждые 3 секунды и запуск AIControlCenter().mainloop()."
+        "next_task": "Прочитай remote_bridge.py через READ и исправь причину падения при запуске (если не хватает модуля или порта — оберни в безопасный запуск и выведи понятный статус)."
       },
       "verify": {
         "checked_py": 30,
