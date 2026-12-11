@@ -1,0 +1,177 @@
+import re
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font, PatternFill
+
+PROJECTS_ROOT = Path(r"C:\Projects")
+TRACKER_DB = PROJECTS_ROOT / "tracker.db"
+TRACKER_XLSX = PROJECTS_ROOT / "PROJECT_TRACKER.xlsx"
+CRASH_LOG = Path(__file__).resolve().parent / "crash_log.txt"
+
+DEPARTMENTS = {
+    "Minecraft TwilightFox": [
+        "TwilightBreweryAddon", "TwilightProfessions", "TwilightArtifacts",
+        "TwilightRaces", "TwilightShop", "TwilightResourceWorld",
+        "TwilightCrafts", "TwilightFurniture", "TwilightEvents", "TwilightHub",
+    ],
+    "Бизнес-отдел": ["builders_parser", "wb_stocks_service", "Hunterjob", "my_bot", "сайт"],
+    "Хелпер и Инфра": ["ai_helper", "Exchange"],
+    "Игровой отдел": ["chaosvale", "chaosvale-3-ddddd", "chaosvaletest", "godot_souls", "Swordtest"],
+}
+
+def get_department(project_name: str) -> str:
+    if project_name.startswith("Twilight"):
+        return "Minecraft TwilightFox"
+    for dept, projects in DEPARTMENTS.items():
+        if project_name in projects:
+            return dept
+    return "Прочее"
+
+def _connect() -> sqlite3.Connection:
+    conn = sqlite3.connect(TRACKER_DB)
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS task_history ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, department TEXT, project TEXT, "
+        "task_text TEXT, status TEXT, started_at TEXT DEFAULT '', finished_at TEXT DEFAULT '', "
+        "changed_files TEXT DEFAULT '', error_log TEXT DEFAULT '', UNIQUE(project, task_text))"
+    )
+    conn.commit()
+    return conn
+
+def record_task_event(project: str, task_text: str, status: str, started_at: str = "", finished_at: str = "", changed_files: str = "", error_log: str = "") -> None:
+    dept = get_department(project)
+    conn = _connect()
+    cur = conn.cursor()
+    cur.execute("SELECT id, started_at, changed_files, error_log FROM task_history WHERE project = ? AND task_text = ?", (project, task_text))
+    row = cur.fetchone()
+    if row:
+        t_id, old_s, old_f, old_e = row
+        cur.execute(
+            "UPDATE task_history SET department=?, status=?, started_at=?, finished_at=?, changed_files=?, error_log=? WHERE id=?",
+            (dept, status, started_at or old_s, finished_at, changed_files or old_f, error_log if error_log else ("" if status == "ГОТОВО" else old_e), t_id),
+        )
+    else:
+        cur.execute(
+            "INSERT INTO task_history (department, project, task_text, status, started_at, finished_at, changed_files, error_log) VALUES (?,?,?,?,?,?,?,?)",
+            (dept, project, task_text, status, started_at, finished_at, changed_files, error_log),
+        )
+    conn.commit()
+    conn.close()
+
+def _parse_crash_logs() -> dict[str, list[str]]:
+    logs: dict[str, list[str]] = {}
+    if not CRASH_LOG.exists():
+        return logs
+    cur_p = "ai_helper"
+    for line in CRASH_LOG.read_text("utf-8", errors="ignore").splitlines():
+        m = re.search(r"\[([A-Za-z0-9_.-]+)\]\s*(?:Старт:|Автопереключение на проект:)", line)
+        if m:
+            cur_p = m.group(1)
+        if any(k in line for k in ("❌", "⚠️", "💥", "Traceback", "Error", "Exception", "провалена", "Ошибка")):
+            logs.setdefault(cur_p, []).append(line.strip())
+    return logs
+
+def sync_all_history() -> Path:
+    conn = _connect()
+    cur = conn.cursor()
+    crashes = _parse_crash_logs()
+    now_s = datetime.now().strftime("%Y-%m-%d %H:%M")
+    skip = {"logs", "unpack", "static", "ready_plugins", "__", "gidhubhelper", "github.com"}
+
+    if PROJECTS_ROOT.exists():
+        for d in sorted(PROJECTS_ROOT.iterdir()):
+            if not d.is_dir() or d.name.startswith(".") or d.name in skip:
+                continue
+            proj, dept, tf = d.name, get_department(d.name), d / "tasks.txt"
+            if tf.exists():
+                for raw in tf.read_text("utf-8", errors="ignore").splitlines():
+                    line = raw.strip()
+                    if not line or line.startswith("#"):
+                        continue
+                    st, err, task = "В ОЧЕРЕДИ", "", line
+                    if line.startswith("[DONE]"):
+                        st, task = "ГОТОВО", line[6:].strip()
+                    elif line.startswith("[FAILED]"):
+                        st, task = "ОШИБКА", line[8:].strip()
+                        mr = re.search(r"\(([^()]+)\)\s*$", task)
+                        if mr:
+                            err, task = mr.group(1), task[:mr.start()].strip()
+                    elif line.startswith("[SKIPPED]"):
+                        st, task = "ПРОПУЩЕНО", line[9:].strip()
+
+                    if st == "ОШИБКА" and not err and proj in crashes:
+                        err = " | ".join(crashes[proj][-2:])
+
+                    cur.execute("SELECT id, error_log FROM task_history WHERE project=? AND task_text=?", (proj, task))
+                    ex = cur.fetchone()
+                    if ex:
+                        cur.execute(
+                            "UPDATE task_history SET department=?, status=?, error_log=?, finished_at=CASE WHEN ? IN ('ГОТОВО','ОШИБКА') AND finished_at='' THEN ? ELSE finished_at END WHERE id=?",
+                            (dept, st, err or ex[1], st, now_s, ex[0]),
+                        )
+                    else:
+                        fin = now_s if st in ("ГОТОВО", "ОШИБКА") else ""
+                        cur.execute(
+                            "INSERT INTO task_history (department, project, task_text, status, started_at, finished_at, changed_files, error_log) VALUES (?,?,?,?,?,?,?,?)",
+                            (dept, proj, task, st, "", fin, "", err),
+                        )
+
+    conn.commit()
+    export_tracker_excel(conn)
+    conn.close()
+    return TRACKER_XLSX
+
+def export_tracker_excel(conn: sqlite3.Connection | None = None) -> Path:
+    own = conn is None
+    if own:
+        conn = _connect()
+    cur = conn.cursor()
+    cur.execute("SELECT id, department, project, task_text, status, started_at, finished_at, changed_files, error_log FROM task_history ORDER BY id DESC")
+    rows = cur.fetchall()
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Все отделы"
+    headers = ["ID", "Отдел", "Проект", "Задача", "Статус", "Старт", "Завершение", "Файлы", "Лог / Ошибка"]
+    h_fill = PatternFill("solid", fgColor="1E293B")
+    h_font = Font(color="FFFFFF", bold=True)
+    fills = {"ГОТОВО": PatternFill("solid", fgColor="DCFCE7"), "ОШИБКА": PatternFill("solid", fgColor="FEE2E2")}
+    w_fill = PatternFill("solid", fgColor="FEF9C3")
+
+    def fill_sheet(sheet, data):
+        sheet.append(headers)
+        for c in sheet[1]:
+            c.fill, c.font = h_fill, h_font
+        for r in data:
+            sheet.append(list(r))
+            rf = fills.get(r[4], w_fill)
+            for c in sheet[sheet.max_row]:
+                c.fill = rf
+                c.alignment = Alignment(vertical="top", wrap_text=True)
+        for i, w in enumerate([6, 22, 22, 48, 12, 16, 16, 24, 44], 1):
+            sheet.column_dimensions[sheet.cell(1, i).column_letter].width = w
+
+    fill_sheet(ws, rows)
+    for dept_name in DEPARTMENTS:
+        fill_sheet(wb.create_sheet(dept_name[:31]), [r for r in rows if r[1] == dept_name])
+
+    try:
+        wb.save(TRACKER_XLSX)
+    except PermissionError:
+        wb.save(PROJECTS_ROOT / f"PROJECT_TRACKER_{datetime.now().strftime('%H%M%S')}.xlsx")
+    if own:
+        conn.close()
+    return TRACKER_XLSX
+
+def get_project_records(project: str) -> list[tuple]:
+    conn = _connect()
+    cur = conn.cursor()
+    cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history WHERE project=? ORDER BY id DESC", (project,))
+    res = cur.fetchall()
+    conn.close()
+    return res
+
+if __name__ == "__main__":
+    print("OK:", sync_all_history())

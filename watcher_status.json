@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 11:02:44",
+  "updated_at": "2026-12-11 12:59:29",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 0,
+        "pending": 2,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Прочитай git_export.py через READ и исправь в _ensure_github_remote строку repo_url на f\"https://github.com{GITHUB_USER}/{proj.name}.git\" и GITHUB_EMAIL на \"andeytiramicy-coder@https://github.com\" через PATCH."
+        "next_task": "Создай файл tracker_excel.py через CREATE: модуль ведения вечного журнала задач и ошибок в C:\\Projects\\PROJECT_TRACKER.xlsx (через openpyxl) и C:\\Projects\\tracker.db (SQLite). Должен сканировать все tasks.txt и crash_log.txt в C:\\Projects, импортировать историю без удаления старых записей, сохранять колонки: ID, Отдел (Minecraft TwilightFox / Бизнес-отдел / Хелпер и Инфра / Игровой отдел), Проект, Задача, Статус, Время старта, Время завершения, Изменённые файлы, Лог и текст ошибки."
       },
       "verify": {
         "checked_py": 26,

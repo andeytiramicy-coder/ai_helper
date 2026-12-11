@@ -2403,3 +2403,145 @@ Changes not staged for commit:
 [10:56:25] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь в _ensure_github_remote строку repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git" и GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" через PATCH.
 [11:00:49] 💾 Очередь сохранена
 [11:00:51] 🔄 Сброс шага
+[11:03:23] 💾 Очередь сохранена
+[11:03:24] 🔄 Сброс шага
+[11:03:29] ✅ [ai_helper] Закоммичено и отправлено на GitHub (main)! | ✅ [builders_parser] Локальный commit готов (ветка master, не привязан origin) | ✅ [chaosvale] Закоммичено и отправлено на GitHub (main)! | ⚠️ [chaosvale-3-ddddd] Ошибка Git Commit: On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use | ✅ [chaosvaletest] Закоммичено и отправлено на GitHub (main)! | ✅ [Exchange] Закоммичено и отправлено на GitHub (main)! | ✅ [godot_souls] Закоммичено и отправлено на GitHub (main)! | ✅ [Hunterjob] Закоммичено и отправлено на GitHub (main)! | ✅ [my_bot] Закоммичено и отправлено на GitHub (main)! | ✅ [ready_plugins] Локальный commit готов (ветка master, не привязан origin) | ✅ [Swordtest] Закоммичено и отправлено на GitHub (main)! | ✅ [TwilightArtifacts] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightBreweryAddon] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightCrafts] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightEvents] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightFurniture] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightHub] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightProfessions] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightRaces] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightResourceWorld] Локальный commit готов (ветка master, не привязан origin) | ✅ [TwilightShop] Локальный commit готов (ветка master, не привязан origin) | ✅ [wb_stocks_service] Закоммичено и отправлено на GitHub (main)! | ✅ [сайт] Закоммичено и отправлено на GitHub (main)!
+[11:03:35] 📥 Авто-добавлено задач в ai_helper: 1
+[11:03:35] 🔀 Автопереключение на проект: github.com
+[11:03:35] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь в _ensure_github_remote строку repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git" и GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" через PATCH.
+[11:04:02] 📥 Авто-добавлено задач в ai_helper: 1
+[11:04:02] 🔀 Автопереключение на проект: github.com
+[11:04:02] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь в _ensure_github_remote строку repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git" и GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" через PATCH.
+[11:04:12] 📥 Авто-добавлено задач в ai_helper: 1
+[11:04:12] 🔀 Автопереключение на проект: github.com
+[11:04:12] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь в _ensure_github_remote строку repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git" и GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" через PATCH.
+[11:04:22] 📥 Авто-добавлено задач в ai_helper: 1
+[11:04:22] 🔀 Автопереключение на проект: github.com
+[11:04:22] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь в _ensure_github_remote строку repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git" и GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" через PATCH.
+[11:04:40] ⏸ ПАУЗА (включена через мини-окно)
+[11:04:49] 💾 Очередь сохранена
+[11:05:06] ▶️ ЗАПУСК (возобновлено через мини-окно)
+[11:05:07] ⏰ Авто-пинок при простое (1/3)
+[11:05:21] ♻️ Переписан: git_export.py
+[11:05:21] 🏁 Готово: Прочитай git_export.py через READ и исправь в _ensure_github_remote строку repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git" и GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" через PATCH.
+[11:05:21] ☁️ Авто-GitHub (github.com): ✅ [github.com] Локальный commit готов (ветка main, не привязан origin)
+[11:05:21] 🔀 Автопереключение на проект: github.com
+[11:05:21] ▶️ [github.com] Старт: Прочитай git_export.py через READ и обнови через REPLACE_ALL: добавь константы GITHUB_USER = "andeytiramicy-coder", GITHUB_EMAIL = "andeytiramicy-coder@https://github.com", _ensure_git_identity(proj) и автосоздание репозитория через gh repo create andeytiramicy-coder/{proj.name} --private с origin https://github.com{proj.name}.git.
+[11:05:31] 📥 Авто-добавлено задач в ai_helper: 1
+[11:05:31] 🔀 Автопереключение на проект: github.com
+[11:05:31] ▶️ [github.com] Старт: Прочитай git_export.py через READ и обнови через REPLACE_ALL: добавь константы GITHUB_USER = "andeytiramicy-coder", GITHUB_EMAIL = "andeytiramicy-coder@https://github.com", _ensure_git_identity(proj) и автосоздание репозитория через gh repo create andeytiramicy-coder/{proj.name} --private с origin https://github.com{proj.name}.git.
+[11:06:04] ⏰ Авто-пинок при простое (1/3)
+[11:06:18] ♻️ Переписан: git_export.py
+[11:06:18] 🏁 Готово: Прочитай git_export.py через READ и обнови через REPLACE_ALL: добавь константы GITHUB_USER = "andeytiramicy-coder", GITHUB_EMAIL = "andeytiramicy-coder@https://github.com", _ensure_git_identity(proj) и автосоздание репозитория через gh repo create andeytiramicy-coder/{proj.name} --private с origin https://github.com{proj.name}.git.
+[11:06:18] ☁️ Авто-GitHub (github.com): ✅ [github.com] Локальный commit готов (ветка main, не привязан origin)
+[11:06:18] 🔀 Автопереключение на проект: github.com
+[11:06:18] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь через PATCH: замени GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" и в _ensure_github_remote замени repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git".
+[11:06:25] ⏸ ПАУЗА (включена через мини-окно)
+[12:27:10] 🔄 Сброс шага
+[12:27:11] ▶️ Запуск
+[12:27:13] 🔀 Автопереключение на проект: github.com
+[12:27:13] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь через PATCH: замени GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" и в _ensure_github_remote замени repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git".
+[12:27:47] 💾 Очередь сохранена
+[12:27:49] 🔄 Сброс шага
+[12:27:50] ▶️ Запуск
+[12:27:59] 🔄 Сброс шага
+[12:27:59] ▶️ Запуск
+[12:28:25] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:28:27] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:28:27] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:28:27] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:28:28] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:28:28] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:28:32] ▶️ ЗАПУСК (возобновлено через мини-окно)
+[12:29:49] 💾 Очередь сохранена
+[12:29:50] 📥 Авто-добавлено задач в ai_helper: 2
+[12:29:50] 🔀 Автопереключение на проект: github.com
+[12:29:50] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь через PATCH: замени GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" и в _ensure_github_remote замени repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git".
+[12:29:50] 🔄 Сброс шага
+[12:29:55] ▶️ Запуск
+[12:29:55] ⏸ Пауза
+[12:29:56] ▶️ Запуск
+[12:30:00] 🔀 Автопереключение на проект: github.com
+[12:30:00] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь через PATCH: замени GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" и в _ensure_github_remote замени repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git".
+[12:30:39] 📥 Авто-добавлено задач в ai_helper: 2
+[12:30:39] 🔀 Автопереключение на проект: github.com
+[12:30:39] ▶️ [github.com] Старт: Прочитай git_export.py через READ и исправь через PATCH: замени GITHUB_EMAIL на "andeytiramicy-coder@https://github.com" и в _ensure_github_remote замени repo_url на f"https://github.com{GITHUB_USER}/{proj.name}.git".
+[12:31:05] ⏰ Авто-пинок при простое (1/3)
+[12:32:21] 📥 Авто-добавлено задач в __: 1
+[12:32:21] ▶️ [__] Старт: \n   текст следующей задачи\n
+[12:32:21] 📦 Git инициализирован в __
+[12:35:06] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:35:06] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:35:07] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: __
+[12:35:07] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: __
+[12:35:23] 💾 Очередь сохранена
+[12:35:23] 💾 Очередь сохранена
+[12:35:24] 🔄 Сброс шага
+[12:35:27] ▶️ Запуск
+[12:35:28] ⏸ Пауза
+[12:35:43] 📂 Проект: ai_helper
+[12:35:46] 💾 Очередь сохранена
+[12:35:48] 📂 Проект: __
+[12:35:48] 💾 Очередь сохранена
+[12:36:04] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:36:06] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:36:06] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:36:06] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: __
+[12:36:07] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: __
+[12:36:07] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: __
+[12:39:13] 📦 Git инициализирован в __
+[12:39:13] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:39:14] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:39:14] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[12:39:14] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: __
+[12:39:15] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: __
+[12:39:15] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: __
+[12:40:19] 💾 Очередь сохранена
+[12:40:20] ▶️ [__] Старт: Прочитай email_sender.py через READ и обнови через REPLACE_ALL: добавь сохранение копий отправленных через SMTP писем в папку Sent (Отправленные) по IMAP (mail.ru, imap.mail.ru:993) и выгрузку отчёта отправленных писем в Excel (sent_report.xlsx) после каждой сессии отправки.
+[12:40:44] 📥 Авто-добавлено задач в builders_parser: 3
+[12:40:44] ▶️ [builders_parser] Старт: Запусти git_push_all_projects для C:\Projects или подготовь всё к кнопке Закоммитить ВСЁ.
+[12:40:52] ▶️ [builders_parser] Старт: Запусти git_push_all_projects для C:\Projects или подготовь всё к кнопке Закоммитить ВСЁ.
+[12:41:01] 🏁 Готово: Запусти git_push_all_projects для C:\Projects или подготовь всё к кнопке Закоммитить ВСЁ.
+[12:41:01] ▶️ [builders_parser] Старт: Прочитай email_sender.py через READ и обнови через REPLACE_ALL: добавь сохранение копий отправленных через SMTP писем в папку Sent (Отправленные) по IMAP (mail.ru, imap.mail.ru:993) и выгрузку отчёта отправленных писем в Excel (sent_report.xlsx) после каждой сессии отправки.
+[12:41:18] ⚠️ Кривая или оборванная команда (1/3)
+[12:41:37] ⏰ Авто-пинок при простое (2/3)
+[12:41:55] ♻️ Переписан: email_sender.py
+[12:41:55] 🏁 Готово: Прочитай email_sender.py через READ и обнови через REPLACE_ALL: добавь сохранение копий отправленных через SMTP писем в папку Sent (Отправленные) по IMAP (mail.ru, imap.mail.ru:993) и выгрузку отчёта отправленных писем в Excel (sent_report.xlsx) после каждой сессии отправки.
+[12:42:00] ☁️ Авто-GitHub (builders_parser): ⚠️ [builders_parser] Ошибка Push (master): fatal: unable to access 'https://github.comandeytiramicy-coder/builders_parser.git/': Could not resolve host: github.comandeytiramicy-coder
+[12:42:00] ▶️ [builders_parser] Старт: Прочитай contacts_enricher.py через READ и обнови через REPLACE_ALL: добавь MX-проверку доменов (через dnspython или nslookup) перед сохранением email в базу builders.db, чтобы отсеивать несуществующие домены и битые адреса.
+[12:42:09] ⚠️ Кривая или оборванная команда (1/3)
+[12:42:21] ♻️ Переписан: contacts_enricher.py
+[12:42:21] 🏁 Готово: Прочитай contacts_enricher.py через READ и обнови через REPLACE_ALL: добавь MX-проверку доменов (через dnspython или nslookup) перед сохранением email в базу builders.db, чтобы отсеивать несуществующие домены и битые адреса.
+[12:42:21] ☁️ Авто-GitHub (builders_parser): ⚠️ [builders_parser] Ошибка Push (master): fatal: unable to access 'https://github.comandeytiramicy-coder/builders_parser.git/': Could not resolve host: github.comandeytiramicy-coder
+[12:42:21] ▶️ [builders_parser] Старт: Прочитай config.py через READ и обнови через REPLACE_ALL: расширь географию поиска (добавь города Татарстана — Казань, Набережные Челны; Дальнего Востока — Хабаровск, Владивосток, Южно-Сахалинск, Благовещенск; Сибири — Новосибирск, Красноярск, Иркутск) и добавь фасадные поисковые теги (фасадные работы, вентилируемые фасады, навесные фасады).
+[12:42:31] ⚠️ Кривая или оборванная команда (1/3)
+[12:42:42] ♻️ Переписан: config.py
+[12:42:42] 🏁 Готово: Прочитай config.py через READ и обнови через REPLACE_ALL: расширь географию поиска (добавь города Татарстана — Казань, Набережные Челны; Дальнего Востока — Хабаровск, Владивосток, Южно-Сахалинск, Благовещенск; Сибири — Новосибирск, Красноярск, Иркутск) и добавь фасадные поисковые теги (фасадные работы, вентилируемые фасады, навесные фасады).
+[12:42:42] ☁️ Авто-GitHub (builders_parser): ⚠️ [builders_parser] Ошибка Push (master): fatal: unable to access 'https://github.comandeytiramicy-coder/builders_parser.git/': Could not resolve host: github.comandeytiramicy-coder
+[12:42:42] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[12:42:51] 📥 Авто-добавлено задач в ai_helper: 1
+[12:42:51] 🔀 Автопереключение на проект: github.com
+[12:42:51] ▶️ [github.com] Старт: Прочитай git_export.py через READ и обнови через REPLACE_ALL: исправь в _ensure_github_remote формирование repo_url через "/".join(["https://github.com", GITHUB_USER, f"{proj.name}.git"]), а если origin уже содержит "github.comandeytiramicy-coder" (без слеша), принудительно перезаписывай его на правильный URL со слешем.
+[12:42:51] ⏸ ПАУЗА (включена через мини-окно)
+[12:42:54] ▶️ ЗАПУСК (возобновлено через мини-окно)
+[12:43:06] 🔀 Автопереключение на проект: github.com
+[12:43:06] ▶️ [github.com] Старт: Прочитай git_export.py через READ и обнови через REPLACE_ALL: исправь в _ensure_github_remote формирование repo_url через "/".join(["https://github.com", GITHUB_USER, f"{proj.name}.git"]), а если origin уже содержит "github.comandeytiramicy-coder" (без слеша), принудительно перезаписывай его на правильный URL со слешем.
+[12:43:29] ⏰ Авто-пинок при простое (1/3)
+[12:43:46] ♻️ Переписан: git_export.py
+[12:43:46] 🏁 Готово: Прочитай git_export.py через READ и обнови через REPLACE_ALL: исправь в _ensure_github_remote формирование repo_url через "/".join(["https://github.com", GITHUB_USER, f"{proj.name}.git"]), а если origin уже содержит "github.comandeytiramicy-coder" (без слеша), принудительно перезаписывай его на правильный URL со слешем.
+[12:43:51] ☁️ Авто-GitHub (github.com): ⚠️ [github.com] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/github.com.git/': Could not resolve host: github.comandeytiramicy-coder
+[12:43:51] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[12:46:55] 📥 Авто-добавлено задач в ai_helper: 2
+[12:46:55] ▶️ [ai_helper] Старт: Создай файл tracker_excel.py через CREATE: модуль ведения вечного журнала задач и ошибок в C:\Projects\PROJECT_TRACKER.xlsx (через openpyxl) и C:\Projects\tracker.db (SQLite). Должен сканировать все tasks.txt и crash_log.txt в C:\Projects, импортировать историю без удаления старых записей, сохранять колонки: ID, Отдел (Minecraft TwilightFox / Бизнес-отдел / Хелпер и Инфра / Игровой отдел), Проект, Задача, Статус, Время старта, Время завершения, Изменённые файлы, Лог и текст ошибки.
+[12:47:16] ⏰ Авто-пинок при простое (1/3)
+[12:47:37] ⏰ Авто-пинок при простое (2/3)
+[12:47:58] ⏰ Авто-пинок при простое (3/3)
+[12:59:13] 🔄 Сброс шага
+[12:59:15] ▶️ [ai_helper] Старт: Создай файл tracker_excel.py через CREATE: модуль ведения вечного журнала задач и ошибок в C:\Projects\PROJECT_TRACKER.xlsx (через openpyxl) и C:\Projects\tracker.db (SQLite). Должен сканировать все tasks.txt и crash_log.txt в C:\Projects, импортировать историю без удаления старых записей, сохранять колонки: ID, Отдел (Minecraft TwilightFox / Бизнес-отдел / Хелпер и Инфра / Игровой отдел), Проект, Задача, Статус, Время старта, Время завершения, Изменённые файлы, Лог и текст ошибки.
+[12:59:31] ✅ Сохранен: tracker_excel.py
+[12:59:31] 🏁 Готово: Создай файл tracker_excel.py через CREATE: модуль ведения вечного журнала задач и ошибок в C:\Projects\PROJECT_TRACKER.xlsx (через openpyxl) и C:\Projects\tracker.db (SQLite). Должен сканировать все tasks.txt и crash_log.txt в C:\Projects, импортировать историю без удаления старых записей, сохранять колонки: ID, Отдел (Minecraft TwilightFox / Бизнес-отдел / Хелпер и Инфра / Игровой отдел), Проект, Задача, Статус, Время старта, Время завершения, Изменённые файлы, Лог и текст ошибки.

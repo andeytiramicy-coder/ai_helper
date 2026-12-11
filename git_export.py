@@ -20,7 +20,6 @@ IGNORE_PROJECTS = {
     "gidhubhelper", "github.com", "static", "ready_plugins",
 }
 
-
 def _ensure_gitignore(proj: Path) -> None:
     gi = proj / ".gitignore"
     required = [
@@ -37,7 +36,6 @@ def _ensure_gitignore(proj: Path) -> None:
             merged.append(item)
     gi.write_text("\n".join(merged).strip() + "\n", encoding="utf-8")
 
-
 def _ensure_git_identity(proj: Path) -> None:
     name_res = subprocess.run(["git", "config", "user.name"], cwd=proj, capture_output=True, text=True)
     if not name_res.stdout.strip():
@@ -45,7 +43,6 @@ def _ensure_git_identity(proj: Path) -> None:
     email_res = subprocess.run(["git", "config", "user.email"], cwd=proj, capture_output=True, text=True)
     if not email_res.stdout.strip():
         subprocess.run(["git", "config", "user.email", GITHUB_EMAIL], cwd=proj, capture_output=True)
-
 
 def _build_ascii_tree(root: Path, prefix: str = "") -> list[str]:
     entries = sorted(
@@ -68,7 +65,6 @@ def _build_ascii_tree(root: Path, prefix: str = "") -> list[str]:
             lines.extend(_build_ascii_tree(entry, prefix + ext))
     return lines
 
-
 def _update_readme_architecture(proj: Path) -> None:
     tree_lines = [f"{proj.name}/"] + _build_ascii_tree(proj)
     arch_block = "## 📂 Архитектура проекта\n\n```text\n" + "\n".join(tree_lines) + "\n```\n"
@@ -89,11 +85,10 @@ def _update_readme_architecture(proj: Path) -> None:
             stack = "Python 3.11+"
         rm.write_text(f"# {proj.name}\n\n**Стек:** `{stack}`\n\n{arch_block}", encoding="utf-8")
 
-
 def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
     repo_url = f"https://github.com{GITHUB_USER}/{proj.name}.git"
     cur_res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=proj, capture_output=True, text=True)
-    if cur_res.returncode == 0 and f"github.com/{GITHUB_USER}/" in cur_res.stdout:
+    if cur_res.returncode == 0 and f"https://github.com{GITHUB_USER}/" in cur_res.stdout:
         return True, ""
 
     gh_res = subprocess.run(
@@ -110,7 +105,6 @@ def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
         return True, ""
 
     return False, (gh_res.stderr or gh_res.stdout).strip()[:140]
-
 
 def git_push_repo(proj: Path, remote_url: str = "") -> str:
     try:
@@ -152,7 +146,6 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
     except Exception as e:
         return f"💥 [{proj.name}] Сбой Git: {e}"
 
-
 def git_push_all_projects(root_dir: Path) -> str:
     if not root_dir.exists():
         return "❌ Папка проектов не найдена"
@@ -161,7 +154,6 @@ def git_push_all_projects(root_dir: Path) -> str:
         if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
             results.append(git_push_repo(d))
     return "\n".join(results) if results else "Нет проектов для синхронизации"
-
 
 def _sync_github_meta(proj: Path) -> None:
     try:
@@ -187,7 +179,6 @@ def _sync_github_meta(proj: Path) -> None:
         subprocess.run(cmd, cwd=proj, capture_output=True, timeout=15)
     except Exception:
         pass
-
 
 def build_project_zip(proj: Path) -> bytes:
     submit_name = f"{proj.name}_submit.zip"

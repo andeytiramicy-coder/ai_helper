@@ -150,7 +150,6 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
     log(f"▶️ [{proj.name}] Старт: {task}")
     prompt = (
         f"ПРОЕКТ: {proj.name} | СТЕК: {detect_stack(proj)}\n"
-        f"АРХИТЕКТУРА C:\\Projects:\n{_get_projects_tree()}\n"
         f"ФАЙЛЫ В ПРОЕКТЕ: {_list_project_files(proj)}\n"
         f"ЗАДАЧА: {task}\n"
         "ПРАВИЛА: Отвечай строго 1 командой в блоке ```python ... ``` (пути пиши относительно корня проекта, без имени папки проекта в начале!):\n"
@@ -179,7 +178,8 @@ def handle_step(payload: dict) -> dict:
     source = (
         (payload.get("codeBlock") or "")
         .replace("\xa0", " ")
-        .replace("\(\r\\)n", "\n")
+        .replace("\r\n", "\n")
+
     )
 
     if "=== MANAGER_REPLY ===" in source and "=== END ===" in source:
@@ -215,6 +215,7 @@ def handle_step(payload: dict) -> dict:
             source,
             re.DOTALL,
         ))
+
         if matches:
             added_total = 0
             last_target = base_proj
