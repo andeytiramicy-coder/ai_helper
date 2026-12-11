@@ -29,7 +29,6 @@ from tracker_excel import (
 )
 
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
-STRICT_LOCK_FILE = HELPER_DIR / "strict_project.lock"
 ENTRY_SCRIPTS = {"ai_helper": "autopilot.py", "builders_parser": "main.py", "Hunterjob": "app.py", "my_bot": "main.py", "wb_stocks_service": "main.py", "сайт": "main.py"}
 CORE_SERVICES = {"autopilot": ("Автопилот", "autopilot.py"), "watcher": ("Наблюдатель", "task_watcher.py"), "bridge": ("Мобильный мост", "remote_bridge.py")}
 
@@ -204,8 +203,16 @@ class AIControlCenter(tk.Tk):
             alive = ap_alive if k == "autopilot" else (k in self.svc_procs and self.svc_procs[k].poll() is None)
             self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
         if hasattr(self, "btn_factory_toggle"):
-            cur_p = STRICT_LOCK_FILE.read_text("utf-8").strip() if STRICT_LOCK_FILE.exists() else self.current_project
-            self.lbl_factory_proj.configure(text=f"Проект: {cur_p}")
+            cur_p = Path(ACTIVE_FILE.read_text("utf-8").strip()).name if ACTIVE_FILE.exists() and ACTIVE_FILE.read_text("utf-8").strip() else self.current_project
+            active_cnt = 0
+            if PROJECTS_ROOT.exists():
+                for tf in PROJECTS_ROOT.glob("*/tasks.txt"):
+                    if not tf.parent.name.startswith("."):
+                        active_cnt += sum(
+                            1 for ln in tf.read_text("utf-8", errors="ignore").splitlines()
+                            if ln.strip() and not ln.strip().startswith(("[DONE]", "[FAILED]", "[SKIPPED]", "#"))
+                        )
+            self.lbl_factory_proj.configure(text=f"Проект: {cur_p} | Задач: {active_cnt}")
             self.lbl_factory_state.configure(
                 text="🟢 В РАБОТЕ" if ap_alive else "⚪ ОСТАНОВЛЕН",
                 fg="#4ade80" if ap_alive else "#94a3b8",
@@ -355,12 +362,7 @@ class AIControlCenter(tk.Tk):
     def _show_rec(self, r: tuple) -> None:
         self._log(f"\n📌 ID #{r[0]} | {r[1]} | {r[3] or '-'} -> {r[4] or '-'}\nЗадача: {r[2]}\n{'-'*60}\n{r[6] or 'Ошибок нет.'}")
 
-    def start_strict(self) -> None:
-        p = PROJECTS_ROOT / self.current_project
-        p.mkdir(parents=True, exist_ok=True)
-        ACTIVE_FILE.write_text(str(p), encoding="utf-8")
-        STRICT_LOCK_FILE.write_text(self.current_project, encoding="utf-8")
-        self._log(f"🔒 Строгий режим: автопилот зафиксирован в {self.current_project}.")
+    
 
     def add_task(self) -> None:
         self.update_idletasks()

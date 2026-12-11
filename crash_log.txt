@@ -3093,3 +3093,8 @@ Changes not staged for commit:
 [16:10:02] 📖 Читаю hub_ui.py...
 [16:10:10] ✅ Сохранен: hub_ui.py
 [16:10:10] 🏁 Готово: Проект: ai_helper | Прочитай hub_ui.py через READ и обнови через PATCH: убери кнопку «🔒 Работать строго здесь» с панели действий проекта.
+[16:10:22] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[16:10:22] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови через PATCH: убери STRICT_LOCK_FILE, метод start_strict, а в _update_svc_btns бери имя текущего проекта из ACTIVE_FILE (active_project.txt) и показывай количество активных задач по проектам.
+[16:10:29] 📖 Читаю desktop_hub.py...
+[16:10:38] ✅ Сохранен: desktop_hub.py
+[16:10:38] 🏁 Готово: Проект: ai_helper | Прочитай desktop_hub.py через READ и обнови через PATCH: убери STRICT_LOCK_FILE, метод start_strict, а в _update_svc_btns бери имя текущего проекта из ACTIVE_FILE (active_project.txt) и показывай количество активных задач по проектам.
