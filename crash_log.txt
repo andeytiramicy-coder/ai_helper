@@ -2816,3 +2816,9 @@ Changes not staged for commit:
 [15:05:37] ▶️ [ai_helper] Старт: Обнови desktop_hub.py через PATCH: настрой кнопки запуска и рестарта по отделам — 1) для отдела "Minecraft TwilightFox" скрывай btn_proc и btn_restart_proc через pack_forget(); 2) для отдела "Игровой отдел" в toggle_proc и restart_proc запускай проект через launch_godot_project и останавливай через stop_external_process(proj); 3) для остальных отделов в restart_proc останавливай процесс через stop_external_process(proj) и запускай скрипт заново.
 [15:05:49] ✅ Сохранен: desktop_hub.py
 [15:05:49] 🏁 Готово: Обнови desktop_hub.py через PATCH: настрой кнопки запуска и рестарта по отделам — 1) для отдела "Minecraft TwilightFox" скрывай btn_proc и btn_restart_proc через pack_forget(); 2) для отдела "Игровой отдел" в toggle_proc и restart_proc запускай проект через launch_godot_project и останавливай через stop_external_process(proj); 3) для остальных отделов в restart_proc останавливай процесс через stop_external_process(proj) и запускай скрипт заново.
+[15:05:50] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Локальный commit готов, но не создан репо GitHub: GraphQL: You have created too many repositories, too quickly. Please try again later. (createRepository)
+[15:05:50] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[15:06:46] 📥 Авто-добавлено задач в ai_helper: 2
+[15:06:46] ▶️ [ai_helper] Старт: Обнови hub_ui.py через PATCH: убери кнопку "🔄 Рестарт AI Helper" (make_btn(bar, "🔄 Рестарт AI Helper", ...)) из верхней панели.
+[15:06:53] ✅ Сохранен: hub_ui.py
+[15:06:53] 🏁 Готово: Обнови hub_ui.py через PATCH: убери кнопку "🔄 Рестарт AI Helper" (make_btn(bar, "🔄 Рестарт AI Helper", ...)) из верхней панели.

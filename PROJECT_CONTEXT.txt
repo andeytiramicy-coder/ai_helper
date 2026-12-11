@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 15:05:49
+ОБНОВЛЕНО: 2026-12-11 15:06:53
 ФАЙЛЫ (34):
 - _archive/ai_client.py
 - _archive/assistant.py
@@ -2859,7 +2859,6 @@ def build_hub_widgets(app, core_services: dict) -> None:
         b.pack(side=tk.LEFT, padx=3)
     make_btn(bar, "🚀 Запушить ВСЁ", "#7c3aed", app.push_all_git).pack(side=tk.LEFT, padx=4)
     make_btn(bar, "📊 Excel-трекер", "#0284c7", app.open_excel).pack(side=tk.LEFT, padx=4)
-    make_btn(bar, "🔄 Рестарт AI Helper", "#dc2626", app.restart_helper_app).pack(side=tk.LEFT, padx=4)
 
     dbar = ttk.Frame(app, padding=(10, 0, 10, 8))
     dbar.pack(fill=tk.X)
@@ -4697,17 +4696,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 15:05:44",
+  "updated_at": "2026-12-11 15:06:50",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 2,
+        "pending": 2,
+        "done": 3,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Обнови desktop_hub.py через PATCH: настрой кнопки запуска и рестарта по отделам — 1) для отдела \"Minecraft TwilightFox\" скрывай btn_proc и btn_restart_proc через pack_forget(); 2) для отдела \"Игровой отдел\" в toggle_proc и restart_proc запускай проект через launch_godot_project и останавливай через stop_external_process(proj); 3) для остальных отделов в restart_proc останавливай процесс через stop_external_process(proj) и запускай скрипт заново."
+        "next_task": "Обнови hub_ui.py через PATCH: убери кнопку \"🔄 Рестарт AI Helper\" (make_btn(bar, \"🔄 Рестарт AI Helper\", ...)) из верхней панели."
       },
       "verify": {
         "checked_py": 28,
