@@ -107,6 +107,7 @@ ai_helper/
 ├── auto_start.vbs
 ├── autopilot.py
 ├── beacon_url.txt
+├── bridge.log
 ├── browser_driver.py
 ├── crash_log.txt
 ├── desktop_hub.py
