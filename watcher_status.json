@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 18:27:39",
+  "updated_at": "2026-12-11 18:37:21",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 65,
+        "done": 68,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и сделай ТОЛЬКО 2-й короткий PATCH (разделители --- FIND / --- REPLACE / --- END): в методах select_project, toggle_proc и restart_proc не прячь кнопки Запустить/Рестарт для плагинов и привяжи их к единому запуску/остановке ядра AI Factory."
+        "next_task": "Проект: ai_helper | Прочитай engine.py и api_actions.py через READ и добавь дедупликацию при добавлении задач в tasks.txt: если задача с таким же проектом и текстом уже есть в очереди, не добавлять её повторно."
       },
       "verify": {
         "checked_py": 19,
@@ -29,7 +29,7 @@
         "next_task": null
       },
       "verify": {
-        "checked_py": 8,
+        "checked_py": 9,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

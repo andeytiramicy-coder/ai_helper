@@ -66,8 +66,18 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         log(f"🆕 Проект: {n}")
         return {"ok": True}
     if path == "/api/save_tasks":
-        (proj / "tasks.txt").write_text(data.get("tasks", "").strip() + "\n", encoding="utf-8")
-        log("💾 Очередь сохранена")
+        seen, unique_lines = set(), []
+        for raw in data.get("tasks", "").splitlines():
+            s = raw.strip()
+            if not s:
+                continue
+            key = re.sub(r"\s+", " ", s.lower())
+            if not s.startswith("#") and key in seen:
+                continue
+            seen.add(key)
+            unique_lines.append(s)
+        (proj / "tasks.txt").write_text("\n".join(unique_lines) + "\n", encoding="utf-8")
+        log("💾 Очередь сохранена (с дедупликацией)")
         return {"ok": True}
     if path == "/api/git_push":
         log(git_push_repo(proj, data.get("remote", "")))
@@ -82,11 +92,11 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
     if path == "/api/improve_file":
         f_rel, note = data["file"], data["note"]
         tf = proj / "tasks.txt"
-        tf.write_text(
-            f"Сначала прочитай {f_rel} через READ, затем полностью очисти и перепиши его ({note}) через REPLACE_ALL\n"
-            + (tf.read_text("utf-8") if tf.exists() else ""),
-            encoding="utf-8",
-        )
+        new_task = f"Сначала прочитай {f_rel} через READ, затем полностью очисти и перепиши его ({note}) через REPLACE_ALL"
+        existing = tf.read_text("utf-8") if tf.exists() else ""
+        existing_keys = {re.sub(r"\s+", " ", line.strip().lower()) for line in existing.splitlines() if line.strip()}
+        if re.sub(r"\s+", " ", new_task.lower()) not in existing_keys:
+            tf.write_text(new_task + "\n" + existing, encoding="utf-8")
         log(f"♻️ Оптимизация: {f_rel}")
         return {"ok": True}
     if path == "/api/read_file":
