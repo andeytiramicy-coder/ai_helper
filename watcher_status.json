@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-11 16:29:43",
+  "updated_at": "2026-12-11 16:36:33",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 37,
+        "pending": 3,
+        "done": 40,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай hub_ui.py через READ и обнови через PATCH: добавь в верхнюю панель кнопок (рядом с \"📊 Excel-трекер\") кнопку \"🧠 Промпт для ИИ\", вызывающую app.copy_ai_system_prompt."
+        "next_task": "Проект: ai_helper | Прочитай tracker_excel.py через READ и обнови через PATCH функции delete_task_record и reset_task_record так, чтобы задачи удалялись и сбрасывались как из проекта, так и из общей очереди ai_helper/tasks.txt и базы tracker.db"
       },
       "verify": {
         "checked_py": 19,

@@ -3197,3 +3197,46 @@ Changes not staged for commit:
 [16:29:35] 📖 Читаю hub_ui.py...
 [16:29:44] ✅ Сохранен: hub_ui.py
 [16:29:44] 🏁 Готово: Проект: ai_helper | Прочитай hub_ui.py через READ и обнови через PATCH: добавь в верхнюю панель кнопок (рядом с "📊 Excel-трекер") кнопку "🧠 Промпт для ИИ", вызывающую app.copy_ai_system_prompt.
+[16:29:50] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[16:29:50] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:30:17] 📥 Авто-добавлено задач в ai_helper: 1
+[16:30:17] 🔀 Переключение на указанный проект: TwilightEvents
+[16:30:17] ▶️ [TwilightEvents] Старт: Проект: TwilightEvents | Прочитай все .java и .yml файлы проекта через READ_ALL, оптимизируй таймеры ивент-менеджера, добавь очистку боссбаров и сущностей ивента при остановке/перезагрузке плагина и таб-комплитеры.
+[16:30:25] 📖 Читаю src/main/java/ru/twilightfox/events/TwilightEventsPlugin.java...
+[16:30:32] 📖 Читаю src/main/java/ru/twilightfox/events/EventCommand.java...
+[16:30:49] 📖 Читаю src/main/java/ru/twilightfox/events/EventListener.java...
+[16:30:58] 📖 Читаю src/main/resources/config.yml...
+[16:31:18] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:31:19] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightEvents
+[16:31:23] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:31:24] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightEvents
+[16:31:52] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:31:54] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightEvents
+[16:32:17] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:32:18] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightEvents
+[16:32:56] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:32:57] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:33:02] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:33:03] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:33:09] 🔀 Переключение на указанный проект: TwilightEvents
+[16:33:09] ▶️ [TwilightEvents] Старт: Проект: TwilightEvents | Прочитай все .java и .yml файлы проекта через READ_ALL, оптимизируй таймеры ивент-менеджера, добавь очистку боссбаров и сущностей ивента при остановке и перезагрузке плагина, а также добавь таб-комплитеры для команд.
+[16:33:15] 📖 Читаю src/main/java/ru/twilightfox/events/TwilightEventsPlugin.java...
+[16:33:23] ♻️ Переписан: src/main/java/ru/twilightfox/events/TwilightEventsPlugin.java
+[16:33:23] 🏁 Готово: Проект: TwilightEvents | Прочитай все .java и .yml файлы проекта через READ_ALL, оптимизируй таймеры ивент-менеджера, добавь очистку боссбаров и сущностей ивента при остановке и перезагрузке плагина, а также добавь таб-комплитеры для команд.
+[16:33:34] ☁️ Авто-GitHub (TwilightEvents): ✅ [TwilightEvents] Отправлено на GitHub (master)!
+[16:33:34] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:35:09] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:35:11] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: TwilightEvents
+[16:35:39] 🌐 Автопереключение на очередь проекта: ai_helper
+[16:35:39] 🔀 Переключение на указанный проект: TwilightEvents
+[16:35:39] ▶️ [TwilightEvents] Старт: Проект: TwilightEvents | Прочитай все .java и .yml файлы проекта через READ_ALL, оптимизируй таймеры ивент-менеджера, добавь очистку боссбаров и сущностей ивента при остановке/перезагрузке плагина и таб-комплитеры.
+[16:35:47] 📖 Читаю src/main/java/ru/twilightfox/events/EventCommand.java...
+[16:35:56] ♻️ Переписан: src/main/java/ru/twilightfox/events/EventCommand.java
+[16:35:56] 🏁 Готово: Проект: TwilightEvents | Прочитай все .java и .yml файлы проекта через READ_ALL, оптимизируй таймеры ивент-менеджера, добавь очистку боссбаров и сущностей ивента при остановке/перезагрузке плагина и таб-комплитеры.
+[16:36:01] ☁️ Авто-GitHub (TwilightEvents): ✅ [TwilightEvents] Отправлено на GitHub (master)!
+[16:36:01] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:36:14] 📥 Авто-добавлено задач в ai_helper: 3
+[16:36:14] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай tracker_excel.py через READ и обнови через PATCH функции delete_task_record и reset_task_record так, чтобы задачи удалялись и сбрасывались как из проекта, так и из общей очереди ai_helper/tasks.txt и базы tracker.db
+[16:36:21] 📖 Читаю tracker_excel.py...
+[16:36:33] ✅ Сохранен: tracker_excel.py
+[16:36:33] 🏁 Готово: Проект: ai_helper | Прочитай tracker_excel.py через READ и обнови через PATCH функции delete_task_record и reset_task_record так, чтобы задачи удалялись и сбрасывались как из проекта, так и из общей очереди ai_helper/tasks.txt и базы tracker.db
