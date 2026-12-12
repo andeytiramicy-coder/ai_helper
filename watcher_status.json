@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12 13:31:10",
+  "updated_at": "2026-12-12 13:31:29",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 87,
+        "pending": 1,
+        "done": 88,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Добавить в desktop_hub.py метод run_factory_stress_test(), который добавляет в очередь задачу на генерацию тестового файла stress_test/big_module.py на 540+ строк (180 функций) по частям через CREATE и APPEND, и сразу включает автопилот"
+        "next_task": "Проект: ai_helper | Добавить кнопку \"🧪 Затестить\" в панель действий act в файле hub_ui.py рядом с Commit & Push, привязав её к app.run_factory_stress_test"
       },
       "verify": {
         "checked_py": 19,

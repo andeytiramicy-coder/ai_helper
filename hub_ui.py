@@ -73,6 +73,7 @@ def build_hub_widgets(app, core_services: dict) -> None:
     make_btn(act, "➕ Задача", "#2563eb", app.add_task).pack(side=tk.LEFT, padx=(0, 5))
     make_btn(act, "📦 Commit & Push", "#6d28d9", app.push_current_git).pack(side=tk.LEFT, padx=5)
     make_btn(act, "🧪 Затестить", "#059669", app.run_factory_stress_test).pack(side=tk.LEFT, padx=5)
+    make_btn(act, "🧪 Затестить", "#059669", app.run_factory_stress_test).pack(side=tk.LEFT, padx=5)
     app.btn_proc = make_btn(act, "🚀 Запустить", "#0d9488", app.toggle_proc)
     app.btn_proc.pack(side=tk.LEFT, padx=5)
     app.btn_restart_proc = make_btn(act, "🔄 Рестарт", "#d97706", app.restart_proc)
