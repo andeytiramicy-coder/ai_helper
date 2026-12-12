@@ -1,16 +1,16 @@
 {
-  "pid": 9536,
-  "updated_at": "2026-12-12 16:04:19",
+  "pid": 7600,
+  "updated_at": "2026-12-12 16:04:33",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 0,
+        "pending": 2,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В task_watcher.py при обнаружении pending > 0 (и отсутствии файла STOP.flag) отправлять фоновый POST-запрос на http://127.0.0.1:8765/api/resume, чтобы автопилот сам просыпался без ручного обновления страницы"
+        "next_task": "Проект: ai_helper | В recovery_guard.py реализовать ступенчатое восстановление: на 1-й и 2-й попытке отправлять короткое напоминание с текущей задачей, а на 3-й попытке просить перечитать файл через READ и пересобрать решение с нуля"
       },
       "verify": {
         "checked_py": 20,
