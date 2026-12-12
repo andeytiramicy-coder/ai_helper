@@ -4585,3 +4585,4 @@ Changes not staged for commit:
 [16:09:40] 📖 Читаю desktop_hub.py...
 [16:09:50] ✅ Сохранен: desktop_hub.py
 [16:09:50] 🏁 Готово: Проект: ai_helper | В desktop_hub.py заменить проверку активности служб через медленный PowerShell (find_running_pids) на быстрый HTTP/сокет-пинг (127.0.0.1:8765 для автопилота и 8766 для моста) или проверку по pid из watcher_status.json
+[16:09:50] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
