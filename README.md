@@ -91,6 +91,8 @@ ai_helper/
 │           └── ru/
 │               └── twilightfox/
 │                   └── brewery/
+├── stress_test/
+│   └── big_module.py
 ├── active_project.txt
 ├── api_actions.py
 ├── auto_start.vbs

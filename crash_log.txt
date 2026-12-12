@@ -3990,3 +3990,4 @@ Changes not staged for commit:
 [13:38:22] ▶️ [ai_helper] Старт: Проект: ai_helper | В autopilot.py в функции _auto_queue_loop убрать вызов start_task_prompt(*found), оставив только автоматическое снятие паузы STATE["paused"] = False при наличии новых задач в очереди
 [13:38:32] ✅ Сохранен: autopilot.py
 [13:38:32] 🏁 Готово: Проект: ai_helper | В autopilot.py в функции _auto_queue_loop убрать вызов start_task_prompt(*found), оставив только автоматическое снятие паузы STATE["paused"] = False при наличии новых задач в очереди
+[13:38:33] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
