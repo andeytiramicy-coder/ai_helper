@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-12 16:19:08
+ОБНОВЛЕНО: 2026-12-12 16:21:04
 ФАЙЛЫ (24):
 - api_actions.py
 - autopilot.py
@@ -2542,13 +2542,21 @@ def build_hub_widgets(app, core_services: dict) -> None:
 
     fbox = tk.Frame(left, bg="#0f172a", padx=8, pady=8, highlightbackground="#334155", highlightthickness=1)
     fbox.pack(fill=tk.X, pady=(8, 0))
-    tk.Label(fbox, text="⚡ AI FACTORY", bg="#0f172a", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W)
+    fhead = tk.Frame(fbox, bg="#0f172a")
+    fhead.pack(fill=tk.X)
+    tk.Label(fhead, text="⚡ AI FACTORY", bg="#0f172a", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
+    app.lbl_factory_state = tk.Label(fhead, text="⚪ ОСТАНОВЛЕН", bg="#0f172a", fg="#94a3b8", font=("Segoe UI", 8, "bold"))
+    app.lbl_factory_state.pack(side=tk.RIGHT)
     app.lbl_factory_proj = tk.Label(fbox, text="Проект: —", bg="#0f172a", fg="#cbd5e1", font=("Segoe UI", 8))
-    app.lbl_factory_proj.pack(anchor=tk.W, pady=(2, 0))
-    app.lbl_factory_state = tk.Label(fbox, text="⚪ ОСТАНОВЛЕН", bg="#0f172a", fg="#94a3b8", font=("Segoe UI", 9, "bold"))
-    app.lbl_factory_state.pack(anchor=tk.W, pady=(2, 6))
-    app.btn_factory_toggle = make_btn(fbox, "▶ Запустить", "#16a34a", lambda: app.toggle_core_service("autopilot"))
-    app.btn_factory_toggle.pack(fill=tk.X)
+    app.lbl_factory_proj.pack(anchor=tk.W, pady=(3, 0))
+    app.lbl_factory_task = tk.Label(fbox, text="Очередь свободна", bg="#0f172a", fg="#ffa657", font=("Segoe UI", 8), wraplength=215, justify=tk.LEFT)
+    app.lbl_factory_task.pack(anchor=tk.W, pady=(2, 6))
+    frow = tk.Frame(fbox, bg="#0f172a")
+    frow.pack(fill=tk.X)
+    app.btn_factory_toggle = make_btn(frow, "▶ Запустить", "#16a34a", lambda: app.toggle_core_service("autopilot"))
+    app.btn_factory_toggle.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 4))
+    app.btn_factory_reset = tk.Button(frow, text="🔄", width=3, bg="#b45309", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, pady=5, cursor="hand2", command=lambda: app.reset_factory_step())
+    app.btn_factory_reset.pack(side=tk.RIGHT)
 
     right = ttk.Frame(body)
     right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -4516,18 +4524,18 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 16252,
-  "updated_at": "2026-12-12 16:19:04",
+  "pid": 3024,
+  "updated_at": "2026-12-12 16:21:04",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 2,
-        "done": 7,
+        "done": 9,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле recovery_guard.py обнови check_stalled_or_broken: если ответ ИИ оборвался (нет === END === или нет финального маркера === DONE === / === NEXT: дальше === после === END ===), проси ИИ укоротить код (до 150-200 строк) или разбить на 2 файла через CREATE + === NEXT: дальше ==="
+        "next_task": "Проект: ai_helper | В файле hub_ui.py в блоке fbox (AI FACTORY) сделай компактную панель управления в одну строку: слева кнопка запуска/остановки, рядом маленькая аккуратная кнопка-иконка 🔄 (app.btn_factory_reset, width=3) для мгновенного сброса зависшего шага автопилота, а также добавь метку app.lbl_factory_task для отображения текущей задачи в работе"
       },
       "verify": {
         "checked_py": 20,
