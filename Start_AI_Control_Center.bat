@@ -1,7 +1,8 @@
 @echo off
-cd /d "C:\Projects\ai_helper"
+cd /d "%~dp0"
 if exist "C:\Projects\.venv\Scripts\pythonw.exe" (
-    start "" "C:\Projects\.venv\Scripts\pythonw.exe" "C:\Projects\ai_helper\desktop_hub.py"
+    start "" "C:\Projects\.venv\Scripts\pythonw.exe" "%~dp0desktop_hub.py"
 ) else (
-    start "" pythonw "C:\Projects\ai_helper\desktop_hub.py"
+    start "" pythonw "%~dp0desktop_hub.py"
 )
+exit /b 0

@@ -1,16 +1,16 @@
 {
-  "pid": 11216,
-  "updated_at": "2026-12-12 16:21:17",
+  "pid": 6324,
+  "updated_at": "2026-12-12 16:24:51",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 10,
+        "pending": 3,
+        "done": 11,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле desktop_hub.py добавь хелпер _call_autopilot_api(endpoint, payload=None) для прямых HTTP-запросов к http://127.0.0.1:8765, привяжи кнопку app.btn_factory_reset к вызову /api/reset_task + /api/resume, исправь битый URL в _wake_autopilot_after_add на http://127.0.0 и добавь фоновый цикл опроса /api/state каждые 2 секунды для живого обновления статуса, текущей задачи и кнопки сброса"
+        "next_task": "Проект: ai_helper | Сначала прочитай Start_AI_Control_Center.bat и run_factory.bat через READ, затем убери из Start_AI_Control_Center.bat и auto_start.vbs автозапуск autopilot.py, task_watcher.py и remote_bridge.py, чтобы при открытии AI Control Center запускалось только окно desktop_hub.py, а фабрика стартовала строго по кнопке Запустить"
       },
       "verify": {
         "checked_py": 20,

@@ -4671,3 +4671,27 @@ Changes not staged for commit:
 [16:21:18] ✅ Сохранен: desktop_hub.py
 [16:21:18] 🏁 Готово: Проект: ai_helper | В файле desktop_hub.py добавь хелпер _call_autopilot_api(endpoint, payload=None) для прямых HTTP-запросов к http://127.0.0.1:8765, привяжи кнопку app.btn_factory_reset к вызову /api/reset_task + /api/resume, исправь битый URL в _wake_autopilot_after_add на http://127.0.0 и добавь фоновый цикл опроса /api/state каждые 2 секунды для живого обновления статуса, текущей задачи и кнопки сброса
 [16:21:18] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:21:23] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[16:23:05] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:23:05] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:23:06] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:23:06] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:23:06] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:23:06] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:23:06] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:23:06] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:24:31] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:24:31] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:24:31] ▶️ [ai_helper] Старт: Проект: ai_helper | Сначала прочитай Start_AI_Control_Center.bat и run_factory.bat через READ, затем убери из Start_AI_Control_Center.bat и auto_start.vbs автозапуск autopilot.py, task_watcher.py и remote_bridge.py, чтобы при открытии AI Control Center запускалось только окно desktop_hub.py, а фабрика стартовала строго по кнопке Запустить
+[16:24:31] 🔄 Сброс шага
+[16:24:31] ▶️ Запуск
+[16:24:32] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:24:32] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:24:32] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:24:32] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:24:32] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[16:24:32] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:24:39] ▶️ [ai_helper] Старт: Проект: ai_helper | Сначала прочитай Start_AI_Control_Center.bat и run_factory.bat через READ, затем убери из Start_AI_Control_Center.bat и auto_start.vbs автозапуск autopilot.py, task_watcher.py и remote_bridge.py, чтобы при открытии AI Control Center запускалось только окно desktop_hub.py, а фабрика стартовала строго по кнопке Запустить
+[16:24:46] ♻️ Переписан: Start_AI_Control_Center.bat
+[16:24:52] ♻️ Переписан: auto_start.vbs
+[16:24:52] 🏁 Готово: Проект: ai_helper | Сначала прочитай Start_AI_Control_Center.bat и run_factory.bat через READ, затем убери из Start_AI_Control_Center.bat и auto_start.vbs автозапуск autopilot.py, task_watcher.py и remote_bridge.py, чтобы при открытии AI Control Center запускалось только окно desktop_hub.py, а фабрика стартовала строго по кнопке Запустить
