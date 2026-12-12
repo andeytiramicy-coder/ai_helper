@@ -714,3 +714,14 @@ class AIControlCenter(tk.Tk):
 
 if __name__ == "__main__":
     AIControlCenter().mainloop()
+
+def _wake_autopilot_after_add() -> None:
+    try:
+        stop_flag = HELPER_DIR / "STOP.flag"
+        if stop_flag.exists():
+            stop_flag.unlink()
+        import urllib.request
+        req = urllib.request.Request("http://127.0.0", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+        urllib.request.urlopen(req, timeout=1.5)
+    except Exception:
+        pass

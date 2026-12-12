@@ -2,18 +2,36 @@ import os
 import re
 import subprocess
 import traceback
+from pathlib import Path
 from engine import (
     ACTIVE_FILE,
     PROJECTS_ROOT,
     STATE,
+    _find_global_next_task,
     get_project_dir,
     handle_step,
     log,
+    start_task_prompt,
 )
 from file_ops import export_context_doc
 from git_export import git_push_all_projects, git_push_repo
 from remote_bridge import DEVICE_FILE, is_local_req
 from remote_screen import handle_input
+
+STOP_FLAG = Path(__file__).parent / "STOP.flag"
+
+
+def _clear_stop_and_wake(proj: Path) -> None:
+    if STOP_FLAG.exists():
+        try:
+            STOP_FLAG.unlink()
+        except Exception:
+            pass
+    STATE["paused"] = False
+    if not STATE.get("current_task"):
+        found = _find_global_next_task(proj)
+        if found:
+            start_task_prompt(found[0], found[1])
 
 
 def dispatch_post(path: str, data: dict, handler) -> dict:
@@ -27,7 +45,7 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         log("⏸ Пауза")
         return {"ok": True}
     if path == "/api/resume":
-        STATE["paused"] = False
+        _clear_stop_and_wake(proj)
         log("▶️ Запуск")
         return {"ok": True}
     if path == "/api/reset_task":
@@ -37,7 +55,6 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
     if path == "/api/restart":
         log("🔄 Рестарт ядра...")
         import sys, threading, time
-        from pathlib import Path
         def _do_restart():
             time.sleep(0.25)
             bat = Path(__file__).parent / "run_factory.bat"
@@ -77,7 +94,8 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
             seen.add(key)
             unique_lines.append(s)
         (proj / "tasks.txt").write_text("\n".join(unique_lines) + "\n", encoding="utf-8")
-        log("💾 Очередь сохранена (с дедупликацией)")
+        _clear_stop_and_wake(proj)
+        log("💾 Очередь сохранена и мгновенно запущена")
         return {"ok": True}
     if path == "/api/git_push":
         log(git_push_repo(proj, data.get("remote", "")))
@@ -97,6 +115,7 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         existing_keys = {re.sub(r"\s+", " ", line.strip().lower()) for line in existing.splitlines() if line.strip()}
         if re.sub(r"\s+", " ", new_task.lower()) not in existing_keys:
             tf.write_text(new_task + "\n" + existing, encoding="utf-8")
+        _clear_stop_and_wake(proj)
         log(f"♻️ Оптимизация: {f_rel}")
         return {"ok": True}
     if path == "/api/read_file":
