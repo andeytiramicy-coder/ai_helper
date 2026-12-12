@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-12 13:04:40
+ОБНОВЛЕНО: 2026-12-12 13:18:22
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -4119,17 +4119,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-12 13:04:33",
+  "updated_at": "2026-12-12 13:18:16",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 76,
-        "failed": 3,
+        "pending": 3,
+        "done": 83,
+        "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Добавить в autopilot.py фоновый поток с циклом каждые 10 секунд, который при простое (not STATE[\"paused\"] and not STATE[\"current_task\"]) проверяет наличие невыполненных задач через _find_global_next_task и автоматически запускает их"
+        "next_task": "Проект: ai_helper | В recovery_guard.py изменить сообщение при оборванной команде (BROKEN_CMD_RE): если ответ оборвался до === END ===, требовать разбить файл на короткие модули по 70-80 строк и писать первый модуль через CREATE с меткой === NEXT: дальше ==="
       },
       "verify": {
         "checked_py": 19,
@@ -4144,7 +4144,7 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
       "tasks": {
         "pending": 0,
         "done": 6,
-        "failed": 1,
+        "failed": 0,
         "skipped": 0,
         "next_task": null
       },
@@ -4236,7 +4236,7 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
       "tasks": {
         "pending": 0,
         "done": 13,
-        "failed": 1,
+        "failed": 0,
         "skipped": 0,
         "next_task": null
       },
