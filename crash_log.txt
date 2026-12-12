@@ -3931,3 +3931,4 @@ Changes not staged for commit:
 [13:30:55] ✅ Сохранен: desktop_hub.py
 [13:31:13] ✅ Сохранен: hub_ui.py
 [13:31:13] 🏁 Готово: Проект: ai_helper | Добавить в desktop_hub.py метод run_factory_stress_test(), который добавляет в очередь задачу на генерацию тестового файла stress_test/big_module.py на 540+ строк (180 функций) по частям через CREATE и APPEND, и сразу включает автопилот
+[13:31:13] ▶️ [ai_helper] Старт: Проект: ai_helper | Добавить кнопку "🧪 Затестить" в панель действий act в файле hub_ui.py рядом с Commit & Push, привязав её к app.run_factory_stress_test
