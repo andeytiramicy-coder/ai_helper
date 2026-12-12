@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-12 13:46:13
+ОБНОВЛЕНО: 2026-12-12 15:31:26
 ФАЙЛЫ (24):
 - api_actions.py
 - autopilot.py
@@ -260,14 +260,20 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
 
 
+STOP_FLAG = Path(__file__).parent / "STOP.flag"
+
 def _auto_queue_loop() -> None:
     while True:
-        time.sleep(10)
+        time.sleep(2)
+        if STOP_FLAG.exists():
+            STATE["paused"] = True
+            STATE["current_task"] = None
+            continue
         try:
-            if not STATE.get("current_task"):
+            if not STATE.get("current_task") and not STATE.get("paused"):
                 found = _find_global_next_task(get_project_dir())
-                if found and STATE.get("paused"):
-                    STATE["paused"] = False
+                if found:
+                    start_task_prompt(found[0], found[1])
         except Exception:
             pass
 
@@ -2054,7 +2060,41 @@ def find_running_pids(pattern: str) -> list[int]:
         return []
 
 
+STOP_FLAG_PATH = HELPER_DIR / "STOP.flag"
+STATUS_JSON_PATH = HELPER_DIR / "watcher_status.json"
+
+
+def trigger_stop_signal() -> None:
+    try:
+        STOP_FLAG_PATH.write_text(f"STOP {datetime.now().isoformat()}", encoding="utf-8")
+    except Exception:
+        pass
+    try:
+        if STATUS_JSON_PATH.exists():
+            import json
+            data = json.loads(STATUS_JSON_PATH.read_text(encoding="utf-8", errors="ignore") or "{}")
+            pid = int(data.get("pid") or 0)
+            if pid > 0 and pid != os.getpid():
+                subprocess.run(
+                    ["taskkill", "/F", "/T", "/PID", str(pid)],
+                    capture_output=True,
+                    text=True,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+    except Exception:
+        pass
+
+
+def clear_stop_signal() -> None:
+    try:
+        if STOP_FLAG_PATH.exists():
+            STOP_FLAG_PATH.unlink()
+    except Exception:
+        pass
+
+
 def stop_external_process(pattern: str) -> int:
+    trigger_stop_signal()
     pids = find_running_pids(pattern)
     stopped = 0
     for pid in pids:
@@ -3891,6 +3931,7 @@ def scan_once() -> dict:
     ensure_all_projects_context(root)
     watched = cfg.get("watched_projects", [])
     report = {
+        "pid": os.getpid(),
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "projects": {},
     }
@@ -4303,17 +4344,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-12 13:46:10",
+  "updated_at": "2026-12-12 15:31:23",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 93,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В hub_ui.py оставить только одну кнопку \"🧪 Затестить\" рядом с Commit & Push, удалив лишнюю строку"
+        "next_task": "Проект: ai_helper | В hub_runners.py, task_watcher.py и autopilot.py при запуске сохранять PID воркера в watcher_status.json и создавать файл STOP.flag при нажатии Стоп, а также принудительно убивать дерево процессов воркера через subprocess (taskkill /F /T /PID) при остановке или закрытии окна"
       },
       "verify": {
         "checked_py": 20,

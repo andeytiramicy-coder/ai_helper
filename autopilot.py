@@ -102,14 +102,20 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
 
 
+STOP_FLAG = Path(__file__).parent / "STOP.flag"
+
 def _auto_queue_loop() -> None:
     while True:
-        time.sleep(10)
+        time.sleep(2)
+        if STOP_FLAG.exists():
+            STATE["paused"] = True
+            STATE["current_task"] = None
+            continue
         try:
-            if not STATE.get("current_task"):
+            if not STATE.get("current_task") and not STATE.get("paused"):
                 found = _find_global_next_task(get_project_dir())
-                if found and STATE.get("paused"):
-                    STATE["paused"] = False
+                if found:
+                    start_task_prompt(found[0], found[1])
         except Exception:
             pass
 

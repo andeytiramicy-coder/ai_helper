@@ -44,7 +44,41 @@ def find_running_pids(pattern: str) -> list[int]:
         return []
 
 
+STOP_FLAG_PATH = HELPER_DIR / "STOP.flag"
+STATUS_JSON_PATH = HELPER_DIR / "watcher_status.json"
+
+
+def trigger_stop_signal() -> None:
+    try:
+        STOP_FLAG_PATH.write_text(f"STOP {datetime.now().isoformat()}", encoding="utf-8")
+    except Exception:
+        pass
+    try:
+        if STATUS_JSON_PATH.exists():
+            import json
+            data = json.loads(STATUS_JSON_PATH.read_text(encoding="utf-8", errors="ignore") or "{}")
+            pid = int(data.get("pid") or 0)
+            if pid > 0 and pid != os.getpid():
+                subprocess.run(
+                    ["taskkill", "/F", "/T", "/PID", str(pid)],
+                    capture_output=True,
+                    text=True,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+    except Exception:
+        pass
+
+
+def clear_stop_signal() -> None:
+    try:
+        if STOP_FLAG_PATH.exists():
+            STOP_FLAG_PATH.unlink()
+    except Exception:
+        pass
+
+
 def stop_external_process(pattern: str) -> int:
+    trigger_stop_signal()
     pids = find_running_pids(pattern)
     stopped = 0
     for pid in pids:

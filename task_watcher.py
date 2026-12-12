@@ -193,6 +193,7 @@ def scan_once() -> dict:
     ensure_all_projects_context(root)
     watched = cfg.get("watched_projects", [])
     report = {
+        "pid": os.getpid(),
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "projects": {},
     }
