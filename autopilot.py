@@ -113,9 +113,7 @@ def _auto_queue_loop() -> None:
             continue
         try:
             if not STATE.get("current_task") and not STATE.get("paused"):
-                found = _find_global_next_task(get_project_dir())
-                if found:
-                    start_task_prompt(found[0], found[1])
+                _find_global_next_task(get_project_dir())
         except Exception:
             pass
 

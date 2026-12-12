@@ -1,15 +1,16 @@
 {
-  "updated_at": "2026-12-12 15:40:21",
+  "pid": 9536,
+  "updated_at": "2026-12-12 16:04:19",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 8,
+        "pending": 3,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В panel_ui.py и api_actions.py разрешить добавление задач через интерфейс только при активном проекте ai_helper"
+        "next_task": "Проект: ai_helper | В task_watcher.py при обнаружении pending > 0 (и отсутствии файла STOP.flag) отправлять фоновый POST-запрос на http://127.0.0.1:8765/api/resume, чтобы автопилот сам просыпался без ручного обновления страницы"
       },
       "verify": {
         "checked_py": 20,

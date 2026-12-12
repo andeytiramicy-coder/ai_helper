@@ -2736,3 +2736,80 @@ ImportError: cannot import name 'git_push_repo_async' from 'git_export' (C:\Proj
 [15:09:39] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [15:09:39] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [15:09:39] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+
+=== СТАРТ 2026-12-12 15:41:48 ===
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\engine.py", line 8, in <module>
+    from file_ops import (
+    ...<7 lines>...
+    )
+ImportError: cannot import name 'apply_patch' from 'file_ops' (C:\Projects\ai_helper\file_ops.py)
+
+=== СТАРТ 2026-12-12 15:41:53 ===
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\engine.py", line 8, in <module>
+    from file_ops import (
+    ...<7 lines>...
+    )
+ImportError: cannot import name 'apply_patch' from 'file_ops' (C:\Projects\ai_helper\file_ops.py)
+
+=== СТАРТ 2026-12-12 15:42:58 ===
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\engine.py", line 8, in <module>
+    from file_ops import (
+    ...<7 lines>...
+    )
+ImportError: cannot import name 'write_with_backup' from 'file_ops' (C:\Projects\ai_helper\file_ops.py)
+
+=== СТАРТ 2026-12-12 15:44:55 ===
+[15:44:55] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[15:44:55] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.13:8765/panel | PIN: 143875
+[15:44:55] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[15:44:57] ✅ [ai_helper] В очереди: 0, Готово: 9, Провалено: 0 | Проверено .py: 20
+[15:44:57] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 9
+[15:44:57] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[15:44:57] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[15:44:57] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:44:57] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:44:57] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[15:44:57] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:44:57] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:44:57] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:44:57] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[15:44:57] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:44:57] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:44:57] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:44:57] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:45:03] ✅ [ai_helper] В очереди: 1, Готово: 9, Провалено: 0 | Проверено .py: 20
+[15:45:03] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 9
+[15:45:03] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[15:45:03] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[15:45:03] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:45:03] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:45:03] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[15:45:03] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:45:03] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:45:03] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:45:03] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[15:45:03] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:45:03] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:45:03] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:45:03] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0

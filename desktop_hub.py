@@ -74,14 +74,16 @@ class AIControlCenter(tk.Tk):
         self.after(3000, self._auto_tick)
 
     def _sync_add_task_btn_visibility(self) -> None:
-        btn = getattr(self, "btn_add_task", None)
-        if not btn:
-            return
-        if self.current_project == "ai_helper":
-            if not btn.winfo_ismapped():
-                btn.pack(side=tk.LEFT, padx=(0, 5), before=btn.master.winfo_children()[1])
-        else:
-            btn.pack_forget()
+        is_helper = (self.current_project == "ai_helper")
+        for attr, pad in (("btn_add_task", (0, 5)), ("btn_stress_test", 5)):
+            btn = getattr(self, attr, None)
+            if not btn:
+                continue
+            if is_helper:
+                if not btn.winfo_ismapped():
+                    btn.pack(side=tk.LEFT, padx=pad)
+            else:
+                btn.pack_forget()
 
     def _close_legacy_mini_window(self) -> None:
         try:
@@ -367,6 +369,7 @@ class AIControlCenter(tk.Tk):
 
     def select_project(self, proj: str, force: bool = False) -> None:
         self.current_project = proj
+        self._sync_add_task_btn_visibility()
         self.lbl_title.configure(text=f"📁 {proj} ({self.current_dept})")
         if hasattr(self, "scope_frame"):
             if proj == "ai_helper":
@@ -543,6 +546,7 @@ class AIControlCenter(tk.Tk):
                         target_p = m.group(1) if m else self.current_project
                         record_task_event(target_p, c, "В ОЧЕРЕДИ")
                     threading.Thread(target=sync_all_history, daemon=True).start()
+                    threading.Thread(target=_wake_autopilot_after_add, daemon=True).start()
                     self.select_project(self.current_project, force=True)
             dlg.destroy()
 
@@ -723,16 +727,22 @@ class AIControlCenter(tk.Tk):
             threading.Thread(target=_bg_worker, daemon=True).start()
         self.after(3000, self._auto_tick)
 
-if __name__ == "__main__":
-    AIControlCenter().mainloop()
-
 def _wake_autopilot_after_add() -> None:
     try:
         stop_flag = HELPER_DIR / "STOP.flag"
         if stop_flag.exists():
             stop_flag.unlink()
         import urllib.request
-        req = urllib.request.Request("http://127.0.0", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+        req = urllib.request.Request(
+            "http://127.0.0",
+            data=b"{}",
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
         urllib.request.urlopen(req, timeout=1.5)
     except Exception:
         pass
+
+
+if __name__ == "__main__":
+    AIControlCenter().mainloop()

@@ -28,10 +28,7 @@ def _clear_stop_and_wake(proj: Path) -> None:
         except Exception:
             pass
     STATE["paused"] = False
-    if not STATE.get("current_task"):
-        found = _find_global_next_task(proj)
-        if found:
-            start_task_prompt(found[0], found[1])
+    pass
 
 
 def dispatch_post(path: str, data: dict, handler) -> dict:

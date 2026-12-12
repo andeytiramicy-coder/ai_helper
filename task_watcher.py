@@ -219,6 +219,25 @@ def scan_once() -> dict:
     return report
 
 
+def _wake_autopilot_bg() -> None:
+    import threading
+    import urllib.request
+
+    def _run() -> None:
+        try:
+            req = urllib.request.Request(
+                "http://127.0.0",
+                data=b"{}",
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            urllib.request.urlopen(req, timeout=2)
+        except Exception:
+            pass
+
+    threading.Thread(target=_run, daemon=True).start()
+
+
 def watch_loop() -> None:
     print(f"[{datetime.now().strftime('%H:%M:%S')}] 🔍 Task Watcher запущен по конфигу {CONFIG_FILE.name}")
     last_snapshot = ""
@@ -227,6 +246,13 @@ def watch_loop() -> None:
         interval = max(2, int(cfg.get("poll_interval_sec", 5)))
         try:
             rep = scan_once()
+            total_pending = sum(
+                p.get("tasks", {}).get("pending", 0)
+                for p in rep["projects"].values()
+                if p.get("exists")
+            )
+            if total_pending > 0 and not (BASE_DIR / "STOP.flag").exists():
+                _wake_autopilot_bg()
             compact = json.dumps(rep["projects"], ensure_ascii=False, sort_keys=True)
             if compact != last_snapshot:
                 last_snapshot = compact
@@ -246,6 +272,25 @@ def watch_loop() -> None:
                         f"Проверено .py: {v['checked_py']}{extra}{err_txt}",
                         flush=True,
                     )
+            total_pending = sum(
+                p.get("tasks", {}).get("pending", 0)
+                for p in rep["projects"].values()
+                if p.get("exists")
+            )
+            if total_pending > 0 and not (BASE_DIR / "STOP.flag").exists():
+                import threading, urllib.request
+                def _wake_autopilot() -> None:
+                    try:
+                        req = urllib.request.Request(
+                            "http://127.0.0",
+                            data=b"{}",
+                            headers={"Content-Type": "application/json"},
+                            method="POST",
+                        )
+                        urllib.request.urlopen(req, timeout=2)
+                    except Exception:
+                        pass
+                threading.Thread(target=_wake_autopilot, daemon=True).start()
         except Exception as e:
             print(f"[WATCHER] Ошибка цикла проверки: {e}", flush=True)
         time.sleep(interval)

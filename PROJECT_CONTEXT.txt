@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-12 15:40:27
+ОБНОВЛЕНО: 2026-12-12 16:04:20
 ФАЙЛЫ (24):
 - api_actions.py
 - autopilot.py
@@ -59,10 +59,7 @@ def _clear_stop_and_wake(proj: Path) -> None:
         except Exception:
             pass
     STATE["paused"] = False
-    if not STATE.get("current_task"):
-        found = _find_global_next_task(proj)
-        if found:
-            start_task_prompt(found[0], found[1])
+    pass
 
 
 def dispatch_post(path: str, data: dict, handler) -> dict:
@@ -296,9 +293,7 @@ def _auto_queue_loop() -> None:
             continue
         try:
             if not STATE.get("current_task") and not STATE.get("paused"):
-                found = _find_global_next_task(get_project_dir())
-                if found:
-                    start_task_prompt(found[0], found[1])
+                _find_global_next_task(get_project_dir())
         except Exception:
             pass
 
@@ -507,14 +502,16 @@ class AIControlCenter(tk.Tk):
         self.after(3000, self._auto_tick)
 
     def _sync_add_task_btn_visibility(self) -> None:
-        btn = getattr(self, "btn_add_task", None)
-        if not btn:
-            return
-        if self.current_project == "ai_helper":
-            if not btn.winfo_ismapped():
-                btn.pack(side=tk.LEFT, padx=(0, 5), before=btn.master.winfo_children()[1])
-        else:
-            btn.pack_forget()
+        is_helper = (self.current_project == "ai_helper")
+        for attr, pad in (("btn_add_task", (0, 5)), ("btn_stress_test", 5)):
+            btn = getattr(self, attr, None)
+            if not btn:
+                continue
+            if is_helper:
+                if not btn.winfo_ismapped():
+                    btn.pack(side=tk.LEFT, padx=pad)
+            else:
+                btn.pack_forget()
 
     def _close_legacy_mini_window(self) -> None:
         try:
@@ -800,6 +797,7 @@ class AIControlCenter(tk.Tk):
 
     def select_project(self, proj: str, force: bool = False) -> None:
         self.current_project = proj
+        self._sync_add_task_btn_visibility()
         self.lbl_title.configure(text=f"📁 {proj} ({self.current_dept})")
         if hasattr(self, "scope_frame"):
             if proj == "ai_helper":
@@ -976,6 +974,7 @@ class AIControlCenter(tk.Tk):
                         target_p = m.group(1) if m else self.current_project
                         record_task_event(target_p, c, "В ОЧЕРЕДИ")
                     threading.Thread(target=sync_all_history, daemon=True).start()
+                    threading.Thread(target=_wake_autopilot_after_add, daemon=True).start()
                     self.select_project(self.current_project, force=True)
             dlg.destroy()
 
@@ -1156,20 +1155,25 @@ class AIControlCenter(tk.Tk):
             threading.Thread(target=_bg_worker, daemon=True).start()
         self.after(3000, self._auto_tick)
 
-if __name__ == "__main__":
-    AIControlCenter().mainloop()
-
 def _wake_autopilot_after_add() -> None:
     try:
         stop_flag = HELPER_DIR / "STOP.flag"
         if stop_flag.exists():
             stop_flag.unlink()
         import urllib.request
-        req = urllib.request.Request("http://127.0.0", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+        req = urllib.request.Request(
+            "http://127.0.0",
+            data=b"{}",
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
         urllib.request.urlopen(req, timeout=1.5)
     except Exception:
         pass
 
+
+if __name__ == "__main__":
+    AIControlCenter().mainloop()
 
 ==================================================
 ФАЙЛ: engine.py
@@ -1657,8 +1661,6 @@ def handle_step(payload: dict) -> dict:
 ==================================================
 ФАЙЛ: file_ops.py
 ==================================================
-import ast
-import os
 import re
 import shutil
 import subprocess
@@ -1680,6 +1682,7 @@ SKIP_DIRS = {
 
 
 def _silent_startupinfo():
+    import os
     if os.name != "nt":
         return None
     si = subprocess.STARTUPINFO()
@@ -1763,6 +1766,7 @@ def _build_tree_lines(root: Path, prefix: str = "") -> list[str]:
             lines.extend(_build_tree_lines(entry, prefix + ext))
     return lines
 
+
 def ensure_project_readme(proj: Path) -> None:
     rm = proj / "README.md"
     if rm.exists() and rm.stat().st_size > 20:
@@ -1836,6 +1840,31 @@ def ensure_all_projects_context(root_dir: Path) -> None:
         ctx_mtime = ctx_file.stat().st_mtime
         if any(f.stat().st_mtime > ctx_mtime for f in src_files):
             export_context_doc(d)
+
+
+def apply_patch(tgt: Path, raw_patch: str) -> tuple[bool, str]:
+    if not tgt.exists():
+        return False, f"Файл {tgt.name} не найден. Создай его через === CREATE: {tgt.as_posix()} ===."
+    content = tgt.read_text("utf-8").replace("\r\n", "\n").replace("\t", "    ")
+    parts = PATCH_PART_RE.findall(raw_patch.replace("\xa0", " ").replace("\r\n", "\n").replace("\t", "    "))
+    if not parts:
+        return False, "Неверный формат PATCH. Используй <<< FIND ... === REPLACE ... >>> END."
+    for old_chunk, new_chunk in parts:
+        if old_chunk not in content:
+            return False, f"Фрагмент не найден в {tgt.name}. Актуальный текст:\n```text\n{content}\n```\nПовтори PATCH."
+        content = content.replace(old_chunk, new_chunk, 1)
+    return True, content
+
+
+def write_with_backup(proj: Path, tgt: Path, clean_code: str) -> None:
+    tgt.parent.mkdir(parents=True, exist_ok=True)
+    if tgt.exists():
+        bak_dir = proj / ".backups"
+        bak_dir.mkdir(exist_ok=True)
+        shutil.copy2(tgt, bak_dir / f"{tgt.name}.{datetime.now().strftime('%H%M%S')}.bak")
+        tgt.write_text("", encoding="utf-8")
+    tgt.write_text(clean_code + "\n", encoding="utf-8")
+    export_context_doc(proj)
 
 
 ==================================================
@@ -4037,6 +4066,25 @@ def scan_once() -> dict:
     return report
 
 
+def _wake_autopilot_bg() -> None:
+    import threading
+    import urllib.request
+
+    def _run() -> None:
+        try:
+            req = urllib.request.Request(
+                "http://127.0.0",
+                data=b"{}",
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            urllib.request.urlopen(req, timeout=2)
+        except Exception:
+            pass
+
+    threading.Thread(target=_run, daemon=True).start()
+
+
 def watch_loop() -> None:
     print(f"[{datetime.now().strftime('%H:%M:%S')}] 🔍 Task Watcher запущен по конфигу {CONFIG_FILE.name}")
     last_snapshot = ""
@@ -4045,6 +4093,13 @@ def watch_loop() -> None:
         interval = max(2, int(cfg.get("poll_interval_sec", 5)))
         try:
             rep = scan_once()
+            total_pending = sum(
+                p.get("tasks", {}).get("pending", 0)
+                for p in rep["projects"].values()
+                if p.get("exists")
+            )
+            if total_pending > 0 and not (BASE_DIR / "STOP.flag").exists():
+                _wake_autopilot_bg()
             compact = json.dumps(rep["projects"], ensure_ascii=False, sort_keys=True)
             if compact != last_snapshot:
                 last_snapshot = compact
@@ -4064,6 +4119,25 @@ def watch_loop() -> None:
                         f"Проверено .py: {v['checked_py']}{extra}{err_txt}",
                         flush=True,
                     )
+            total_pending = sum(
+                p.get("tasks", {}).get("pending", 0)
+                for p in rep["projects"].values()
+                if p.get("exists")
+            )
+            if total_pending > 0 and not (BASE_DIR / "STOP.flag").exists():
+                import threading, urllib.request
+                def _wake_autopilot() -> None:
+                    try:
+                        req = urllib.request.Request(
+                            "http://127.0.0",
+                            data=b"{}",
+                            headers={"Content-Type": "application/json"},
+                            method="POST",
+                        )
+                        urllib.request.urlopen(req, timeout=2)
+                    except Exception:
+                        pass
+                threading.Thread(target=_wake_autopilot, daemon=True).start()
         except Exception as e:
             print(f"[WATCHER] Ошибка цикла проверки: {e}", flush=True)
         time.sleep(interval)
@@ -4424,17 +4498,18 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-12 15:40:21",
+  "pid": 9536,
+  "updated_at": "2026-12-12 16:04:19",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 8,
+        "pending": 3,
+        "done": 0,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В panel_ui.py и api_actions.py разрешить добавление задач через интерфейс только при активном проекте ai_helper"
+        "next_task": "Проект: ai_helper | В task_watcher.py при обнаружении pending > 0 (и отсутствии файла STOP.flag) отправлять фоновый POST-запрос на http://127.0.0.1:8765/api/resume, чтобы автопилот сам просыпался без ручного обновления страницы"
       },
       "verify": {
         "checked_py": 20,
