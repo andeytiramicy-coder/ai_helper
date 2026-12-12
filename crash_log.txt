@@ -4696,3 +4696,8 @@ Changes not staged for commit:
 [16:24:52] ♻️ Переписан: auto_start.vbs
 [16:24:52] 🏁 Готово: Проект: ai_helper | Сначала прочитай Start_AI_Control_Center.bat и run_factory.bat через READ, затем убери из Start_AI_Control_Center.bat и auto_start.vbs автозапуск autopilot.py, task_watcher.py и remote_bridge.py, чтобы при открытии AI Control Center запускалось только окно desktop_hub.py, а фабрика стартовала строго по кнопке Запустить
 [16:24:52] ▶️ [ai_helper] Старт: Проект: ai_helper | В файле hub_runners.py обнови stop_external_process и trigger_stop_signal так, чтобы кнопка Стоп ставила STOP.flag и принудительно завершала через taskkill все процессы фабрики (autopilot.py, task_watcher.py, remote_bridge.py, run_factory.bat и devtunnel.exe), а при нажатии Запустить в desktop_hub.py сначала вызывался clear_stop_signal()
+[16:24:58] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[16:25:10] ⚠️ Валидация (2/3): Слишком длинно (361 строк, лимит 200)! Разбей hub_runners.py на 2 файла: вынеси часть в новый модуль через === CREATE: helper.gd === и напиши в конце === NEXT: дальше ===, а затем обнови hub_runners.py!
+[16:25:21] ✅ Сохранен: hub_builders.py
+[16:25:31] ♻️ Переписан: hub_runners.py
+[16:25:31] 🏁 Готово: Проект: ai_helper | В файле hub_runners.py обнови stop_external_process и trigger_stop_signal так, чтобы кнопка Стоп ставила STOP.flag и принудительно завершала через taskkill все процессы фабрики (autopilot.py, task_watcher.py, remote_bridge.py, run_factory.bat и devtunnel.exe), а при нажатии Запустить в desktop_hub.py сначала вызывался clear_stop_signal()

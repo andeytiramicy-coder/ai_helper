@@ -1,19 +1,19 @@
 {
   "pid": 6324,
-  "updated_at": "2026-12-12 16:24:51",
+  "updated_at": "2026-12-12 16:25:29",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 11,
+        "pending": 2,
+        "done": 12,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сначала прочитай Start_AI_Control_Center.bat и run_factory.bat через READ, затем убери из Start_AI_Control_Center.bat и auto_start.vbs автозапуск autopilot.py, task_watcher.py и remote_bridge.py, чтобы при открытии AI Control Center запускалось только окно desktop_hub.py, а фабрика стартовала строго по кнопке Запустить"
+        "next_task": "Проект: ai_helper | В файле hub_runners.py обнови stop_external_process и trigger_stop_signal так, чтобы кнопка Стоп ставила STOP.flag и принудительно завершала через taskkill все процессы фабрики (autopilot.py, task_watcher.py, remote_bridge.py, run_factory.bat и devtunnel.exe), а при нажатии Запустить в desktop_hub.py сначала вызывался clear_stop_signal()"
       },
       "verify": {
-        "checked_py": 20,
+        "checked_py": 21,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
