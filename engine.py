@@ -24,7 +24,7 @@ ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 PROJECTS_ROOT = Path(r"C:\Projects")
 DEFAULT_PROJECT = PROJECTS_ROOT / "godot_souls"
 CRASH_LOG = HELPER_DIR / "crash_log.txt"
-MAX_LINES, MAX_RETRIES = 99999, 3
+MAX_LINES, MAX_RETRIES = 200, 3
 
 BLOCK_RE = re.compile(
     r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):\s*([a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+)\s*===\s*\n((?:(?!===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):).)*?)\n===\s*END\s*===",
@@ -212,7 +212,7 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
         "=== REPLACE_ALL: файл.ext ===\nполный новый код файла\n=== END ===\n"
         "=== APPEND: файл.ext ===\nпродолжение\n=== END ===\n"
         "=== PATCH: файл.ext ===\n<<< FIND\nстарое\n=== REPLACE\nновое\n>>> END\n=== END ===\n"
-        "ОГРАНИЧЕНИЕ ДЛИНЫ: Пиши код порциями строго до 120 строк за один ответ! Если файл длиннее 120 строк — запиши первые 100-120 строк через CREATE и поставь === NEXT: дальше ===, а остаток допишешь через APPEND.\n"
+        "ОГРАНИЧЕНИЕ ДЛИНЫ: Максимум 200 строк за один ответ! Если файл длиннее 200 строк — разбей его на 2 модуля или запиши первые 120-160 строк через CREATE с === NEXT: дальше === в конце, а остаток допиши через APPEND.\n"
         "Совет: для правки существующего файла надёжнее сначала сделать READ, а затем REPLACE_ALL.\n"
         "В конце ответа ВНУТРИ блока ```python ... ``` после === END === обязательно ставь === NEXT: дальше === или === DONE ===."
     )
