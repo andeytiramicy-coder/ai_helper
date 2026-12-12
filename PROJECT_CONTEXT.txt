@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-12 15:33:15
+ОБНОВЛЕНО: 2026-12-12 15:33:32
 ФАЙЛЫ (24):
 - api_actions.py
 - autopilot.py
@@ -4369,17 +4369,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-12 15:33:13",
+  "updated_at": "2026-12-12 15:33:26",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 1,
+        "pending": 2,
+        "done": 2,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В browser_driver.py при ожидании ответа проверять исчезновение кнопки Стоп (индикатора генерации) и стабильность длины текста минимум 4 секунды подряд, а забирать полный текст последнего блока кода через innerText"
+        "next_task": "Проект: ai_helper | В validator.py добавить строгую проверку баланса скобок ({}, (), []) и обязательного наличия маркера === DONE === или === NEXT === перед записью любого файла; при отсутствии маркера отклонять запись и вызывать повтор"
       },
       "verify": {
         "checked_py": 20,
