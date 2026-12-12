@@ -3918,3 +3918,6 @@ Changes not staged for commit:
 [13:18:43] ✅ Сохранен: desktop_hub.py
 [13:18:43] 🏁 Готово: Проект: ai_helper | В desktop_hub.py в методе add_task добавить дедупликацию вставляемых строк (set) и не записывать задачу в ai_helper если указан другой целевой проект
 [13:18:43] ▶️ [ai_helper] Старт: Проект: ai_helper | Добавить "verblume-v2": "main.py" в словарь ENTRY_SCRIPTS в файле desktop_hub.py
+[13:18:48] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[13:18:59] ✅ Сохранен: desktop_hub.py
+[13:18:59] 🏁 Готово: Проект: ai_helper | Добавить "verblume-v2": "main.py" в словарь ENTRY_SCRIPTS в файле desktop_hub.py

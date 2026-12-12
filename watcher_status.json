@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12 13:18:42",
+  "updated_at": "2026-12-12 13:18:55",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 84,
+        "pending": 1,
+        "done": 85,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В desktop_hub.py в методе add_task добавить дедупликацию вставляемых строк (set) и не записывать задачу в ai_helper если указан другой целевой проект"
+        "next_task": "Проект: ai_helper | Добавить \"verblume-v2\": \"main.py\" в словарь ENTRY_SCRIPTS в файле desktop_hub.py"
       },
       "verify": {
         "checked_py": 19,
