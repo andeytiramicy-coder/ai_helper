@@ -4670,3 +4670,4 @@ Changes not staged for commit:
 [16:21:10] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
 [16:21:18] ✅ Сохранен: desktop_hub.py
 [16:21:18] 🏁 Готово: Проект: ai_helper | В файле desktop_hub.py добавь хелпер _call_autopilot_api(endpoint, payload=None) для прямых HTTP-запросов к http://127.0.0.1:8765, привяжи кнопку app.btn_factory_reset к вызову /api/reset_task + /api/resume, исправь битый URL в _wake_autopilot_after_add на http://127.0.0 и добавь фоновый цикл опроса /api/state каждые 2 секунды для живого обновления статуса, текущей задачи и кнопки сброса
+[16:21:18] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
