@@ -65,12 +65,14 @@ class AIControlCenter(tk.Tk):
         self.status_filter = "ALL"
         self._last_snapshot = None
         self._svc_alive_cache: dict[str, bool] = {k: False for k in CORE_SERVICES}
+        self._ap_state: dict = {}
         self._bg_busy = False
         build_hub_widgets(self, CORE_SERVICES)
         self._sync_add_task_btn_visibility()
         create_desktop_shortcut()
         self._close_legacy_mini_window()
         self.refresh_all()
+        self._poll_autopilot_loop()
 
     def _sync_add_task_btn_visibility(self) -> None:
         is_helper = (self.current_project == "ai_helper")
@@ -302,6 +304,57 @@ class AIControlCenter(tk.Tk):
                 self._stop_single_service(k)
         self._update_svc_btns()
 
+    def _call_autopilot_api(self, endpoint: str, payload: dict | None = None) -> dict | None:
+        import json
+        import urllib.request
+        url = f"http://127.0.0.1:8765{endpoint}"
+        try:
+            if payload is not None:
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+            else:
+                req = urllib.request.Request(url, method="GET")
+            with urllib.request.urlopen(req, timeout=1.5) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception:
+            return None
+
+    def reset_factory_step(self) -> None:
+        def _do() -> None:
+            r1 = self._call_autopilot_api("/api/reset_task", {})
+            r2 = self._call_autopilot_api("/api/resume", {})
+            st = self._call_autopilot_api("/api/state")
+            def _ui() -> None:
+                if r1 or r2:
+                    self._log("🔄 Шаг автопилота сброшен, очередь запущена!")
+                else:
+                    self._log("⚠️ Автопилот не отвечает (нажми «▶ Запустить»).")
+                if st:
+                    self._ap_state = st
+                    self._svc_alive_cache["autopilot"] = True
+                self._update_svc_btns()
+            self.after(0, _ui)
+        threading.Thread(target=_do, daemon=True).start()
+
+    def _poll_autopilot_loop(self) -> None:
+        def _worker() -> None:
+            st = self._call_autopilot_api("/api/state")
+            def _apply() -> None:
+                if st is not None:
+                    self._ap_state = st
+                    self._svc_alive_cache["autopilot"] = True
+                else:
+                    self._ap_state = {}
+                    self._svc_alive_cache["autopilot"] = False
+                self._update_svc_btns()
+            self.after(0, _apply)
+        threading.Thread(target=_worker, daemon=True).start()
+        self.after(2000, self._poll_autopilot_loop)
+
     def restart_factory(self) -> None:
         self._log("🔄 Перезапуск AI Factory (все 3 службы)...")
         self.set_factory_running(False)
@@ -313,7 +366,10 @@ class AIControlCenter(tk.Tk):
             alive = ap_alive if k == "autopilot" else self._is_service_alive(k)
             self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
         if hasattr(self, "btn_factory_toggle"):
-            cur_p = Path(ACTIVE_FILE.read_text("utf-8").strip()).name if ACTIVE_FILE.exists() and ACTIVE_FILE.read_text("utf-8").strip() else self.current_project
+            st = self._ap_state or {}
+            cur_p = st.get("active") or (Path(ACTIVE_FILE.read_text("utf-8").strip()).name if ACTIVE_FILE.exists() and ACTIVE_FILE.read_text("utf-8").strip() else self.current_project)
+            cur_t = st.get("current_task") or ""
+            paused = bool(st.get("paused"))
             active_cnt = 0
             if PROJECTS_ROOT.exists():
                 for tf in PROJECTS_ROOT.glob("*/tasks.txt"):
@@ -323,10 +379,18 @@ class AIControlCenter(tk.Tk):
                             if ln.strip() and not ln.strip().startswith(("[DONE]", "[FAILED]", "[SKIPPED]", "#"))
                         )
             self.lbl_factory_proj.configure(text=f"Проект: {cur_p} | Задач: {active_cnt}")
-            self.lbl_factory_state.configure(
-                text="🟢 В РАБОТЕ" if ap_alive else "⚪ ОСТАНОВЛЕН",
-                fg="#4ade80" if ap_alive else "#94a3b8",
-            )
+            if hasattr(self, "lbl_factory_task"):
+                short_t = (cur_t[:68] + "...") if len(cur_t) > 68 else cur_t
+                self.lbl_factory_task.configure(text=f"⚡ {short_t}" if short_t else "Очередь свободна")
+            if not ap_alive:
+                st_txt, st_fg = "⚪ ОСТАНОВЛЕН", "#94a3b8"
+            elif paused:
+                st_txt, st_fg = "⏸ ПАУЗА", "#f87171"
+            elif cur_t:
+                st_txt, st_fg = "⚡ РАБОТАЕТ", "#38bdf8"
+            else:
+                st_txt, st_fg = "🟢 ГОТОВ", "#4ade80"
+            self.lbl_factory_state.configure(text=st_txt, fg=st_fg)
             self.btn_factory_toggle.configure(
                 text="⏹ Стоп" if ap_alive else "▶ Запустить",
                 bg="#dc2626" if ap_alive else "#16a34a",

@@ -1,16 +1,16 @@
 {
-  "pid": 3024,
-  "updated_at": "2026-12-12 16:21:04",
+  "pid": 11216,
+  "updated_at": "2026-12-12 16:21:17",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 9,
+        "pending": 1,
+        "done": 10,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле hub_ui.py в блоке fbox (AI FACTORY) сделай компактную панель управления в одну строку: слева кнопка запуска/остановки, рядом маленькая аккуратная кнопка-иконка 🔄 (app.btn_factory_reset, width=3) для мгновенного сброса зависшего шага автопилота, а также добавь метку app.lbl_factory_task для отображения текущей задачи в работе"
+        "next_task": "Проект: ai_helper | В файле desktop_hub.py добавь хелпер _call_autopilot_api(endpoint, payload=None) для прямых HTTP-запросов к http://127.0.0.1:8765, привяжи кнопку app.btn_factory_reset к вызову /api/reset_task + /api/resume, исправь битый URL в _wake_autopilot_after_add на http://127.0.0 и добавь фоновый цикл опроса /api/state каждые 2 секунды для живого обновления статуса, текущей задачи и кнопки сброса"
       },
       "verify": {
         "checked_py": 20,
