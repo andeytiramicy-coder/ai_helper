@@ -125,9 +125,8 @@ def sync_all_history() -> Path:
                         )
 
     conn.commit()
-    export_tracker_excel(conn)
     conn.close()
-    return TRACKER_XLSX
+    return TRACKER_DB
 
 def export_tracker_excel(conn: sqlite3.Connection | None = None) -> Path:
     own = conn is None

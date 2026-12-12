@@ -71,7 +71,6 @@ class AIControlCenter(tk.Tk):
         create_desktop_shortcut()
         self._close_legacy_mini_window()
         self.refresh_all()
-        self.after(3000, self._auto_tick)
 
     def _sync_add_task_btn_visibility(self) -> None:
         is_helper = (self.current_project == "ai_helper")
@@ -695,37 +694,28 @@ class AIControlCenter(tk.Tk):
         threading.Thread(target=restart_ai_helper, daemon=True).start()
 
     def open_excel(self) -> None:
+        from tracker_excel import export_tracker_excel
         sync_all_history()
+        export_tracker_excel()
         if TRACKER_XLSX.exists():
             os.startfile(str(TRACKER_XLSX))
 
     def refresh_all(self) -> None:
-        sync_all_history()
-        self._update_svc_btns()
-        self.select_department(self.current_dept)
+        def _bg_refresh() -> None:
+            try:
+                sync_all_history()
+                alive_map = {k: self._check_service_alive_sync(k) for k in CORE_SERVICES}
 
-    def _auto_tick(self) -> None:
-        if not self._bg_busy:
-            self._bg_busy = True
+                def _apply_ui() -> None:
+                    self._svc_alive_cache.update(alive_map)
+                    self._update_svc_btns()
+                    self.select_department(self.current_dept)
 
-            def _bg_worker() -> None:
-                try:
-                    sync_all_history()
-                    alive_map = {k: self._check_service_alive_sync(k) for k in CORE_SERVICES}
+                self.after(0, _apply_ui)
+            except Exception:
+                pass
 
-                    def _apply_ui() -> None:
-                        self._svc_alive_cache.update(alive_map)
-                        self._update_svc_btns()
-                        self.select_project(self.current_project, force=False)
-
-                    self.after(0, _apply_ui)
-                except Exception:
-                    pass
-                finally:
-                    self._bg_busy = False
-
-            threading.Thread(target=_bg_worker, daemon=True).start()
-        self.after(3000, self._auto_tick)
+        threading.Thread(target=_bg_refresh, daemon=True).start()
 
 def _wake_autopilot_after_add() -> None:
     try:

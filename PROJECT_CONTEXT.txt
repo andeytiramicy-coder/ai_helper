@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-12 16:05:11
+ОБНОВЛЕНО: 2026-12-12 16:09:09
 ФАЙЛЫ (24):
 - api_actions.py
 - autopilot.py
@@ -499,7 +499,6 @@ class AIControlCenter(tk.Tk):
         create_desktop_shortcut()
         self._close_legacy_mini_window()
         self.refresh_all()
-        self.after(3000, self._auto_tick)
 
     def _sync_add_task_btn_visibility(self) -> None:
         is_helper = (self.current_project == "ai_helper")
@@ -1123,37 +1122,28 @@ class AIControlCenter(tk.Tk):
         threading.Thread(target=restart_ai_helper, daemon=True).start()
 
     def open_excel(self) -> None:
+        from tracker_excel import export_tracker_excel
         sync_all_history()
+        export_tracker_excel()
         if TRACKER_XLSX.exists():
             os.startfile(str(TRACKER_XLSX))
 
     def refresh_all(self) -> None:
-        sync_all_history()
-        self._update_svc_btns()
-        self.select_department(self.current_dept)
+        def _bg_refresh() -> None:
+            try:
+                sync_all_history()
+                alive_map = {k: self._check_service_alive_sync(k) for k in CORE_SERVICES}
 
-    def _auto_tick(self) -> None:
-        if not self._bg_busy:
-            self._bg_busy = True
+                def _apply_ui() -> None:
+                    self._svc_alive_cache.update(alive_map)
+                    self._update_svc_btns()
+                    self.select_department(self.current_dept)
 
-            def _bg_worker() -> None:
-                try:
-                    sync_all_history()
-                    alive_map = {k: self._check_service_alive_sync(k) for k in CORE_SERVICES}
+                self.after(0, _apply_ui)
+            except Exception:
+                pass
 
-                    def _apply_ui() -> None:
-                        self._svc_alive_cache.update(alive_map)
-                        self._update_svc_btns()
-                        self.select_project(self.current_project, force=False)
-
-                    self.after(0, _apply_ui)
-                except Exception:
-                    pass
-                finally:
-                    self._bg_busy = False
-
-            threading.Thread(target=_bg_worker, daemon=True).start()
-        self.after(3000, self._auto_tick)
+        threading.Thread(target=_bg_refresh, daemon=True).start()
 
 def _wake_autopilot_after_add() -> None:
     try:
@@ -1174,6 +1164,7 @@ def _wake_autopilot_after_add() -> None:
 
 if __name__ == "__main__":
     AIControlCenter().mainloop()
+
 
 ==================================================
 ФАЙЛ: engine.py
@@ -4288,9 +4279,8 @@ def sync_all_history() -> Path:
                         )
 
     conn.commit()
-    export_tracker_excel(conn)
     conn.close()
-    return TRACKER_XLSX
+    return TRACKER_DB
 
 def export_tracker_excel(conn: sqlite3.Connection | None = None) -> Path:
     own = conn is None
@@ -4505,18 +4495,18 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 9536,
-  "updated_at": "2026-12-12 16:05:09",
+  "pid": 7600,
+  "updated_at": "2026-12-12 16:09:04",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 2,
+        "pending": 3,
+        "done": 3,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В engine.py при обработке ADD_TASKS использовать функцию append_unique_tasks (без дубликатов и не более 6 задач за раз), а в file_ops.py в write_with_backup проверять синтаксис .py через ast.parse и откатывать файл из .backups при ошибке"
+        "next_task": "Проект: ai_helper | В tracker_excel.py убрать автоматический вызов export_tracker_excel() из функции sync_all_history(), оставив выгрузку в Excel только по явному вызову в open_excel()"
       },
       "verify": {
         "checked_py": 20,

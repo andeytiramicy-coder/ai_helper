@@ -1,16 +1,16 @@
 {
-  "pid": 9536,
-  "updated_at": "2026-12-12 16:05:09",
+  "pid": 7600,
+  "updated_at": "2026-12-12 16:09:04",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 2,
+        "pending": 3,
+        "done": 3,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В engine.py при обработке ADD_TASKS использовать функцию append_unique_tasks (без дубликатов и не более 6 задач за раз), а в file_ops.py в write_with_backup проверять синтаксис .py через ast.parse и откатывать файл из .backups при ошибке"
+        "next_task": "Проект: ai_helper | В tracker_excel.py убрать автоматический вызов export_tracker_excel() из функции sync_all_history(), оставив выгрузку в Excel только по явному вызову в open_excel()"
       },
       "verify": {
         "checked_py": 20,

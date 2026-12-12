@@ -4568,3 +4568,11 @@ Changes not staged for commit:
 [16:05:11] ✅ Сохранен: file_ops.py
 [16:05:11] 🏁 Готово: Проект: ai_helper | В engine.py при обработке ADD_TASKS использовать функцию append_unique_tasks (без дубликатов и не более 6 задач за раз), а в file_ops.py в write_with_backup проверять синтаксис .py через ast.parse и откатывать файл из .backups при ошибке
 [16:05:11] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[16:05:16] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[16:08:33] 📥 Авто-добавлено задач в ai_helper: 3
+[16:08:33] ▶️ [ai_helper] Старт: Проект: ai_helper | В tracker_excel.py убрать автоматический вызов export_tracker_excel() из функции sync_all_history(), оставив выгрузку в Excel только по явному вызову в open_excel()
+[16:08:40] 📖 Читаю tracker_excel.py...
+[16:08:50] ✅ Сохранен: tracker_excel.py
+[16:08:57] 📖 Читаю desktop_hub.py...
+[16:09:09] ✅ Сохранен: desktop_hub.py
+[16:09:09] 🏁 Готово: Проект: ai_helper | В tracker_excel.py убрать автоматический вызов export_tracker_excel() из функции sync_all_history(), оставив выгрузку в Excel только по явному вызову в open_excel()
