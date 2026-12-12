@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-11 20:02:36
+ОБНОВЛЕНО: 2026-12-12 12:54:25
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -1495,9 +1495,9 @@ from pathlib import Path
 
 CODE_EXTS = {
     ".py", ".gd", ".cs", ".shader", ".tscn", ".godot",
-    ".html", ".css", ".js", ".json", ".sql",
+    ".html", ".css", ".js", ".ts", ".tsx", ".json", ".sql",
     ".cpp", ".c", ".h", ".hpp", ".cmake",
-    ".java", ".kt", ".kts", ".yml", ".yaml", ".xml", ".md", ".toml",
+    ".java", ".kt", ".kts", ".yml", ".yaml", ".xml", ".md", ".toml", ".dockerfile",
 }
 PATCH_PART_RE = re.compile(r"<<<\s*FIND\s*(.*?)\n===\s*REPLACE\s*(.*?)\n>>>\s*END", re.DOTALL)
 IGNORE_PROJECTS = {"logs", "unpack", "Работа", ".vscode", ".venv", "venv", "gidhubhelper", "github.com", "static", "ready_plugins"}
@@ -3758,7 +3758,7 @@ DEPARTMENTS = {
         "TwilightRaces", "TwilightShop", "TwilightResourceWorld",
         "TwilightCrafts", "TwilightFurniture", "TwilightEvents", "TwilightHub",
     ],
-    "Бизнес-отдел": ["builders_parser", "wb_stocks_service", "Hunterjob", "my_bot", "сайт"],
+    "Бизнес-отдел": ["builders_parser", "wb_stocks_service", "Hunterjob", "my_bot", "сайт", "verblume-v2"],
     "Хелпер и Инфра": ["ai_helper", "Exchange"],
     "Игровой отдел": ["chaosvale", "chaosvale-3-ddddd", "chaosvaletest", "godot_souls", "Swordtest"],
 }
@@ -4084,17 +4084,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-11 20:02:30",
+  "updated_at": "2026-12-12 12:54:24",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 71,
+        "pending": 6,
+        "done": 72,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай через READ git_export.py (полностью) и file_ops.py, замени абсолютно все оставшиеся вызовы subprocess.run на вызов через _run_silent (с creationflags=0x08000000 и STARTUPINFO с wShowWindow=0), чтобы автопуш на GitHub выполнялся полностью в фоне и ни одно консольное окно git/gh не появлялось на экране."
+        "next_task": "Проект: ai_helper | Добавить расширения .ts, .tsx, .dockerfile в CODE_EXTS в файле file_ops.py и добавить verblume-v2 в DEPARTMENTS в tracker_excel.py"
       },
       "verify": {
         "checked_py": 19,
@@ -4108,8 +4108,8 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
       "autoconfigure": [],
       "tasks": {
         "pending": 0,
-        "done": 3,
-        "failed": 0,
+        "done": 6,
+        "failed": 1,
         "skipped": 0,
         "next_task": null
       },
@@ -4200,8 +4200,8 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
       "autoconfigure": [],
       "tasks": {
         "pending": 0,
-        "done": 6,
-        "failed": 0,
+        "done": 13,
+        "failed": 1,
         "skipped": 0,
         "next_task": null
       },

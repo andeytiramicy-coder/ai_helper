@@ -6,9 +6,9 @@ from pathlib import Path
 
 CODE_EXTS = {
     ".py", ".gd", ".cs", ".shader", ".tscn", ".godot",
-    ".html", ".css", ".js", ".json", ".sql",
+    ".html", ".css", ".js", ".ts", ".tsx", ".json", ".sql",
     ".cpp", ".c", ".h", ".hpp", ".cmake",
-    ".java", ".kt", ".kts", ".yml", ".yaml", ".xml", ".md", ".toml",
+    ".java", ".kt", ".kts", ".yml", ".yaml", ".xml", ".md", ".toml", ".dockerfile",
 }
 PATCH_PART_RE = re.compile(r"<<<\s*FIND\s*(.*?)\n===\s*REPLACE\s*(.*?)\n>>>\s*END", re.DOTALL)
 IGNORE_PROJECTS = {"logs", "unpack", "Работа", ".vscode", ".venv", "venv", "gidhubhelper", "github.com", "static", "ready_plugins"}

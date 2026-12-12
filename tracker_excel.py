@@ -16,7 +16,7 @@ DEPARTMENTS = {
         "TwilightRaces", "TwilightShop", "TwilightResourceWorld",
         "TwilightCrafts", "TwilightFurniture", "TwilightEvents", "TwilightHub",
     ],
-    "Бизнес-отдел": ["builders_parser", "wb_stocks_service", "Hunterjob", "my_bot", "сайт"],
+    "Бизнес-отдел": ["builders_parser", "wb_stocks_service", "Hunterjob", "my_bot", "сайт", "verblume-v2"],
     "Хелпер и Инфра": ["ai_helper", "Exchange"],
     "Игровой отдел": ["chaosvale", "chaosvale-3-ddddd", "chaosvaletest", "godot_souls", "Swordtest"],
 }
