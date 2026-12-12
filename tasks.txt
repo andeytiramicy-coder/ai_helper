@@ -87,3 +87,4 @@
 [DONE] Проект: ai_helper | В engine.py запоминать последний редактируемый файл в STATE["last_file"] и добавить в start_task_prompt строгую инструкцию при больших файлах (>80 строк) разбивать код на порции через CREATE + === NEXT: дальше === и последующие === APPEND: файл ===
 [DONE] Проект: ai_helper | Добавить в desktop_hub.py метод run_factory_stress_test(), который добавляет в очередь задачу на генерацию тестового файла stress_test/big_module.py на 540+ строк (180 функций) по частям через CREATE и APPEND, и сразу включает автопилот
 [DONE] Проект: ai_helper | Добавить кнопку "🧪 Затестить" в панель действий act в файле hub_ui.py рядом с Commit & Push, привязав её к app.run_factory_stress_test
+[DONE] Проект: ai_helper | Удали дублирующую строку с кнопкой run_factory_stress_test в файле hub_ui.py через PATCH, чтобы осталась ровно одна кнопка

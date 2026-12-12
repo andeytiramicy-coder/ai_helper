@@ -3936,3 +3936,7 @@ Changes not staged for commit:
 [13:31:32] ✅ Сохранен: hub_ui.py
 [13:31:32] 🏁 Готово: Проект: ai_helper | Добавить кнопку "🧪 Затестить" в панель действий act в файле hub_ui.py рядом с Commit & Push, привязав её к app.run_factory_stress_test
 [13:31:33] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:31:38] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[13:32:34] ▶️ [ai_helper] Старт: Проект: ai_helper | Удали дублирующую строку с кнопкой run_factory_stress_test в файле hub_ui.py через PATCH, чтобы осталась ровно одна кнопка
+[13:32:55] ✅ Сохранен: hub_ui.py
+[13:32:55] 🏁 Готово: Проект: ai_helper | Удали дублирующую строку с кнопкой run_factory_stress_test в файле hub_ui.py через PATCH, чтобы осталась ровно одна кнопка

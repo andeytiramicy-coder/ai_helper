@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12 13:31:29",
+  "updated_at": "2026-12-12 13:32:48",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 88,
+        "done": 89,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Добавить кнопку \"🧪 Затестить\" в панель действий act в файле hub_ui.py рядом с Commit & Push, привязав её к app.run_factory_stress_test"
+        "next_task": "Проект: ai_helper | Удали дублирующую строку с кнопкой run_factory_stress_test в файле hub_ui.py через PATCH, чтобы осталась ровно одна кнопка"
       },
       "verify": {
         "checked_py": 19,
