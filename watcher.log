@@ -2572,3 +2572,58 @@
 [16:25:23] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [16:25:23] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [16:25:23] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:36] ✅ [ai_helper] В очереди: 1, Готово: 13, Провалено: 0 | Проверено .py: 21
+[16:25:36] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 9
+[16:25:36] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:25:36] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[16:25:36] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:25:36] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:36] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:25:36] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:36] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:36] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:36] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:25:36] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:36] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:36] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:36] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:55] ✅ [ai_helper] В очереди: 1, Готово: 13, Провалено: 0 | Проверено .py: 22
+[16:25:55] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 9
+[16:25:55] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:25:55] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[16:25:55] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:25:55] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:55] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:25:55] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:55] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:55] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:55] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:25:55] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:55] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:55] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:25:55] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+C:\Projects\ai_helper\desktop_hub.py:49: SyntaxWarning: "\$" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\$"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;s=ws.CreateShortcut("{lnk}");s.TargetPath="bat";s.WorkingDirectory="{HELPER_DIR}";s.WindowStyle=7;s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:49: SyntaxWarning: "\$" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\$"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;s=ws.CreateShortcut("{lnk}");s.TargetPath="bat";s.WorkingDirectory="{HELPER_DIR}";s.WindowStyle=7;s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:49: SyntaxWarning: "\$" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\$"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;s=ws.CreateShortcut("{lnk}");s.TargetPath="bat";s.WorkingDirectory="{HELPER_DIR}";s.WindowStyle=7;s.Save()'
+[16:26:27] ⚠️ [ai_helper] В очереди: 1, Готово: 13, Провалено: 0 | Проверено .py: 22 | ОШИБКИ СИНТАКСИСА: ['desktop_hub.py: строка 186 (unindent does not match any outer indentation level)']
+[16:26:27] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 9
+[16:26:27] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:26:27] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[16:26:27] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:26:27] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:26:27] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:26:27] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:26:27] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:26:27] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:26:27] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:26:27] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:26:27] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:26:27] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:26:27] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+C:\Projects\ai_helper\desktop_hub.py:49: SyntaxWarning: "\$" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\$"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;s=ws.CreateShortcut("{lnk}");s.TargetPath="bat";s.WorkingDirectory="{HELPER_DIR}";s.WindowStyle=7;s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:49: SyntaxWarning: "\$" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\$"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;s=ws.CreateShortcut("{lnk}");s.TargetPath="bat";s.WorkingDirectory="{HELPER_DIR}";s.WindowStyle=7;s.Save()'
