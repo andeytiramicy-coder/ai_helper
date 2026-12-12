@@ -4710,3 +4710,4 @@ Changes not staged for commit:
 [16:26:22] ➕ Дописан: desktop_hub.py
 [16:26:40] ➕ Дописан: desktop_hub.py
 [16:26:40] 🏁 Готово: Проект: ai_helper | В файле desktop_hub.py в _poll_autopilot_loop отслеживай смену current_task и статуса paused и при изменении вызывай sync_all_history() + select_project(self.current_project), чтобы статусы задач в таблице обновлялись автоматически в реальном времени
+[16:26:40] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
