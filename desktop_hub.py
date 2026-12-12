@@ -659,6 +659,22 @@ class AIControlCenter(tk.Tk):
 
         threading.Thread(target=_run_all, daemon=True).start()
 
+    def run_factory_stress_test(self) -> None:
+        stress_task = (
+            "Проект: ai_helper | Стресс-тест 540+ строк: создай файл stress_test/big_module.py ровно на 540 строк "
+            "(180 функций def func_001() -> int: ... def func_180() -> int:, по 3 строки на функцию), "
+            "разбивая запись на порции по 60–75 строк через CREATE + === NEXT: дальше === и последующие APPEND"
+        )
+        unified_dir = PROJECTS_ROOT / "ai_helper"
+        unified_dir.mkdir(parents=True, exist_ok=True)
+        tf = unified_dir / "tasks.txt"
+        old = tf.read_text("utf-8") if tf.exists() else ""
+        tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + stress_task + "\n", encoding="utf-8")
+        record_task_event("ai_helper", stress_task, "В ОЧЕРЕДИ")
+        self.set_factory_running(True)
+        self._log("🧪 Запущен стресс-тест фабрики на 540+ строк (stress_test/big_module.py)!")
+        self.select_project("ai_helper", force=True)
+
     def restart_helper_app(self) -> None:
         self._log("🔄 Перезапуск AI Helper и всех фоновых служб...")
         threading.Thread(target=restart_ai_helper, daemon=True).start()

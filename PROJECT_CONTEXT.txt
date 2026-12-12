@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-12 13:30:35
+ОБНОВЛЕНО: 2026-12-12 13:31:13
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -1034,6 +1034,22 @@ class AIControlCenter(tk.Tk):
             self.after(0, lambda: (self._log(summary), self.select_project(self.current_project, force=True)))
 
         threading.Thread(target=_run_all, daemon=True).start()
+
+    def run_factory_stress_test(self) -> None:
+        stress_task = (
+            "Проект: ai_helper | Стресс-тест 540+ строк: создай файл stress_test/big_module.py ровно на 540 строк "
+            "(180 функций def func_001() -> int: ... def func_180() -> int:, по 3 строки на функцию), "
+            "разбивая запись на порции по 60–75 строк через CREATE + === NEXT: дальше === и последующие APPEND"
+        )
+        unified_dir = PROJECTS_ROOT / "ai_helper"
+        unified_dir.mkdir(parents=True, exist_ok=True)
+        tf = unified_dir / "tasks.txt"
+        old = tf.read_text("utf-8") if tf.exists() else ""
+        tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + stress_task + "\n", encoding="utf-8")
+        record_task_event("ai_helper", stress_task, "В ОЧЕРЕДИ")
+        self.set_factory_running(True)
+        self._log("🧪 Запущен стресс-тест фабрики на 540+ строк (stress_test/big_module.py)!")
+        self.select_project("ai_helper", force=True)
 
     def restart_helper_app(self) -> None:
         self._log("🔄 Перезапуск AI Helper и всех фоновых служб...")
@@ -2382,6 +2398,7 @@ def build_hub_widgets(app, core_services: dict) -> None:
     act.pack(fill=tk.X)
     make_btn(act, "➕ Задача", "#2563eb", app.add_task).pack(side=tk.LEFT, padx=(0, 5))
     make_btn(act, "📦 Commit & Push", "#6d28d9", app.push_current_git).pack(side=tk.LEFT, padx=5)
+    make_btn(act, "🧪 Затестить", "#059669", app.run_factory_stress_test).pack(side=tk.LEFT, padx=5)
     app.btn_proc = make_btn(act, "🚀 Запустить", "#0d9488", app.toggle_proc)
     app.btn_proc.pack(side=tk.LEFT, padx=5)
     app.btn_restart_proc = make_btn(act, "🔄 Рестарт", "#d97706", app.restart_proc)
@@ -4129,17 +4146,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-12 13:30:32",
+  "updated_at": "2026-12-12 13:31:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 86,
+        "pending": 2,
+        "done": 87,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В engine.py запоминать последний редактируемый файл в STATE[\"last_file\"] и добавить в start_task_prompt строгую инструкцию при больших файлах (>80 строк) разбивать код на порции через CREATE + === NEXT: дальше === и последующие === APPEND: файл ==="
+        "next_task": "Проект: ai_helper | Добавить в desktop_hub.py метод run_factory_stress_test(), который добавляет в очередь задачу на генерацию тестового файла stress_test/big_module.py на 540+ строк (180 функций) по частям через CREATE и APPEND, и сразу включает автопилот"
       },
       "verify": {
         "checked_py": 19,
