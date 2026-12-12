@@ -1,16 +1,16 @@
 {
   "pid": 16252,
-  "updated_at": "2026-12-12 16:19:04",
+  "updated_at": "2026-12-12 16:19:11",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 7,
+        "pending": 1,
+        "done": 8,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле recovery_guard.py обнови check_stalled_or_broken: если ответ ИИ оборвался (нет === END === или нет финального маркера === DONE === / === NEXT: дальше === после === END ===), проси ИИ укоротить код (до 150-200 строк) или разбить на 2 файла через CREATE + === NEXT: дальше ==="
+        "next_task": "Проект: ai_helper | В файле validator.py обнови сообщение в validate_code при превышении max_lines: убери упоминание helper.gd и напиши универсальную инструкцию разбить длинный файл на 2 модуля или отправлять порциями по 150 строк через CREATE + === NEXT: дальше === и APPEND"
       },
       "verify": {
         "checked_py": 20,
