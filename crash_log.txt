@@ -4410,3 +4410,4 @@ Changes not staged for commit:
 [15:31:15] 📖 Читаю autopilot.py...
 [15:31:26] ✅ Сохранен: autopilot.py
 [15:31:26] 🏁 Готово: Проект: ai_helper | В hub_runners.py, task_watcher.py и autopilot.py при запуске сохранять PID воркера в watcher_status.json и создавать файл STOP.flag при нажатии Стоп, а также принудительно убивать дерево процессов воркера через subprocess (taskkill /F /T /PID) при остановке или закрытии окна
+[15:31:26] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
