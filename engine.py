@@ -69,6 +69,35 @@ def get_project_dir() -> Path:
     return p
 
 
+def normalize_task_key(line: str) -> str:
+    s = re.sub(r"^\[(?:DONE|FAILED|SKIPPED)\]\s*", "", line.strip(), flags=re.IGNORECASE)
+    s = re.sub(r"\s*\([^()]*\)\s*$", "", s)
+    return re.sub(r"\s+", " ", s).lower()
+
+def append_unique_tasks(tf: Path, raw_lines: list[str], max_batch: int = 8) -> int:
+    existing_text = tf.read_text("utf-8") if tf.exists() else "# Очередь задач\n"
+    seen = {
+        normalize_task_key(l)
+        for l in existing_text.splitlines()
+        if l.strip() and not l.strip().startswith("#")
+    }
+    added: list[str] = []
+    for raw in raw_lines:
+        s = raw.strip()
+        if not s or s.startswith("#"):
+            continue
+        key = normalize_task_key(s)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        added.append(s)
+        if len(added) >= max_batch:
+            break
+    if added:
+        prefix = existing_text if existing_text.endswith("\n") or not existing_text else existing_text + "\n"
+        tf.write_text(prefix + "\n".join(added) + "\n", encoding="utf-8")
+    return len(added)
+
 def get_next_task(proj: Path) -> str | None:
     tf = proj / "tasks.txt"
     if not tf.exists():

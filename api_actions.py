@@ -83,15 +83,17 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         log(f"🆕 Проект: {n}")
         return {"ok": True}
     if path == "/api/save_tasks":
+        from engine import normalize_task_key
         seen, unique_lines = set(), []
         for raw in data.get("tasks", "").splitlines():
             s = raw.strip()
             if not s:
                 continue
-            key = re.sub(r"\s+", " ", s.lower())
-            if not s.startswith("#") and key in seen:
-                continue
-            seen.add(key)
+            if not s.startswith("#"):
+                key = normalize_task_key(s)
+                if not key or key in seen:
+                    continue
+                seen.add(key)
             unique_lines.append(s)
         (proj / "tasks.txt").write_text("\n".join(unique_lines) + "\n", encoding="utf-8")
         _clear_stop_and_wake(proj)
