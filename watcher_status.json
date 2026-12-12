@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12 13:01:03",
+  "updated_at": "2026-12-12 13:02:24",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 74,
+        "done": 75,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Исправить двойную вставку текста по Ctrl+V в методе add_task файла desktop_hub.py, заменив биндинг Control-KeyPress на <<Paste>>"
+        "next_task": "Проект: ai_helper | Убрать фризы интерфейса в desktop_hub.py: вынести sync_all_history() и проверку процессов _update_svc_btns() в фоновый поток threading.Thread, чтобы при удалении задач и в _auto_tick не блокировался GUI Tkinter"
       },
       "verify": {
         "checked_py": 19,

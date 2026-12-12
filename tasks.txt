@@ -76,3 +76,4 @@
 [DONE] Проект: verblume-v2 | Создать docker-compose.yml в корне проекта с сервисами PostgreSQL 16, FastAPI backend и React frontend
 [DONE] Проект: verblume-v2 | Создать backend/Dockerfile, backend/database.py (async SQLAlchemy) и backend/models.py (таблицы users, books, chapters, messages)
 [DONE] Проект: ai_helper | Исправить двойную вставку текста по Ctrl+V в методе add_task файла desktop_hub.py, заменив биндинг Control-KeyPress на <<Paste>>
+[DONE] Проект: ai_helper | Убрать фризы интерфейса в desktop_hub.py: вынести sync_all_history() и проверку процессов _update_svc_btns() в фоновый поток threading.Thread, чтобы при удалении задач и в _auto_tick не блокировался GUI Tkinter

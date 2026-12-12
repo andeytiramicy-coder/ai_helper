@@ -3836,3 +3836,10 @@ Changes not staged for commit:
 [13:01:04] ✅ Сохранен: desktop_hub.py
 [13:01:04] 🏁 Готово: Проект: ai_helper | Исправить двойную вставку текста по Ctrl+V в методе add_task файла desktop_hub.py, заменив биндинг Control-KeyPress на <<Paste>>
 [13:01:04] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:01:09] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[13:01:41] ▶️ [ai_helper] Старт: Проект: ai_helper | Убрать фризы интерфейса в desktop_hub.py: вынести sync_all_history() и проверку процессов _update_svc_btns() в фоновый поток threading.Thread, чтобы при удалении задач и в _auto_tick не блокировался GUI Tkinter
+[13:01:52] ✅ Сохранен: desktop_hub.py
+[13:02:02] ✅ Сохранен: desktop_hub.py
+[13:02:14] ✅ Сохранен: desktop_hub.py
+[13:02:25] ✅ Сохранен: desktop_hub.py
+[13:02:25] 🏁 Готово: Проект: ai_helper | Убрать фризы интерфейса в desktop_hub.py: вынести sync_all_history() и проверку процессов _update_svc_btns() в фоновый поток threading.Thread, чтобы при удалении задач и в _auto_tick не блокировался GUI Tkinter

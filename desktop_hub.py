@@ -64,6 +64,8 @@ class AIControlCenter(tk.Tk):
         self.scope_filter = "ALL"
         self.status_filter = "ALL"
         self._last_snapshot = None
+        self._svc_alive_cache: dict[str, bool] = {k: False for k in CORE_SERVICES}
+        self._bg_busy = False
         build_hub_widgets(self, CORE_SERVICES)
         create_desktop_shortcut()
         self._close_legacy_mini_window()
@@ -215,11 +217,16 @@ class AIControlCenter(tk.Tk):
 
         threading.Thread(target=_exec, daemon=True).start()
 
-    def _is_service_alive(self, key: str) -> bool:
+    def _check_service_alive_sync(self, key: str) -> bool:
         if key in self.svc_procs and self.svc_procs[key].poll() is None:
             return True
         _, scr = CORE_SERVICES[key]
         return len(find_running_pids(scr)) > 0
+
+    def _is_service_alive(self, key: str) -> bool:
+        if key in self.svc_procs and self.svc_procs[key].poll() is None:
+            return True
+        return self._svc_alive_cache.get(key, False)
 
     def _is_autopilot_running(self) -> bool:
         return self._is_service_alive("autopilot")
@@ -443,11 +450,17 @@ class AIControlCenter(tk.Tk):
             return
         for iid in items:
             self.tree.delete(iid)
+        proj = self.current_project
         for task in tasks:
-            delete_task_record(self.current_project, task)
-            self._log(f"🗑 Задача удалена из [{self.current_project}]: {task}")
-        sync_all_history()
-        self.select_project(self.current_project, force=True)
+            self._log(f"🗑 Задача удалена из [{proj}]: {task}")
+
+        def _bg_del() -> None:
+            for t in tasks:
+                delete_task_record(proj, t)
+            sync_all_history()
+            self.after(0, lambda: self.select_project(self.current_project, force=True))
+
+        threading.Thread(target=_bg_del, daemon=True).start()
 
     def copy_selected_task(self) -> None:
         task = self._get_selected_task_text()
@@ -652,12 +665,26 @@ class AIControlCenter(tk.Tk):
         self.select_department(self.current_dept)
 
     def _auto_tick(self) -> None:
-        try:
-            sync_all_history()
-            self._update_svc_btns()
-            self.select_project(self.current_project, force=False)
-        except Exception:
-            pass
+        if not self._bg_busy:
+            self._bg_busy = True
+
+            def _bg_worker() -> None:
+                try:
+                    sync_all_history()
+                    alive_map = {k: self._check_service_alive_sync(k) for k in CORE_SERVICES}
+
+                    def _apply_ui() -> None:
+                        self._svc_alive_cache.update(alive_map)
+                        self._update_svc_btns()
+                        self.select_project(self.current_project, force=False)
+
+                    self.after(0, _apply_ui)
+                except Exception:
+                    pass
+                finally:
+                    self._bg_busy = False
+
+            threading.Thread(target=_bg_worker, daemon=True).start()
         self.after(3000, self._auto_tick)
 
 if __name__ == "__main__":
