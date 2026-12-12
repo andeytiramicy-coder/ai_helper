@@ -88,3 +88,4 @@
 [DONE] Проект: ai_helper | Добавить в desktop_hub.py метод run_factory_stress_test(), который добавляет в очередь задачу на генерацию тестового файла stress_test/big_module.py на 540+ строк (180 функций) по частям через CREATE и APPEND, и сразу включает автопилот
 [DONE] Проект: ai_helper | Добавить кнопку "🧪 Затестить" в панель действий act в файле hub_ui.py рядом с Commit & Push, привязав её к app.run_factory_stress_test
 [DONE] Проект: ai_helper | Удали дублирующую строку с кнопкой run_factory_stress_test в файле hub_ui.py через PATCH, чтобы осталась ровно одна кнопка
+[DONE] Проект: ai_helper | В autopilot.py в функции _auto_queue_loop убрать вызов start_task_prompt(*found), оставив только автоматическое снятие паузы STATE["paused"] = False при наличии новых задач в очереди

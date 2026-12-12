@@ -106,10 +106,10 @@ def _auto_queue_loop() -> None:
     while True:
         time.sleep(10)
         try:
-            if not STATE.get("paused") and not STATE.get("current_task"):
+            if not STATE.get("current_task"):
                 found = _find_global_next_task(get_project_dir())
-                if found:
-                    start_task_prompt(*found)
+                if found and STATE.get("paused"):
+                    STATE["paused"] = False
         except Exception:
             pass
 

@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-12 13:32:55",
+  "updated_at": "2026-12-12 13:38:32",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 89,
+        "done": 90,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Удали дублирующую строку с кнопкой run_factory_stress_test в файле hub_ui.py через PATCH, чтобы осталась ровно одна кнопка"
+        "next_task": "Проект: ai_helper | В autopilot.py в функции _auto_queue_loop убрать вызов start_task_prompt(*found), оставив только автоматическое снятие паузы STATE[\"paused\"] = False при наличии новых задач в очереди"
       },
       "verify": {
-        "checked_py": 19,
+        "checked_py": 20,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
