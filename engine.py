@@ -37,6 +37,7 @@ STATE = {
     "current_task": None,
     "retries": 0,
     "last_proj": None,
+    "last_file": None,
     "paused": False,
     "manager_req": None,
     "manager_ans": "",
