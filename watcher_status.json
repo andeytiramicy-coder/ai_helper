@@ -1,16 +1,16 @@
 {
-  "pid": 3024,
-  "updated_at": "2026-12-12 16:18:56",
+  "pid": 16252,
+  "updated_at": "2026-12-12 16:19:04",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 6,
+        "pending": 2,
+        "done": 7,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле engine.py установи MAX_LINES = 200 вместо 99999 и обнови в start_task_prompt правило ограничения длины до 200 строк с инструкцией разбивать длинный файл на 2 модуля или писать порциями через CREATE + === NEXT: дальше === и APPEND"
+        "next_task": "Проект: ai_helper | В файле recovery_guard.py обнови check_stalled_or_broken: если ответ ИИ оборвался (нет === END === или нет финального маркера === DONE === / === NEXT: дальше === после === END ===), проси ИИ укоротить код (до 150-200 строк) или разбить на 2 файла через CREATE + === NEXT: дальше ==="
       },
       "verify": {
         "checked_py": 20,
