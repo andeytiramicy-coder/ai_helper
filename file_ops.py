@@ -194,11 +194,20 @@ def apply_patch(tgt: Path, raw_patch: str) -> tuple[bool, str]:
 
 
 def write_with_backup(proj: Path, tgt: Path, clean_code: str) -> None:
+    import ast
     tgt.parent.mkdir(parents=True, exist_ok=True)
+    bak_file: Path | None = None
     if tgt.exists():
         bak_dir = proj / ".backups"
         bak_dir.mkdir(exist_ok=True)
-        shutil.copy2(tgt, bak_dir / f"{tgt.name}.{datetime.now().strftime('%H%M%S')}.bak")
-        tgt.write_text("", encoding="utf-8")
+        bak_file = bak_dir / f"{tgt.name}.{datetime.now().strftime('%H%M%S')}.bak"
+        shutil.copy2(tgt, bak_file)
     tgt.write_text(clean_code + "\n", encoding="utf-8")
+    if tgt.suffix == ".py":
+        try:
+            ast.parse(tgt.read_text("utf-8"), filename=str(tgt))
+        except SyntaxError as e:
+            if bak_file and bak_file.exists():
+                shutil.copy2(bak_file, tgt)
+            raise ValueError(f"Синтаксическая ошибка в {tgt.name} (строка {e.lineno}): {e.msg}") from e
     export_context_doc(proj)

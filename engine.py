@@ -284,15 +284,13 @@ def handle_step(payload: dict) -> dict:
                 t_proj = (PROJECTS_ROOT / target_name) if target_name else base_proj
                 t_proj.mkdir(parents=True, exist_ok=True)
                 tf = t_proj / "tasks.txt"
-                existing = tf.read_text("utf-8").splitlines() if tf.exists() else ["# Очередь задач"]
                 raw_lines = [l.strip() for l in m_tasks.group(2).splitlines() if l.strip()]
-                new_lines = [l for l in raw_lines if l not in existing and f"[DONE] {l}" not in existing]
-                if new_lines:
-                    tf.write_text("\n".join(existing + new_lines) + "\n", encoding="utf-8")
+                added_cnt = append_unique_tasks(tf, raw_lines, max_batch=6)
+                if added_cnt > 0:
                     export_context_doc(t_proj)
-                    added_total += len(new_lines)
+                    added_total += added_cnt
                     last_target = t_proj
-                    log(f"📥 Авто-добавлено задач в {t_proj.name}: {len(new_lines)}")
+                    log(f"📥 Авто-добавлено задач в {t_proj.name}: {added_cnt}")
             if added_total > 0:
                 ACTIVE_FILE.write_text(str(last_target), encoding="utf-8")
                 nxt = get_next_task(last_target)
