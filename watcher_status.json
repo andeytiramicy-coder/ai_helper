@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12 13:38:32",
+  "updated_at": "2026-12-12 13:46:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 90,
+        "done": 93,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В autopilot.py в функции _auto_queue_loop убрать вызов start_task_prompt(*found), оставив только автоматическое снятие паузы STATE[\"paused\"] = False при наличии новых задач в очереди"
+        "next_task": "Проект: ai_helper | В hub_ui.py оставить только одну кнопку \"🧪 Затестить\" рядом с Commit & Push, удалив лишнюю строку"
       },
       "verify": {
         "checked_py": 20,

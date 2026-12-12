@@ -89,3 +89,6 @@
 [DONE] Проект: ai_helper | Добавить кнопку "🧪 Затестить" в панель действий act в файле hub_ui.py рядом с Commit & Push, привязав её к app.run_factory_stress_test
 [DONE] Проект: ai_helper | Удали дублирующую строку с кнопкой run_factory_stress_test в файле hub_ui.py через PATCH, чтобы осталась ровно одна кнопка
 [DONE] Проект: ai_helper | В autopilot.py в функции _auto_queue_loop убрать вызов start_task_prompt(*found), оставив только автоматическое снятие паузы STATE["paused"] = False при наличии новых задач в очереди
+[DONE] Проект: verblume-v2 | Создать корневой main.py, который запускает backend (uvicorn main:app --port 8000 из backend/venv) и frontend (npm run dev из frontend), открывает http://localhost:5173 и завершает оба процесса при выходе
+[DONE] Проект: verblume-v2 | Обновить корневой main.py: добавить C:\Program Files\nodejs в env["PATH"], автоматически установить aiosqlite в backend/venv если его нет и выводить причину падения любого из процессов в консоль
+[DONE] Проект: ai_helper | В hub_ui.py оставить только одну кнопку "🧪 Затестить" рядом с Commit & Push, удалив лишнюю строку

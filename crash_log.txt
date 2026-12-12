@@ -3991,3 +3991,22 @@ Changes not staged for commit:
 [13:38:32] ✅ Сохранен: autopilot.py
 [13:38:32] 🏁 Готово: Проект: ai_helper | В autopilot.py в функции _auto_queue_loop убрать вызов start_task_prompt(*found), оставив только автоматическое снятие паузы STATE["paused"] = False при наличии новых задач в очереди
 [13:38:33] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:38:39] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[13:43:07] 🔀 Переключение на указанный проект: verblume-v2
+[13:43:07] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Создать корневой main.py, который запускает backend (uvicorn main:app --port 8000 из backend/venv) и frontend (npm run dev из frontend), открывает http://localhost:5173 и завершает оба процесса при выходе
+[13:43:31] ✅ Сохранен: main.py
+[13:43:31] 🏁 Готово: Проект: verblume-v2 | Создать корневой main.py, который запускает backend (uvicorn main:app --port 8000 из backend/venv) и frontend (npm run dev из frontend), открывает http://localhost:5173 и завершает оба процесса при выходе
+[13:43:31] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:43:36] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[13:44:39] 🌐 Автопереключение на очередь проекта: ai_helper
+[13:44:39] 🔀 Переключение на указанный проект: verblume-v2
+[13:44:39] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Обновить корневой main.py: добавить C:\Program Files\nodejs в env["PATH"], автоматически установить aiosqlite в backend/venv если его нет и выводить причину падения любого из процессов в консоль
+[13:44:59] ⏰ Авто-пинок при простое (1/3)
+[13:45:25] ♻️ Переписан: main.py
+[13:45:25] 🏁 Готово: Проект: verblume-v2 | Обновить корневой main.py: добавить C:\Program Files\nodejs в env["PATH"], автоматически установить aiosqlite в backend/venv если его нет и выводить причину падения любого из процессов в консоль
+[13:45:25] 🌐 Автопереключение на очередь проекта: ai_helper
+[13:45:25] ▶️ [ai_helper] Старт: Проект: ai_helper | В hub_ui.py оставить только одну кнопку "🧪 Затестить" рядом с Commit & Push, удалив лишнюю строку
+[13:45:31] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[13:45:49] 📖 Читаю hub_ui.py...
+[13:46:13] ✅ Сохранен: hub_ui.py
+[13:46:13] 🏁 Готово: Проект: ai_helper | В hub_ui.py оставить только одну кнопку "🧪 Затестить" рядом с Commit & Push, удалив лишнюю строку
