@@ -3843,3 +3843,4 @@ Changes not staged for commit:
 [13:02:14] ✅ Сохранен: desktop_hub.py
 [13:02:25] ✅ Сохранен: desktop_hub.py
 [13:02:25] 🏁 Готово: Проект: ai_helper | Убрать фризы интерфейса в desktop_hub.py: вынести sync_all_history() и проверку процессов _update_svc_btns() в фоновый поток threading.Thread, чтобы при удалении задач и в _auto_tick не блокировался GUI Tkinter
+[13:02:25] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
