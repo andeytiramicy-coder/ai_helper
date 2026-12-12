@@ -4701,3 +4701,4 @@ Changes not staged for commit:
 [16:25:21] ✅ Сохранен: hub_builders.py
 [16:25:31] ♻️ Переписан: hub_runners.py
 [16:25:31] 🏁 Готово: Проект: ai_helper | В файле hub_runners.py обнови stop_external_process и trigger_stop_signal так, чтобы кнопка Стоп ставила STOP.flag и принудительно завершала через taskkill все процессы фабрики (autopilot.py, task_watcher.py, remote_bridge.py, run_factory.bat и devtunnel.exe), а при нажатии Запустить в desktop_hub.py сначала вызывался clear_stop_signal()
+[16:25:31] ▶️ [ai_helper] Старт: Проект: ai_helper | В файле desktop_hub.py в _poll_autopilot_loop отслеживай смену current_task и статуса paused и при изменении вызывай sync_all_history() + select_project(self.current_project), чтобы статусы задач в таблице обновлялись автоматически в реальном времени
