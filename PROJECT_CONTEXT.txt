@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-12 15:38:10
+ОБНОВЛЕНО: 2026-12-12 15:39:54
 ФАЙЛЫ (24):
 - api_actions.py
 - autopilot.py
@@ -496,10 +496,21 @@ class AIControlCenter(tk.Tk):
         self._svc_alive_cache: dict[str, bool] = {k: False for k in CORE_SERVICES}
         self._bg_busy = False
         build_hub_widgets(self, CORE_SERVICES)
+        self._sync_add_task_btn_visibility()
         create_desktop_shortcut()
         self._close_legacy_mini_window()
         self.refresh_all()
         self.after(3000, self._auto_tick)
+
+    def _sync_add_task_btn_visibility(self) -> None:
+        btn = getattr(self, "btn_add_task", None)
+        if not btn:
+            return
+        if self.current_project == "ai_helper":
+            if not btn.winfo_ismapped():
+                btn.pack(side=tk.LEFT, padx=(0, 5), before=btn.master.winfo_children()[1])
+        else:
+            btn.pack_forget()
 
     def _close_legacy_mini_window(self) -> None:
         try:
@@ -2499,7 +2510,8 @@ def build_hub_widgets(app, core_services: dict) -> None:
 
     act = ttk.Frame(ctrl, style="Card.TFrame")
     act.pack(fill=tk.X)
-    make_btn(act, "➕ Задача", "#2563eb", app.add_task).pack(side=tk.LEFT, padx=(0, 5))
+    app.btn_add_task = make_btn(act, "➕ Задача", "#2563eb", app.add_task)
+    app.btn_add_task.pack(side=tk.LEFT, padx=(0, 5))
     make_btn(act, "📦 Commit & Push", "#6d28d9", app.push_current_git).pack(side=tk.LEFT, padx=5)
     make_btn(act, "🧪 Затестить", "#059669", app.run_factory_stress_test).pack(side=tk.LEFT, padx=5)
     app.btn_proc = make_btn(act, "🚀 Запустить", "#0d9488", app.toggle_proc)
@@ -4406,17 +4418,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-12 15:38:05",
+  "updated_at": "2026-12-12 15:39:49",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 6,
+        "done": 7,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В file_ops.py сделать автоматический откат из папки .backups, если после записи .py или .tsx/.ts файла проверка синтаксиса (ast.parse или проверка скобок) завершилась с ошибкой"
+        "next_task": "Проект: ai_helper | В hub_ui.py и desktop_hub.py показывать кнопку «➕ Задача» только когда активный проект равен ai_helper (скрывать или блокировать её для всех остальных проектов)"
       },
       "verify": {
         "checked_py": 20,

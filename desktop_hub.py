@@ -67,10 +67,21 @@ class AIControlCenter(tk.Tk):
         self._svc_alive_cache: dict[str, bool] = {k: False for k in CORE_SERVICES}
         self._bg_busy = False
         build_hub_widgets(self, CORE_SERVICES)
+        self._sync_add_task_btn_visibility()
         create_desktop_shortcut()
         self._close_legacy_mini_window()
         self.refresh_all()
         self.after(3000, self._auto_tick)
+
+    def _sync_add_task_btn_visibility(self) -> None:
+        btn = getattr(self, "btn_add_task", None)
+        if not btn:
+            return
+        if self.current_project == "ai_helper":
+            if not btn.winfo_ismapped():
+                btn.pack(side=tk.LEFT, padx=(0, 5), before=btn.master.winfo_children()[1])
+        else:
+            btn.pack_forget()
 
     def _close_legacy_mini_window(self) -> None:
         try:
