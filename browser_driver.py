@@ -65,15 +65,40 @@ def _click_win(hwnd: int, rx: float, bottom_px: int) -> None:
     u32.mouse_event(0x0002, 0, 0, 0, 0); time.sleep(0.02); u32.mouse_event(0x0004, 0, 0, 0, 0)
 
 
-def read_browser_page(hwnd: int) -> str:
-    """Сам выделяет текст открытой страницы чата и возвращает его."""
-    _click_win(hwnd, 0.08, 260); time.sleep(0.05)
-    _key(0x23); time.sleep(0.1)  # End (прокрутка в самый низ)
+def _grab_once(hwnd: int) -> str:
+    _click_win(hwnd, 0.08, 260); time.sleep(0.06)
+    _key(0x23); time.sleep(0.12)  # End (прокрутка в самый низ)
     set_clip("")
-    _combo(0x11, 0x41); time.sleep(0.06)  # Ctrl+A
-    _combo(0x11, 0x43); time.sleep(0.12)  # Ctrl+C
-    _click_win(hwnd, 0.5, 85)  # Снимаем выделение кликом в поле ввода
+    _combo(0x11, 0x41); time.sleep(0.08)  # Ctrl+A
+    _combo(0x11, 0x43); time.sleep(0.16)  # Ctrl+C
+    _click_win(hwnd, 0.5, 85)
     return get_clip()
+
+
+def is_still_generating(page_text: str) -> bool:
+    """Проверяет индикаторы активной генерации в UI чата."""
+    tail = page_text[-400:].lower()
+    markers = ("остановить генерацию", "stop generating", "ии печатает", "thinking", "думает...")
+    return any(m in tail for m in markers)
+
+
+def read_browser_page(hwnd: int, stable_sec: float = 4.0, max_wait: float = 45.0) -> str:
+    """Ждет завершения генерации и стабильности длины текста минимум 4 секунды подряд."""
+    deadline = time.time() + max_wait
+    last_text = _grab_once(hwnd)
+    stable_since = time.time()
+    while time.time() < deadline:
+        if is_failsafe():
+            break
+        time.sleep(1.0)
+        cur = _grab_once(hwnd)
+        if not cur or cur != last_text or is_still_generating(cur):
+            last_text = cur
+            stable_since = time.time()
+            continue
+        if (time.time() - stable_since) >= stable_sec:
+            return cur
+    return last_text
 
 
 def send_message(hwnd: int, text: str) -> None:

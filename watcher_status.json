@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12 15:31:23",
+  "updated_at": "2026-12-12 15:33:13",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 0,
+        "pending": 3,
+        "done": 1,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В hub_runners.py, task_watcher.py и autopilot.py при запуске сохранять PID воркера в watcher_status.json и создавать файл STOP.flag при нажатии Стоп, а также принудительно убивать дерево процессов воркера через subprocess (taskkill /F /T /PID) при остановке или закрытии окна"
+        "next_task": "Проект: ai_helper | В browser_driver.py при ожидании ответа проверять исчезновение кнопки Стоп (индикатора генерации) и стабильность длины текста минимум 4 секунды подряд, а забирать полный текст последнего блока кода через innerText"
       },
       "verify": {
         "checked_py": 20,
