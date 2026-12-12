@@ -3844,3 +3844,8 @@ Changes not staged for commit:
 [13:02:25] ✅ Сохранен: desktop_hub.py
 [13:02:25] 🏁 Готово: Проект: ai_helper | Убрать фризы интерфейса в desktop_hub.py: вынести sync_all_history() и проверку процессов _update_svc_btns() в фоновый поток threading.Thread, чтобы при удалении задач и в _auto_tick не блокировался GUI Tkinter
 [13:02:25] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:02:30] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[13:04:17] ▶️ [ai_helper] Старт: Проект: ai_helper | Добавить в autopilot.py фоновый поток с циклом каждые 10 секунд, который при простое (not STATE["paused"] and not STATE["current_task"]) проверяет наличие невыполненных задач через _find_global_next_task и автоматически запускает их
+[13:04:28] ✅ Сохранен: autopilot.py
+[13:04:40] ✅ Сохранен: autopilot.py
+[13:04:40] 🏁 Готово: Проект: ai_helper | Добавить в autopilot.py фоновый поток с циклом каждые 10 секунд, который при простое (not STATE["paused"] and not STATE["current_task"]) проверяет наличие невыполненных задач через _find_global_next_task и автоматически запускает их

@@ -4,13 +4,14 @@ import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+import threading
+import time
 from api_actions import dispatch_post
-from engine import LOGS, PROJECTS_ROOT, STATE, _get_projects_tree, get_project_dir, log
+from engine import LOGS, PROJECTS_ROOT, STATE, _find_global_next_task, _get_projects_tree, get_project_dir, log, start_task_prompt
 from file_ops import CODE_EXTS
 from git_export import build_project_zip
 from net_beacon import start_tunnel_and_publish
 from panel_ui import PANEL_HTML
-import threading
 from remote_bridge import DEVICE_FILE, PIN_HTML, is_allowed_req, try_bind_device
 from remote_screen import SCREEN_HTML, capture_jpeg
 from task_watcher import scan_once, watch_loop
@@ -101,10 +102,23 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
 
 
+def _auto_queue_loop() -> None:
+    while True:
+        time.sleep(10)
+        try:
+            if not STATE.get("paused") and not STATE.get("current_task"):
+                found = _find_global_next_task(get_project_dir())
+                if found:
+                    start_task_prompt(*found)
+        except Exception:
+            pass
+
+
 if __name__ == "__main__":
     ThreadingHTTPServer.allow_reuse_address = True
     p = get_project_dir()
     threading.Thread(target=watch_loop, daemon=True).start()
+    threading.Thread(target=_auto_queue_loop, daemon=True).start()
     start_tunnel_and_publish(Path(__file__).parent, log)
     log(f"🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: {p.name}")
     ThreadingHTTPServer(("0.0.0.0", 8765), Handler).serve_forever()
