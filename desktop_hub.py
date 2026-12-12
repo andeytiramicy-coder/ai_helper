@@ -232,6 +232,26 @@ class AIControlCenter(tk.Tk):
     def _check_service_alive_sync(self, key: str) -> bool:
         if key in self.svc_procs and self.svc_procs[key].poll() is None:
             return True
+        if key in ("autopilot", "bridge"):
+            import socket
+            port = 8765 if key == "autopilot" else 8766
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=0.25):
+                    return True
+            except OSError:
+                return False
+        if key == "watcher":
+            import json
+            sf = HELPER_DIR / "watcher_status.json"
+            if sf.exists():
+                try:
+                    pid = int(json.loads(sf.read_text("utf-8")).get("pid") or 0)
+                    if pid > 0:
+                        os.kill(pid, 0)
+                        return True
+                except Exception:
+                    pass
+            return False
         _, scr = CORE_SERVICES[key]
         return len(find_running_pids(scr)) > 0
 
