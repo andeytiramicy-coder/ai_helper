@@ -50,11 +50,11 @@ button{cursor:pointer;font-weight:600}
   <textarea id="managerOut" rows="5" placeholder="Здесь появится готовый ответ клиенту и список задач..." style="margin-top:6px;color:#a5d6ff"></textarea>
 </div>
 
-<div class="card">
-  <div style="margin-bottom:6px;font-weight:600">📋 Очередь задач (по 1 на строку):</div>
+<div id="tasksCard" class="card">
+  <div style="margin-bottom:6px;font-weight:600">📋 Очередь задач (только для ai_helper):</div>
   <textarea id="tasksBox" rows="5" placeholder="Впиши задачи..."></textarea>
   <div class="row" style="margin-top:8px">
-    <button class="btn-go" onclick="saveTasks()">💾 Сохранить очередь</button>
+    <button id="saveTasksBtn" class="btn-go" onclick="saveTasks()">💾 Сохранить очередь</button>
     <button class="btn-blue" onclick="loadState()">🔃 Обновить</button>
   </div>
 </div>
@@ -102,6 +102,8 @@ async function loadState() {
   ps.innerHTML = d.projects.map(p => `<option value="${p}" ${p===d.active?'selected':''}>📂 ${p}</option>`).join('');
   const fs = document.getElementById('fileSelect'); const curF = fs.value;
   fs.innerHTML = d.files.map(f => `<option value="${f}" ${f===curF?'selected':''}>${f}</option>`).join('');
+  const isHelper = d.active === 'ai_helper';
+  document.getElementById('tasksCard').style.display = isHelper ? 'block' : 'none';
   const tb = document.getElementById('tasksBox');
   if (document.activeElement !== tb) tb.value = d.tasks;
   const mo = document.getElementById('managerOut');

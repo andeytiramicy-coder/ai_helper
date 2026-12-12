@@ -4456,3 +4456,8 @@ Changes not staged for commit:
 [15:39:54] ✅ Сохранен: desktop_hub.py
 [15:39:54] 🏁 Готово: Проект: ai_helper | В hub_ui.py и desktop_hub.py показывать кнопку «➕ Задача» только когда активный проект равен ai_helper (скрывать или блокировать её для всех остальных проектов)
 [15:39:54] ▶️ [ai_helper] Старт: Проект: ai_helper | В panel_ui.py и api_actions.py разрешить добавление задач через интерфейс только при активном проекте ai_helper
+[15:40:00] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[15:40:05] 📖 Читаю panel_ui.py...
+[15:40:17] ✅ Сохранен: panel_ui.py
+[15:40:27] ✅ Сохранен: api_actions.py
+[15:40:27] 🏁 Готово: Проект: ai_helper | В panel_ui.py и api_actions.py разрешить добавление задач через интерфейс только при активном проекте ai_helper

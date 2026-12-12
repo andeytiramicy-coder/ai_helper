@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12 15:39:49",
+  "updated_at": "2026-12-12 15:40:21",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 7,
+        "done": 8,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В hub_ui.py и desktop_hub.py показывать кнопку «➕ Задача» только когда активный проект равен ai_helper (скрывать или блокировать её для всех остальных проектов)"
+        "next_task": "Проект: ai_helper | В panel_ui.py и api_actions.py разрешить добавление задач через интерфейс только при активном проекте ai_helper"
       },
       "verify": {
         "checked_py": 20,

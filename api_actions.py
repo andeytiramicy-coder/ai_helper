@@ -83,6 +83,8 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         log(f"🆕 Проект: {n}")
         return {"ok": True}
     if path == "/api/save_tasks":
+        if proj.name != "ai_helper":
+            return {"ok": False, "error": "Добавление задач разрешено только в проект ai_helper"}
         from engine import normalize_task_key
         seen, unique_lines = set(), []
         for raw in data.get("tasks", "").splitlines():
@@ -110,6 +112,8 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         log("💬 Задача передана ИИ-Менеджеру")
         return {"ok": True}
     if path == "/api/improve_file":
+        if proj.name != "ai_helper":
+            return {"ok": False, "error": "Добавление задач разрешено только в проект ai_helper"}
         f_rel, note = data["file"], data["note"]
         tf = proj / "tasks.txt"
         new_task = f"Сначала прочитай {f_rel} через READ, затем полностью очисти и перепиши его ({note}) через REPLACE_ALL"
