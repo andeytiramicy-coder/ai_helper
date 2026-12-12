@@ -1,3 +1,5 @@
+import ast
+import os
 import re
 import shutil
 import subprocess
@@ -19,7 +21,6 @@ SKIP_DIRS = {
 
 
 def _silent_startupinfo():
-    import os
     if os.name != "nt":
         return None
     si = subprocess.STARTUPINFO()
@@ -103,7 +104,6 @@ def _build_tree_lines(root: Path, prefix: str = "") -> list[str]:
             lines.extend(_build_tree_lines(entry, prefix + ext))
     return lines
 
-
 def ensure_project_readme(proj: Path) -> None:
     rm = proj / "README.md"
     if rm.exists() and rm.stat().st_size > 20:
@@ -177,28 +177,3 @@ def ensure_all_projects_context(root_dir: Path) -> None:
         ctx_mtime = ctx_file.stat().st_mtime
         if any(f.stat().st_mtime > ctx_mtime for f in src_files):
             export_context_doc(d)
-
-
-def apply_patch(tgt: Path, raw_patch: str) -> tuple[bool, str]:
-    if not tgt.exists():
-        return False, f"Файл {tgt.name} не найден. Создай его через === CREATE: {tgt.as_posix()} ===."
-    content = tgt.read_text("utf-8").replace("\r\n", "\n").replace("\t", "    ")
-    parts = PATCH_PART_RE.findall(raw_patch.replace("\xa0", " ").replace("\r\n", "\n").replace("\t", "    "))
-    if not parts:
-        return False, "Неверный формат PATCH. Используй <<< FIND ... === REPLACE ... >>> END."
-    for old_chunk, new_chunk in parts:
-        if old_chunk not in content:
-            return False, f"Фрагмент не найден в {tgt.name}. Актуальный текст:\n```text\n{content}\n```\nПовтори PATCH."
-        content = content.replace(old_chunk, new_chunk, 1)
-    return True, content
-
-
-def write_with_backup(proj: Path, tgt: Path, clean_code: str) -> None:
-    tgt.parent.mkdir(parents=True, exist_ok=True)
-    if tgt.exists():
-        bak_dir = proj / ".backups"
-        bak_dir.mkdir(exist_ok=True)
-        shutil.copy2(tgt, bak_dir / f"{tgt.name}.{datetime.now().strftime('%H%M%S')}.bak")
-        tgt.write_text("", encoding="utf-8")
-    tgt.write_text(clean_code + "\n", encoding="utf-8")
-    export_context_doc(proj)
