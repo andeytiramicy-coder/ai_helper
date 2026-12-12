@@ -73,9 +73,6 @@
 [DONE] Проект: ai_helper | Прочитай через READ jar_builder.py и hub_runners.py, найди все вызовы subprocess.Popen / subprocess.run и добавь в них создание процессов без окна консоли (creationflags=subprocess.CREATE_NO_WINDOW и STARTUPINFO с SW_HIDE на Windows), чтобы консольные окна при сборке JAR и запуске скриптов никогда не всплывали на экране и не перехватывали фокус мыши.
 [DONE] Проект: ai_helper | Прочитай через READ task_watcher.py и git_export.py, найди абсолютно все вызовы subprocess.Popen, subprocess.run, subprocess.call и os.system и добавь везде скрытый запуск без консольного окна на Windows (CREATE_NO_WINDOW = 0x08000000 + STARTUPINFO с STARTF_USESHOWWINDOW и wShowWindow = 0), а также замени python.exe на pythonw.exe там, где запускаются фоновые скрипты.
 [DONE] Проект: ai_helper | Прочитай через READ git_export.py (полностью) и file_ops.py, замени абсолютно все оставшиеся вызовы subprocess.run на вызов через _run_silent (с creationflags=0x08000000 и STARTUPINFO с wShowWindow=0), чтобы автопуш на GitHub выполнялся полностью в фоне и ни одно консольное окно git/gh не появлялось на экране.
-[DONE] Проект: ai_helper | Добавить расширения .ts, .tsx, .dockerfile в CODE_EXTS в файле file_ops.py и добавить verblume-v2 в DEPARTMENTS в tracker_excel.py
-Проект: verblume-v2 | Создать docker-compose.yml в корне проекта с сервисами PostgreSQL 16, FastAPI backend и React frontend
-Проект: verblume-v2 | Создать backend/Dockerfile, backend/database.py (async SQLAlchemy) и backend/models.py (таблицы users, books, chapters, messages)
-Проект: verblume-v2 | Создать backend/main.py на FastAPI с регистрацией и логином (bcrypt + JWT), CRUD книг и глав, импортом .fb2/.docx/.txt, GigaChat AI-помощником и WebSocket-чатом
-Проект: verblume-v2 | Создать frontend/Dockerfile и настроить Tailwind CSS в frontend/src/index.css и frontend/vite.config.ts
-Проект: verblume-v2 | Создать единый современный интерфейс на React + TypeScript в frontend/src/App.tsx с 4 разделами: Витрина и Читалка книг, Шортсы и LIVE-эфиры на WebSocket, Чаты клубов, Студия автора с AI-редактором
+[DONE] Проект: verblume-v2 | Создать docker-compose.yml в корне проекта с сервисами PostgreSQL 16, FastAPI backend и React frontend
+[DONE] Проект: verblume-v2 | Создать backend/Dockerfile, backend/database.py (async SQLAlchemy) и backend/models.py (таблицы users, books, chapters, messages)
+[DONE] Проект: ai_helper | Исправить двойную вставку текста по Ctrl+V в методе add_task файла desktop_hub.py, заменив биндинг Control-KeyPress на <<Paste>>

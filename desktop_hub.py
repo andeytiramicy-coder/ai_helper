@@ -493,13 +493,7 @@ class AIControlCenter(tk.Tk):
             except Exception:
                 pass
 
-        def _on_ctrl_key(e) -> str | None:
-            if e.keycode == 86:
-                _paste()
-                return "break"
-            return None
-
-        box.bind("<Control-KeyPress>", _on_ctrl_key)
+        box.bind("<<Paste>>", lambda _e: (_paste(), "break")[1])
 
         def _save() -> None:
             raw_lines = [ln.strip() for ln in box.get("1.0", tk.END).splitlines() if ln.strip()]

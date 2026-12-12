@@ -3786,3 +3786,52 @@ Changes not staged for commit:
 [12:54:25] 🏁 Готово: Проект: ai_helper | Добавить расширения .ts, .tsx, .dockerfile в CODE_EXTS в файле file_ops.py и добавить verblume-v2 в DEPARTMENTS в tracker_excel.py
 [12:54:25] 🔀 Переключение на указанный проект: verblume-v2
 [12:54:25] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Создать docker-compose.yml в корне проекта с сервисами PostgreSQL 16, FastAPI backend и React frontend
+[12:54:31] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[12:54:38] ✅ Сохранен: docker-compose.yml
+[12:54:38] 🏁 Готово: Проект: verblume-v2 | Создать docker-compose.yml в корне проекта с сервисами PostgreSQL 16, FastAPI backend и React frontend
+[12:54:38] 🌐 Автопереключение на очередь проекта: ai_helper
+[12:54:38] 🔀 Переключение на указанный проект: verblume-v2
+[12:54:38] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Создать backend/Dockerfile, backend/database.py (async SQLAlchemy) и backend/models.py (таблицы users, books, chapters, messages)
+[12:54:49] ⚠️ Кривая или оборванная команда (1/3)
+[12:54:49] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[12:55:01] ✅ Сохранен: backend/database.py
+[12:55:13] ✅ Сохранен: backend/models.py
+[12:55:13] 🏁 Готово: Проект: verblume-v2 | Создать backend/Dockerfile, backend/database.py (async SQLAlchemy) и backend/models.py (таблицы users, books, chapters, messages)
+[12:55:13] 🌐 Автопереключение на очередь проекта: ai_helper
+[12:55:13] 🔀 Переключение на указанный проект: verblume-v2
+[12:55:13] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Создать backend/main.py на FastAPI с регистрацией и логином (bcrypt + JWT), CRUD книг и глав, импортом .fb2/.docx/.txt, GigaChat AI-помощником и WebSocket-чатом
+[12:55:19] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[12:55:29] ✅ Сохранен: backend/services.py
+[12:55:45] ✅ Сохранен: backend/main.py
+[12:55:45] 🏁 Готово: Проект: verblume-v2 | Создать backend/main.py на FastAPI с регистрацией и логином (bcrypt + JWT), CRUD книг и глав, импортом .fb2/.docx/.txt, GigaChat AI-помощником и WebSocket-чатом
+[12:55:46] 🌐 Автопереключение на очередь проекта: ai_helper
+[12:55:46] 🔀 Переключение на указанный проект: verblume-v2
+[12:55:46] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Создать frontend/Dockerfile и настроить Tailwind CSS в frontend/src/index.css и frontend/vite.config.ts
+[12:55:52] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[12:55:56] ⚠️ Кривая или оборванная команда (1/3)
+[12:56:08] ♻️ Переписан: frontend/src/index.css
+[12:56:19] ♻️ Переписан: frontend/vite.config.ts
+[12:56:29] ✅ Сохранен: frontend/nginx.conf
+[12:56:29] 🏁 Готово: Проект: verblume-v2 | Создать frontend/Dockerfile и настроить Tailwind CSS в frontend/src/index.css и frontend/vite.config.ts
+[12:56:29] 🌐 Автопереключение на очередь проекта: ai_helper
+[12:56:29] 🔀 Переключение на указанный проект: verblume-v2
+[12:56:29] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Создать единый современный интерфейс на React + TypeScript в frontend/src/App.tsx с 4 разделами: Витрина и Читалка книг, Шортсы и LIVE-эфиры на WebSocket, Чаты клубов, Студия автора с AI-редактором
+[12:56:36] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[12:56:53] ⏰ Авто-пинок при простое (1/3)
+[12:57:17] ⏰ Авто-пинок при простое (2/3)
+[12:57:27] ✅ Сохранен: frontend/src/types.ts
+[12:57:41] ✅ Сохранен: frontend/src/components/ShowcaseReader.tsx
+[12:57:55] ✅ Сохранен: frontend/src/components/ShortsLive.tsx
+[12:58:08] ✅ Сохранен: frontend/src/components/ClubChat.tsx
+[12:58:21] ✅ Сохранен: frontend/src/components/AuthorStudio.tsx
+[12:58:38] ⏰ Авто-пинок при простое (3/3)
+[13:00:48] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[13:00:48] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: verblume-v2
+[13:00:48] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[13:00:48] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: verblume-v2
+[13:00:48] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[13:00:48] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: verblume-v2
+[13:00:53] 🌐 Автопереключение на очередь проекта: ai_helper
+[13:00:53] ▶️ [ai_helper] Старт: Проект: ai_helper | Исправить двойную вставку текста по Ctrl+V в методе add_task файла desktop_hub.py, заменив биндинг Control-KeyPress на <<Paste>>
+[13:01:04] ✅ Сохранен: desktop_hub.py
+[13:01:04] 🏁 Готово: Проект: ai_helper | Исправить двойную вставку текста по Ctrl+V в методе add_task файла desktop_hub.py, заменив биндинг Control-KeyPress на <<Paste>>

@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12 12:54:24",
+  "updated_at": "2026-12-12 13:01:03",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 6,
-        "done": 72,
+        "pending": 1,
+        "done": 74,
         "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Добавить расширения .ts, .tsx, .dockerfile в CODE_EXTS в файле file_ops.py и добавить verblume-v2 в DEPARTMENTS в tracker_excel.py"
+        "next_task": "Проект: ai_helper | Исправить двойную вставку текста по Ctrl+V в методе add_task файла desktop_hub.py, заменив биндинг Control-KeyPress на <<Paste>>"
       },
       "verify": {
         "checked_py": 19,
