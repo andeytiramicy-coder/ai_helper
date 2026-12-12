@@ -4567,3 +4567,4 @@ Changes not staged for commit:
 [16:05:00] 📖 Читаю file_ops.py...
 [16:05:11] ✅ Сохранен: file_ops.py
 [16:05:11] 🏁 Готово: Проект: ai_helper | В engine.py при обработке ADD_TASKS использовать функцию append_unique_tasks (без дубликатов и не более 6 задач за раз), а в file_ops.py в write_with_backup проверять синтаксис .py через ast.parse и откатывать файл из .backups при ошибке
+[16:05:11] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
