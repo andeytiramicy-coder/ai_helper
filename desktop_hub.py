@@ -509,21 +509,30 @@ class AIControlCenter(tk.Tk):
         box.bind("<<Paste>>", lambda _e: (_paste(), "break")[1])
 
         def _save() -> None:
+            import re
             raw_lines = [ln.strip() for ln in box.get("1.0", tk.END).splitlines() if ln.strip()]
             if raw_lines:
-                tagged_lines = [
-                    ln if ln.lower().startswith("проект:") else f"Проект: {self.current_project} | {ln}"
-                    for ln in raw_lines
-                ]
+                seen, unique_tagged = set(), []
+                for ln in raw_lines:
+                    full = ln if ln.lower().startswith("проект:") else f"Проект: {self.current_project} | {ln}"
+                    norm_key = re.sub(r"\s+", " ", full.lower())
+                    if norm_key not in seen:
+                        seen.add(norm_key)
+                        unique_tagged.append(full)
                 unified_dir = PROJECTS_ROOT / "ai_helper"
                 unified_dir.mkdir(parents=True, exist_ok=True)
                 tf = unified_dir / "tasks.txt"
                 old = tf.read_text("utf-8") if tf.exists() else ""
-                tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "\n".join(tagged_lines) + "\n", encoding="utf-8")
-                for c in tagged_lines:
-                    record_task_event(self.current_project, c, "В ОЧЕРЕДИ")
-                sync_all_history()
-                self.select_project(self.current_project, force=True)
+                existing_keys = {re.sub(r"\s+", " ", l.strip().lower()) for l in old.splitlines() if l.strip()}
+                to_add = [c for c in unique_tagged if re.sub(r"\s+", " ", c.lower()) not in existing_keys]
+                if to_add:
+                    tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "\n".join(to_add) + "\n", encoding="utf-8")
+                    for c in to_add:
+                        m = re.match(r"^Проект\s*:\s*([A-Za-z0-9_.-]+)\s*\|", c, re.IGNORECASE)
+                        target_p = m.group(1) if m else self.current_project
+                        record_task_event(target_p, c, "В ОЧЕРЕДИ")
+                    threading.Thread(target=sync_all_history, daemon=True).start()
+                    self.select_project(self.current_project, force=True)
             dlg.destroy()
 
         bar = tk.Frame(dlg, bg="#0f172a")

@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-12 13:18:23",
+  "updated_at": "2026-12-12 13:18:42",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 83,
+        "pending": 2,
+        "done": 84,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В recovery_guard.py изменить сообщение при оборванной команде (BROKEN_CMD_RE): если ответ оборвался до === END ===, требовать разбить файл на короткие модули по 70-80 строк и писать первый модуль через CREATE с меткой === NEXT: дальше ==="
+        "next_task": "Проект: ai_helper | В desktop_hub.py в методе add_task добавить дедупликацию вставляемых строк (set) и не записывать задачу в ai_helper если указан другой целевой проект"
       },
       "verify": {
         "checked_py": 19,

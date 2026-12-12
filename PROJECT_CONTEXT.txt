@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-12 13:18:22
+ОБНОВЛЕНО: 2026-12-12 13:18:43
 ФАЙЛЫ (23):
 - api_actions.py
 - autopilot.py
@@ -885,21 +885,30 @@ class AIControlCenter(tk.Tk):
         box.bind("<<Paste>>", lambda _e: (_paste(), "break")[1])
 
         def _save() -> None:
+            import re
             raw_lines = [ln.strip() for ln in box.get("1.0", tk.END).splitlines() if ln.strip()]
             if raw_lines:
-                tagged_lines = [
-                    ln if ln.lower().startswith("проект:") else f"Проект: {self.current_project} | {ln}"
-                    for ln in raw_lines
-                ]
+                seen, unique_tagged = set(), []
+                for ln in raw_lines:
+                    full = ln if ln.lower().startswith("проект:") else f"Проект: {self.current_project} | {ln}"
+                    norm_key = re.sub(r"\s+", " ", full.lower())
+                    if norm_key not in seen:
+                        seen.add(norm_key)
+                        unique_tagged.append(full)
                 unified_dir = PROJECTS_ROOT / "ai_helper"
                 unified_dir.mkdir(parents=True, exist_ok=True)
                 tf = unified_dir / "tasks.txt"
                 old = tf.read_text("utf-8") if tf.exists() else ""
-                tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "\n".join(tagged_lines) + "\n", encoding="utf-8")
-                for c in tagged_lines:
-                    record_task_event(self.current_project, c, "В ОЧЕРЕДИ")
-                sync_all_history()
-                self.select_project(self.current_project, force=True)
+                existing_keys = {re.sub(r"\s+", " ", l.strip().lower()) for l in old.splitlines() if l.strip()}
+                to_add = [c for c in unique_tagged if re.sub(r"\s+", " ", c.lower()) not in existing_keys]
+                if to_add:
+                    tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "\n".join(to_add) + "\n", encoding="utf-8")
+                    for c in to_add:
+                        m = re.match(r"^Проект\s*:\s*([A-Za-z0-9_.-]+)\s*\|", c, re.IGNORECASE)
+                        target_p = m.group(1) if m else self.current_project
+                        record_task_event(target_p, c, "В ОЧЕРЕДИ")
+                    threading.Thread(target=sync_all_history, daemon=True).start()
+                    self.select_project(self.current_project, force=True)
             dlg.destroy()
 
         bar = tk.Frame(dlg, bg="#0f172a")
@@ -4119,17 +4128,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "updated_at": "2026-12-12 13:18:16",
+  "updated_at": "2026-12-12 13:18:42",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 83,
+        "pending": 2,
+        "done": 84,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В recovery_guard.py изменить сообщение при оборванной команде (BROKEN_CMD_RE): если ответ оборвался до === END ===, требовать разбить файл на короткие модули по 70-80 строк и писать первый модуль через CREATE с меткой === NEXT: дальше ==="
+        "next_task": "Проект: ai_helper | В desktop_hub.py в методе add_task добавить дедупликацию вставляемых строк (set) и не записывать задачу в ai_helper если указан другой целевой проект"
       },
       "verify": {
         "checked_py": 19,

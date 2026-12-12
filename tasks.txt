@@ -82,5 +82,5 @@
 [DONE] Проект: verblume-v2 | Создать компонент frontend/src/components/BloomMascot.tsx с анимированным SVG-котиком Блумом, облачком подсказок и встроенным мини-чатом с ИИ (/api/ai/assist)
 [DONE] Проект: verblume-v2 | Собрать финальный главный компонент frontend/src/App.tsx, объединив ShowcaseReader, ShortsLive, ClubChat, AuthorStudio, AuthModal, BloomMascot и переключатель тем (Тёмная / Светлая / Пергамент)
 [DONE] Проект: ai_helper | В recovery_guard.py изменить сообщение при оборванной команде (BROKEN_CMD_RE): если ответ оборвался до === END ===, требовать разбить файл на короткие модули по 70-80 строк и писать первый модуль через CREATE с меткой === NEXT: дальше ===
-Проект: ai_helper | В desktop_hub.py в методе add_task добавить дедупликацию вставляемых строк (set) и не записывать задачу в ai_helper если указан другой целевой проект
+[DONE] Проект: ai_helper | В desktop_hub.py в методе add_task добавить дедупликацию вставляемых строк (set) и не записывать задачу в ai_helper если указан другой целевой проект
 Проект: ai_helper | Добавить "verblume-v2": "main.py" в словарь ENTRY_SCRIPTS в файле desktop_hub.py
