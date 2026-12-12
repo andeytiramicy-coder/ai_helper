@@ -101,6 +101,7 @@ def build_hub_widgets(app, core_services: dict) -> None:
         btn = make_btn(fbar, st_lbl, "#2563eb" if st_key == "ALL" else "#334155", lambda k=st_key: app.set_status_filter(k))
         btn.pack(side=tk.LEFT, padx=3)
         app.status_btns[st_key] = btn
+    make_btn(fbar, "🔃 Обновить", "#0284c7", app.refresh_all).pack(side=tk.RIGHT, padx=3)
 
     paned = tk.PanedWindow(right, orient=tk.VERTICAL, bg="#0f172a", sashwidth=5)
     paned.pack(fill=tk.BOTH, expand=True)

@@ -1,16 +1,16 @@
 {
-  "pid": 7600,
-  "updated_at": "2026-12-12 16:09:04",
+  "pid": 19148,
+  "updated_at": "2026-12-12 16:09:32",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 3,
+        "pending": 2,
+        "done": 4,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В tracker_excel.py убрать автоматический вызов export_tracker_excel() из функции sync_all_history(), оставив выгрузку в Excel только по явному вызову в open_excel()"
+        "next_task": "Проект: ai_helper | В desktop_hub.py полностью удалить фоновый таймер _auto_tick() и его вызов из __init__, обновляя список задач и статусы служб только при запуске окна, выборе проекта или нажатии кнопок управления, а также добавить кнопку ручного обновления списка"
       },
       "verify": {
         "checked_py": 20,
