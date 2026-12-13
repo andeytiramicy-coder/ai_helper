@@ -127,6 +127,7 @@ ai_helper/
 ├── remote_screen.py
 ├── run.log
 ├── run_factory.bat
+├── safe_boot.py
 ├── session_pin.txt
 ├── Start_AI_Control_Center.bat
 ├── strict_project.lock
