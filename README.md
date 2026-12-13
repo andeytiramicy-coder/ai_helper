@@ -134,6 +134,7 @@ ai_helper/
 ├── session_pin.txt
 ├── Start_AI_Control_Center.bat
 ├── strict_project.lock
+├── task_queue.py
 ├── task_watcher.py
 ├── tracker_excel.py
 ├── tunnel.log

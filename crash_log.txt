@@ -5655,3 +5655,4 @@ Changes not staged for commit:
 [18:50:28] ⚠️ Валидация (1/3): Слишком длинно (481 строк, лимит 200)! Разбей engine.py на 2 файла: вынеси часть в новый модуль через === CREATE: helper.gd === и напиши в конце === NEXT: дальше ===, а затем обнови engine.py!
 [18:50:40] ✅ Сохранен: task_queue.py
 [18:50:55] 🏁 Готово: Проект: ai_helper | Прочитай engine.py через READ и обнови функцию mark_task через PATCH так, чтобы выполненные задачи (status == "DONE") полностью удалялись из tasks.txt по совпадению normalize_task_key(line) == normalize_task_key(task), а при FAILED/SKIPPED помечались префиксом
+[18:50:55] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.

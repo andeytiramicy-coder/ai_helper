@@ -6572,3 +6572,5 @@ ConnectionAbortedError: [WinError 10053] Программа на вашем хо
 [18:50:45] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [18:50:45] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [18:50:45] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:50:55] 🏁 Готово: Проект: ai_helper | Прочитай engine.py через READ и обнови функцию mark_task через PATCH так, чтобы выполненные задачи (status == "DONE") полностью удалялись из tasks.txt по совпадению normalize_task_key(line) == normalize_task_key(task), а при FAILED/SKIPPED помечались префиксом
+[18:50:55] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
