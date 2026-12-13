@@ -4593,3 +4593,6 @@ C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\(" is an invalid escap
 [12:29:33] 📖 Читаю hub_views.py...
 [12:29:57] ✅ Сохранен: hub_views.py
 [12:30:06] 📖 Читаю hub_services.py...
+[12:30:17] ✅ Сохранен: hub_services.py
+[12:30:17] 🏁 Готово: Проект: ai_helper | Прочитай hub_views.py и hub_services.py через READ, затем обнови их через PATCH или REPLACE_ALL: убери блокировку кэша в select_project_view при обновлении статусов из БД и сохраняй выделенную строку/скролл в таблице tree, чтобы статусы задач в AI Control Center обновлялись живьём каждые 2 секунды без перезапуска программы
+[12:30:17] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
