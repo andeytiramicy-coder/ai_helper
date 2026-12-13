@@ -16,6 +16,7 @@ CORE_SERVICES = {
 }
 
 def check_service_alive_sync(app, key: str) -> bool:
+    if getattr(app, "_svc_stopped", {}).get(key): return False
     if key in app.svc_procs and app.svc_procs[key].poll() is None:
         return True
     if key in ("autopilot", "bridge"):
@@ -40,12 +41,9 @@ def check_service_alive_sync(app, key: str) -> bool:
     return len(find_running_pids(scr)) > 0
 
 def start_single_service(app, key: str) -> None:
+    app.__dict__.setdefault("_svc_stopped", {})[key] = False
     if app._is_service_alive(key):
         return
-    sf = HELPER_DIR / "STOP.flag"
-    if sf.exists():
-        try: sf.unlink()
-        except Exception: pass
     lbl, scr = CORE_SERVICES[key]
     sp = HELPER_DIR / scr
     if not sp.exists():
@@ -58,6 +56,8 @@ def start_single_service(app, key: str) -> None:
     )
 
 def stop_single_service(app, key: str) -> None:
+    app.__dict__.setdefault("_svc_stopped", {})[key] = True
+    app._svc_alive_cache[key] = False
     lbl, scr = CORE_SERVICES[key]
     if key in app.svc_procs and app.svc_procs[key].poll() is None:
         try:
@@ -109,7 +109,7 @@ def poll_autopilot_loop(app) -> None:
                 app._ap_state = {}
                 app._svc_alive_cache["autopilot"] = False
             app._update_svc_btns()
-            app.select_project(app.current_project, force=True)
+            app.select_project(app.current_project, force=False)
         app.after(0, _apply)
     threading.Thread(target=_worker, daemon=True).start()
     app.after(2000, lambda: poll_autopilot_loop(app))

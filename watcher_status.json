@@ -1,19 +1,19 @@
 {
-  "pid": 2128,
-  "updated_at": "2026-12-13 18:51:52",
+  "pid": 13960,
+  "updated_at": "2026-12-13 20:53:14",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 117,
-        "failed": 1,
+        "pending": 6,
+        "done": 14,
+        "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Допиши функцию handle_step(payload: dict) -> dict в конец engine.py через APPEND (до 145 строк), используя mark_task, start_task_prompt, _find_global_next_task и _fail_and_next из первой половины файла"
+        "next_task": "Проект: ai_helper | Создай профессиональный продающий README.md через CREATE (до 120 строк) с бейджами Python/FastAPI/AST/GitHub, описанием архитектуры автономной фабрики кода, мобильного моста и инструкцией запуска"
       },
       "verify": {
-        "checked_py": 29,
+        "checked_py": 30,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
@@ -30,7 +30,7 @@
         "next_task": null
       },
       "verify": {
-        "checked_py": 9,
+        "checked_py": 11,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

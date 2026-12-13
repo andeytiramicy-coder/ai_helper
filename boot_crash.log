@@ -1,0 +1,30 @@
+
+============================================================
+[2026-12-13 19:18:18] Сбой запуска desktop_hub.py (код 1)
+Python: C:\Projects\.venv\Scripts\python.exe
+CWD: C:\Projects\ai_helper
+------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 10, in <module>
+    from hub_runners import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\hub_runners.py", line 146
+    proc = subprocess.Popen([exe, "--path", str(p_dir)], cwd=str(p_dir), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", encoding="utf-8", errors="replace")
+                                                                                                                                                                          ^^^^^^^^^^^^^^^^
+SyntaxError: keyword argument repeated: errors
+
+============================================================
+[2026-12-13 19:18:24] Сбой запуска desktop_hub.py (код 1)
+Python: C:\Projects\.venv\Scripts\python.exe
+CWD: C:\Projects\ai_helper
+------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 10, in <module>
+    from hub_runners import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\hub_runners.py", line 146
+    proc = subprocess.Popen([exe, "--path", str(p_dir)], cwd=str(p_dir), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", encoding="utf-8", errors="replace")
+                                                                                                                                                                          ^^^^^^^^^^^^^^^^
+SyntaxError: keyword argument repeated: errors

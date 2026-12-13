@@ -5659,3 +5659,159 @@ Changes not staged for commit:
 [18:51:00] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
 [18:51:05] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
 [18:51:05] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[18:58:03] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[18:58:03] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[19:19:17] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[19:19:17] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[19:23:15] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[19:23:15] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[19:25:11] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[19:25:11] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[19:25:20] 🔄 Сброс шага
+[19:25:20] ▶️ Запуск
+[19:25:34] 🔀 Переключение на указанный проект: builders_parser
+[19:25:34] ▶️ [builders_parser] Старт: Проект: builders_parser | Прочитай card_scraper.py через READ и обнови его через REPLACE_ALL (до 125 строк): исправь слеши в https://t.me и https://wa.me, добавь поиск email и мессенджеров в raw HTML и JSON-ответах карточки и подробный живой лог через log_event
+[19:25:52] 📖 Читаю card_scraper.py...
+[19:26:16] ♻️ Переписан: card_scraper.py
+[19:26:16] 🏁 Готово: Проект: builders_parser | Прочитай card_scraper.py через READ и обнови его через REPLACE_ALL (до 125 строк): исправь слеши в https://t.me и https://wa.me, добавь поиск email и мессенджеров в raw HTML и JSON-ответах карточки и подробный живой лог через log_event
+[19:26:16] 🌐 Автопереключение на очередь проекта: ai_helper
+[19:26:16] 🔀 Переключение на указанный проект: builders_parser
+[19:26:16] ▶️ [builders_parser] Старт: Проект: builders_parser | Прочитай contacts_enricher.py через READ и перепиши его через REPLACE_ALL (до 135 строк): отключи проверку SSL (verify=False), добавь извлечение не только email, но и Telegram, WhatsApp и телефонов с сайта и страниц контактов, сохраняя всё в SQLite и выводя прогресс через log_event
+[19:26:21] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Отправлено на GitHub (master)!
+[19:26:35] 📖 Читаю contacts_enricher.py...
+[19:27:02] ♻️ Переписан: contacts_enricher.py
+[19:27:02] 🏁 Готово: Проект: builders_parser | Прочитай contacts_enricher.py через READ и перепиши его через REPLACE_ALL (до 135 строк): отключи проверку SSL (verify=False), добавь извлечение не только email, но и Telegram, WhatsApp и телефонов с сайта и страниц контактов, сохраняя всё в SQLite и выводя прогресс через log_event
+[19:27:02] 🌐 Автопереключение на очередь проекта: ai_helper
+[19:27:02] 🔀 Переключение на указанный проект: builders_parser
+[19:27:02] ▶️ [builders_parser] Старт: Проект: builders_parser | Прочитай main.py через READ и обнови действие choice == "3" через PATCH: сначала открывай до 100 карточек без сайта/email через enrich_cards_playwright, затем обходи до 300 сайтов через enrich_database(limit=300) и сразу сохраняй результат в exports/builders.csv и exports/builders.xlsx
+[19:27:07] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Отправлено на GitHub (master)!
+[19:27:17] 📖 Читаю main.py...
+[19:27:43] ✅ Сохранен: main.py
+[19:27:43] 🏁 Готово: Проект: builders_parser | Прочитай main.py через READ и обнови действие choice == "3" через PATCH: сначала открывай до 100 карточек без сайта/email через enrich_cards_playwright, затем обходи до 300 сайтов через enrich_database(limit=300) и сразу сохраняй результат в exports/builders.csv и exports/builders.xlsx
+[19:27:43] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[19:27:48] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Отправлено на GitHub (master)!
+[19:28:34] 📥 Авто-добавлено задач в ai_helper: 2
+[19:28:34] 🔀 Переключение на указанный проект: builders_parser
+[19:28:34] ▶️ [builders_parser] Старт: Проект: builders_parser | Прочитай main.py через READ и убери жесткий LIMIT 100 и limit=300 в choice == "3" через PATCH (замени на LIMIT 5000 и limit=5000, чтобы проходила вся база целиком)
+[19:28:50] 📖 Читаю main.py...
+[19:29:14] ✅ Сохранен: main.py
+[19:29:14] 🏁 Готово: Проект: builders_parser | Прочитай main.py через READ и убери жесткий LIMIT 100 и limit=300 в choice == "3" через PATCH (замени на LIMIT 5000 и limit=5000, чтобы проходила вся база целиком)
+[19:29:14] 🌐 Автопереключение на очередь проекта: ai_helper
+[19:29:14] 🔀 Переключение на указанный проект: builders_parser
+[19:29:14] ▶️ [builders_parser] Старт: Проект: builders_parser | Прочитай pipeline_runner.py через READ и увеличь дефолтные лимиты card_limit: int = 2000 и site_limit: int = 5000 через PATCH, чтобы полный конвейер обрабатывал всю накопленную базу
+[19:29:20] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Отправлено на GitHub (master)!
+[19:29:29] 📖 Читаю pipeline_runner.py...
+[19:29:47] ✅ Сохранен: pipeline_runner.py
+[19:29:47] 🏁 Готово: Проект: builders_parser | Прочитай pipeline_runner.py через READ и увеличь дефолтные лимиты card_limit: int = 2000 и site_limit: int = 5000 через PATCH, чтобы полный конвейер обрабатывал всю накопленную базу
+[19:29:47] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[19:29:53] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Отправлено на GitHub (master)!
+[19:31:40] 📥 Авто-добавлено задач в ai_helper: 5
+[19:31:40] 🔀 Переключение на указанный проект: Hunterjob
+[19:31:40] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Создай модуль contact_extractor.py через CREATE (до 85 строк) для извлечения прямых контактов заказчика (telegram, whatsapp, email) из текста и ссылки вакансии и генерации прямой ссылки https://t.me... для мгновенного перехода в диалог
+[19:32:01] ✅ Сохранен: contact_extractor.py
+[19:32:01] 🏁 Готово: Проект: Hunterjob | Создай модуль contact_extractor.py через CREATE (до 85 строк) для извлечения прямых контактов заказчика (telegram, whatsapp, email) из текста и ссылки вакансии и генерации прямой ссылки https://t.me... для мгновенного перехода в диалог
+[19:32:01] 🌐 Автопереключение на очередь проекта: ai_helper
+[19:32:01] 🔀 Переключение на указанный проект: Hunterjob
+[19:32:01] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Создай модуль legal_api_parsers.py через CREATE (до 115 строк) с легальными парсерами через официальное API api.hh.ru/vacancies и открытые RSS-ленты фриланса (FL.ru / Habr) без обхода капч
+[19:32:05] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[19:32:19] ✅ Сохранен: legal_api_parsers.py
+[19:32:19] 🏁 Готово: Проект: Hunterjob | Создай модуль legal_api_parsers.py через CREATE (до 115 строк) с легальными парсерами через официальное API api.hh.ru/vacancies и открытые RSS-ленты фриланса (FL.ru / Habr) без обхода капч
+[19:32:19] 🌐 Автопереключение на очередь проекта: ai_helper
+[19:32:19] 🔀 Переключение на указанный проект: Hunterjob
+[19:32:19] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Прочитай international_parsers.py через READ и исправь URL эндпоинтов API/RSS (https://remoteok.com, https://remotive.com, https://arbeitnow.com, https://weworkremotely.com) через REPLACE_ALL (до 135 строк)
+[19:32:23] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[19:32:44] 📖 Читаю international_parsers.py...
+[19:33:11] ♻️ Переписан: international_parsers.py
+[19:33:11] 🏁 Готово: Проект: Hunterjob | Прочитай international_parsers.py через READ и исправь URL эндпоинтов API/RSS (https://remoteok.com, https://remotive.com, https://arbeitnow.com, https://weworkremotely.com) через REPLACE_ALL (до 135 строк)
+[19:33:11] 🌐 Автопереключение на очередь проекта: ai_helper
+[19:33:11] 🔀 Переключение на указанный проект: Hunterjob
+[19:33:11] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Прочитай ai_advisor.py и app.py через READ и добавь функции и роуты /api/translate (перевод вакансии на русский) и /api/build_resume (генерация резюме RU/EN и отклика с контактами заказчика) через PATCH
+[19:33:16] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[19:33:28] 📖 Читаю app.py...
+[19:33:46] ✅ Сохранен: app.py
+[19:33:46] 🏁 Готово: Проект: Hunterjob | Прочитай ai_advisor.py и app.py через READ и добавь функции и роуты /api/translate (перевод вакансии на русский) и /api/build_resume (генерация резюме RU/EN и отклика с контактами заказчика) через PATCH
+[19:33:46] 🌐 Автопереключение на очередь проекта: ai_helper
+[19:33:46] 🔀 Переключение на указанный проект: Hunterjob
+[19:33:46] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Прочитай index.html и mini.js через READ и обнови UI (до 145 строк каждый): добавь вкладки РФ + США/Мир, кнопку перевода на русский, генератор резюме и кнопки прямого перехода в Telegram / WhatsApp / Email заказчика
+[19:33:50] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[19:34:04] 📖 Читаю mini.js...
+[19:34:32] ⏰ Авто-пинок при простое (1/3)
+[19:34:56] ⏰ Авто-пинок при простое (2/3)
+[19:35:20] ⏰ Авто-пинок при простое (3/3)
+[20:27:23] 🔄 Сброс шага
+[20:27:23] ▶️ Запуск
+[20:27:24] 🌐 Автопереключение на очередь проекта: ai_helper
+[20:27:26] 🔀 Переключение на указанный проект: Hunterjob
+[20:27:26] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Прочитай index.html и mini.js через READ и обнови UI (до 145 строк каждый): добавь вкладки РФ + США/Мир, кнопку перевода на русский, генератор резюме и кнопки прямого перехода в Telegram / WhatsApp / Email заказчика
+[20:28:45] 🔄 Сброс шага
+[20:28:45] ▶️ Запуск
+[20:28:46] 🌐 Автопереключение на очередь проекта: ai_helper
+[20:28:46] 🔀 Переключение на указанный проект: Hunterjob
+[20:28:46] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Прочитай index.html и mini.js через READ и обнови UI (до 145 строк каждый): добавь вкладки РФ + США/Мир, кнопку перевода на русский, генератор резюме и кнопки прямого перехода в Telegram / WhatsApp / Email заказчика
+[20:29:02] 📖 Читаю index.html...
+[20:29:22] ♻️ Переписан: index.html
+[20:29:22] 🏁 Готово: Проект: Hunterjob | Прочитай index.html и mini.js через READ и обнови UI (до 145 строк каждый): добавь вкладки РФ + США/Мир, кнопку перевода на русский, генератор резюме и кнопки прямого перехода в Telegram / WhatsApp / Email заказчика
+[20:29:22] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[20:29:26] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[20:33:32] 📥 Авто-добавлено задач в ai_helper: 3
+[20:33:32] 🔀 Переключение на указанный проект: Hunterjob
+[20:33:32] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Прочитай config.py и ai_advisor.py через READ и замени ссылку GITHUB_URL / GITHUB_PROFILE с "https://github.com" на "https://github.com" через PATCH
+[20:33:55] 📖 Читаю ai_advisor.py...
+[20:34:22] ⚠️ Валидация (1/3): Слишком длинно (197 строк, лимит 180)! Разбей ai_advisor.py на 2 части: запиши первые 120-140 строк через === CREATE: ai_advisor.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: ai_advisor.py ===!
+[20:34:43] ✅ Сохранен: ai_advisor.py
+[20:35:04] ➕ Дописан: ai_advisor.py
+[20:35:04] 🏁 Готово: Проект: Hunterjob | Прочитай config.py и ai_advisor.py через READ и замени ссылку GITHUB_URL / GITHUB_PROFILE с "https://github.com" на "https://github.com" через PATCH
+[20:35:05] 🌐 Автопереключение на очередь проекта: ai_helper
+[20:35:05] 🔀 Переключение на указанный проект: Hunterjob
+[20:35:05] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Прочитай scraper.py через READ и подключи вызов parse_all_legal_ru() из legal_api_parsers в asyncio.gather внутри run_cycle() через PATCH
+[20:35:09] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[20:35:25] 📖 Читаю scraper.py...
+[20:35:52] ⚠️ Валидация (1/3): Слишком длинно (197 строк, лимит 180)! Разбей scraper.py на 2 части: запиши первые 120-140 строк через === CREATE: scraper.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: scraper.py ===!
+[20:36:13] ✅ Сохранен: scraper.py
+[20:36:32] ➕ Дописан: scraper.py
+[20:36:32] 🏁 Готово: Проект: Hunterjob | Прочитай scraper.py через READ и подключи вызов parse_all_legal_ru() из legal_api_parsers в asyncio.gather внутри run_cycle() через PATCH
+[20:36:32] 🌐 Автопереключение на очередь проекта: ai_helper
+[20:36:32] 🔀 Переключение на указанный проект: Hunterjob
+[20:36:32] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Создай файл PROFILE_README.md через CREATE (до 85 строк) с готовой продающей визиткой для главной страницы GitHub-профиля andeytiramicy-coder (стек, 6 лучших проектов, бейджи и контакты Telegram @aoriastra)
+[20:36:38] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[20:36:53] ✅ Сохранен: PROFILE_README.md
+[20:36:53] 🏁 Готово: Проект: Hunterjob | Создай файл PROFILE_README.md через CREATE (до 85 строк) с готовой продающей визиткой для главной страницы GitHub-профиля andeytiramicy-coder (стек, 6 лучших проектов, бейджи и контакты Telegram @aoriastra)
+[20:36:53] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[20:36:58] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[20:37:49] 📥 Авто-добавлено задач в ai_helper: 1
+[20:37:49] 🔀 Переключение на указанный проект: Hunterjob
+[20:37:49] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Прочитай config.py, ai_advisor.py и PROFILE_README.md через READ и замени упоминания стека Verblume (Flask) на современный стек Verblume v2 (FastAPI, TypeScript, SQLite, PWA, LLM API) через PATCH
+[20:38:01] 🔄 Сброс шага
+[20:38:01] ▶️ Запуск
+[20:38:03] 🌐 Автопереключение на очередь проекта: ai_helper
+[20:38:11] 🔄 Сброс шага
+[20:38:11] ▶️ Запуск
+[20:38:34] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[20:38:34] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[20:38:38] 🔄 Сброс шага
+[20:38:38] ▶️ Запуск
+[20:39:14] 🔄 Сброс шага
+[20:39:14] ▶️ Запуск
+[20:39:24] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[20:39:24] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[20:39:57] 🔀 Переключение на указанный проект: Hunterjob
+[20:39:57] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Прочитай config.py, ai_advisor.py и PROFILE_README.md через READ и замени упоминания стека Verblume (Flask) на современный стек Verblume v2 (FastAPI, TypeScript, SQLite, PWA, LLM API) через PATCH
+[20:40:09] 📖 Читаю PROFILE_README.md...
+[20:40:22] ♻️ Переписан: PROFILE_README.md
+[20:40:22] 🏁 Готово: Проект: Hunterjob | Прочитай config.py, ai_advisor.py и PROFILE_README.md через READ и замени упоминания стека Verblume (Flask) на современный стек Verblume v2 (FastAPI, TypeScript, SQLite, PWA, LLM API) через PATCH
+[20:40:22] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[20:40:27] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[20:44:22] 📥 Авто-добавлено задач в ai_helper: 3
+[20:44:22] ▶️ [ai_helper] Старт: Проект: ai_helper | Создай профессиональный продающий README.md через CREATE (до 120 строк) с бейджами Python/FastAPI/AST/GitHub, описанием архитектуры автономной фабрики кода, мобильного моста и инструкцией запуска
+[20:46:12] 📥 Авто-добавлено задач в ai_helper: 3
+[20:46:12] ▶️ [ai_helper] Старт: Проект: ai_helper | Создай профессиональный продающий README.md через CREATE (до 120 строк) с бейджами Python/FastAPI/AST/GitHub, описанием архитектуры автономной фабрики кода, мобильного моста и инструкцией запуска
+[20:46:46] ⏰ Авто-пинок после дубля (1/3)
+[20:47:10] ⏰ Авто-пинок при простое (2/3)
+[20:49:05] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[20:49:05] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[20:49:12] ▶️ [ai_helper] Старт: Проект: ai_helper | Создай профессиональный продающий README.md через CREATE (до 120 строк) с бейджами Python/FastAPI/AST/GitHub, описанием архитектуры автономной фабрики кода, мобильного моста и инструкцией запуска
+[20:52:57] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[20:52:57] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[20:53:01] ▶️ [ai_helper] Старт: Проект: ai_helper | Создай профессиональный продающий README.md через CREATE (до 120 строк) с бейджами Python/FastAPI/AST/GitHub, описанием архитектуры автономной фабрики кода, мобильного моста и инструкцией запуска
+[20:53:15] ✅ Сохранен: README.md
+[20:53:15] 🏁 Готово: Проект: ai_helper | Создай профессиональный продающий README.md через CREATE (до 120 строк) с бейджами Python/FastAPI/AST/GitHub, описанием архитектуры автономной фабрики кода, мобильного моста и инструкцией запуска

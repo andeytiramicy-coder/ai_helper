@@ -128,16 +128,22 @@ def open_add_task_dialog(app) -> None:
     tk.Button(bar, text="✅ Добавить в очередь", bg="#16a34a", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=5, cursor="hand2", command=_save).pack(side=tk.RIGHT)
 
 def is_proj_running(app, proj: str) -> bool:
-    return proj in app.procs and app.procs[proj].poll() is None
+    p = app.procs.get(proj)
+    if p is not None and p.poll() is None: return True
+    app.procs.pop(proj, None)
+    return False
 
 
 def stop_proj_process(app, proj: str) -> None:
+    pr = app.procs.pop(proj, None)
+    if pr and pr.poll() is None:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pr.pid)], capture_output=True)
     if proj in app.procs and app.procs[proj].poll() is None:
         try:
             app.procs[proj].terminate()
         except Exception:
             pass
-    target_pattern = ENTRY_SCRIPTS.get(proj, proj)
+    target_pattern = str(PROJECTS_ROOT / proj)
     stop_external_process(target_pattern)
 
 

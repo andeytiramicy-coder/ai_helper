@@ -29,7 +29,7 @@ def find_running_pids(pattern: str) -> list[int]:
         res = subprocess.run(
             ["powershell", "-NoProfile", "-Command", ps_cmd],
             capture_output=True,
-            text=True,
+            text=True, errors="replace",
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         pids: list[int] = []
@@ -52,7 +52,7 @@ def _kill_pid_tree(pid: int) -> bool:
         res = subprocess.run(
             ["taskkill", "/F", "/T", "/PID", str(pid)],
             capture_output=True,
-            text=True,
+            text=True, errors="replace",
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         return res.returncode == 0
@@ -100,7 +100,6 @@ def clear_stop_signal() -> None:
 
 
 def stop_external_process(pattern: str) -> int:
-    trigger_stop_signal()
     stopped = 0
     for pid in find_running_pids(pattern):
         if _kill_pid_tree(pid):

@@ -17,14 +17,14 @@ from file_ops import (
 from git_export import git_push_repo_async
 from nudge_guard import maybe_nudge, track_reply
 from recovery_guard import check_stalled_or_broken, note_sent
-from validator import clean_markdown, validate_code
+from validator import check_unclosed_tags, clean_markdown, validate_code
 
 HELPER_DIR = Path(__file__).parent
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 PROJECTS_ROOT = Path(r"C:\Projects")
 DEFAULT_PROJECT = PROJECTS_ROOT / "godot_souls"
 CRASH_LOG = HELPER_DIR / "crash_log.txt"
-MAX_LINES, MAX_RETRIES = 380, 3
+MAX_LINES, MAX_RETRIES = 180, 3
 
 BLOCK_RE = re.compile(
     r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):\s*([a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+)\s*===\s*\n((?:(?!===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):).)*?)\n===\s*END\s*===",
@@ -333,6 +333,17 @@ def handle_step(payload: dict) -> dict:
             }
         return {"action": "idle"}
 
+    unclosed_err = check_unclosed_tags(source, STATE["current_task"])
+    if unclosed_err:
+        bad_sig = hash(("UNCLOSED", STATE["current_task"], len(source)))
+        if bad_sig not in PROCESSED:
+            PROCESSED.add(bad_sig)
+            STATE["retries"] += 1
+            log(f"?? ????? ???? ??????? ({STATE['retries']}/{MAX_RETRIES}) ? ?????????? ???????????/?????????")
+            if STATE["retries"] >= MAX_RETRIES:
+                return _fail_and_next(base_proj, "????? ????????? ?? === END ===")
+            return note_sent({"action": "reply", "text": unclosed_err}, STATE["current_task"])
+
     matches = BLOCK_RE.findall(source)
     if not matches:
         if "=== DONE ===" in source:
@@ -375,7 +386,6 @@ def handle_step(payload: dict) -> dict:
     PROCESSED.add(sig)
 
     tgt = proj / rel_clean
-    if proj.name == "ai_helper": return {"action": "reply", "text": "Locked"}
     if act == "READ":
         if not tgt.exists():
             return {
