@@ -80,22 +80,29 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
         run = app._is_proj_running(proj)
         app.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
     include_all = (proj == "ai_helper" and app.scope_filter == "ALL")
+    cur_t = ((getattr(app, "_ap_state", None) or {}).get("current_task") or "").strip()
     all_recs = get_project_records(proj, include_all=include_all)
     recs = all_recs if app.status_filter == "ALL" else [r for r in all_recs if r[1] == app.status_filter]
-    snap = (proj, app.scope_filter, app.status_filter, tuple((r[0], r[1], r[4], r[6]) for r in recs))
+    snap = (proj, app.scope_filter, app.status_filter, cur_t, tuple((r[0], r[1], r[4], r[6]) for r in recs))
     if not force and snap == app._last_snapshot:
         return
     app._last_snapshot = snap
     app.lbl_stat.configure(text=f"✅ Готово: {sum(r[1]=='ГОТОВО' for r in all_recs)} | ⏳ В очереди: {sum(r[1]=='В ОЧЕРЕДИ' for r in all_recs)} | ❌ Ошибок: {sum(r[1]=='ОШИБКА' for r in all_recs)}")
     sel_tid = str(app.tree.item(app.tree.selection()[0], "values")[0]) if app.tree.selection() else None
+    yview = app.tree.yview()
     app.tree.delete(*app.tree.get_children())
     target = None
     for r in recs:
-        iid = app.tree.insert("", tk.END, values=(r[0], r[1], r[2], r[4], r[6]), tags=(r[1],))
+        status = r[1]
+        if status == "В ОЧЕРЕДИ" and cur_t and (cur_t in str(r[4]) or str(r[4]) in cur_t):
+            status = "⚡ В РАБОТЕ"
+        iid = app.tree.insert("", tk.END, values=(r[0], status, r[2], r[4], r[6]), tags=(status,))
         if sel_tid and str(r[0]) == sel_tid:
             target = iid
     if target:
         app.tree.selection_set(target)
+    if yview:
+        app.tree.yview_moveto(yview[0])
 
 def push_git_view(app, push_all: bool = False) -> None:
     if push_all:

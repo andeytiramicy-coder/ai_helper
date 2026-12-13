@@ -5082,3 +5082,85 @@ Changes not staged for commit:
 [11:45:15] ✅ Сохранен: hub_core.py
 [11:45:31] 🏁 Готово: Проект: ai_helper | Сначала прочитай desktop_hub.py и hub_services.py через READ, затем добавь в цикл фонового опроса автопилота вызов sync_all_history() и обновление таблицы select_project через PATCH или REPLACE_ALL, чтобы статусы задач в таблице обновлялись автоматически каждые 2 секунды
 [11:45:31] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[11:45:39] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[11:49:06] 🔀 Переключение на указанный проект: builders_parser
+[11:49:06] ▶️ [builders_parser] Старт: Проект: builders_parser | Прочитай config.py и main.py через READ, затем обнови config.py через REPLACE_ALL (добавив EXPORT_DIR, SEARCH_TAGS, TARGETS_2GIS, TARGETS_YANDEX, STOP_CATEGORY_WORDS, MIN_DELAY_SEC, MAX_DELAY_SEC, SESSION_BATCH_SIZE, SESSION_BREAK_SEC) и добавь errors="replace" при чтении subprocess в main.py
+[11:49:16] 📖 Читаю config.py...
+[11:49:29] 📖 Читаю main.py...
+[11:49:42] ✅ Сохранен: main.py
+[11:49:42] 🏁 Готово: Проект: builders_parser | Прочитай config.py и main.py через READ, затем обнови config.py через REPLACE_ALL (добавив EXPORT_DIR, SEARCH_TAGS, TARGETS_2GIS, TARGETS_YANDEX, STOP_CATEGORY_WORDS, MIN_DELAY_SEC, MAX_DELAY_SEC, SESSION_BATCH_SIZE, SESSION_BREAK_SEC) и добавь errors="replace" при чтении subprocess в main.py
+[11:49:42] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[11:49:47] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Отправлено на GitHub (master)!
+[11:50:52] 📥 Авто-добавлено задач в ai_helper: 1
+[11:50:52] 🔀 Переключение на указанный проект: builders_parser
+[11:50:52] ▶️ [builders_parser] Старт: Проект: builders_parser | Прочитай main.py через READ и добавь обработчик WM_DELETE_WINDOW (root.protocol("WM_DELETE_WINDOW", ...)) с корректным завершением процесса os._exit(0), а также добавь errors="replace" во все вызовы subprocess в contacts_enricher.py и parser_2gis.py
+[11:51:03] 📖 Читаю main.py...
+[11:51:13] ✅ Сохранен: main.py
+[11:51:13] 🏁 Готово: Проект: builders_parser | Прочитай main.py через READ и добавь обработчик WM_DELETE_WINDOW (root.protocol("WM_DELETE_WINDOW", ...)) с корректным завершением процесса os._exit(0), а также добавь errors="replace" во все вызовы subprocess в contacts_enricher.py и parser_2gis.py
+[11:51:13] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[11:51:19] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Отправлено на GitHub (master)!
+[11:54:04] 📥 Авто-добавлено задач в ai_helper: 1
+[11:54:04] 🔀 Переключение на указанный проект: builders_parser
+[11:54:04] ▶️ [builders_parser] Старт: Проект: builders_parser | Прочитай contacts_enricher.py и parser_2gis.py через READ и добавь encoding="utf-8", errors="replace" во все вызовы subprocess.run/Popen через PATCH или REPLACE_ALL, чтобы парсер никогда не падал на UnicodeDecodeError
+[11:54:15] 📖 Читаю parser_2gis.py...
+[11:54:31] 📖 Читаю contacts_enricher.py...
+[11:54:52] ✅ Сохранен: contacts_enricher.py
+[11:54:52] 🏁 Готово: Проект: builders_parser | Прочитай contacts_enricher.py и parser_2gis.py через READ и добавь encoding="utf-8", errors="replace" во все вызовы subprocess.run/Popen через PATCH или REPLACE_ALL, чтобы парсер никогда не падал на UnicodeDecodeError
+[11:54:52] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[11:54:58] ☁️ Авто-GitHub (builders_parser): ✅ [builders_parser] Отправлено на GitHub (master)!
+[11:55:48] 📥 Авто-добавлено задач в ai_helper: 2
+[11:55:48] 🔀 Переключение на указанный проект: verblume-v2
+[11:55:48] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Создай компактный компонент frontend/src/components/LiveStreamPanel.tsx через CREATE (до 110 строк) с LIVE-эфиром, ведущим котиком Блумом, чатом трансляции и фонтаном реакций
+[11:56:05] ✅ Сохранен: frontend/src/components/LiveStreamPanel.tsx
+[11:56:05] 🏁 Готово: Проект: verblume-v2 | Создай компактный компонент frontend/src/components/LiveStreamPanel.tsx через CREATE (до 110 строк) с LIVE-эфиром, ведущим котиком Блумом, чатом трансляции и фонтаном реакций
+[11:56:06] 🌐 Автопереключение на очередь проекта: ai_helper
+[11:56:06] 🔀 Переключение на указанный проект: verblume-v2
+[11:56:06] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Перезапиши frontend/src/components/ShortsLive.tsx через REPLACE_ALL (до 120 строк) с вертикальной лентой книжных шортсов, переключателем в LIVE-эфир (LiveStreamPanel) и закрывающими скобками компонента
+[11:56:11] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[11:56:21] ♻️ Переписан: frontend/src/components/ShortsLive.tsx
+[11:56:21] 🏁 Готово: Проект: verblume-v2 | Перезапиши frontend/src/components/ShortsLive.tsx через REPLACE_ALL (до 120 строк) с вертикальной лентой книжных шортсов, переключателем в LIVE-эфир (LiveStreamPanel) и закрывающими скобками компонента
+[11:56:21] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[11:56:26] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[12:12:17] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[12:12:17] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: verblume-v2
+[12:12:19] 🌐 Автопереключение на очередь проекта: ai_helper
+[12:12:22] 🔀 Переключение на указанный проект: verblume-v2
+[12:12:22] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Создай компактный компонент frontend/src/components/BloomCatSvg.tsx через CREATE (до 50 строк) с SVG-аватаром котика Блума и поддержкой шапочек (glasses, beret, wizard, crown)
+[12:12:35] ✅ Сохранен: frontend/src/components/BloomCatSvg.tsx
+[12:12:35] 🏁 Готово: Проект: verblume-v2 | Создай компактный компонент frontend/src/components/BloomCatSvg.tsx через CREATE (до 50 строк) с SVG-аватаром котика Блума и поддержкой шапочек (glasses, beret, wizard, crown)
+[12:12:36] 🌐 Автопереключение на очередь проекта: ai_helper
+[12:12:36] 🔀 Переключение на указанный проект: verblume-v2
+[12:12:36] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Перезапиши frontend/src/components/BloomMascot.tsx через REPLACE_ALL (до 170 строк) с вкладками Чат и ИИ (/api/mascot_chat), Уход (кормление рыбками, погладить, лазер), Гардероб и пошаговым гидом, используя BloomCatSvg
+[12:12:41] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[12:12:57] ⏰ Авто-пинок при простое (1/3)
+[12:13:16] ⏰ Авто-пинок при простое (2/3)
+[12:13:36] ⏰ Авто-пинок при простое (3/3)
+[12:16:14] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[12:16:14] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[12:16:17] 🔄 Сброс шага
+[12:16:17] ▶️ Запуск
+[12:16:22] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай validator.py и engine.py через READ, затем установи строгий лимит 200 строк на одно сообщение (max_lines: int = 200) и требование разбивать файлы длиннее 180 строк на модули через PATCH или REPLACE_ALL
+[12:16:34] 📖 Читаю validator.py...
+[12:16:46] ⚠️ Кривая или оборванная команда (1/3)
+[12:16:57] 📖 Читаю engine.py...
+[12:17:10] ✅ Сохранен: engine.py
+[12:17:21] ⏰ Авто-пинок после дубля (2/3)
+[12:17:31] 🔀 Переключение на указанный проект: verblume-v2
+[12:17:31] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Создай компактный файл frontend/src/components/BloomPanels.tsx через CREATE (до 100 строк) с модальным окном пошагового гида (BloomTourModal) и панелями ухода и гардероба (BloomCareHats)
+[12:17:48] ✅ Сохранен: frontend/src/components/BloomPanels.tsx
+[12:17:48] 🏁 Готово: Проект: verblume-v2 | Создай компактный файл frontend/src/components/BloomPanels.tsx через CREATE (до 100 строк) с модальным окном пошагового гида (BloomTourModal) и панелями ухода и гардероба (BloomCareHats)
+[12:17:48] 🌐 Автопереключение на очередь проекта: ai_helper
+[12:17:48] 🔀 Переключение на указанный проект: verblume-v2
+[12:17:48] ▶️ [verblume-v2] Старт: Проект: verblume-v2 | Перезапиши frontend/src/components/BloomMascot.tsx через REPLACE_ALL (до 120 строк), подключив BloomCatSvg, BloomTourModal и BloomCareHats
+[12:17:53] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[12:18:07] ♻️ Переписан: frontend/src/components/BloomMascot.tsx
+[12:18:07] 🏁 Готово: Проект: verblume-v2 | Перезапиши frontend/src/components/BloomMascot.tsx через REPLACE_ALL (до 120 строк), подключив BloomCatSvg, BloomTourModal и BloomCareHats
+[12:18:07] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[12:18:13] ☁️ Авто-GitHub (verblume-v2): ✅ [verblume-v2] Отправлено на GitHub (master)!
+[12:29:21] 📥 Авто-добавлено задач в ai_helper: 1
+[12:29:21] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай hub_views.py и hub_services.py через READ, затем обнови их через PATCH или REPLACE_ALL: убери блокировку кэша в select_project_view при обновлении статусов из БД и сохраняй выделенную строку/скролл в таблице tree, чтобы статусы задач в AI Control Center обновлялись живьём каждые 2 секунды без перезапуска программы
+[12:29:33] 📖 Читаю hub_views.py...
+[12:29:57] ✅ Сохранен: hub_views.py
+[12:30:06] 📖 Читаю hub_services.py...
+[12:30:17] ✅ Сохранен: hub_services.py
+[12:30:17] 🏁 Готово: Проект: ai_helper | Прочитай hub_views.py и hub_services.py через READ, затем обнови их через PATCH или REPLACE_ALL: убери блокировку кэша в select_project_view при обновлении статусов из БД и сохраняй выделенную строку/скролл в таблице tree, чтобы статусы задач в AI Control Center обновлялись живьём каждые 2 секунды без перезапуска программы

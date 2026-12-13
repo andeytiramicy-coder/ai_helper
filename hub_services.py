@@ -105,7 +105,7 @@ def poll_autopilot_loop(app) -> None:
                 app._ap_state = {}
                 app._svc_alive_cache["autopilot"] = False
             app._update_svc_btns()
-            app.select_project(app.current_project, force=False)
+            app.select_project(app.current_project, force=True)
         app.after(0, _apply)
     threading.Thread(target=_worker, daemon=True).start()
     app.after(2000, lambda: poll_autopilot_loop(app))
