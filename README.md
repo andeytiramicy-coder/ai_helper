@@ -105,6 +105,7 @@ ai_helper/
 ├── device_lock.txt
 ├── devtunnel.exe
 ├── engine.py
+├── factory_kernel.py
 ├── file_ops.py
 ├── git_export.py
 ├── hub_actions.py

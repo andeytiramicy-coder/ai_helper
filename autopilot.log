@@ -5836,3 +5836,6 @@ ConnectionAbortedError: [WinError 10053] Программа на вашем хо
 [17:21:20] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [17:21:20] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [17:21:25] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[17:21:31] ✅ Сохранен: factory_kernel.py
+[17:21:31] 🏁 Готово: Проект: ai_helper | Создай независимое микроядро factory_kernel.py через CREATE (до 95 строк) с шиной событий (on/emit), безопасным вызовом плагинов (изоляция сбоев в boot_crash.log) и автозагрузкой любых независимых модулей из папки plugins/
+[17:21:31] ▶️ [ai_helper] Старт: Проект: ai_helper | Создай папку plugins и базовый плагин plugins/system_health.py через CREATE (до 65 строк), который регистрируется в factory_kernel и проверяет целостность окружения (.venv, openpyxl, STOP.flag) при запуске
