@@ -18,6 +18,76 @@ from hub_runners import (
 from tracker_excel import PROJECTS_ROOT, TRACKER_XLSX, delete_task_record, reset_task_record, sync_all_history
 
 class AIControlCenter(BaseControlCenter):
+    def _is_autopilot_running(self) -> bool:
+        return self._svc_alive_cache.get("autopilot", False) or self._is_service_alive("autopilot")
+    def _is_factory_mode_project(self, proj: str) -> bool:
+        return proj in ("ai_helper", "Exchange")
+    def _is_proj_running(self, proj: str) -> bool:
+        from hub_actions import is_proj_running
+        return is_proj_running(self, proj)
+    def toggle_core_service(self, key: str) -> None:
+        self.stop_service(key) if self._is_service_alive(key) else self.start_service(key)
+    def set_factory_running(self, run: bool) -> None:
+        self.start_service("autopilot") if run else self.stop_service("autopilot")
+    def toggle_proc(self) -> None:
+        proj = self.current_project
+        if self._is_factory_mode_project(proj):
+            self.toggle_core_service("autopilot")
+            return
+        from hub_actions import is_proj_running, start_proj_process, stop_proj_process
+        if is_proj_running(self, proj):
+            stop_proj_process(self, proj)
+            self._log(f"? ?????? [{proj}] ??????????.")
+        else:
+            start_proj_process(self, proj)
+        self.select_project(proj, force=True)
+    def restart_proc(self) -> None:
+        proj = self.current_project
+        if self._is_factory_mode_project(proj):
+            self.stop_service("autopilot")
+            self.after(400, lambda: self.start_service("autopilot"))
+            return
+        from hub_actions import start_proj_process, stop_proj_process
+        stop_proj_process(self, proj)
+        self.after(400, lambda: start_proj_process(self, proj))
+    def add_task(self) -> None:
+        from hub_actions import open_add_task_dialog
+        open_add_task_dialog(self)
+    def run_factory_stress_test(self) -> None:
+        from hub_actions import run_stress_test_action
+        run_stress_test_action(self)
+    def push_current_git(self) -> None:
+        from hub_views import push_git_view
+        push_git_view(self, push_all=False)
+    def push_all_git(self) -> None:
+        from hub_views import push_git_view
+        push_git_view(self, push_all=True)
+    def build_artifact(self) -> None:
+        proj = self.current_project
+        is_java = self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
+        fn = build_twilight_jar if is_java else build_project_archive
+        fn(proj, lambda m: self.after(0, lambda x=m: self._log(x)), lambda: self.after(0, self.refresh_all))
+    def build_all_twilight_jars(self) -> None:
+        from hub_actions import build_all_twilight_jars_action
+        build_all_twilight_jars_action(self)
+    def show_jar_build_log(self) -> None:
+        lf = PROJECTS_ROOT / self.current_project / "jar_build.log"
+        os.startfile(str(lf)) if lf.exists() else self._log("?? ??? ?????? JAR ???? ????.")
+    def on_row_sel(self, _e=None) -> None:
+        pass
+    def copy_selected_task(self) -> None:
+        sel = self.tree.selection()
+        if sel:
+            vals = self.tree.item(sel[0], "values")
+            if len(vals) > 2:
+                self.clipboard_clear()
+                self.clipboard_append(str(vals[2]))
+    def show_tree_menu(self, event) -> None:
+        iid = self.tree.identify_row(event.y)
+        if iid:
+            self.tree.selection_set(iid)
+            self.tree_menu.tk_popup(event.x_root, event.y_root)
+
     def on_term_ctrl_key(self, event) -> str | None:
         if event.state & 0x20000:
             return None

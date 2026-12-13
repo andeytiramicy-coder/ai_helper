@@ -1,23 +1,21 @@
 {
-  "pid": 7340,
-  "updated_at": "2026-12-13 12:48:01",
+  "pid": 1848,
+  "updated_at": "2026-12-13 17:21:04",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 65,
+        "pending": 4,
+        "done": 87,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай desktop_hub.py через READ и перезапиши его в чистой кодировке UTF-8 без BOM (убрать U+FEFF в первой строке) через REPLACE_ALL"
+        "next_task": "Проект: ai_helper | Создай защитный лаунчер safe_boot.py через CREATE (до 75 строк), который запускает desktop_hub.py через C:\\Projects\\.venv\\Scripts\\python.exe, перехватывает любые исключения в boot_crash.log и при сбое открывает проводник с выделенным boot_crash.log"
       },
       "verify": {
         "checked_py": 25,
-        "syntax_ok": false,
-        "syntax_errors": [
-          "desktop_hub.py: строка 1 (invalid non-printable character U+FEFF)"
-        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
         "smoke": []
       }
     },

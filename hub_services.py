@@ -42,6 +42,10 @@ def check_service_alive_sync(app, key: str) -> bool:
 def start_single_service(app, key: str) -> None:
     if app._is_service_alive(key):
         return
+    sf = HELPER_DIR / "STOP.flag"
+    if sf.exists():
+        try: sf.unlink()
+        except Exception: pass
     lbl, scr = CORE_SERVICES[key]
     sp = HELPER_DIR / scr
     if not sp.exists():

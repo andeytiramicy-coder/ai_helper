@@ -116,7 +116,7 @@ class BaseControlCenter(tk.Tk):
         reset_factory_step_action(self)
 
     def select_department(self, dept: str) -> None:
-        select_department_view(self, dept, DEPARTMENTS)
+        select_department_view(self, dept)
 
     def select_project(self, project: str, force: bool = True) -> None:
         select_project_view(self, project, force=force)
