@@ -1,16 +1,16 @@
 {
   "pid": 1848,
-  "updated_at": "2026-12-13 17:21:12",
+  "updated_at": "2026-12-13 17:21:27",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 88,
+        "pending": 2,
+        "done": 89,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Обнови Start_AI_Control_Center.bat через REPLACE_ALL (до 20 строк), чтобы он запускал safe_boot.py через C:\\Projects\\.venv\\Scripts\\python.exe с резервным поиском python"
+        "next_task": "Проект: ai_helper | Создай независимое микроядро factory_kernel.py через CREATE (до 95 строк) с шиной событий (on/emit), безопасным вызовом плагинов (изоляция сбоев в boot_crash.log) и автозагрузкой любых независимых модулей из папки plugins/"
       },
       "verify": {
         "checked_py": 26,

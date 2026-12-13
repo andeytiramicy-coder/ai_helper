@@ -1,11 +1,12 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-13 17:21:17
-ФАЙЛЫ (30):
+ОБНОВЛЕНО: 2026-12-13 17:21:31
+ФАЙЛЫ (31):
 - api_actions.py
 - autopilot.py
 - browser_driver.py
 - desktop_hub.py
 - engine.py
+- factory_kernel.py
 - file_ops.py
 - git_export.py
 - hub_actions.py
@@ -1178,6 +1179,69 @@ def handle_step(payload: dict) -> dict:
             "text": "✅ Все задачи выполнены!",
         }
     return {"action": "wait"}
+
+
+==================================================
+ФАЙЛ: factory_kernel.py
+==================================================
+import importlib.util
+import traceback
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable
+
+HELPER_DIR = Path(__file__).resolve().parent
+PLUGINS_DIR = HELPER_DIR / "plugins"
+BOOT_LOG = HELPER_DIR / "boot_crash.log"
+
+
+class FactoryKernel:
+    """Нерушимое микроядро с изолированной загрузкой плагинов и шиной событий."""
+
+    def __init__(self) -> None:
+        self._listeners: dict[str, list[tuple[str, Callable[..., Any]]]] = {}
+        self.loaded_plugins: dict[str, Any] = {}
+        self.plugin_errors: dict[str, str] = {}
+
+    def _log_error(self, source: str, err_text: str) -> None:
+        self.plugin_errors[source] = err_text
+        stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        with open(BOOT_LOG, "a", encoding="utf-8") as f:
+            f.write(f"\n[{stamp}] [KERNEL:{source}]\n{err_text.strip()}\n")
+
+    def on(self, event: str, handler: Callable[..., Any], plugin_name: str = "core") -> None:
+        self._listeners.setdefault(event, []).append((plugin_name, handler))
+
+    def emit(self, event: str, *args: Any, **kwargs: Any) -> list[Any]:
+        results: list[Any] = []
+        for plugin_name, handler in list(self._listeners.get(event, [])):
+            try:
+                results.append(handler(*args, **kwargs))
+            except Exception:
+                self._log_error(f"{plugin_name}:{event}", traceback.format_exc())
+        return results
+
+    def load_plugins(self, app_context: Any = None) -> dict[str, Any]:
+        PLUGINS_DIR.mkdir(parents=True, exist_ok=True)
+        for py_file in sorted(PLUGINS_DIR.glob("*.py")):
+            if py_file.name.startswith("_"):
+                continue
+            name = py_file.stem
+            try:
+                spec = importlib.util.spec_from_file_location(f"ai_plugin_{name}", str(py_file))
+                if not spec or not spec.loader:
+                    continue
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                if hasattr(mod, "register"):
+                    mod.register(self, app_context)
+                self.loaded_plugins[name] = mod
+            except Exception:
+                self._log_error(name, traceback.format_exc())
+        return self.loaded_plugins
+
+
+KERNEL = FactoryKernel()
 
 
 ==================================================
@@ -5090,17 +5154,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ==================================================
 {
   "pid": 1848,
-  "updated_at": "2026-12-13 17:21:12",
+  "updated_at": "2026-12-13 17:21:27",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 88,
+        "pending": 2,
+        "done": 89,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Обнови Start_AI_Control_Center.bat через REPLACE_ALL (до 20 строк), чтобы он запускал safe_boot.py через C:\\Projects\\.venv\\Scripts\\python.exe с резервным поиском python"
+        "next_task": "Проект: ai_helper | Создай независимое микроядро factory_kernel.py через CREATE (до 95 строк) с шиной событий (on/emit), безопасным вызовом плагинов (изоляция сбоев в boot_crash.log) и автозагрузкой любых независимых модулей из папки plugins/"
       },
       "verify": {
         "checked_py": 26,

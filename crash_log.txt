@@ -5424,3 +5424,6 @@ Changes not staged for commit:
 [17:21:19] ♻️ Переписан: Start_AI_Control_Center.bat
 [17:21:19] 🏁 Готово: Проект: ai_helper | Обнови Start_AI_Control_Center.bat через REPLACE_ALL (до 20 строк), чтобы он запускал safe_boot.py через C:\Projects\.venv\Scripts\python.exe с резервным поиском python
 [17:21:19] ▶️ [ai_helper] Старт: Проект: ai_helper | Создай независимое микроядро factory_kernel.py через CREATE (до 95 строк) с шиной событий (on/emit), безопасным вызовом плагинов (изоляция сбоев в boot_crash.log) и автозагрузкой любых независимых модулей из папки plugins/
+[17:21:25] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[17:21:31] ✅ Сохранен: factory_kernel.py
+[17:21:31] 🏁 Готово: Проект: ai_helper | Создай независимое микроядро factory_kernel.py через CREATE (до 95 строк) с шиной событий (on/emit), безопасным вызовом плагинов (изоляция сбоев в boot_crash.log) и автозагрузкой любых независимых модулей из папки plugins/
