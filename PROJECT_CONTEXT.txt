@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-13 10:52:52
+ОБНОВЛЕНО: 2026-12-13 10:53:10
 ФАЙЛЫ (28):
 - api_actions.py
 - autopilot.py
@@ -2618,7 +2618,6 @@ def build_hub_widgets(app, core_services: dict) -> None:
 ==================================================
 ФАЙЛ: hub_views.py
 ==================================================
-﻿import os
 import threading
 import tkinter as tk
 from pathlib import Path
@@ -3444,7 +3443,9 @@ ai_helper/
 ├── hub_actions.py
 ├── hub_builders.py
 ├── hub_runners.py
+├── hub_services.py
 ├── hub_ui.py
+├── hub_views.py
 ├── iphone_link.txt
 ├── jar_builder.py
 ├── jar_builder_cfg.json
@@ -4991,17 +4992,17 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ==================================================
 {
   "pid": 9248,
-  "updated_at": "2026-12-13 10:52:49",
+  "updated_at": "2026-12-13 10:53:09",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 31,
+        "pending": 1,
+        "done": 32,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сначала прочитай desktop_hub.py через READ, затем удали символ BOM (U+FEFF) в начале файла и доработай _poll_autopilot_loop через REPLACE_ALL или PATCH: в фоновом потоке каждые 2 секунды вызывай sync_all_history(), а в _apply обновляй таблицу через self.select_project(self.current_project, force=False), чтобы статусы задач в реальном времени менялись без перезагрузки окна"
+        "next_task": "Проект: ai_helper | Сначала прочитай hub_views.py через READ, затем удали символ BOM (U+FEFF) в начале файла через REPLACE_ALL, чтобы убрать предупреждение синтаксиса в task_watcher"
       },
       "verify": {
         "checked_py": 24,

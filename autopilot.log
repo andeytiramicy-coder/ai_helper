@@ -3572,3 +3572,44 @@ C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\(" is an invalid escap
 [10:52:52] ➕ Дописан: desktop_hub.py
 [10:52:52] 🏁 Готово: Проект: ai_helper | Сначала прочитай desktop_hub.py через READ, затем удали символ BOM (U+FEFF) в начале файла и доработай _poll_autopilot_loop через REPLACE_ALL или PATCH: в фоновом потоке каждые 2 секунды вызывай sync_all_history(), а в _apply обновляй таблицу через self.select_project(self.current_project, force=False), чтобы статусы задач в реальном времени менялись без перезагрузки окна
 [10:52:53] ▶️ [ai_helper] Старт: Проект: ai_helper | Сначала прочитай hub_views.py через READ, затем удали символ BOM (U+FEFF) в начале файла через REPLACE_ALL, чтобы убрать предупреждение синтаксиса в task_watcher
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\$" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\$"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\)" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\)"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+[10:52:56] ⚠️ [ai_helper] В очереди: 1, Готово: 32, Провалено: 0 | Проверено .py: 24 | ОШИБКИ СИНТАКСИСА: ['desktop_hub.py: строка 198 (unindent does not match any outer indentation level)', 'hub_views.py: строка 1 (invalid non-printable character U+FEFF)']
+[10:52:56] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 9
+[10:52:56] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[10:52:56] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 9
+[10:52:56] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[10:52:56] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[10:52:56] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[10:52:56] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[10:52:56] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[10:52:56] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[10:52:56] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[10:52:56] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[10:52:56] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[10:52:56] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[10:52:56] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[10:52:58] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[10:53:00] 📖 Читаю hub_views.py...
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\$" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\$"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\)" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\)"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\$" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\$"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\)" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\)"? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
+C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
