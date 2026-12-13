@@ -209,7 +209,7 @@ class AIControlCenter(BaseControlCenter):
             return
         vals = self.tree.item(sel[0], "values")
         if vals and messagebox.askyesno("Удалить", f"Удалить задачу #{vals[0]}?", parent=self):
-            delete_task_record(int(vals[0]))
+            delete_task_record(self.current_project, str(vals[2]))
             self.refresh_all()
 
     def retry_selected_task(self) -> None:
@@ -218,7 +218,7 @@ class AIControlCenter(BaseControlCenter):
             return
         vals = self.tree.item(sel[0], "values")
         if vals:
-            reset_task_record(int(vals[0]))
+            reset_task_record(self.current_project, str(vals[2]))
             self.refresh_all()
 
     def start_project(self) -> None:

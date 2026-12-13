@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-13 18:50:50
+ОБНОВЛЕНО: 2026-12-13 18:51:48
 ФАЙЛЫ (33):
 - api_actions.py
 - autopilot.py
@@ -3594,6 +3594,7 @@ ai_helper/
 ├── session_pin.txt
 ├── Start_AI_Control_Center.bat
 ├── strict_project.lock
+├── task_queue.py
 ├── task_watcher.py
 ├── tracker_excel.py
 ├── tunnel.log
@@ -5047,18 +5048,18 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 7708,
-  "updated_at": "2026-12-13 18:50:45",
+  "pid": 2128,
+  "updated_at": "2026-12-13 18:51:46",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 116,
+        "pending": 0,
+        "done": 117,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови функцию mark_task через PATCH так, чтобы выполненные задачи (status == \"DONE\") полностью удалялись из tasks.txt по совпадению normalize_task_key(line) == normalize_task_key(task), а при FAILED/SKIPPED помечались префиксом"
+        "next_task": null
       },
       "verify": {
         "checked_py": 29,

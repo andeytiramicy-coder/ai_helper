@@ -1,16 +1,16 @@
 {
-  "pid": 7708,
-  "updated_at": "2026-12-13 18:50:51",
+  "pid": 2128,
+  "updated_at": "2026-12-13 18:51:52",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 116,
+        "done": 117,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови функцию mark_task через PATCH так, чтобы выполненные задачи (status == \"DONE\") полностью удалялись из tasks.txt по совпадению normalize_task_key(line) == normalize_task_key(task), а при FAILED/SKIPPED помечались префиксом"
+        "next_task": "Проект: ai_helper | Допиши функцию handle_step(payload: dict) -> dict в конец engine.py через APPEND (до 145 строк), используя mark_task, start_task_prompt, _find_global_next_task и _fail_and_next из первой половины файла"
       },
       "verify": {
         "checked_py": 29,

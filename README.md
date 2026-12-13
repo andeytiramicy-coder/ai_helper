@@ -138,7 +138,6 @@ ai_helper/
 ├── task_watcher.py
 ├── tracker_excel.py
 ├── tunnel.log
-├── tunnel.pid
 ├── tunnel_err.log
 ├── validator.py
 ├── watcher.log
