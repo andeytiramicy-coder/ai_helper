@@ -1,16 +1,16 @@
 {
-  "pid": 13960,
-  "updated_at": "2026-12-13 20:53:14",
+  "pid": 13552,
+  "updated_at": "2026-12-13 21:05:17",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 6,
-        "done": 14,
+        "pending": 4,
+        "done": 26,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай профессиональный продающий README.md через CREATE (до 120 строк) с бейджами Python/FastAPI/AST/GitHub, описанием архитектуры автономной фабрики кода, мобильного моста и инструкцией запуска"
+        "next_task": "Проект: ai_helper | Сохрани текущий русский README.md в README.ru.md через CREATE и перепиши основной README.md через REPLACE_ALL (до 115 строк) на профессиональном английском с переключателем [English | Русский (README.ru.md)] в шапке"
       },
       "verify": {
         "checked_py": 30,
