@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-13 17:21:31
-ФАЙЛЫ (31):
+ОБНОВЛЕНО: 2026-12-13 17:21:42
+ФАЙЛЫ (32):
 - api_actions.py
 - autopilot.py
 - browser_driver.py
@@ -21,6 +21,7 @@
 - net_beacon.py
 - nudge_guard.py
 - panel_ui.py
+- plugins/system_health.py
 - README.md
 - recovery_guard.py
 - remote_bridge.py
@@ -3421,6 +3422,39 @@ loadState(); setInterval(loadState, 2000);
 
 
 ==================================================
+ФАЙЛ: plugins/system_health.py
+==================================================
+import sys
+from pathlib import Path
+
+HELPER_DIR = Path(__file__).resolve().parent.parent
+
+
+def check_environment(app=None) -> dict:
+    issues: list[str] = []
+    if ".venv" not in sys.executable.lower():
+        issues.append(f"Запуск не из .venv: {sys.executable}")
+    try:
+        import openpyxl  # noqa: F401
+    except ImportError:
+        issues.append("Не установлен openpyxl")
+    stop_flag = HELPER_DIR / "STOP.flag"
+    if stop_flag.exists():
+        issues.append("Обнаружен STOP.flag (очередь на паузе)")
+    if app and hasattr(app, "_log"):
+        if issues:
+            app._log("⚠️ [system_health] Предупреждения: " + "; ".join(issues))
+        else:
+            app._log("✅ [system_health] Окружение проверено: .venv и модули в норме.")
+    return {"ok": len(issues) == 0, "issues": issues}
+
+
+def register(kernel, app=None) -> None:
+    kernel.on("app_started", lambda: check_environment(app), plugin_name="system_health")
+    check_environment(app)
+
+
+==================================================
 ФАЙЛ: README.md
 ==================================================
 # 🏭 AI Code Factory & Task Watcher
@@ -3530,6 +3564,7 @@ ai_helper/
 ├── device_lock.txt
 ├── devtunnel.exe
 ├── engine.py
+├── factory_kernel.py
 ├── file_ops.py
 ├── git_export.py
 ├── hub_actions.py
@@ -5154,20 +5189,20 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ==================================================
 {
   "pid": 1848,
-  "updated_at": "2026-12-13 17:21:27",
+  "updated_at": "2026-12-13 17:21:35",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 89,
+        "pending": 1,
+        "done": 90,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай независимое микроядро factory_kernel.py через CREATE (до 95 строк) с шиной событий (on/emit), безопасным вызовом плагинов (изоляция сбоев в boot_crash.log) и автозагрузкой любых независимых модулей из папки plugins/"
+        "next_task": "Проект: ai_helper | Создай папку plugins и базовый плагин plugins/system_health.py через CREATE (до 65 строк), который регистрируется в factory_kernel и проверяет целостность окружения (.venv, openpyxl, STOP.flag) при запуске"
       },
       "verify": {
-        "checked_py": 26,
+        "checked_py": 27,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

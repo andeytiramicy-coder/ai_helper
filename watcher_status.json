@@ -1,19 +1,19 @@
 {
   "pid": 1848,
-  "updated_at": "2026-12-13 17:21:27",
+  "updated_at": "2026-12-13 17:21:35",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 89,
+        "pending": 1,
+        "done": 90,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай независимое микроядро factory_kernel.py через CREATE (до 95 строк) с шиной событий (on/emit), безопасным вызовом плагинов (изоляция сбоев в boot_crash.log) и автозагрузкой любых независимых модулей из папки plugins/"
+        "next_task": "Проект: ai_helper | Создай папку plugins и базовый плагин plugins/system_health.py через CREATE (до 65 строк), который регистрируется в factory_kernel и проверяет целостность окружения (.venv, openpyxl, STOP.flag) при запуске"
       },
       "verify": {
-        "checked_py": 26,
+        "checked_py": 27,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
