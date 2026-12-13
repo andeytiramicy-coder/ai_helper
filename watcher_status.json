@@ -1,23 +1,22 @@
 {
-  "pid": 9248,
-  "updated_at": "2026-12-13 10:53:09",
+  "pid": 1644,
+  "updated_at": "2026-12-13 11:15:51",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 32,
+        "pending": 2,
+        "done": 39,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сначала прочитай hub_views.py через READ, затем удали символ BOM (U+FEFF) в начале файла через REPLACE_ALL, чтобы убрать предупреждение синтаксиса в task_watcher"
+        "next_task": "Проект: ai_helper | Сначала прочитай validator.py и engine.py через READ, затем увеличь MAX_LINES в engine.py и max_lines в validator.py до 380 строк и добавь в start_task_prompt запрет на использование тройных кавычек внутри кода, чтобы ответы ИИ не обрезались раньше === END ==="
       },
       "verify": {
         "checked_py": 24,
         "syntax_ok": false,
         "syntax_errors": [
-          "desktop_hub.py: строка 198 (unindent does not match any outer indentation level)",
-          "hub_views.py: строка 1 (invalid non-printable character U+FEFF)"
+          "desktop_hub.py: строка 1 (invalid non-printable character U+FEFF)"
         ],
         "smoke": []
       }
