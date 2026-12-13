@@ -85,6 +85,8 @@ ai_helper/
 ├── _archive/
 ├── _link_repo/
 │   └── url.txt
+├── plugins/
+│   └── system_health.py
 ├── src/
 │   └── main/
 │       └── java/
