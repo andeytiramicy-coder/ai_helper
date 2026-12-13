@@ -1,16 +1,16 @@
 {
-  "pid": 13880,
-  "updated_at": "2026-12-13 12:30:09",
+  "pid": 17644,
+  "updated_at": "2026-12-13 12:40:07",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 58,
+        "pending": 3,
+        "done": 60,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай hub_views.py и hub_services.py через READ, затем обнови их через PATCH или REPLACE_ALL: убери блокировку кэша в select_project_view при обновлении статусов из БД и сохраняй выделенную строку/скролл в таблице tree, чтобы статусы задач в AI Control Center обновлялись живьём каждые 2 секунды без перезапуска программы"
+        "next_task": "Проект: ai_helper | Прочитай validator.py и engine.py через READ, затем добавь в validate_code проверку максимальной длины по символам (max_chars: int = 5500) и установи лимит 120 строк на один ответ, чтобы длинные JSX-файлы автоматически разбивались на маленькие модули"
       },
       "verify": {
         "checked_py": 25,
