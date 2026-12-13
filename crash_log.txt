@@ -4885,3 +4885,4 @@ Changes not staged for commit:
 [10:52:39] ➕ Дописан: desktop_hub.py
 [10:52:52] ➕ Дописан: desktop_hub.py
 [10:52:52] 🏁 Готово: Проект: ai_helper | Сначала прочитай desktop_hub.py через READ, затем удали символ BOM (U+FEFF) в начале файла и доработай _poll_autopilot_loop через REPLACE_ALL или PATCH: в фоновом потоке каждые 2 секунды вызывай sync_all_history(), а в _apply обновляй таблицу через self.select_project(self.current_project, force=False), чтобы статусы задач в реальном времени менялись без перезагрузки окна
+[10:52:53] ▶️ [ai_helper] Старт: Проект: ai_helper | Сначала прочитай hub_views.py через READ, затем удали символ BOM (U+FEFF) в начале файла через REPLACE_ALL, чтобы убрать предупреждение синтаксиса в task_watcher
