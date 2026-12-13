@@ -1,19 +1,19 @@
 {
-  "pid": 1848,
-  "updated_at": "2026-12-13 17:21:35",
+  "pid": 7708,
+  "updated_at": "2026-12-13 18:50:51",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 90,
+        "done": 116,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай папку plugins и базовый плагин plugins/system_health.py через CREATE (до 65 строк), который регистрируется в factory_kernel и проверяет целостность окружения (.venv, openpyxl, STOP.flag) при запуске"
+        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови функцию mark_task через PATCH так, чтобы выполненные задачи (status == \"DONE\") полностью удалялись из tasks.txt по совпадению normalize_task_key(line) == normalize_task_key(task), а при FAILED/SKIPPED помечались префиксом"
       },
       "verify": {
-        "checked_py": 27,
+        "checked_py": 29,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

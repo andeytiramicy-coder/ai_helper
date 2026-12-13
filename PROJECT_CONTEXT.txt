@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-13 17:21:42
-ФАЙЛЫ (32):
+ОБНОВЛЕНО: 2026-12-13 18:50:50
+ФАЙЛЫ (33):
 - api_actions.py
 - autopilot.py
 - browser_driver.py
@@ -28,6 +28,7 @@
 - remote_screen.py
 - safe_boot.py
 - stress_test/big_module.py
+- task_queue.py
 - task_watcher.py
 - tracker_excel.py
 - validator.py
@@ -3544,6 +3545,8 @@ ai_helper/
 ├── _archive/
 ├── _link_repo/
 │   └── url.txt
+├── plugins/
+│   └── system_health.py
 ├── src/
 │   └── main/
 │       └── java/
@@ -4292,245 +4295,101 @@ def func_099() -> int:
 def func_100() -> int:
     return 100
 
-def func_101() -> int:
-    return 101
 
-def func_102() -> int:
-    return 102
-
-def func_103() -> int:
-    return 103
-
-def func_104() -> int:
-    return 104
-
-def func_105() -> int:
-    return 105
-
-def func_106() -> int:
-    return 106
-
-def func_107() -> int:
-    return 107
-
-def func_108() -> int:
-    return 108
-
-def func_109() -> int:
-    return 109
-
-def func_110() -> int:
-    return 110
-
-def func_111() -> int:
-    return 111
-
-def func_112() -> int:
-    return 112
-
-def func_113() -> int:
-    return 113
-
-def func_114() -> int:
-    return 114
-
-def func_115() -> int:
-    return 115
-
-def func_116() -> int:
-    return 116
-
-def func_117() -> int:
-    return 117
-
-def func_118() -> int:
-    return 118
-
-def func_119() -> int:
-    return 119
-
-def func_120() -> int:
-    return 120
-
-def func_121() -> int:
-    return 121
-
-def func_122() -> int:
-    return 122
-
-def func_123() -> int:
-    return 123
-
-def func_124() -> int:
-    return 124
-
-def func_125() -> int:
-    return 125
-
-def func_126() -> int:
-    return 126
-
-def func_127() -> int:
-    return 127
-
-def func_128() -> int:
-    return 128
-
-def func_129() -> int:
-    return 129
-
-def func_130() -> int:
-    return 130
-
-def func_131() -> int:
-    return 131
-
-def func_132() -> int:
-    return 132
-
-def func_133() -> int:
-    return 133
-
-def func_134() -> int:
-    return 134
-
-def func_135() -> int:
-    return 135
-
-def func_136() -> int:
-    return 136
-
-def func_137() -> int:
-    return 137
-
-def func_138() -> int:
-    return 138
-
-def func_139() -> int:
-    return 139
-
-def func_140() -> int:
-    return 140
-
-def func_141() -> int:
-    return 141
-
-def func_142() -> int:
-    return 142
-
-def func_143() -> int:
-    return 143
-
-def func_144() -> int:
-    return 144
-
-def func_145() -> int:
-    return 145
-
-def func_146() -> int:
-    return 146
-
-def func_147() -> int:
-    return 147
-
-def func_148() -> int:
-    return 148
-
-def func_149() -> int:
-    return 149
-
-def func_150() -> int:
-    return 150
-
-def func_151() -> int:
-    return 151
-
-def func_152() -> int:
-    return 152
-
-def func_153() -> int:
-    return 153
-
-def func_154() -> int:
-    return 154
-
-def func_155() -> int:
-    return 155
-
-def func_156() -> int:
-    return 156
-
-def func_157() -> int:
-    return 157
-
-def func_158() -> int:
-    return 158
-
-def func_159() -> int:
-    return 159
-
-def func_160() -> int:
-    return 160
-
-def func_161() -> int:
-    return 161
-
-def func_162() -> int:
-    return 162
-
-def func_163() -> int:
-    return 163
-
-def func_164() -> int:
-    return 164
-
-def func_165() -> int:
-    return 165
-
-def func_166() -> int:
-    return 166
-
-def func_167() -> int:
-    return 167
-
-def func_168() -> int:
-    return 168
-
-def func_169() -> int:
-    return 169
-
-def func_170() -> int:
-    return 170
-
-def func_171() -> int:
-    return 171
-
-def func_172() -> int:
-    return 172
-
-def func_173() -> int:
-    return 173
-
-def func_174() -> int:
-    return 174
-
-def func_175() -> int:
-    return 175
-
-def func_176() -> int:
-    return 176
-
-def func_177() -> int:
-    return 177
-
-def func_178() -> int:
-    return 178
-
-def func_179() -> int:
-    return 179
-
-def func_180() -> int:
-    return 180
+==================================================
+ФАЙЛ: task_queue.py
+==================================================
+from pathlib import Path
+import re
+
+HELPER_DIR = Path(__file__).parent
+ACTIVE_FILE = HELPER_DIR / "active_project.txt"
+PROJECTS_ROOT = Path(r"C:\Projects")
+
+
+def normalize_task_key(line: str) -> str:
+    s = re.sub(r"^\[(?:DONE|FAILED|SKIPPED)\]\s*", "", line.strip(), flags=re.IGNORECASE)
+    s = re.sub(r"\s*\([^()]*\)\s*$", "", s)
+    return re.sub(r"\s+", " ", s).lower()
+
+
+def append_unique_tasks(tf: Path, raw_lines: list[str], max_batch: int = 8) -> int:
+    existing_text = tf.read_text("utf-8") if tf.exists() else "# Очередь задач\n"
+    seen = {
+        normalize_task_key(l)
+        for l in existing_text.splitlines()
+        if l.strip() and not l.strip().startswith("#")
+    }
+    added: list[str] = []
+    for raw in raw_lines:
+        s = raw.strip()
+        if not s or s.startswith("#"):
+            continue
+        key = normalize_task_key(s)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        added.append(s)
+        if len(added) >= max_batch:
+            break
+    if added:
+        prefix = existing_text if existing_text.endswith("\n") or not existing_text else existing_text + "\n"
+        tf.write_text(prefix + "\n".join(added) + "\n", encoding="utf-8")
+    return len(added)
+
+
+def get_next_task(proj: Path) -> str | None:
+    tf = proj / "tasks.txt"
+    if not tf.exists():
+        tf.write_text("# Очередь задач\n", encoding="utf-8")
+        return None
+    for line in tf.read_text("utf-8").splitlines():
+        s = line.strip()
+        if s and not s.startswith(("[DONE]", "[FAILED]", "[SKIPPED]", "#")):
+            return s
+    return None
+
+
+def mark_task_in_files(proj: Path, state: dict, task: str, status: str, reason: str = "") -> None:
+    targets = {proj / "tasks.txt", HELPER_DIR / "tasks.txt"}
+    if state.get("task_proj"):
+        targets.add(Path(state["task_proj"]) / "tasks.txt")
+    if state.get("queue_proj"):
+        targets.add(Path(state["queue_proj"]) / "tasks.txt")
+    target_key = normalize_task_key(task)
+    for tf in targets:
+        if not tf.exists():
+            continue
+        lines = tf.read_text("utf-8").splitlines()
+        new_lines: list[str] = []
+        changed = False
+        for line in lines:
+            if line.strip() and not line.strip().startswith("#") and normalize_task_key(line) == target_key:
+                changed = True
+                if status != "DONE":
+                    new_lines.append(f"[{status}] {task}" + (f" ({reason})" if reason else ""))
+            else:
+                new_lines.append(line)
+        if changed:
+            tf.write_text("\n".join(new_lines) + ("\n" if new_lines else ""), encoding="utf-8")
+    state["current_task"], state["retries"] = None, 0
+
+
+def find_global_next_task(current_proj: Path, ignore_dirs: set[str], log_fn) -> tuple[Path, str] | None:
+    nxt = get_next_task(current_proj)
+    if nxt:
+        return current_proj, nxt
+    if not PROJECTS_ROOT.exists():
+        return None
+    for d in sorted(PROJECTS_ROOT.iterdir(), key=lambda x: x.name.lower()):
+        if not d.is_dir() or d.name.startswith(".") or d.name in ignore_dirs or d == current_proj:
+            continue
+        t = get_next_task(d)
+        if t:
+            ACTIVE_FILE.write_text(str(d), encoding="utf-8")
+            log_fn(f"🌐 Автопереключение на очередь проекта: {d.name}")
+            return d, t
+    return None
 
 
 ==================================================
@@ -5188,21 +5047,21 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 1848,
-  "updated_at": "2026-12-13 17:21:35",
+  "pid": 7708,
+  "updated_at": "2026-12-13 18:50:45",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 90,
+        "done": 116,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай папку plugins и базовый плагин plugins/system_health.py через CREATE (до 65 строк), который регистрируется в factory_kernel и проверяет целостность окружения (.venv, openpyxl, STOP.flag) при запуске"
+        "next_task": "Проект: ai_helper | Прочитай engine.py через READ и обнови функцию mark_task через PATCH так, чтобы выполненные задачи (status == \"DONE\") полностью удалялись из tasks.txt по совпадению normalize_task_key(line) == normalize_task_key(task), а при FAILED/SKIPPED помечались префиксом"
       },
       "verify": {
-        "checked_py": 27,
+        "checked_py": 29,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
