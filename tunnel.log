@@ -1,6 +1,1 @@
-
-You are using an older version of the devtunnel CLI. Please upgrade to the latest version by using one of the method(s):
-- Direct download: https://aka.ms/TunnelsCliDownload/win-x64
-- Package manager command: 'winget install Microsoft.devtunnel'
-
 Login token expired.

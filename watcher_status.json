@@ -1,19 +1,19 @@
 {
-  "pid": 17548,
-  "updated_at": "2026-12-13 11:40:47",
+  "pid": 8708,
+  "updated_at": "2026-12-13 11:45:26",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 46,
+        "pending": 1,
+        "done": 49,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сначала прочитай validator.py через READ, затем добавь в validate_code проверку баланса скобок {}, (), [] для .tsx, .ts, .jsx, .js через REPLACE_ALL, чтобы обрезанные ответы ИИ отклонялись до записи в файл"
+        "next_task": "Проект: ai_helper | Сначала прочитай desktop_hub.py и hub_services.py через READ, затем добавь в цикл фонового опроса автопилота вызов sync_all_history() и обновление таблицы select_project через PATCH или REPLACE_ALL, чтобы статусы задач в таблице обновлялись автоматически каждые 2 секунды"
       },
       "verify": {
-        "checked_py": 24,
+        "checked_py": 25,
         "syntax_ok": false,
         "syntax_errors": [
           "desktop_hub.py: строка 1 (invalid non-printable character U+FEFF)"
