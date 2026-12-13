@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-12 16:26:40
-ФАЙЛЫ (26):
+ОБНОВЛЕНО: 2026-12-13 10:52:52
+ФАЙЛЫ (28):
 - api_actions.py
 - autopilot.py
 - browser_driver.py
@@ -11,7 +11,9 @@
 - hub_actions.py
 - hub_builders.py
 - hub_runners.py
+- hub_services.py
 - hub_ui.py
+- hub_views.py
 - jar_builder.py
 - jar_builder_cfg.json
 - net_beacon.py
@@ -433,8 +435,6 @@ import subprocess
 import threading
 import tkinter as tk
 from pathlib import Path
-
-from git_export import git_push_all_projects, git_push_repo
 from hub_actions import (
     build_all_twilight_jars_action,
     is_proj_running,
@@ -444,17 +444,18 @@ from hub_actions import (
     start_proj_process,
     stop_proj_process,
 )
-from hub_runners import (
-    HELPER_DIR,
-    build_project_archive,
-    build_twilight_jar,
-    clear_stop_signal,
-    find_running_pids,
-    restart_ai_helper,
-    spawn_logged_process,
-    stop_external_process,
+from hub_builders import build_project_archive, build_twilight_jar
+from hub_runners import HELPER_DIR, restart_ai_helper
+from hub_services import (
+    CORE_SERVICES,
+    check_service_alive_sync,
+    poll_autopilot_loop,
+    reset_factory_step_action,
+    start_single_service,
+    stop_single_service,
 )
 from hub_ui import build_hub_widgets
+from hub_views import push_git_view, select_department_view, select_project_view, update_svc_btns_view
 from tracker_excel import (
     DEPARTMENTS,
     PROJECTS_ROOT,
@@ -464,10 +465,6 @@ from tracker_excel import (
     sync_all_history,
 )
 
-ACTIVE_FILE = HELPER_DIR / "active_project.txt"
-CORE_SERVICES = {"autopilot": ("Автопилот", "autopilot.py"), "watcher": ("Наблюдатель", "task_watcher.py"), "bridge": ("Мобильный мост", "remote_bridge.py")}
-
-
 def create_desktop_shortcut() -> None:
     try:
         import winreg
@@ -476,11 +473,10 @@ def create_desktop_shortcut() -> None:
             desktop = Path(os.path.expandvars(val))
         lnk = desktop / "AI Control Center.lnk"
         bat = HELPER_DIR / "Start_AI_Control_Center.bat"
-        cmd = f'\$ws=New-Object -ComObject WScript.Shell;s=ws.CreateShortcut("{lnk}");s.TargetPath="bat";s.WorkingDirectory="{HELPER_DIR}";s.WindowStyle=7;s.Save()'
+        cmd = f'\$ws=New-Object -ComObject WScript.Shell;\(s=\)ws.CreateShortcut("{lnk}");\(s.TargetPath="{bat}";\)s.WorkingDirectory="{HELPER_DIR}";\(s.WindowStyle=7;\)s.Save()'
         subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True)
     except Exception:
         pass
-
 
 class AIControlCenter(tk.Tk):
     def __init__(self) -> None:
@@ -500,19 +496,20 @@ class AIControlCenter(tk.Tk):
         self._last_snapshot = None
         self._svc_alive_cache: dict[str, bool] = {k: False for k in CORE_SERVICES}
         self._ap_state: dict = {}
-        self._last_polled_sig = None
         build_hub_widgets(self, CORE_SERVICES)
         self._sync_add_task_btn_visibility()
         create_desktop_shortcut()
         self.refresh_all()
-        self._poll_autopilot_loop()
+        poll_autopilot_loop(self)
 
     def _sync_add_task_btn_visibility(self) -> None:
         is_helper = (self.current_project == "ai_helper")
-        btn = getattr(self, "btn_add_task", None)
-        if btn:
+        for attr, pad in (("btn_add_task", (0, 5)), ("btn_stress_test", 5)):
+            btn = getattr(self, attr, None)
+            if not btn:
+                continue
             if is_helper and not btn.winfo_ismapped():
-                btn.pack(side=tk.LEFT, padx=(0, 5))
+                btn.pack(side=tk.LEFT, padx=pad)
             elif not is_helper:
                 btn.pack_forget()
 
@@ -552,13 +549,25 @@ class AIControlCenter(tk.Tk):
 
     def stop_terminal_command(self) -> None:
         if self.term_proc and self.term_proc.poll() is None:
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.term_proc.pid)], capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            self._log("⏹ Команда терминала остановлена.")
+            try:
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.term_proc.pid)], capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            except Exception:
+                self.term_proc.terminate()
+            self._log("⏹ Команда терминала принудительно остановлена.")
 
     def copy_ai_system_prompt(self) -> None:
+        prompt_text = (
+            "Ты ИИ-разработчик в автономной фабрике кода AI Control Center (корень проектов: C:\\Projects).\n"
+            "АРХИТЕКТУРА СИСТЕМЫ:\n"
+            "1. Единая очередь задач хранится в C:\\Projects\\ai_helper\\tasks.txt. Каждая задача имеет префикс вида:\n"
+            "   Проект: <ИмяПроекта> | <Описание задачи>\n"
+            "2. Формат ответов для автопилота (строго 1 команда в блоке ```python ... ```):\n"
+            "   === READ / CREATE / REPLACE_ALL / APPEND / PATCH / ADD_TASKS ===\n"
+            "   В конце каждого блока ставь === NEXT: дальше === или === DONE ===."
+        )
         self.clipboard_clear()
-        self.clipboard_append("Ты ИИ-разработчик в автономной фабрике кода AI Control Center (C:\\Projects). Отвечай строго 1 командой в блоке ```python ... ```.")
-        self._log("🧠 Системная инструкция скопирована!")
+        self.clipboard_append(prompt_text)
+        self._log("🧠 Системная инструкция для ИИ скопирована в буфер обмена!")
 
     def copy_log_to_clipboard(self) -> None:
         try:
@@ -568,9 +577,9 @@ class AIControlCenter(tk.Tk):
         if sel:
             self.clipboard_clear()
             self.clipboard_append(sel)
-            self._log("📋 Лог скопирован.")
+            self._log("📋 Текст скопирован в буфер обмена.")
 
-    def run_terminal_command(self) -> None:
+def run_terminal_command(self) -> None:
         cmd = self.term_entry.get().strip()
         if not cmd:
             return
@@ -583,90 +592,45 @@ class AIControlCenter(tk.Tk):
         self._log(f"\nPS {cwd}> {cmd}")
 
         def _exec() -> None:
+            import time
+            t0 = time.perf_counter()
+            env = os.environ.copy()
+            env["PYTHONIOENCODING"] = "utf-8"
+            venv_scripts = PROJECTS_ROOT / ".venv" / "Scripts"
+            if venv_scripts.exists():
+                env["PATH"] = f"{venv_scripts};{env.get('PATH', '')}"
+            ps_full = f"[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; {cmd}"
             proc = subprocess.Popen(
-                ["powershell", "-NoProfile", "-Command", f"[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; {cmd}"],
-                cwd=str(cwd), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                text=True, encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                ["powershell", "-NoProfile", "-Command", ps_full],
+                cwd=str(cwd),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                env=env,
             )
             self.term_proc = proc
+            has_output = False
             if proc.stdout:
                 for line in proc.stdout:
+                    has_output = True
                     self.after(0, lambda l=line: self._log(l.rstrip("\n")))
             rc = proc.wait()
+            dt = time.perf_counter() - t0
             if self.term_proc is proc:
                 self.term_proc = None
-            self.after(0, lambda: self._log(f"{'✅ Код 0' if rc == 0 else f'❌ Код {rc}'}"))
+            msg = f"✅ Выполнено успешно (код 0, за {dt:.2f}с)" if rc == 0 else f"❌ Ошибка выполнения (код {rc}, за {dt:.2f}с)"
+            self.after(0, lambda m=msg: self._log(m))
 
         threading.Thread(target=_exec, daemon=True).start()
 
-def _call_autopilot_api(self, endpoint: str, payload: dict | None = None) -> dict | None:
-        import json
-        import urllib.request
-        url = "http://127.0.0.1" + f":8765{endpoint}"
-        try:
-            if payload is not None:
-                req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
-            else:
-                req = urllib.request.Request(url, method="GET")
-            with urllib.request.urlopen(req, timeout=1.5) as resp:
-                return json.loads(resp.read().decode("utf-8"))
-        except Exception:
-            return None
-
-    def reset_factory_step(self) -> None:
-        def _do() -> None:
-            r1 = self._call_autopilot_api("/api/reset_task", {})
-            r2 = self._call_autopilot_api("/api/resume", {})
-            st = self._call_autopilot_api("/api/state")
-            def _ui() -> None:
-                self._log("🔄 Шаг автопилота сброшен, очередь запущена!" if (r1 or r2) else "⚠️ Автопилот не отвечает.")
-                if st:
-                    self._ap_state = st
-                    self._svc_alive_cache["autopilot"] = True
-                self._update_svc_btns()
-            self.after(0, _ui)
-        threading.Thread(target=_do, daemon=True).start()
-
-    def _poll_autopilot_loop(self) -> None:
-        def _worker() -> None:
-            st = self._call_autopilot_api("/api/state")
-            sig = (bool(st), st.get("active") if st else None, st.get("current_task") if st else None, st.get("paused") if st else None)
-            changed = (self._last_polled_sig is not None and sig != self._last_polled_sig)
-            self._last_polled_sig = sig
-            if changed:
-                try:
-                    sync_all_history()
-                except Exception:
-                    pass
-            def _apply() -> None:
-                if st is not None:
-                    self._ap_state = st
-                    self._svc_alive_cache["autopilot"] = True
-                else:
-                    self._ap_state = {}
-                    self._svc_alive_cache["autopilot"] = False
-                self._update_svc_btns()
-                if changed:
-                    self.select_project(self.current_project)
-            self.after(0, _apply)
-        threading.Thread(target=_worker, daemon=True).start()
-        self.after(2000, self._poll_autopilot_loop)
-
-    def _check_service_alive_sync(self, key: str) -> bool:
+    def _is_service_alive(self, key: str) -> bool:
         if key in self.svc_procs and self.svc_procs[key].poll() is None:
             return True
-        if key in ("autopilot", "bridge"):
-            import socket
-            try:
-                with socket.create_connection(("127.0.0.1", 8765 if key == "autopilot" else 8766), timeout=0.25):
-                    return True
-            except OSError:
-                return False
-        _, scr = CORE_SERVICES[key]
-        return len(find_running_pids(scr)) > 0
-
-    def _is_service_alive(self, key: str) -> bool:
-        return (key in self.svc_procs and self.svc_procs[key].poll() is None) or self._svc_alive_cache.get(key, False)
+        return self._svc_alive_cache.get(key, False)
 
     def _is_autopilot_running(self) -> bool:
         return self._is_service_alive("autopilot")
@@ -674,45 +638,72 @@ def _call_autopilot_api(self, endpoint: str, payload: dict | None = None) -> dic
     def _is_factory_mode_project(self, proj: str) -> bool:
         return proj == "ai_helper" or self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
 
-    def _start_single_service(self, key: str) -> None:
-        if self._is_service_alive(key):
-            return
-        lbl, scr = CORE_SERVICES[key]
-        sp = HELPER_DIR / scr
-        if sp.exists():
-            self._log(f"🚀 Запуск [{lbl}]...")
-            self.svc_procs[key] = spawn_logged_process(key, sp, f"{key}.log", lambda l: self.after(0, lambda x=l: self._log(x)), lambda rc: self.after(0, self._update_svc_btns))
-
-    def _stop_single_service(self, key: str) -> None:
-        lbl, scr = CORE_SERVICES[key]
-        if key in self.svc_procs and self.svc_procs[key].poll() is None:
-            try:
-                self.svc_procs[key].terminate()
-            except Exception:
-                pass
-        self.svc_procs.pop(key, None)
-        stop_external_process(scr)
-        self._log(f"⏹ Служба [{lbl}] остановлена.")
-
     def set_factory_running(self, should_run: bool) -> None:
-        if should_run:
-            clear_stop_signal()
-            for k in CORE_SERVICES:
-                self._start_single_service(k)
-        else:
-            for k in CORE_SERVICES:
-                self._stop_single_service(k)
-            self._ap_state = {}
-            for k in CORE_SERVICES:
-                self._svc_alive_cache[k] = False
+        for k in CORE_SERVICES:
+            if should_run:
+                start_single_service(self, k)
+            else:
+                stop_single_service(self, k)
         self._update_svc_btns()
 
+    def reset_factory_step(self) -> None:
+        reset_factory_step_action(self)
+
     def restart_factory(self) -> None:
-        self._log("🔄 Перезапуск AI Factory...")
+        self._log("🔄 Перезапуск AI Factory (все 3 службы)...")
         self.set_factory_running(False)
         self.after(450, lambda: self.set_factory_running(True))
 
-def _get_selected_task_text(self) -> str | None:
+    def _update_svc_btns(self) -> None:
+        update_svc_btns_view(self, CORE_SERVICES)
+
+    def _on_service_exit(self, key: str, lbl: str, rc: int | None) -> None:
+        self._update_svc_btns()
+        if rc not in (None, 0, -15, 1):
+            lf = HELPER_DIR / f"{key}.log"
+            tail = "\n".join(lf.read_text("utf-8", errors="ignore").splitlines()[-10:]) if lf.exists() else ""
+            self._log(f"❌ Служба [{lbl}] упала (код {rc}):\n{tail}")
+
+    def toggle_core_service(self, key: str) -> None:
+        if key == "autopilot":
+            self.set_factory_running(not self._is_autopilot_running())
+            return
+        if self._is_service_alive(key):
+            stop_single_service(self, key)
+        else:
+            start_single_service(self, key)
+        self._update_svc_btns()
+
+    def push_current_git(self) -> None:
+        push_git_view(self, push_all=False)
+
+    def push_all_git(self) -> None:
+        push_git_view(self, push_all=True)
+
+    def select_department(self, dept: str) -> None:
+        select_department_view(self, dept)
+
+    def set_scope_filter(self, scope: str) -> None:
+        self.scope_filter = scope
+        if hasattr(self, "scope_btns"):
+            for k, b in self.scope_btns.items():
+                b.configure(bg="#2563eb" if k == scope else "#334155")
+        self.select_project(self.current_project, force=True)
+
+    def set_status_filter(self, status: str) -> None:
+        self.status_filter = status
+        if hasattr(self, "status_btns"):
+            for k, b in self.status_btns.items():
+                b.configure(bg="#2563eb" if k == status else "#334155")
+        self.select_project(self.current_project, force=True)
+
+    def select_project(self, proj: str, force: bool = False) -> None:
+        select_project_view(self, proj, force=force)
+
+def _is_proj_running(self, proj: str) -> bool:
+        return is_proj_running(self, proj)
+
+    def _get_selected_task_text(self) -> str | None:
         sel = self.tree.selection()
         if not sel:
             return None
@@ -767,10 +758,13 @@ def _get_selected_task_text(self) -> str | None:
         sel = self.tree.selection()
         if sel:
             tid = str(self.tree.item(sel[0], "values")[0])
-            for r in get_project_records(self.current_project, include_all=True):
+            for r in get_project_records(self.current_project):
                 if str(r[0]) == tid:
-                    self._log(f"\n📌 ID #{r[0]} | {r[1]} | {r[3] or '-'} -> {r[4] or '-'}\nЗадача: {r[2]}\n{'-'*60}\n{r[6] or 'Ошибок нет.'}")
+                    self._show_rec(r)
                     break
+
+    def _show_rec(self, r: tuple) -> None:
+        self._log(f"\n📌 ID #{r[0]} | {r[1]} | {r[3] or '-'} -> {r[4] or '-'}\nЗадача: {r[2]}\n{'-'*60}\n{r[6] or 'Ошибок нет.'}")
 
     def add_task(self) -> None:
         open_add_task_dialog(self)
@@ -801,7 +795,11 @@ def _get_selected_task_text(self) -> str | None:
         proj = self.current_project
         jl = PROJECTS_ROOT / proj / "jar_build.log"
         self.log_box.delete("1.0", tk.END)
-        self.log_box.insert("1.0", jl.read_text("utf-8", errors="ignore") if jl.exists() else f"ℹ️ Лог {proj}/jar_build.log не создан.\n")
+        if not jl.exists():
+            self.log_box.insert("1.0", f"ℹ️ Лог сборки {proj}/jar_build.log ещё не создан. Нажми «🔨 Собрать JAR».\n")
+            return
+        self.log_box.insert("1.0", f"=== ПОЛНЫЙ ЛОГ СБОРКИ {proj}/jar_build.log ===\n" + jl.read_text("utf-8", errors="ignore") + "\n")
+        self.log_box.see(tk.END)
 
     def build_artifact(self) -> None:
         proj = self.current_project
@@ -815,7 +813,7 @@ def _get_selected_task_text(self) -> str | None:
         run_stress_test_action(self)
 
     def restart_helper_app(self) -> None:
-        self._log("🔄 Перезапуск AI Helper...")
+        self._log("🔄 Перезапуск AI Helper и всех фоновых служб...")
         threading.Thread(target=restart_ai_helper, daemon=True).start()
 
     def open_excel(self) -> None:
@@ -825,7 +823,7 @@ def _get_selected_task_text(self) -> str | None:
         def _bg_refresh() -> None:
             try:
                 sync_all_history()
-                alive_map = {k: self._check_service_alive_sync(k) for k in CORE_SERVICES}
+                alive_map = {k: check_service_alive_sync(self, k) for k in CORE_SERVICES}
                 def _apply_ui() -> None:
                     self._svc_alive_cache.update(alive_map)
                     self._update_svc_btns()
@@ -834,7 +832,6 @@ def _get_selected_task_text(self) -> str | None:
             except Exception:
                 pass
         threading.Thread(target=_bg_refresh, daemon=True).start()
-
 
 if __name__ == "__main__":
     AIControlCenter().mainloop()
@@ -2337,6 +2334,122 @@ def spawn_logged_process(name: str, script_path: Path, log_name: str, on_line: C
 
 
 ==================================================
+ФАЙЛ: hub_services.py
+==================================================
+import json
+import os
+import socket
+import subprocess
+import threading
+import urllib.request
+from pathlib import Path
+from hub_runners import HELPER_DIR, find_running_pids, spawn_logged_process, stop_external_process
+from tracker_excel import PROJECTS_ROOT, sync_all_history
+
+ACTIVE_FILE = HELPER_DIR / "active_project.txt"
+CORE_SERVICES = {
+    "autopilot": ("Автопилот", "autopilot.py"),
+    "watcher": ("Наблюдатель", "task_watcher.py"),
+    "bridge": ("Мобильный мост", "remote_bridge.py"),
+}
+
+def check_service_alive_sync(app, key: str) -> bool:
+    if key in app.svc_procs and app.svc_procs[key].poll() is None:
+        return True
+    if key in ("autopilot", "bridge"):
+        port = 8765 if key == "autopilot" else 8766
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.25):
+                return True
+        except OSError:
+            return False
+    if key == "watcher":
+        sf = HELPER_DIR / "watcher_status.json"
+        if sf.exists():
+            try:
+                pid = int(json.loads(sf.read_text("utf-8")).get("pid") or 0)
+                if pid > 0:
+                    os.kill(pid, 0)
+                    return True
+            except Exception:
+                pass
+        return False
+    _, scr = CORE_SERVICES[key]
+    return len(find_running_pids(scr)) > 0
+
+def start_single_service(app, key: str) -> None:
+    if app._is_service_alive(key):
+        return
+    lbl, scr = CORE_SERVICES[key]
+    sp = HELPER_DIR / scr
+    if not sp.exists():
+        return
+    app._log(f"🚀 Запуск [{lbl}]...")
+    app.svc_procs[key] = spawn_logged_process(
+        key, sp, f"{key}.log",
+        lambda l: app.after(0, lambda x=l: app._log(x)),
+        lambda rc, k=key, lb=lbl: app.after(0, lambda: app._on_service_exit(k, lb, rc)),
+    )
+
+def stop_single_service(app, key: str) -> None:
+    lbl, scr = CORE_SERVICES[key]
+    if key in app.svc_procs and app.svc_procs[key].poll() is None:
+        try:
+            app.svc_procs[key].terminate()
+        except Exception:
+            pass
+    app.svc_procs.pop(key, None)
+    stop_external_process(scr)
+    app._log(f"⏹ Служба [{lbl}] остановлена.")
+
+def call_autopilot_api(endpoint: str, payload: dict | None = None) -> dict | None:
+    url = f"http://127.0.0.1:8765{endpoint}"
+    try:
+        if payload is not None:
+            req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
+        else:
+            req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=1.5) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+
+def reset_factory_step_action(app) -> None:
+    def _do() -> None:
+        r1 = call_autopilot_api("/api/reset_task", {})
+        r2 = call_autopilot_api("/api/resume", {})
+        st = call_autopilot_api("/api/state")
+        def _ui() -> None:
+            app._log("🔄 Шаг автопилота сброшен, очередь запущена!" if (r1 or r2) else "⚠️ Автопилот не отвечает (нажми «▶ Запустить»).")
+            if st:
+                app._ap_state = st
+                app._svc_alive_cache["autopilot"] = True
+            app._update_svc_btns()
+        app.after(0, _ui)
+    threading.Thread(target=_do, daemon=True).start()
+
+def poll_autopilot_loop(app) -> None:
+    def _worker() -> None:
+        st = call_autopilot_api("/api/state")
+        try:
+            sync_all_history()
+        except Exception:
+            pass
+        def _apply() -> None:
+            if st is not None:
+                app._ap_state = st
+                app._svc_alive_cache["autopilot"] = True
+            else:
+                app._ap_state = {}
+                app._svc_alive_cache["autopilot"] = False
+            app._update_svc_btns()
+            app.select_project(app.current_project, force=False)
+        app.after(0, _apply)
+    threading.Thread(target=_worker, daemon=True).start()
+    app.after(2000, lambda: poll_autopilot_loop(app))
+
+
+==================================================
 ФАЙЛ: hub_ui.py
 ==================================================
 import os
@@ -2500,6 +2613,117 @@ def build_hub_widgets(app, core_services: dict) -> None:
 
     app.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=6)
     app.log_box.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(4, 0))
+
+
+==================================================
+ФАЙЛ: hub_views.py
+==================================================
+﻿import os
+import threading
+import tkinter as tk
+from pathlib import Path
+from git_export import git_push_all_projects, git_push_repo
+from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, get_project_records
+
+ACTIVE_FILE = Path(__file__).resolve().parent / "active_project.txt"
+
+def update_svc_btns_view(app, core_services: dict) -> None:
+    ap_alive = app._is_autopilot_running()
+    for k, (lbl, _) in core_services.items():
+        alive = ap_alive if k == "autopilot" else app._is_service_alive(k)
+        app.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
+    if hasattr(app, "btn_factory_toggle"):
+        st = app._ap_state or {}
+        cur_p = st.get("active") or (Path(ACTIVE_FILE.read_text("utf-8").strip()).name if ACTIVE_FILE.exists() and ACTIVE_FILE.read_text("utf-8").strip() else app.current_project)
+        cur_t = st.get("current_task") or ""
+        paused = bool(st.get("paused"))
+        active_cnt = 0
+        if PROJECTS_ROOT.exists():
+            for tf in PROJECTS_ROOT.glob("*/tasks.txt"):
+                if not tf.parent.name.startswith("."):
+                    active_cnt += sum(
+                        1 for ln in tf.read_text("utf-8", errors="ignore").splitlines()
+                        if ln.strip() and not ln.strip().startswith(("[DONE]", "[FAILED]", "[SKIPPED]", "#"))
+                    )
+        app.lbl_factory_proj.configure(text=f"Проект: {cur_p} | Задач: {active_cnt}")
+        if hasattr(app, "lbl_factory_task"):
+            short_t = (cur_t[:68] + "...") if len(cur_t) > 68 else cur_t
+            app.lbl_factory_task.configure(text=f"⚡ {short_t}" if short_t else "Очередь свободна")
+        if not ap_alive:
+            st_txt, st_fg = "⚪ ОСТАНОВЛЕН", "#94a3b8"
+        elif paused:
+            st_txt, st_fg = "⏸ ПАУЗА", "#f87171"
+        elif cur_t:
+            st_txt, st_fg = "⚡ РАБОТАЕТ", "#38bdf8"
+        else:
+            st_txt, st_fg = "🟢 ГОТОВ", "#4ade80"
+        app.lbl_factory_state.configure(text=st_txt, fg=st_fg)
+        app.btn_factory_toggle.configure(text="⏹ Стоп" if ap_alive else "▶ Запустить", bg="#dc2626" if ap_alive else "#16a34a")
+    if hasattr(app, "btn_proc") and app._is_factory_mode_project(app.current_project):
+        app.btn_proc.configure(text="⏹ Стоп" if ap_alive else "🚀 Запустить", bg="#dc2626" if ap_alive else "#0d9488")
+
+def select_department_view(app, dept: str) -> None:
+    app.current_dept = dept
+    for d, b in app.dept_btns.items():
+        b.configure(bg="#2563eb" if d == dept else "#1e293b")
+    app.proj_list.delete(0, tk.END)
+    for p in DEPARTMENTS[dept]:
+        app.proj_list.insert(tk.END, p)
+    if DEPARTMENTS[dept]:
+        app.proj_list.selection_set(0)
+        select_project_view(app, DEPARTMENTS[dept][0], force=True)
+
+def select_project_view(app, proj: str, force: bool = False) -> None:
+    app.current_project = proj
+    app._sync_add_task_btn_visibility()
+    app.lbl_title.configure(text=f"📁 {proj} ({app.current_dept})")
+    if hasattr(app, "scope_frame"):
+        if proj == "ai_helper":
+            if not app.scope_frame.winfo_ismapped():
+                app.scope_frame.pack(side=tk.LEFT, padx=(0, 8), before=app.status_btns["ALL"])
+        else:
+            app.scope_frame.pack_forget()
+    if hasattr(app, "lbl_term_cwd"):
+        app.lbl_term_cwd.configure(text=f"PS {proj}>")
+    is_java = app.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
+    app.btn_build.configure(text="🔨 Собрать JAR" if is_java else "🗜 Собрать архив", bg="#d97706" if is_java else "#0284c7")
+    for attr, ref, side in (("btn_build_all_jars", app.btn_build, "after"), ("btn_jar_log", getattr(app, "btn_build_all_jars", app.btn_build), "after")):
+        w = getattr(app, attr, None)
+        if w:
+            if is_java and not w.winfo_ismapped():
+                w.pack(side=tk.LEFT, padx=5, **{side: ref})
+            elif not is_java:
+                w.pack_forget()
+    if app._is_factory_mode_project(proj):
+        ap_alive = app._is_autopilot_running()
+        app.btn_proc.configure(text="⏹ Стоп" if ap_alive else "🚀 Запустить", bg="#dc2626" if ap_alive else "#0d9488")
+    else:
+        run = app._is_proj_running(proj)
+        app.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
+    include_all = (proj == "ai_helper" and app.scope_filter == "ALL")
+    all_recs = get_project_records(proj, include_all=include_all)
+    recs = all_recs if app.status_filter == "ALL" else [r for r in all_recs if r[1] == app.status_filter]
+    snap = (proj, app.scope_filter, app.status_filter, tuple((r[0], r[1], r[4], r[6]) for r in recs))
+    if not force and snap == app._last_snapshot:
+        return
+    app._last_snapshot = snap
+    app.lbl_stat.configure(text=f"✅ Готово: {sum(r[1]=='ГОТОВО' for r in all_recs)} | ⏳ В очереди: {sum(r[1]=='В ОЧЕРЕДИ' for r in all_recs)} | ❌ Ошибок: {sum(r[1]=='ОШИБКА' for r in all_recs)}")
+    sel_tid = str(app.tree.item(app.tree.selection()[0], "values")[0]) if app.tree.selection() else None
+    app.tree.delete(*app.tree.get_children())
+    target = None
+    for r in recs:
+        iid = app.tree.insert("", tk.END, values=(r[0], r[1], r[2], r[4], r[6]), tags=(r[1],))
+        if sel_tid and str(r[0]) == sel_tid:
+            target = iid
+    if target:
+        app.tree.selection_set(target)
+
+def push_git_view(app, push_all: bool = False) -> None:
+    if push_all:
+        threading.Thread(target=lambda: (app.after(0, lambda: app._log("🚀 Массовый Commit & Push...")), app.after(0, lambda r=git_push_all_projects(PROJECTS_ROOT): app._log(r))), daemon=True).start()
+    else:
+        p = app.current_project
+        threading.Thread(target=lambda: (app.after(0, lambda: app._log(f"📦 Commit & Push [{p}]...")), app.after(0, lambda r=git_push_repo(PROJECTS_ROOT / p): app._log(r))), daemon=True).start()
 
 
 ==================================================
@@ -3217,6 +3441,7 @@ ai_helper/
 ├── engine.py
 ├── file_ops.py
 ├── git_export.py
+├── hub_actions.py
 ├── hub_builders.py
 ├── hub_runners.py
 ├── hub_ui.py
@@ -3718,6 +3943,396 @@ def func_049() -> int:
 
 def func_050() -> int:
     return 50
+
+def func_051() -> int:
+    return 51
+
+def func_052() -> int:
+    return 52
+
+def func_053() -> int:
+    return 53
+
+def func_054() -> int:
+    return 54
+
+def func_055() -> int:
+    return 55
+
+def func_056() -> int:
+    return 56
+
+def func_057() -> int:
+    return 57
+
+def func_058() -> int:
+    return 58
+
+def func_059() -> int:
+    return 59
+
+def func_060() -> int:
+    return 60
+
+def func_061() -> int:
+    return 61
+
+def func_062() -> int:
+    return 62
+
+def func_063() -> int:
+    return 63
+
+def func_064() -> int:
+    return 64
+
+def func_065() -> int:
+    return 65
+
+def func_066() -> int:
+    return 66
+
+def func_067() -> int:
+    return 67
+
+def func_068() -> int:
+    return 68
+
+def func_069() -> int:
+    return 69
+
+def func_070() -> int:
+    return 70
+
+def func_071() -> int:
+    return 71
+
+def func_072() -> int:
+    return 72
+
+def func_073() -> int:
+    return 73
+
+def func_074() -> int:
+    return 74
+
+def func_075() -> int:
+    return 75
+
+def func_076() -> int:
+    return 76
+
+def func_077() -> int:
+    return 77
+
+def func_078() -> int:
+    return 78
+
+def func_079() -> int:
+    return 79
+
+def func_080() -> int:
+    return 80
+
+def func_081() -> int:
+    return 81
+
+def func_082() -> int:
+    return 82
+
+def func_083() -> int:
+    return 83
+
+def func_084() -> int:
+    return 84
+
+def func_085() -> int:
+    return 85
+
+def func_086() -> int:
+    return 86
+
+def func_087() -> int:
+    return 87
+
+def func_088() -> int:
+    return 88
+
+def func_089() -> int:
+    return 89
+
+def func_090() -> int:
+    return 90
+
+def func_091() -> int:
+    return 91
+
+def func_092() -> int:
+    return 92
+
+def func_093() -> int:
+    return 93
+
+def func_094() -> int:
+    return 94
+
+def func_095() -> int:
+    return 95
+
+def func_096() -> int:
+    return 96
+
+def func_097() -> int:
+    return 97
+
+def func_098() -> int:
+    return 98
+
+def func_099() -> int:
+    return 99
+
+def func_100() -> int:
+    return 100
+
+def func_101() -> int:
+    return 101
+
+def func_102() -> int:
+    return 102
+
+def func_103() -> int:
+    return 103
+
+def func_104() -> int:
+    return 104
+
+def func_105() -> int:
+    return 105
+
+def func_106() -> int:
+    return 106
+
+def func_107() -> int:
+    return 107
+
+def func_108() -> int:
+    return 108
+
+def func_109() -> int:
+    return 109
+
+def func_110() -> int:
+    return 110
+
+def func_111() -> int:
+    return 111
+
+def func_112() -> int:
+    return 112
+
+def func_113() -> int:
+    return 113
+
+def func_114() -> int:
+    return 114
+
+def func_115() -> int:
+    return 115
+
+def func_116() -> int:
+    return 116
+
+def func_117() -> int:
+    return 117
+
+def func_118() -> int:
+    return 118
+
+def func_119() -> int:
+    return 119
+
+def func_120() -> int:
+    return 120
+
+def func_121() -> int:
+    return 121
+
+def func_122() -> int:
+    return 122
+
+def func_123() -> int:
+    return 123
+
+def func_124() -> int:
+    return 124
+
+def func_125() -> int:
+    return 125
+
+def func_126() -> int:
+    return 126
+
+def func_127() -> int:
+    return 127
+
+def func_128() -> int:
+    return 128
+
+def func_129() -> int:
+    return 129
+
+def func_130() -> int:
+    return 130
+
+def func_131() -> int:
+    return 131
+
+def func_132() -> int:
+    return 132
+
+def func_133() -> int:
+    return 133
+
+def func_134() -> int:
+    return 134
+
+def func_135() -> int:
+    return 135
+
+def func_136() -> int:
+    return 136
+
+def func_137() -> int:
+    return 137
+
+def func_138() -> int:
+    return 138
+
+def func_139() -> int:
+    return 139
+
+def func_140() -> int:
+    return 140
+
+def func_141() -> int:
+    return 141
+
+def func_142() -> int:
+    return 142
+
+def func_143() -> int:
+    return 143
+
+def func_144() -> int:
+    return 144
+
+def func_145() -> int:
+    return 145
+
+def func_146() -> int:
+    return 146
+
+def func_147() -> int:
+    return 147
+
+def func_148() -> int:
+    return 148
+
+def func_149() -> int:
+    return 149
+
+def func_150() -> int:
+    return 150
+
+def func_151() -> int:
+    return 151
+
+def func_152() -> int:
+    return 152
+
+def func_153() -> int:
+    return 153
+
+def func_154() -> int:
+    return 154
+
+def func_155() -> int:
+    return 155
+
+def func_156() -> int:
+    return 156
+
+def func_157() -> int:
+    return 157
+
+def func_158() -> int:
+    return 158
+
+def func_159() -> int:
+    return 159
+
+def func_160() -> int:
+    return 160
+
+def func_161() -> int:
+    return 161
+
+def func_162() -> int:
+    return 162
+
+def func_163() -> int:
+    return 163
+
+def func_164() -> int:
+    return 164
+
+def func_165() -> int:
+    return 165
+
+def func_166() -> int:
+    return 166
+
+def func_167() -> int:
+    return 167
+
+def func_168() -> int:
+    return 168
+
+def func_169() -> int:
+    return 169
+
+def func_170() -> int:
+    return 170
+
+def func_171() -> int:
+    return 171
+
+def func_172() -> int:
+    return 172
+
+def func_173() -> int:
+    return 173
+
+def func_174() -> int:
+    return 174
+
+def func_175() -> int:
+    return 175
+
+def func_176() -> int:
+    return 176
+
+def func_177() -> int:
+    return 177
+
+def func_178() -> int:
+    return 178
+
+def func_179() -> int:
+    return 179
+
+def func_180() -> int:
+    return 180
 
 
 ==================================================
@@ -4375,24 +4990,25 @@ def validate_code(filename: str, code: str, max_lines: int = 150) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 6324,
-  "updated_at": "2026-12-12 16:26:39",
+  "pid": 9248,
+  "updated_at": "2026-12-13 10:52:49",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 13,
+        "pending": 2,
+        "done": 31,
         "failed": 0,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле desktop_hub.py в _poll_autopilot_loop отслеживай смену current_task и статуса paused и при изменении вызывай sync_all_history() + select_project(self.current_project), чтобы статусы задач в таблице обновлялись автоматически в реальном времени"
+        "next_task": "Проект: ai_helper | Сначала прочитай desktop_hub.py через READ, затем удали символ BOM (U+FEFF) в начале файла и доработай _poll_autopilot_loop через REPLACE_ALL или PATCH: в фоновом потоке каждые 2 секунды вызывай sync_all_history(), а в _apply обновляй таблицу через self.select_project(self.current_project, force=False), чтобы статусы задач в реальном времени менялись без перезагрузки окна"
       },
       "verify": {
-        "checked_py": 22,
+        "checked_py": 24,
         "syntax_ok": false,
         "syntax_errors": [
-          "desktop_hub.py: строка 186 (unindent does not match any outer indentation level)"
+          "desktop_hub.py: строка 198 (unindent does not match any outer indentation level)",
+          "hub_views.py: строка 1 (invalid non-printable character U+FEFF)"
         ],
         "smoke": []
       }
