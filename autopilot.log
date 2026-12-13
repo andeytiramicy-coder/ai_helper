@@ -4254,3 +4254,5 @@ C:\Projects\ai_helper\desktop_hub.py:44: SyntaxWarning: "\(" is an invalid escap
 [11:45:18] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [11:45:18] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [11:45:18] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[11:45:31] 🏁 Готово: Проект: ai_helper | Сначала прочитай desktop_hub.py и hub_services.py через READ, затем добавь в цикл фонового опроса автопилота вызов sync_all_history() и обновление таблицы select_project через PATCH или REPLACE_ALL, чтобы статусы задач в таблице обновлялись автоматически каждые 2 секунды
+[11:45:31] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
