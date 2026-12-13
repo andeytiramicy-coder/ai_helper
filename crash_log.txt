@@ -5420,3 +5420,6 @@ Changes not staged for commit:
 [17:21:10] ✅ Сохранен: safe_boot.py
 [17:21:10] 🏁 Готово: Проект: ai_helper | Создай защитный лаунчер safe_boot.py через CREATE (до 75 строк), который запускает desktop_hub.py через C:\Projects\.venv\Scripts\python.exe, перехватывает любые исключения в boot_crash.log и при сбое открывает проводник с выделенным boot_crash.log
 [17:21:10] ▶️ [ai_helper] Старт: Проект: ai_helper | Обнови Start_AI_Control_Center.bat через REPLACE_ALL (до 20 строк), чтобы он запускал safe_boot.py через C:\Projects\.venv\Scripts\python.exe с резервным поиском python
+[17:21:15] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[17:21:19] ♻️ Переписан: Start_AI_Control_Center.bat
+[17:21:19] 🏁 Готово: Проект: ai_helper | Обнови Start_AI_Control_Center.bat через REPLACE_ALL (до 20 строк), чтобы он запускал safe_boot.py через C:\Projects\.venv\Scripts\python.exe с резервным поиском python
