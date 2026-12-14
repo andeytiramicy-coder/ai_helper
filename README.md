@@ -84,7 +84,9 @@ ai_helper/
 ├── factory_kernel.py
 ├── file_ops.py
 ├── fix_hub.py
+├── games_and_plugins_report.json
 ├── git_export.py
+├── github_whitelist.py
 ├── hub_actions.py
 ├── hub_builders.py
 ├── hub_core.py
