@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-14 19:15:09
+ОБНОВЛЕНО: 2026-12-14 19:17:51
 ФАЙЛЫ (42):
 - api_actions.py
 - autopilot.py
@@ -2301,8 +2301,14 @@ from pathlib import Path
 PROJECTS_DIR = Path(r"C:\Projects")
 HELPER_DIR = Path(__file__).resolve().parent
 
+
 def patch_gradle_files() -> int:
     patched_count = 0
+    correct_repo = "/".join(["https:/", "repo.papermc.io", "repository", "maven-public"]) + "/"
+    bad_repo_pattern = re.compile(
+        r"https?://(?:repo\.)?papermc\.io(?:/repo/repository/maven-public/?|/repository/maven-public/?|/?)(?=[\"'])"
+    )
+
     for proj in sorted(PROJECTS_DIR.iterdir()):
         if not proj.is_dir() or not proj.name.startswith("Twilight"):
             continue
@@ -2314,14 +2320,16 @@ def patch_gradle_files() -> int:
             updated = re.sub(r"JavaLanguageVersion\.of\(\s*25\s*\)", "JavaLanguageVersion.of(21)", original)
             updated = re.sub(r"\bVERSION_25\b", "VERSION_21", updated)
             updated = re.sub(r"\bJavaVersion\.toVersion\(\s*['\"]?25['\"]?\s*\)", "JavaVersion.VERSION_21", updated)
+            updated = bad_repo_pattern.sub(correct_repo, updated)
             if updated != original:
                 gfile.write_text(updated, encoding="utf-8")
                 patched_count += 1
                 print(f"[PATCHED] {gfile}")
     return patched_count
 
+
 def main() -> int:
-    print("=== Обновление версии Java (25 -> 21) в плагинах Twilight* ===")
+    print("=== Обновление Java (25 -> 21) и репозитория PaperMC в плагинах Twilight* ===")
     count = patch_gradle_files()
     print(f"Обновлено файлов сборки: {count}")
 
@@ -2333,6 +2341,7 @@ def main() -> int:
     print("\n=== Запуск run_twilight_build.py ===")
     proc = subprocess.run([sys.executable, str(build_runner)], cwd=str(HELPER_DIR))
     return proc.returncode
+
 
 if __name__ == "__main__":
     sys.exit(main())
@@ -4654,6 +4663,7 @@ ai_helper/
 ├── factory_kernel.py
 ├── file_ops.py
 ├── fix_hub.py
+├── fix_twilight_java_version.py
 ├── games_and_plugins_report.json
 ├── git_export.py
 ├── github_whitelist.json
@@ -6611,20 +6621,20 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 12928,
-  "updated_at": "2026-12-14 19:15:05",
+  "updated_at": "2026-12-14 19:17:51",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 84,
+        "done": 85,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Напиши и запусти скрипт fix_twilight_java_version.py, который во всех папках C:\\Projects\\Twilight* заменит JavaLanguageVersion.of(25) и VERSION_25 на 21 в build.gradle и build.gradle.kts, а затем запустит run_twilight_build.py"
+        "next_task": "Проект: ai_helper | Обнови fix_twilight_java_version.py: добавь замену URL репозитория PaperMC (https://papermc.io -> https://papermc.io) во всех build.gradle и build.gradle.kts проектов Twilight*, а затем запусти run_twilight_build.py"
       },
       "verify": {
-        "checked_py": 35,
+        "checked_py": 36,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
