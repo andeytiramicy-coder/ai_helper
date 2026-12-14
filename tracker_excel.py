@@ -12,7 +12,7 @@ CRASH_LOG = Path(__file__).resolve().parent / "crash_log.txt"
 
 DEPARTMENTS = {
     "Minecraft TwilightFox": [
-        "TwilightBreweryAddon", "TwilightProfessions", "TwilightArtifacts",
+        "TwilightFox-Plugins", "TwilightBreweryAddon", "TwilightProfessions", "TwilightArtifacts",
         "TwilightRaces", "TwilightShop", "TwilightResourceWorld",
         "TwilightCrafts", "TwilightFurniture", "TwilightEvents", "TwilightHub",
     ],

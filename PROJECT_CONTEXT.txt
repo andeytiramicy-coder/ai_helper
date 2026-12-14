@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-14 18:55:27
+ОБНОВЛЕНО: 2026-12-14 19:00:18
 ФАЙЛЫ (40):
 - api_actions.py
 - autopilot.py
@@ -2655,7 +2655,8 @@ def git_push_repo_async(proj, log_fn=None, remote_url=""):
     "my_bot",
     "verblume-v2",
     "wb_stocks_service",
-    "сайт"
+    "сайт",
+    "TwilightFox-Plugins"
   ]
 }
 
@@ -5954,7 +5955,7 @@ CRASH_LOG = Path(__file__).resolve().parent / "crash_log.txt"
 
 DEPARTMENTS = {
     "Minecraft TwilightFox": [
-        "TwilightBreweryAddon", "TwilightProfessions", "TwilightArtifacts",
+        "TwilightFox-Plugins", "TwilightBreweryAddon", "TwilightProfessions", "TwilightArtifacts",
         "TwilightRaces", "TwilightShop", "TwilightResourceWorld",
         "TwilightCrafts", "TwilightFurniture", "TwilightEvents", "TwilightHub",
     ],
@@ -6469,17 +6470,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 15148,
-  "updated_at": "2026-12-14 18:55:26",
+  "updated_at": "2026-12-14 19:00:17",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 78,
+        "pending": 2,
+        "done": 79,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Обнови setup_twilight_bundle.py (исправь URL PaperMC API на https://papermc.io, https://papermc.io{latest_version}/builds и ссылку скачивания в download_latest_papermc)"
+        "next_task": "Проект: ai_helper | Прочитай tracker_excel.py и добавь \"TwilightFox-Plugins\" в начало списка отдела \"Minecraft TwilightFox\" в словаре DEPARTMENTS"
       },
       "verify": {
         "checked_py": 34,
