@@ -75,6 +75,7 @@ ai_helper/
 ├── boot_crash.log
 ├── bridge.log
 ├── browser_driver.py
+├── check_games.py
 ├── crash_log.txt
 ├── desktop_hub.py
 ├── device_lock.txt
