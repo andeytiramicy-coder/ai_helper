@@ -6427,3 +6427,4 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [19:00:07] ✅ Сохранен: tracker_excel.py
 [19:00:18] ➕ Дописан: tracker_excel.py
 [19:00:18] 🏁 Готово: Проект: ai_helper | Прочитай tracker_excel.py и добавь "TwilightFox-Plugins" в начало списка отдела "Minecraft TwilightFox" в словаре DEPARTMENTS
+[19:00:18] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай watcher_config.json и добавь "TwilightFox-Plugins" в список watched_projects
