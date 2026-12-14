@@ -6455,3 +6455,7 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [19:13:30] ➕ Дописан: twilight_templates.py
 [19:13:30] 🏁 Готово: Проект: ai_helper | Обнови BUILD_ALL_CODE в twilight_templates.py: импортируй find_java_home и find_gradle_exe из C:\Projects\ai_helper\jar_builder.py (через sys.path) для автоматического поиска JDK и gradle.bat при сборке всех 10 плагинов
 [19:13:30] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[19:13:36] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[19:15:00] ▶️ [ai_helper] Старт: Проект: ai_helper | Напиши и запусти скрипт fix_twilight_java_version.py, который во всех папках C:\Projects\Twilight* заменит JavaLanguageVersion.of(25) и VERSION_25 на 21 в build.gradle и build.gradle.kts, а затем запустит run_twilight_build.py
+[19:15:09] ✅ Сохранен: fix_twilight_java_version.py
+[19:15:09] 🏁 Готово: Проект: ai_helper | Напиши и запусти скрипт fix_twilight_java_version.py, который во всех папках C:\Projects\Twilight* заменит JavaLanguageVersion.of(25) и VERSION_25 на 21 в build.gradle и build.gradle.kts, а затем запустит run_twilight_build.py

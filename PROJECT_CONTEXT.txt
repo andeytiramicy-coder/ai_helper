@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-14 19:13:30
-ФАЙЛЫ (41):
+ОБНОВЛЕНО: 2026-12-14 19:15:09
+ФАЙЛЫ (42):
 - api_actions.py
 - autopilot.py
 - browser_driver.py
@@ -10,6 +10,7 @@
 - factory_kernel.py
 - file_ops.py
 - fix_hub.py
+- fix_twilight_java_version.py
 - games_and_plugins_report.json
 - git_export.py
 - github_whitelist.json
@@ -2287,6 +2288,54 @@ eng.write_text(es, encoding="utf-8")
 for f in ("desktop_hub.py", "hub_services.py", "hub_views.py", "validator.py", "engine.py"):
     py_compile.compile(str(root / f), doraise=True)
 print("ALL_5_MODULES_FIXED_AND_VERIFIED")
+
+
+==================================================
+ФАЙЛ: fix_twilight_java_version.py
+==================================================
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+PROJECTS_DIR = Path(r"C:\Projects")
+HELPER_DIR = Path(__file__).resolve().parent
+
+def patch_gradle_files() -> int:
+    patched_count = 0
+    for proj in sorted(PROJECTS_DIR.iterdir()):
+        if not proj.is_dir() or not proj.name.startswith("Twilight"):
+            continue
+        for fname in ("build.gradle", "build.gradle.kts"):
+            gfile = proj / fname
+            if not gfile.exists():
+                continue
+            original = gfile.read_text(encoding="utf-8", errors="ignore")
+            updated = re.sub(r"JavaLanguageVersion\.of\(\s*25\s*\)", "JavaLanguageVersion.of(21)", original)
+            updated = re.sub(r"\bVERSION_25\b", "VERSION_21", updated)
+            updated = re.sub(r"\bJavaVersion\.toVersion\(\s*['\"]?25['\"]?\s*\)", "JavaVersion.VERSION_21", updated)
+            if updated != original:
+                gfile.write_text(updated, encoding="utf-8")
+                patched_count += 1
+                print(f"[PATCHED] {gfile}")
+    return patched_count
+
+def main() -> int:
+    print("=== Обновление версии Java (25 -> 21) в плагинах Twilight* ===")
+    count = patch_gradle_files()
+    print(f"Обновлено файлов сборки: {count}")
+
+    build_runner = HELPER_DIR / "run_twilight_build.py"
+    if not build_runner.exists():
+        print(f"[ERROR] Не найден {build_runner}")
+        return 1
+
+    print("\n=== Запуск run_twilight_build.py ===")
+    proc = subprocess.run([sys.executable, str(build_runner)], cwd=str(HELPER_DIR))
+    return proc.returncode
+
+if __name__ == "__main__":
+    sys.exit(main())
 
 
 ==================================================
@@ -6561,18 +6610,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 7516,
-  "updated_at": "2026-12-14 19:13:30",
+  "pid": 12928,
+  "updated_at": "2026-12-14 19:15:05",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 83,
+        "done": 84,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Обнови BUILD_ALL_CODE в twilight_templates.py: импортируй find_java_home и find_gradle_exe из C:\\Projects\\ai_helper\\jar_builder.py (через sys.path) для автоматического поиска JDK и gradle.bat при сборке всех 10 плагинов"
+        "next_task": "Проект: ai_helper | Напиши и запусти скрипт fix_twilight_java_version.py, который во всех папках C:\\Projects\\Twilight* заменит JavaLanguageVersion.of(25) и VERSION_25 на 21 в build.gradle и build.gradle.kts, а затем запустит run_twilight_build.py"
       },
       "verify": {
         "checked_py": 35,

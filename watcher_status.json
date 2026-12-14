@@ -1,16 +1,16 @@
 {
-  "pid": 7516,
-  "updated_at": "2026-12-14 19:13:30",
+  "pid": 12928,
+  "updated_at": "2026-12-14 19:15:05",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 83,
+        "done": 84,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Обнови BUILD_ALL_CODE в twilight_templates.py: импортируй find_java_home и find_gradle_exe из C:\\Projects\\ai_helper\\jar_builder.py (через sys.path) для автоматического поиска JDK и gradle.bat при сборке всех 10 плагинов"
+        "next_task": "Проект: ai_helper | Напиши и запусти скрипт fix_twilight_java_version.py, который во всех папках C:\\Projects\\Twilight* заменит JavaLanguageVersion.of(25) и VERSION_25 на 21 в build.gradle и build.gradle.kts, а затем запустит run_twilight_build.py"
       },
       "verify": {
         "checked_py": 35,
