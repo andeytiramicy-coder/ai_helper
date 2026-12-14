@@ -1,16 +1,16 @@
 {
-  "pid": 13552,
-  "updated_at": "2026-12-13 21:05:17",
+  "pid": 8256,
+  "updated_at": "2026-12-14 17:31:06",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
-        "done": 26,
-        "failed": 0,
+        "pending": 1,
+        "done": 74,
+        "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сохрани текущий русский README.md в README.ru.md через CREATE и перепиши основной README.md через REPLACE_ALL (до 115 строк) на профессиональном английском с переключателем [English | Русский (README.ru.md)] в шапке"
+        "next_task": "Проект: ai_helper | Прочитай hub_builders.py и git_export.py, затем напиши диагностический скрипт check_games.py, который просканирует все игровые проекты в C:\\Projects, определит где 2D, а где 3D, и выведет список всех Twilight-плагинов"
       },
       "verify": {
         "checked_py": 30,
@@ -30,7 +30,7 @@
         "next_task": null
       },
       "verify": {
-        "checked_py": 11,
+        "checked_py": 12,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
@@ -64,7 +64,7 @@
         "next_task": null
       },
       "verify": {
-        "checked_py": 9,
+        "checked_py": 10,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": [
