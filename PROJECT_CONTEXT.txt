@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-14 19:10:06
+ОБНОВЛЕНО: 2026-12-14 19:13:30
 ФАЙЛЫ (41):
 - api_actions.py
 - autopilot.py
@@ -4629,6 +4629,7 @@ ai_helper/
 ├── remote_screen.py
 ├── run.log
 ├── run_factory.bat
+├── run_twilight_build.py
 ├── safe_boot.py
 ├── session_pin.txt
 ├── setup_twilight_bundle.py
@@ -6290,9 +6291,21 @@ out/
 Thumbs.db
 """
 
-BUILD_ALL_CODE = """import subprocess
+BUILD_ALL_CODE = """import os
+import sys
+import subprocess
 import shutil
 from pathlib import Path
+
+HELPER_DIR = Path(r"C:\\Projects\\ai_helper")
+if HELPER_DIR.exists() and str(HELPER_DIR) not in sys.path:
+    sys.path.insert(0, str(HELPER_DIR))
+
+try:
+    from jar_builder import find_java_home, find_gradle_exe
+except ImportError:
+    find_java_home = lambda: None
+    find_gradle_exe = lambda: "gradle"
 
 ROOT = Path(__file__).parent.resolve()
 DIST_DIR = ROOT / "dist"
@@ -6308,6 +6321,15 @@ def build_all():
         print("Плагины Twilight* не найдены.")
         return
 
+    env = os.environ.copy()
+    java_home = find_java_home()
+    if java_home:
+        env["JAVA_HOME"] = java_home
+        env["PATH"] = f"{java_home}\\\\bin;{env.get('PATH', '')}"
+        print(f"JAVA_HOME: {java_home}")
+
+    gradle_bin = find_gradle_exe()
+    print(f"Gradle: {gradle_bin}")
     print(f"Найдено плагинов для сборки: {len(plugins)}")
     results = []
 
@@ -6317,17 +6339,17 @@ def build_all():
         pom_xml = plugin_dir / "pom.xml"
 
         if gradlew_bat.exists():
-            cmd = [str(gradlew_bat), "build", "--no-daemon"]
+            cmd = ["cmd.exe", "/c", str(gradlew_bat), "build", "--no-daemon"]
         elif (plugin_dir / "build.gradle").exists() or (plugin_dir / "build.gradle.kts").exists():
-            cmd = ["gradle", "build", "--no-daemon"]
+            cmd = ["cmd.exe", "/c", gradle_bin, "build", "--no-daemon"]
         elif pom_xml.exists():
-            cmd = ["mvn", "clean", "package", "-DskipTests"]
+            cmd = ["cmd.exe", "/c", "mvn", "clean", "package", "-DskipTests"]
         else:
             print(f"[SKIP] Система сборки не найдена в {plugin_dir.name}")
             results.append((plugin_dir.name, "SKIPPED"))
             continue
 
-        proc = subprocess.run(cmd, cwd=str(plugin_dir), shell=True)
+        proc = subprocess.run(cmd, cwd=str(plugin_dir), env=env)
         if proc.returncode != 0:
             print(f"[FAIL] Ошибка сборки {plugin_dir.name}")
             results.append((plugin_dir.name, "FAILED"))
@@ -6539,21 +6561,21 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 12928,
-  "updated_at": "2026-12-14 19:10:04",
+  "pid": 7516,
+  "updated_at": "2026-12-14 19:13:30",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 82,
+        "done": 83,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай в ai_helper скрипт run_twilight_build.py, который запустит setup_twilight_bundle.py (для скачивания paper.jar) и затем выполнит сборку всех 10 плагинов через C:\\Projects\\TwilightFox-Plugins\\build_all.py"
+        "next_task": "Проект: ai_helper | Обнови BUILD_ALL_CODE в twilight_templates.py: импортируй find_java_home и find_gradle_exe из C:\\Projects\\ai_helper\\jar_builder.py (через sys.path) для автоматического поиска JDK и gradle.bat при сборке всех 10 плагинов"
       },
       "verify": {
-        "checked_py": 34,
+        "checked_py": 35,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

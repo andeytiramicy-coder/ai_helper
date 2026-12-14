@@ -1,19 +1,19 @@
 {
-  "pid": 12928,
-  "updated_at": "2026-12-14 19:10:04",
+  "pid": 7516,
+  "updated_at": "2026-12-14 19:13:30",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 82,
+        "done": 83,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай в ai_helper скрипт run_twilight_build.py, который запустит setup_twilight_bundle.py (для скачивания paper.jar) и затем выполнит сборку всех 10 плагинов через C:\\Projects\\TwilightFox-Plugins\\build_all.py"
+        "next_task": "Проект: ai_helper | Обнови BUILD_ALL_CODE в twilight_templates.py: импортируй find_java_home и find_gradle_exe из C:\\Projects\\ai_helper\\jar_builder.py (через sys.path) для автоматического поиска JDK и gradle.bat при сборке всех 10 плагинов"
       },
       "verify": {
-        "checked_py": 34,
+        "checked_py": 35,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
