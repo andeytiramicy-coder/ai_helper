@@ -6459,3 +6459,4 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [19:15:00] ▶️ [ai_helper] Старт: Проект: ai_helper | Напиши и запусти скрипт fix_twilight_java_version.py, который во всех папках C:\Projects\Twilight* заменит JavaLanguageVersion.of(25) и VERSION_25 на 21 в build.gradle и build.gradle.kts, а затем запустит run_twilight_build.py
 [19:15:09] ✅ Сохранен: fix_twilight_java_version.py
 [19:15:09] 🏁 Готово: Проект: ai_helper | Напиши и запусти скрипт fix_twilight_java_version.py, который во всех папках C:\Projects\Twilight* заменит JavaLanguageVersion.of(25) и VERSION_25 на 21 в build.gradle и build.gradle.kts, а затем запустит run_twilight_build.py
+[19:15:10] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
