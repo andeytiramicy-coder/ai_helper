@@ -86,6 +86,7 @@ ai_helper/
 ├── fix_hub.py
 ├── games_and_plugins_report.json
 ├── git_export.py
+├── github_whitelist.json
 ├── github_whitelist.py
 ├── hub_actions.py
 ├── hub_builders.py
@@ -109,6 +110,7 @@ ai_helper/
 ├── run_factory.bat
 ├── safe_boot.py
 ├── session_pin.txt
+├── setup_twilight_bundle.py
 ├── Start_AI_Control_Center.bat
 ├── strict_project.lock
 ├── task_queue.py

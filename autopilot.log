@@ -17382,3 +17382,6 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [18:52:35] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [18:52:35] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [18:52:35] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:52:42] ➕ Дописан: setup_twilight_bundle.py
+[18:52:42] 🏁 Готово: Проект: ai_helper | Создай скрипт setup_twilight_bundle.py, который объединит все 10 плагинов Twilight* в единый красиво оформленный репозиторий C:\Projects\TwilightFox-Plugins с подробным README.md и скриптом build_all.py, обновит github_whitelist.json (оставив только TwilightFox-Plugins вместо отдельных плагинов) и развернёт локальный тестовый сервер PaperMC в C:\Projects\minecraft_test_server с start_server.bat
+[18:52:42] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
