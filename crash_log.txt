@@ -6433,3 +6433,12 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [19:00:33] ♻️ Переписан: watcher_config.json
 [19:00:33] 🏁 Готово: Проект: ai_helper | Прочитай watcher_config.json и добавь "TwilightFox-Plugins" в список watched_projects
 [19:00:33] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[19:00:39] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[19:09:01] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[19:09:01] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[19:09:05] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай setup_twilight_bundle.py и обнови функцию download_latest_papermc под актуальный PaperMC Fill v3 API (https://papermc.io), чтобы автоматически скачивался последний билд paper.jar
+[19:09:12] 📖 Читаю setup_twilight_bundle.py...
+[19:09:38] ⚠️ Валидация (2/3): Слишком длинно (199 строк, лимит 180)! Разбей setup_twilight_bundle.py на 2 части: запиши первые 120-140 строк через === CREATE: setup_twilight_bundle.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: setup_twilight_bundle.py ===!
+[19:09:48] ✅ Сохранен: setup_twilight_bundle.py
+[19:09:57] ➕ Дописан: setup_twilight_bundle.py
+[19:09:57] 🏁 Готово: Проект: ai_helper | Прочитай setup_twilight_bundle.py и обнови функцию download_latest_papermc под актуальный PaperMC Fill v3 API (https://papermc.io), чтобы автоматически скачивался последний билд paper.jar

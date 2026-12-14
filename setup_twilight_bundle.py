@@ -18,7 +18,6 @@ BUNDLE_DIR = PROJECTS_DIR / "TwilightFox-Plugins"
 SERVER_DIR = PROJECTS_DIR / "minecraft_test_server"
 WHITELIST_PATH = AI_HELPER_DIR / "github_whitelist.json"
 
-
 def extract_plugin_info(plugin_dir: Path) -> dict:
     info = {
         "name": plugin_dir.name,
@@ -42,7 +41,6 @@ def extract_plugin_info(plugin_dir: Path) -> dict:
         except Exception:
             pass
     return info
-
 
 def create_bundle_repo():
     print(f"[1/3] Формирование единого репозитория {BUNDLE_DIR}...")
@@ -70,7 +68,6 @@ def create_bundle_repo():
     (BUNDLE_DIR / ".gitignore").write_text(GITIGNORE_CONTENT, encoding="utf-8")
     (BUNDLE_DIR / "README.md").write_text(render_readme(plugins_meta), encoding="utf-8")
     print(f"  -> README.md и build_all.py успешно созданы ({len(plugins_meta)} плагинов).")
-
 
 def update_github_whitelist():
     print(f"[2/3] Обновление {WHITELIST_PATH}...")
@@ -107,38 +104,45 @@ def update_github_whitelist():
     print("  -> github_whitelist.json обновлён: оставлен только TwilightFox-Plugins.")
 
 def download_latest_papermc(dest_jar: Path) -> bool:
-    headers = {"User-Agent": "TwilightFox-Setup/1.0"}
-    api_base = "/".join(["https:/", "api.papermc.io", "v2", "projects", "paper"])
+    headers = {"User-Agent": "TwilightFox-Setup/1.0 (https://github.com)"}
+    api_base = "/".join(["https:/", "fill.papermc.io", "v3", "projects", "paper"])
     try:
         req = urllib.request.Request(api_base, headers=headers)
         with urllib.request.urlopen(req, timeout=15) as resp:
             proj_data = json.loads(resp.read().decode("utf-8"))
-        latest_version = proj_data["versions"][-1]
 
-        req_builds = urllib.request.Request(
-            f"{api_base}/versions/{latest_version}/builds",
-            headers=headers,
-        )
-        with urllib.request.urlopen(req_builds, timeout=15) as resp:
-            builds_data = json.loads(resp.read().decode("utf-8"))
-        latest_build = builds_data["builds"][-1]
-        build_num = latest_build["build"]
-        jar_name = latest_build["downloads"]["application"]["name"]
+        versions_map = proj_data.get("versions", {})
+        all_versions = []
+        for group_versions in versions_map.values():
+            all_versions.extend(group_versions)
 
-        download_url = (
-            f"{api_base}/versions/{latest_version}"
-            f"/builds/{build_num}/downloads/{jar_name}"
-        )
-        print(f"  -> Загрузка PaperMC {latest_version} (build #{build_num})...")
-        req_dl = urllib.request.Request(download_url, headers=headers)
-        with urllib.request.urlopen(req_dl, timeout=60) as resp, open(dest_jar, "wb") as out_file:
-            shutil.copyfileobj(resp, out_file)
-        print(f"  -> Ядро успешно скачано: {dest_jar.name}")
-        return True
+        for ver in all_versions:
+            req_builds = urllib.request.Request(f"{api_base}/versions/{ver}/builds", headers=headers)
+            with urllib.request.urlopen(req_builds, timeout=15) as resp:
+                builds = json.loads(resp.read().decode("utf-8"))
+            if not isinstance(builds, list) or not builds:
+                continue
+
+            stable_builds = [b for b in builds if b.get("channel") == "STABLE"]
+            target_build = stable_builds[0] if stable_builds else builds[0]
+            dl_info = target_build.get("downloads", {}).get("server:default", {})
+            download_url = dl_info.get("url")
+            if not download_url:
+                continue
+
+            build_num = target_build.get("id", "latest")
+            print(f"  -> Загрузка PaperMC {ver} (build #{build_num})...")
+            req_dl = urllib.request.Request(download_url, headers=headers)
+            with urllib.request.urlopen(req_dl, timeout=60) as resp, open(dest_jar, "wb") as out_file:
+                shutil.copyfileobj(resp, out_file)
+            print(f"  -> Ядро успешно скачано: {dest_jar.name}")
+            return True
+
+        print("  [WARN] Подходящий билд PaperMC в v3 API не найден.")
+        return False
     except Exception as e:
         print(f"  [WARN] Не удалось скачать PaperMC автоматически: {e}")
         return False
-
 
 def setup_test_server():
     print(f"[3/3] Развёртывание тестового сервера PaperMC в {SERVER_DIR}...")
@@ -178,14 +182,12 @@ def setup_test_server():
     (SERVER_DIR / "start_server.bat").write_text(START_BAT_CONTENT, encoding="utf-8")
     print("  -> Созданы eula.txt, server.properties и start_server.bat.")
 
-
 def main():
     print("=== Инициализация TwilightFox-Plugins и тестового стенда ===")
     create_bundle_repo()
     update_github_whitelist()
     setup_test_server()
     print("\n=== Готово! Все этапы успешно выполнены. ===")
-
 
 if __name__ == "__main__":
     main()
