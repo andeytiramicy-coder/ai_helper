@@ -1,16 +1,16 @@
 {
-  "pid": 7516,
-  "updated_at": "2026-12-14 19:09:54",
+  "pid": 12928,
+  "updated_at": "2026-12-14 19:10:04",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 81,
+        "pending": 1,
+        "done": 82,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай setup_twilight_bundle.py и обнови функцию download_latest_papermc под актуальный PaperMC Fill v3 API (https://papermc.io), чтобы автоматически скачивался последний билд paper.jar"
+        "next_task": "Проект: ai_helper | Создай в ai_helper скрипт run_twilight_build.py, который запустит setup_twilight_bundle.py (для скачивания paper.jar) и затем выполнит сборку всех 10 плагинов через C:\\Projects\\TwilightFox-Plugins\\build_all.py"
       },
       "verify": {
         "checked_py": 34,
