@@ -17555,3 +17555,6 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [19:09:12] 📖 Читаю setup_twilight_bundle.py...
 [19:09:38] ⚠️ Валидация (2/3): Слишком длинно (199 строк, лимит 180)! Разбей setup_twilight_bundle.py на 2 части: запиши первые 120-140 строк через === CREATE: setup_twilight_bundle.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: setup_twilight_bundle.py ===!
 [19:09:48] ✅ Сохранен: setup_twilight_bundle.py
+[19:09:57] ➕ Дописан: setup_twilight_bundle.py
+[19:09:57] 🏁 Готово: Проект: ai_helper | Прочитай setup_twilight_bundle.py и обнови функцию download_latest_papermc под актуальный PaperMC Fill v3 API (https://papermc.io), чтобы автоматически скачивался последний билд paper.jar
+[19:09:57] ▶️ [ai_helper] Старт: Проект: ai_helper | Создай в ai_helper скрипт run_twilight_build.py, который запустит setup_twilight_bundle.py (для скачивания paper.jar) и затем выполнит сборку всех 10 плагинов через C:\Projects\TwilightFox-Plugins\build_all.py
