@@ -17238,3 +17238,86 @@ ConnectionAbortedError: [WinError 10053] Программа на вашем хо
 [17:31:12] ✅ Сохранен: check_games.py
 [17:31:12] 🏁 Готово: Проект: ai_helper | Прочитай hub_builders.py и git_export.py, затем напиши диагностический скрипт check_games.py, который просканирует все игровые проекты в C:\Projects, определит где 2D, а где 3D, и выведет список всех Twilight-плагинов
 [17:31:13] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[17:31:14] ⚠️ [ai_helper] В очереди: 0, Готово: 75, Провалено: 1 | Проверено .py: 31
+[17:31:14] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 12
+[17:31:14] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[17:31:14] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[17:31:14] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[17:31:14] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:31:14] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[17:31:14] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:31:14] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:31:14] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:31:14] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[17:31:14] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:31:14] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:31:14] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:31:14] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:31:19] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[17:36:23] ▶️ [ai_helper] Старт: Проект: ai_helper | Прочитай hub_views.py и git_export.py, добавь менеджер белого списка проектов для GitHub с галочкой разрешения отправки и кнопкой Оформить и пушнуть в GitHub прямо в интерфейс Control Center
+[17:36:28] ⚠️ [ai_helper] В очереди: 1, Готово: 75, Провалено: 1 | Проверено .py: 31
+[17:36:28] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 12
+[17:36:28] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[17:36:28] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[17:36:28] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[17:36:28] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:36:28] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[17:36:28] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:36:28] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:36:28] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:36:28] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[17:36:28] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:36:28] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:36:28] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:36:28] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:36:57] 📖 Читаю hub_views.py...
+[17:37:33] 📖 Читаю git_export.py...
+[17:38:09] 📖 Читаю hub_ui.py...
+[17:38:45] ✅ Сохранен: github_whitelist.py
+[17:38:52] ⚠️ [ai_helper] В очереди: 1, Готово: 75, Провалено: 1 | Проверено .py: 32
+[17:38:52] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 12
+[17:38:52] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[17:38:52] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[17:38:52] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[17:38:52] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:38:52] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[17:38:52] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:38:52] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:38:52] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:38:52] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[17:38:52] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:38:52] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:38:52] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:38:52] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[17:39:21] 💥 ОШИБКА:
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\file_ops.py", line 208, in write_with_backup
+    ast.parse(tgt.read_text("utf-8"), filename=str(tgt))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\ast.py", line 46, in parse
+    return compile(source, filename, mode, flags,
+                   _feature_version=feature_version, optimize=optimize,
+                   module=module)
+  File "C:\Projects\ai_helper\git_export.py", line 193
+    return f"{summary}\n⏭️ Без изменений: {skipped} | 🚫 Исключено из GitHub: {blocked}"ий: {skipped}"
+                                                                                                     ^
+SyntaxError: unterminated string literal (detected at line 193)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\api_actions.py", line 141, in dispatch_post
+    return handle_step(data)
+  File "C:\Projects\ai_helper\engine.py", line 453, in handle_step
+    write_with_backup(proj, tgt, clean)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\ai_helper\file_ops.py", line 212, in write_with_backup
+    raise ValueError(f"Синтаксическая ошибка в {tgt.name} (строка {e.lineno}): {e.msg}") from e
+ValueError: Синтаксическая ошибка в git_export.py (строка 193): unterminated string literal (detected at line 193)
+
+[17:39:45] ⏰ Авто-пинок при простое (1/3)
+[17:40:23] ✅ Сохранен: hub_ui.py
+[17:40:59] ✅ Сохранен: hub_views.py
+[17:41:36] 📖 Читаю desktop_hub.py...
+[17:42:15] ⚠️ Валидация (2/3): Слишком длинно (891 строк, лимит 180)! Разбей desktop_hub.py на 2 части: запиши первые 120-140 строк через === CREATE: desktop_hub.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: desktop_hub.py ===!
+[17:42:53] ✅ Сохранен: hub_views.py

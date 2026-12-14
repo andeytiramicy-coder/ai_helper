@@ -56,6 +56,13 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
     app.current_project = proj
     app._sync_add_task_btn_visibility()
     app.lbl_title.configure(text=f"📁 {proj} ({app.current_dept})")
+    if hasattr(app, "btn_gh_allow"):
+        from github_whitelist import is_project_allowed
+        ok = is_project_allowed(proj)
+        app.btn_gh_allow.configure(
+            text="✅ В GitHub" if ok else "🚫 Не в GitHub",
+            bg="#15803d" if ok else "#475569",
+        )
     if hasattr(app, "scope_frame"):
         if proj == "ai_helper":
             if not app.scope_frame.winfo_ismapped():
@@ -107,9 +114,25 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
     if yview:
         app.tree.yview_moveto(yview[0])
 
+def toggle_gh_whitelist_view(app) -> None:
+    from github_whitelist import toggle_project_allowed
+    p = app.current_project
+    allowed = toggle_project_allowed(p)
+    if hasattr(app, "btn_gh_allow"):
+        app.btn_gh_allow.configure(text="✅ В GitHub" if allowed else "🚫 Не в GitHub", bg="#15803d" if allowed else "#475569")
+    app._log(f"{'✅ Разрешена отправка на GitHub' if allowed else '🚫 Исключён из GitHub'}: {p}")
+
 def push_git_view(app, push_all: bool = False) -> None:
+    from github_whitelist import clean_and_prepare_repo, is_project_allowed
     if push_all:
         threading.Thread(target=lambda: (app.after(0, lambda: app._log("🚀 Массовый Commit & Push...")), app.after(0, lambda r=git_push_all_projects(PROJECTS_ROOT): app._log(r))), daemon=True).start()
     else:
         p = app.current_project
-        threading.Thread(target=lambda: (app.after(0, lambda: app._log(f"📦 Commit & Push [{p}]...")), app.after(0, lambda r=git_push_repo(PROJECTS_ROOT / p): app._log(r))), daemon=True).start()
+        if not is_project_allowed(p):
+            app._log(f"🚫 [{p}] Проект исключён из GitHub. Нажмите «🚫 Не в GitHub», чтобы разрешить отправку.")
+            return
+        def _worker() -> None:
+            app.after(0, lambda: app._log(f"✨ Оформление, чистка .gitignore и Push [{p}]..."))
+            app.after(0, lambda m=clean_and_prepare_repo(PROJECTS_ROOT / p): app._log(m))
+            app.after(0, lambda r=git_push_repo(PROJECTS_ROOT / p): app._log(r))
+        threading.Thread(target=_worker, daemon=True).start()

@@ -1,0 +1,100 @@
+{
+  "games": [
+    {
+      "folder": "chaosvale",
+      "title": "Chaosvale",
+      "type": "3D",
+      "main_scene": "uid://d2ow8jxabb1fi",
+      "scripts": 67,
+      "scenes": 2
+    },
+    {
+      "folder": "chaosvale-3-ddddd",
+      "title": "Chaosvale3ddddd",
+      "type": "3D",
+      "main_scene": "uid://c1aomecfx3sej",
+      "scripts": 5,
+      "scenes": 1
+    },
+    {
+      "folder": "chaosvaletest",
+      "title": "Chaosvale3d",
+      "type": "3D",
+      "main_scene": "uid://bavq7ayqjfwgi",
+      "scripts": 9,
+      "scenes": 2
+    },
+    {
+      "folder": "godot_souls",
+      "title": "Godot 3D Souls",
+      "type": "3D",
+      "main_scene": "res://main.tscn",
+      "scripts": 26,
+      "scenes": 1
+    },
+    {
+      "folder": "Swordtest",
+      "title": "Swordtest",
+      "type": "3D",
+      "main_scene": "res://game_manager.tscn",
+      "scripts": 72,
+      "scenes": 1
+    }
+  ],
+  "twilight": [
+    {
+      "folder": "TwilightArtifacts",
+      "java_files": 3,
+      "jars": []
+    },
+    {
+      "folder": "TwilightBreweryAddon",
+      "java_files": 14,
+      "jars": [
+        "BreweryX-3.7.1.jar",
+        "TwilightBreweryAddon-1.0.0.jar",
+        "TwilightBreweryAddon-1.0.0.jar"
+      ]
+    },
+    {
+      "folder": "TwilightCrafts",
+      "java_files": 3,
+      "jars": []
+    },
+    {
+      "folder": "TwilightEvents",
+      "java_files": 3,
+      "jars": []
+    },
+    {
+      "folder": "TwilightFurniture",
+      "java_files": 3,
+      "jars": []
+    },
+    {
+      "folder": "TwilightHub",
+      "java_files": 4,
+      "jars": []
+    },
+    {
+      "folder": "TwilightProfessions",
+      "java_files": 5,
+      "jars": []
+    },
+    {
+      "folder": "TwilightRaces",
+      "java_files": 4,
+      "jars": []
+    },
+    {
+      "folder": "TwilightResourceWorld",
+      "java_files": 3,
+      "jars": []
+    },
+    {
+      "folder": "TwilightShop",
+      "java_files": 4,
+      "jars": []
+    }
+  ]
+}

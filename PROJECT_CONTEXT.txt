@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-14 17:31:12
-ФАЙЛЫ (35):
+ОБНОВЛЕНО: 2026-12-14 17:43:32
+ФАЙЛЫ (37):
 - api_actions.py
 - autopilot.py
 - browser_driver.py
@@ -10,7 +10,9 @@
 - factory_kernel.py
 - file_ops.py
 - fix_hub.py
+- games_and_plugins_report.json
 - git_export.py
+- github_whitelist.py
 - hub_actions.py
 - hub_builders.py
 - hub_core.py
@@ -2284,6 +2286,110 @@ print("ALL_5_MODULES_FIXED_AND_VERIFIED")
 
 
 ==================================================
+ФАЙЛ: games_and_plugins_report.json
+==================================================
+{
+  "games": [
+    {
+      "folder": "chaosvale",
+      "title": "Chaosvale",
+      "type": "3D",
+      "main_scene": "uid://d2ow8jxabb1fi",
+      "scripts": 67,
+      "scenes": 2
+    },
+    {
+      "folder": "chaosvale-3-ddddd",
+      "title": "Chaosvale3ddddd",
+      "type": "3D",
+      "main_scene": "uid://c1aomecfx3sej",
+      "scripts": 5,
+      "scenes": 1
+    },
+    {
+      "folder": "chaosvaletest",
+      "title": "Chaosvale3d",
+      "type": "3D",
+      "main_scene": "uid://bavq7ayqjfwgi",
+      "scripts": 9,
+      "scenes": 2
+    },
+    {
+      "folder": "godot_souls",
+      "title": "Godot 3D Souls",
+      "type": "3D",
+      "main_scene": "res://main.tscn",
+      "scripts": 26,
+      "scenes": 1
+    },
+    {
+      "folder": "Swordtest",
+      "title": "Swordtest",
+      "type": "3D",
+      "main_scene": "res://game_manager.tscn",
+      "scripts": 72,
+      "scenes": 1
+    }
+  ],
+  "twilight": [
+    {
+      "folder": "TwilightArtifacts",
+      "java_files": 3,
+      "jars": []
+    },
+    {
+      "folder": "TwilightBreweryAddon",
+      "java_files": 14,
+      "jars": [
+        "BreweryX-3.7.1.jar",
+        "TwilightBreweryAddon-1.0.0.jar",
+        "TwilightBreweryAddon-1.0.0.jar"
+      ]
+    },
+    {
+      "folder": "TwilightCrafts",
+      "java_files": 3,
+      "jars": []
+    },
+    {
+      "folder": "TwilightEvents",
+      "java_files": 3,
+      "jars": []
+    },
+    {
+      "folder": "TwilightFurniture",
+      "java_files": 3,
+      "jars": []
+    },
+    {
+      "folder": "TwilightHub",
+      "java_files": 4,
+      "jars": []
+    },
+    {
+      "folder": "TwilightProfessions",
+      "java_files": 5,
+      "jars": []
+    },
+    {
+      "folder": "TwilightRaces",
+      "java_files": 4,
+      "jars": []
+    },
+    {
+      "folder": "TwilightResourceWorld",
+      "java_files": 3,
+      "jars": []
+    },
+    {
+      "folder": "TwilightShop",
+      "java_files": 4,
+      "jars": []
+    }
+  ]
+}
+
+==================================================
 ФАЙЛ: git_export.py
 ==================================================
 import io
@@ -2531,6 +2637,86 @@ def git_push_repo_async(proj, log_fn=None, remote_url=""):
         if log_fn:
             log_fn(f"☁️ Авто-GitHub ({proj.name}): {r}")
     threading.Thread(target=_w, daemon=True).start()
+
+
+==================================================
+ФАЙЛ: github_whitelist.py
+==================================================
+import json
+import subprocess
+from pathlib import Path
+
+CFG_PATH = Path(__file__).resolve().parent / "github_whitelist.json"
+
+DEFAULT_ALLOWED = {
+    "verblume-v2",
+    "builders_parser",
+    "Hunterjob",
+    "chaosvale",
+    "Swordtest",
+    "godot_souls",
+    "TwilightArtifacts",
+    "TwilightBreweryAddon",
+    "TwilightCrafts",
+    "TwilightEvents",
+    "TwilightFurniture",
+    "TwilightHub",
+    "TwilightProfessions",
+    "TwilightRaces",
+    "TwilightResourceWorld",
+    "TwilightShop",
+}
+
+def load_whitelist() -> set[str]:
+    if not CFG_PATH.exists():
+        save_whitelist(DEFAULT_ALLOWED)
+        return set(DEFAULT_ALLOWED)
+    try:
+        data = json.loads(CFG_PATH.read_text("utf-8"))
+        return set(data.get("allowed", []))
+    except Exception:
+        return set(DEFAULT_ALLOWED)
+
+def save_whitelist(allowed: set[str]) -> None:
+    CFG_PATH.write_text(json.dumps({"allowed": sorted(allowed)}, ensure_ascii=False, indent=2), encoding="utf-8")
+
+def is_project_allowed(proj_name: str) -> bool:
+    return proj_name in load_whitelist()
+
+def toggle_project_allowed(proj_name: str) -> bool:
+    allowed = load_whitelist()
+    if proj_name in allowed:
+        allowed.remove(proj_name)
+        state = False
+    else:
+        allowed.add(proj_name)
+        state = True
+    save_whitelist(allowed)
+    return state
+
+def clean_and_prepare_repo(proj: Path) -> str:
+    gi = proj / ".gitignore"
+    godot_ignores = [
+        ".godot/", "*.import", "*.uid", ".mono/", "data_*/",
+        "export_presets.cfg", "builds/", "build/", "*.exe", "*.pck", "*.apk",
+    ]
+    common_ignores = [
+        ".env", ".venv/", "venv/", "__pycache__/", ".backups/",
+        "logs/", "reports/", "tasks.txt", "PROJECT_CONTEXT.txt",
+        "*.zip", "*.bak", "*.db", "*.jar", "node_modules/", "dist/",
+        ".gradle/", "target/", "out/", "run.log",
+    ]
+    required = common_ignores + (godot_ignores if (proj / "project.godot").exists() else [])
+    existing = gi.read_text("utf-8", errors="ignore").splitlines() if gi.exists() else []
+    merged = list(existing)
+    for item in required:
+        if item not in merged:
+            merged.append(item)
+    gi.write_text("\n".join(merged).strip() + "\n", encoding="utf-8")
+
+    if (proj / ".git").exists():
+        subprocess.run(["git", "rm", "-r", "--cached", "."], cwd=proj, capture_output=True)
+    return f"🧹 [{proj.name}] .gitignore обновлён и кэш Git очищен (история сохранена)."
 
 
 ==================================================
@@ -3445,7 +3631,10 @@ def build_hub_widgets(app, core_services: dict) -> None:
     act.pack(fill=tk.X)
     app.btn_add_task = make_btn(act, "➕ Задача", "#2563eb", app.add_task)
     app.btn_add_task.pack(side=tk.LEFT, padx=(0, 5))
-    make_btn(act, "📦 Commit & Push", "#6d28d9", app.push_current_git).pack(side=tk.LEFT, padx=5)
+    from hub_views import toggle_gh_whitelist_view
+    app.btn_gh_allow = make_btn(act, "✅ В GitHub", "#15803d", lambda: toggle_gh_whitelist_view(app))
+    app.btn_gh_allow.pack(side=tk.LEFT, padx=4)
+    make_btn(act, "✨ Оформить и Push", "#6d28d9", app.push_current_git).pack(side=tk.LEFT, padx=4)
     make_btn(act, "🧪 Затестить", "#059669", app.run_factory_stress_test).pack(side=tk.LEFT, padx=5)
     app.btn_proc = make_btn(act, "🚀 Запустить", "#0d9488", app.toggle_proc)
     app.btn_proc.pack(side=tk.LEFT, padx=5)
@@ -3587,6 +3776,13 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
     app.current_project = proj
     app._sync_add_task_btn_visibility()
     app.lbl_title.configure(text=f"📁 {proj} ({app.current_dept})")
+    if hasattr(app, "btn_gh_allow"):
+        from github_whitelist import is_project_allowed
+        ok = is_project_allowed(proj)
+        app.btn_gh_allow.configure(
+            text="✅ В GitHub" if ok else "🚫 Не в GitHub",
+            bg="#15803d" if ok else "#475569",
+        )
     if hasattr(app, "scope_frame"):
         if proj == "ai_helper":
             if not app.scope_frame.winfo_ismapped():
@@ -3638,12 +3834,28 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
     if yview:
         app.tree.yview_moveto(yview[0])
 
+def toggle_gh_whitelist_view(app) -> None:
+    from github_whitelist import toggle_project_allowed
+    p = app.current_project
+    allowed = toggle_project_allowed(p)
+    if hasattr(app, "btn_gh_allow"):
+        app.btn_gh_allow.configure(text="✅ В GitHub" if allowed else "🚫 Не в GitHub", bg="#15803d" if allowed else "#475569")
+    app._log(f"{'✅ Разрешена отправка на GitHub' if allowed else '🚫 Исключён из GitHub'}: {p}")
+
 def push_git_view(app, push_all: bool = False) -> None:
+    from github_whitelist import clean_and_prepare_repo, is_project_allowed
     if push_all:
         threading.Thread(target=lambda: (app.after(0, lambda: app._log("🚀 Массовый Commit & Push...")), app.after(0, lambda r=git_push_all_projects(PROJECTS_ROOT): app._log(r))), daemon=True).start()
     else:
         p = app.current_project
-        threading.Thread(target=lambda: (app.after(0, lambda: app._log(f"📦 Commit & Push [{p}]...")), app.after(0, lambda r=git_push_repo(PROJECTS_ROOT / p): app._log(r))), daemon=True).start()
+        if not is_project_allowed(p):
+            app._log(f"🚫 [{p}] Проект исключён из GitHub. Нажмите «🚫 Не в GitHub», чтобы разрешить отправку.")
+            return
+        def _worker() -> None:
+            app.after(0, lambda: app._log(f"✨ Оформление, чистка .gitignore и Push [{p}]..."))
+            app.after(0, lambda m=clean_and_prepare_repo(PROJECTS_ROOT / p): app._log(m))
+            app.after(0, lambda r=git_push_repo(PROJECTS_ROOT / p): app._log(r))
+        threading.Thread(target=_worker, daemon=True).start()
 
 
 ==================================================
@@ -4362,6 +4574,7 @@ ai_helper/
 ├── boot_crash.log
 ├── bridge.log
 ├── browser_driver.py
+├── check_games.py
 ├── crash_log.txt
 ├── desktop_hub.py
 ├── device_lock.txt
@@ -5867,20 +6080,20 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 8256,
-  "updated_at": "2026-12-14 17:31:06",
+  "updated_at": "2026-12-14 17:43:26",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 74,
+        "done": 75,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай hub_builders.py и git_export.py, затем напиши диагностический скрипт check_games.py, который просканирует все игровые проекты в C:\\Projects, определит где 2D, а где 3D, и выведет список всех Twilight-плагинов"
+        "next_task": "Проект: ai_helper | Прочитай hub_views.py и git_export.py, добавь менеджер белого списка проектов для GitHub с галочкой разрешения отправки и кнопкой Оформить и пушнуть в GitHub прямо в интерфейс Control Center"
       },
       "verify": {
-        "checked_py": 30,
+        "checked_py": 32,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

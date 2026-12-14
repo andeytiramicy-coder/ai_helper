@@ -75,3 +75,4 @@
 [DONE] Проект: verblume-v2 | Создай модуль офлайн-режима frontend/src/offlineSync.ts и подключи его в useVerblume.ts для кэширования книг и глав в localStorage и отложенной отправки комментариев при восстановлении сети
 [DONE] Проект: verblume-v2 | Прочитай frontend/src/components/SettingsView.tsx и добавь вкладку Безопасность с настройкой двухфакторной аутентификации (2FA PIN) и привязкой доверенного IP-адреса
 [DONE] Проект: ai_helper | Прочитай hub_builders.py и git_export.py, затем напиши диагностический скрипт check_games.py, который просканирует все игровые проекты в C:\Projects, определит где 2D, а где 3D, и выведет список всех Twilight-плагинов
+[DONE] Проект: ai_helper | Прочитай hub_views.py и git_export.py, добавь менеджер белого списка проектов для GitHub с галочкой разрешения отправки и кнопкой Оформить и пушнуть в GitHub прямо в интерфейс Control Center
