@@ -1,16 +1,16 @@
 {
   "pid": 15148,
-  "updated_at": "2026-12-14 19:00:17",
+  "updated_at": "2026-12-14 19:00:30",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 79,
+        "pending": 1,
+        "done": 80,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай tracker_excel.py и добавь \"TwilightFox-Plugins\" в начало списка отдела \"Minecraft TwilightFox\" в словаре DEPARTMENTS"
+        "next_task": "Проект: ai_helper | Прочитай watcher_config.json и добавь \"TwilightFox-Plugins\" в список watched_projects"
       },
       "verify": {
         "checked_py": 34,

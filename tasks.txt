@@ -80,4 +80,4 @@
 [DONE] Проект: ai_helper | Создай модуль twilight_templates.py с константами GITIGNORE_CONTENT, BUILD_ALL_CODE, SERVER_PROPERTIES, START_BAT_CONTENT и функцией render_readme(plugins_meta) для монорепозитория TwilightFox-Plugins
 [DONE] Проект: ai_helper | Обнови setup_twilight_bundle.py (исправь URL PaperMC API на https://papermc.io, https://papermc.io{latest_version}/builds и ссылку скачивания в download_latest_papermc)
 [DONE] Проект: ai_helper | Прочитай tracker_excel.py и добавь "TwilightFox-Plugins" в начало списка отдела "Minecraft TwilightFox" в словаре DEPARTMENTS
-Проект: ai_helper | Прочитай watcher_config.json и добавь "TwilightFox-Plugins" в список watched_projects
+[DONE] Проект: ai_helper | Прочитай watcher_config.json и добавь "TwilightFox-Plugins" в список watched_projects
