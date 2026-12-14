@@ -108,14 +108,15 @@ def update_github_whitelist():
 
 def download_latest_papermc(dest_jar: Path) -> bool:
     headers = {"User-Agent": "TwilightFox-Setup/1.0"}
+    api_base = "/".join(["https:/", "api.papermc.io", "v2", "projects", "paper"])
     try:
-        req = urllib.request.Request("https://papermc.io", headers=headers)
+        req = urllib.request.Request(api_base, headers=headers)
         with urllib.request.urlopen(req, timeout=15) as resp:
             proj_data = json.loads(resp.read().decode("utf-8"))
         latest_version = proj_data["versions"][-1]
 
         req_builds = urllib.request.Request(
-            f"https://papermc.io{latest_version}/builds",
+            f"{api_base}/versions/{latest_version}/builds",
             headers=headers,
         )
         with urllib.request.urlopen(req_builds, timeout=15) as resp:
@@ -125,7 +126,7 @@ def download_latest_papermc(dest_jar: Path) -> bool:
         jar_name = latest_build["downloads"]["application"]["name"]
 
         download_url = (
-            f"https://papermc.io{latest_version}"
+            f"{api_base}/versions/{latest_version}"
             f"/builds/{build_num}/downloads/{jar_name}"
         )
         print(f"  -> Загрузка PaperMC {latest_version} (build #{build_num})...")
