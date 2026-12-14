@@ -1,19 +1,19 @@
 {
-  "pid": 8256,
-  "updated_at": "2026-12-14 17:43:26",
+  "pid": 12432,
+  "updated_at": "2026-12-14 18:52:41",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 75,
+        "done": 76,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай hub_views.py и git_export.py, добавь менеджер белого списка проектов для GitHub с галочкой разрешения отправки и кнопкой Оформить и пушнуть в GitHub прямо в интерфейс Control Center"
+        "next_task": "Проект: ai_helper | Создай скрипт setup_twilight_bundle.py, который объединит все 10 плагинов Twilight* в единый красиво оформленный репозиторий C:\\Projects\\TwilightFox-Plugins с подробным README.md и скриптом build_all.py, обновит github_whitelist.json (оставив только TwilightFox-Plugins вместо отдельных плагинов) и развернёт локальный тестовый сервер PaperMC в C:\\Projects\\minecraft_test_server с start_server.bat"
       },
       "verify": {
-        "checked_py": 32,
+        "checked_py": 33,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
