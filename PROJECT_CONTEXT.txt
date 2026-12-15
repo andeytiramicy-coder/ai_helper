@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 18:37:59
-ФАЙЛЫ (65):
+ОБНОВЛЕНО: 2026-12-15 18:38:09
+ФАЙЛЫ (66):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
@@ -49,6 +49,7 @@
 - panel_ui.py
 - plugins/system_health.py
 - push_all_readmes.py
+- push_big_readmes.py
 - README.md
 - README.ru.md
 - recovery_guard.py
@@ -6647,6 +6648,40 @@ else:
 
 
 ==================================================
+ФАЙЛ: push_big_readmes.py
+==================================================
+import subprocess
+from pathlib import Path
+
+BASE_DIR = Path(r"C:\Projects")
+LOG_FILE = Path(__file__).resolve().parent / "push_big.log"
+
+def run_git(repo: Path, args: list[str]) -> tuple[int, str]:
+    res = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    out = (res.stdout + "\n" + res.stderr).strip()
+    return res.returncode, out
+
+def push_all() -> None:
+    lines: list[str] = []
+    if not BASE_DIR.exists():
+        LOG_FILE.write_text(f"ERROR: {BASE_DIR} not found\n", encoding="utf-8")
+        return
+    repos = sorted([p for p in BASE_DIR.iterdir() if p.is_dir() and (p / ".git").exists() and (p / "README.md").exists()])
+    for repo in repos:
+        run_git(repo, ["add", "README.md"])
+        c_code, c_out = run_git(repo, ["commit", "-m", "docs: comprehensive English README"])
+        p_code, p_out = run_git(repo, ["push", "-u", "origin", "HEAD", "--force"])
+        status = "OK" if p_code == 0 else f"ERR({p_code})"
+        msg = (p_out or c_out).splitlines()[-1] if (p_out or c_out) else "done"
+        entry = f"[{status}] {repo.name} (commit={c_code}, push={p_code}): {msg}"
+        lines.append(entry)
+        print(entry)
+    LOG_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+push_all()
+
+
+==================================================
 ФАЙЛ: README.md
 ==================================================
 # ⚙️ AI Code Factory — Autonomous Multi-Project Control Center
@@ -6785,6 +6820,7 @@ ai_helper/
 ├── _write_swordtest_readme.py
 ├── _write_twilightfox_readme.py
 ├── _write_verblume_readme.py
+├── _write_verblume_v1_readme.py
 ├── _write_wb_stocks_readme.py
 ├── active_project.txt
 ├── api_actions.py
@@ -8816,20 +8852,20 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:37:56",
+  "updated_at": "2026-12-15 18:38:02",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 139,
+        "pending": 1,
+        "done": 140,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\Verblume\\README.md (Offline-Capable Literary Progressive Web App PWA на JavaScript, Service Worker, Python Flask и SQLite: чтение книг офлайн, лента постов, мессенджер, ИИ-ассистент) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\Verblume."
+        "next_task": "Проект: ai_helper | Создай и сразу выполни при импорте модуль push_big_readmes.py (35 строк, БЕЗ underscores в начале имени): в цикле по всем 12 проектам в C:\\Projects делает git add README.md, git commit -m \"docs: comprehensive English README\" и git push -u origin HEAD --force, записывая статус в push_big.log."
       },
       "verify": {
-        "checked_py": 57,
+        "checked_py": 58,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

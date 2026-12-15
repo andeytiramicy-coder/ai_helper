@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:37:56",
+  "updated_at": "2026-12-15 18:38:02",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 139,
+        "pending": 1,
+        "done": 140,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\Verblume\\README.md (Offline-Capable Literary Progressive Web App PWA на JavaScript, Service Worker, Python Flask и SQLite: чтение книг офлайн, лента постов, мессенджер, ИИ-ассистент) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\Verblume."
+        "next_task": "Проект: ai_helper | Создай и сразу выполни при импорте модуль push_big_readmes.py (35 строк, БЕЗ underscores в начале имени): в цикле по всем 12 проектам в C:\\Projects делает git add README.md, git commit -m \"docs: comprehensive English README\" и git push -u origin HEAD --force, записывая статус в push_big.log."
       },
       "verify": {
-        "checked_py": 57,
+        "checked_py": 58,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
