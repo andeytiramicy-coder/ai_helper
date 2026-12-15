@@ -6646,3 +6646,11 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [16:18:58] рџ“– Р§РёС‚Р°СЋ engine.py...
 [16:19:11] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Исправь кодировку и удали BOM (U+FEFF) в начале файла engine.py через READ и REPLACE_ALL
 [16:19:11] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[16:19:17] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[16:21:20] рџ“Ґ РђРІС‚Рѕ-РґРѕР±Р°РІР»РµРЅРѕ Р·Р°РґР°С‡ РІ ai_helper: 3
+[16:21:20] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: TwilightCoreEngine | Прочитай src/main/java/ru/twilightfox/engine/ и ENGINE_SDK.md, затем добавь систему хранения кастомных 3D-моделей и мобов в YAML-файлах (папки models/ и mobs/) с горячей перезагрузкой /tengine reload
+[16:21:37] вњ… РЎРѕС…СЂР°РЅРµРЅ: engine.py
+[16:21:43] ⏰ Авто-пинок при простое (1/3)
+[16:22:04] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: TwilightCoreEngine | Реализуй полноценные команды конструктора /tengine model (create, addbone, list, spawn) и /tengine mob (create, setmodel, sethp, spawn) с автодополнением TabCompleter
+[16:22:13] рџ“– Р§РёС‚Р°СЋ engine.py...
+[16:22:26] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: TwilightCoreEngine | Реализуй полноценные команды конструктора /tengine model (create, addbone, list, spawn) и /tengine mob (create, setmodel, sethp, spawn) с автодополнением TabCompleter

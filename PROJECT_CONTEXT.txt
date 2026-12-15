@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 16:19:09
+ОБНОВЛЕНО: 2026-12-15 16:22:22
 ФАЙЛЫ (43):
 - api_actions.py
 - autopilot.py
@@ -1495,6 +1495,8 @@ def _find_global_next_task(current_proj: Path) -> tuple[Path, str] | None:
 
 def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
     m_named = re.match(r"^\s*(?:Проект|РџСЂРѕРµРєС‚)\s*:\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
+    if not m_named:
+        m_named = re.search(r"(?:Проект|РџСЂРѕРµРєС‚)\s*:\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
     if m_named:
         wanted = m_named.group(1)
         target = PROJECTS_ROOT / wanted
@@ -4253,21 +4255,6 @@ ai_helper/
 │   └── url.txt
 ├── plugins/
 │   └── system_health.py
-├── src/
-│   └── main/
-│       ├── java/
-│       │   └── ru/
-│       │       └── twilightfox/
-│       │           ├── brewery/
-│       │           └── engine/
-│       │               ├── Engine.java
-│       │               ├── EntityFactoryAPI.java
-│       │               ├── ItemAndGuiAPI.java
-│       │               ├── ModelEngineAPI.java
-│       │               ├── PhysicsActionAPI.java
-│       │               └── WorldBuilderAPI.java
-│       └── resources/
-│           └── plugin.yml
 ├── stress_test/
 │   └── big_module.py
 ├── active_project.txt
@@ -4278,14 +4265,12 @@ ai_helper/
 ├── boot_crash.log
 ├── bridge.log
 ├── browser_driver.py
-├── build.gradle
 ├── check_games.py
 ├── crash_log.txt
 ├── desktop_hub.py
 ├── device_lock.txt
 ├── devtunnel.exe
 ├── engine.py
-├── ENGINE_SDK.md
 ├── factory_kernel.py
 ├── file_ops.py
 ├── fix_hub.py
@@ -4317,7 +4302,6 @@ ai_helper/
 ├── run_twilight_build.py
 ├── safe_boot.py
 ├── session_pin.txt
-├── settings.gradle
 ├── setup_twilight_bundle.py
 ├── Start_AI_Control_Center.bat
 ├── strict_project.lock
@@ -6274,17 +6258,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 11788,
-  "updated_at": "2026-12-15 16:19:06",
+  "updated_at": "2026-12-15 16:22:19",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 106,
-        "failed": 1,
+        "pending": 2,
+        "done": 107,
+        "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Исправь кодировку и удали BOM (U+FEFF) в начале файла engine.py через READ и REPLACE_ALL"
+        "next_task": "Проект: TwilightCoreEngine | Реализуй полноценные команды конструктора /tengine model (create, addbone, list, spawn) и /tengine mob (create, setmodel, sethp, spawn) с автодополнением TabCompleter"
       },
       "verify": {
         "checked_py": 37,

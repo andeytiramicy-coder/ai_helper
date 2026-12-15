@@ -109,6 +109,8 @@ def _find_global_next_task(current_proj: Path) -> tuple[Path, str] | None:
 
 def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
     m_named = re.match(r"^\s*(?:Проект|РџСЂРѕРµРєС‚)\s*:\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
+    if not m_named:
+        m_named = re.search(r"(?:Проект|РџСЂРѕРµРєС‚)\s*:\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
     if m_named:
         wanted = m_named.group(1)
         target = PROJECTS_ROOT / wanted
