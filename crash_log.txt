@@ -6561,3 +6561,4 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [13:48:28] ⏰ Авто-пинок при простое (2/3)
 [13:48:45] вћ• Р”РѕРїРёСЃР°РЅ: tracker_excel.py
 [13:48:45] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | В файле tracker_excel.py добавь проект mc_server_launcher в список отдела Minecraft TwilightFox в словаре DEPARTMENTS
+[13:48:45] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | В файлах desktop_hub.py и hub_actions.py добавь запись mc_server_launcher: launcher_ui.py в словарь ENTRY_SCRIPTS, а в hub_views.py разреши отображение кнопки btn_proc (Запустить) для проекта mc_server_launcher

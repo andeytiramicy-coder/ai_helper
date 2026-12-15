@@ -60,7 +60,6 @@ ai_helper/
 ├── iphone_link.txt
 ├── jar_builder.py
 ├── jar_builder_cfg.json
-├── launcher_ui.py
 ├── mobile_url.txt
 ├── net_beacon.py
 ├── nudge_guard.py
@@ -73,11 +72,9 @@ ai_helper/
 ├── run_factory.bat
 ├── run_twilight_build.py
 ├── safe_boot.py
-├── server_backend.py
 ├── session_pin.txt
 ├── setup_twilight_bundle.py
 ├── Start_AI_Control_Center.bat
-├── Start_MC_Server.bat
 ├── strict_project.lock
 ├── task_queue.py
 ├── task_watcher.py
