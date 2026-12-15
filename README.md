@@ -22,6 +22,7 @@ ai_helper/
 │   └── big_module.py
 ├── _fix_hunterjob_db.py
 ├── _fix_hunterjob_parsers.py
+├── _inspect_hunterjob.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── active_project.txt
