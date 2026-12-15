@@ -109,4 +109,4 @@
 [DONE] Проект: ai_helper | Исправь кодировку и удали BOM (U+FEFF) в начале файла engine.py через READ и REPLACE_ALL
 [FAILED] Проект: TwilightCoreEngine | Прочитай src/main/java/ru/twilightfox/engine/ и ENGINE_SDK.md, затем добавь систему хранения кастомных 3D-моделей и мобов в YAML-файлах (папки models/ и mobs/) с горячей перезагрузкой /tengine reload (РѕС€РёР±РєР° PATCH)
 [DONE] Проект: TwilightCoreEngine | Реализуй полноценные команды конструктора /tengine model (create, addbone, list, spawn) и /tengine mob (create, setmodel, sethp, spawn) с автодополнением TabCompleter
-Проект: TwilightCoreEngine | Создай интерактивное сундук-меню /tengine editor для визуального создания и спавна 3D-моделей, боссов и предметов прямо в игре без редактирования кода
+[DONE] Проект: TwilightCoreEngine | Создай интерактивное сундук-меню /tengine editor для визуального создания и спавна 3D-моделей, боссов и предметов прямо в игре без редактирования кода

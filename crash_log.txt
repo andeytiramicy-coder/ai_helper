@@ -6654,3 +6654,6 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [16:22:04] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: TwilightCoreEngine | Реализуй полноценные команды конструктора /tengine model (create, addbone, list, spawn) и /tengine mob (create, setmodel, sethp, spawn) с автодополнением TabCompleter
 [16:22:13] рџ“– Р§РёС‚Р°СЋ engine.py...
 [16:22:26] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: TwilightCoreEngine | Реализуй полноценные команды конструктора /tengine model (create, addbone, list, spawn) и /tengine mob (create, setmodel, sethp, spawn) с автодополнением TabCompleter
+[16:22:26] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: TwilightCoreEngine | Создай интерактивное сундук-меню /tengine editor для визуального создания и спавна 3D-моделей, боссов и предметов прямо в игре без редактирования кода
+[16:22:37] рџ“– Р§РёС‚Р°СЋ autopilot.py...
+[16:23:01] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: TwilightCoreEngine | Создай интерактивное сундук-меню /tengine editor для визуального создания и спавна 3D-моделей, боссов и предметов прямо в игре без редактирования кода
