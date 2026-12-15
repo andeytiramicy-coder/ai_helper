@@ -1,21 +1,23 @@
 {
-  "pid": 15076,
-  "updated_at": "2026-12-15 13:20:57",
+  "pid": 4396,
+  "updated_at": "2026-12-15 13:28:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 0,
+        "pending": 4,
         "done": 88,
         "failed": 1,
-        "skipped": 3,
-        "next_task": null
+        "skipped": 0,
+        "next_task": "Проект: ai_helper | В файле engine.py в функции _resolve_target_project замени блок if not target.exists(): return None на target.mkdir(parents=True, exist_ok=True)"
       },
       "verify": {
         "checked_py": 36,
-        "syntax_ok": true,
-        "syntax_errors": [],
+        "syntax_ok": false,
+        "syntax_errors": [
+          "engine.py: строка 1 (invalid non-printable character U+FEFF)"
+        ],
         "smoke": []
       }
     },

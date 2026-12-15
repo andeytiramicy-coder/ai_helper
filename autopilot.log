@@ -17877,3 +17877,258 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [13:20:58] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [13:20:58] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [13:20:59] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:21:04] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[13:22:33] ⚠️ [ai_helper] В очереди: 0, Готово: 88, Провалено: 1 | Проверено .py: 36
+[13:22:33] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:22:33] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:22:33] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:22:33] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:22:33] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:22:33] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:33] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:22:33] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:33] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:33] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:33] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:22:33] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:33] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:33] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:33] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:41] ⚠️ [ai_helper] В очереди: 3, Готово: 88, Провалено: 1 | Проверено .py: 36
+[13:22:41] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:22:41] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:22:41] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:22:41] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:22:41] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:22:41] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:41] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:22:41] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:41] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:41] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:41] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:22:41] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:41] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:41] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:41] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:49] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: mc_server_launcher | Создай модуль server_backend.py (до 150 строк) для скачивания ядра PaperMC (1.21+), автосоздания eula.txt и server.properties (online-mode=false, плоский мир), копирования .jar плагинов в папку plugins и управления процессом java сервера с чтением логов в реальном времени
+[13:22:49] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: mc_server_launcher | Создай десктопное приложение launcher_ui.py (до 160 строк) на Tkinter с отдельным окном: кнопки «Добавить .jar плагины», «Синхронизировать из ready_plugins», «Запустить / Остановить сервер», живой лог консоли сервера и строка ввода команд (op, reload и др.)
+[13:22:49] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: mc_server_launcher | Создай файл запуска Start_MC_Server.bat (запуск launcher_ui.py без лишних консолей) и README.md с инструкцией
+[13:22:56] ⚠️ [ai_helper] В очереди: 0, Готово: 88, Провалено: 1 | Проверено .py: 36
+[13:22:56] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:22:56] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:22:56] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:22:56] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:22:56] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:22:56] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:56] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:22:56] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:56] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:56] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:56] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:22:56] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:56] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:56] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:22:56] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Projects\ai_helper\engine.py)
+[13:24:58] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[13:24:58] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[13:24:58] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:25:00] ⚠️ [ai_helper] В очереди: 3, Готово: 88, Провалено: 1 | Проверено .py: 36
+[13:25:00] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:25:00] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:25:00] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:25:00] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:25:00] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:25:00] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:00] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:25:00] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:00] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:00] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:00] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:25:00] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:00] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:00] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:00] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:04] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: mc_server_launcher | Создай файл запуска Start_MC_Server.bat (запуск launcher_ui.py без лишних консолей) и README.md с инструкцией
+[13:25:04] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: mc_server_launcher | Создай десктопное приложение launcher_ui.py (до 160 строк) на Tkinter с отдельным окном: кнопки «Добавить .jar плагины», «Синхронизировать из ready_plugins», «Запустить / Остановить сервер», живой лог консоли сервера и строка ввода команд (op, reload и др.)
+[13:25:04] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: mc_server_launcher | Создай модуль server_backend.py (до 150 строк) для скачивания ядра PaperMC (1.21+), автосоздания eula.txt и server.properties (online-mode=false, плоский мир), копирования .jar плагинов в папку plugins и управления процессом java сервера с чтением логов в реальном времени
+[13:25:07] ⚠️ [ai_helper] В очереди: 0, Готово: 88, Провалено: 1 | Проверено .py: 36
+[13:25:07] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:25:07] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:25:07] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:25:07] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:25:07] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:25:07] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:07] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:25:07] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:07] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:07] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:07] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:25:07] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:07] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:07] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:25:07] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:04] ⚠️ [ai_helper] В очереди: 0, Готово: 88, Провалено: 1 | Проверено .py: 36 | ОШИБКИ СИНТАКСИСА: ['engine.py: строка 1 (invalid non-printable character U+FEFF)']
+[13:26:04] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:26:04] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:26:04] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:26:04] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:26:04] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:26:04] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:04] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:26:04] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:04] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:04] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:04] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:26:04] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:04] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:04] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:04] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:18] ⚠️ [ai_helper] В очереди: 0, Готово: 88, Провалено: 1 | Проверено .py: 36 | ОШИБКИ СИНТАКСИСА: ['engine.py: строка 1 (invalid non-printable character U+FEFF)']
+[13:26:18] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:26:18] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:26:18] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:26:18] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:26:18] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:26:18] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:18] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:26:18] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:18] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:18] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:18] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:26:18] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:18] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:18] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:18] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:53] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: mc_server_launcher | Создай модуль server_backend.py (до 150 строк) для скачивания ядра PaperMC (1.21+), автосоздания eula.txt и server.properties (online-mode=false, плоский мир), копирования .jar плагинов в папку plugins и управления процессом java сервера с чтением логов в реальном времени
+[13:26:53] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: mc_server_launcher | Создай десктопное приложение launcher_ui.py (до 160 строк) на Tkinter с отдельным окном: кнопки «Добавить .jar плагины», «Синхронизировать из ready_plugins», «Запустить / Остановить сервер», живой лог консоли сервера и строка ввода команд (op, reload и др.)
+[13:26:53] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: mc_server_launcher | Создай файл запуска Start_MC_Server.bat (запуск launcher_ui.py без лишних консолей) и README.md с инструкцией
+[13:26:55] ⚠️ [ai_helper] В очереди: 0, Готово: 88, Провалено: 1 | Проверено .py: 36 | ОШИБКИ СИНТАКСИСА: ['engine.py: строка 1 (invalid non-printable character U+FEFF)']
+[13:26:55] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:26:55] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:26:55] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:26:55] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:26:55] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:26:55] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:55] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:26:55] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:55] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:55] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:55] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:26:55] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:55] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:55] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:26:55] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:27:52] ▶️ [ai_helper] Старт: Проект: ai_helper | В файле engine.py в функции _resolve_target_project замени блок if not target.exists(): return None на target.mkdir(parents=True, exist_ok=True)
+[13:27:53] ⚠️ [ai_helper] В очереди: 4, Готово: 88, Провалено: 1 | Проверено .py: 36 | ОШИБКИ СИНТАКСИСА: ['engine.py: строка 1 (invalid non-printable character U+FEFF)']
+[13:27:53] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:27:53] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:27:53] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:27:53] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:27:53] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:27:53] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:27:53] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:27:53] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:27:53] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:27:53] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:27:53] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:27:53] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:27:53] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:27:53] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:27:53] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:28:00] ⚠️ [ai_helper] В очереди: 4, Готово: 88, Провалено: 1 | Проверено .py: 36 | ОШИБКИ СИНТАКСИСА: ['engine.py: строка 1 (invalid non-printable character U+FEFF)']
+[13:28:00] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:28:00] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:28:00] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:28:00] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:28:00] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:28:00] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:28:00] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:28:00] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:28:00] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:28:00] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:28:00] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:28:00] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:28:00] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:28:00] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:28:00] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:28:01] 📖 Читаю engine.py...
