@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:18:16",
+  "updated_at": "2026-12-15 18:18:31",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 126,
+        "pending": 2,
+        "done": 127,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай короткий файл _meta_p2.py (строго до 60 строк и до 2200 символов) со словарём PART2 только для 6 репозиториев: chaosvale, verblume-v2, TwilightFox-Plugins, wb_stocks_service, my_bot, Verblume."
+        "next_task": "Проект: ai_helper | Создай файл _repo_meta_12.py (до 55 строк, без тройных кавычек), который импортирует PART1 из _meta_p1 и PART2 из _meta_p2, содержит PROFILE_BIO, PROFILE_README и функцию build_all_meta() -> dict (с бейджами shields.io, таблицей архитектуры и git clone https://github.com/andeytiramicy-coder/{slug}.git)."
       },
       "verify": {
-        "checked_py": 45,
+        "checked_py": 46,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
