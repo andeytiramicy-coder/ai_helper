@@ -1,16 +1,16 @@
 {
   "pid": 15076,
-  "updated_at": "2026-12-15 13:20:51",
+  "updated_at": "2026-12-15 13:20:57",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
-        "done": 87,
+        "pending": 0,
+        "done": 88,
         "failed": 1,
-        "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле engine.py в функции _resolve_target_project замени проверку отсутствия папки (if not target.exists(): return None) на автоматическое создание папки target.mkdir(parents=True, exist_ok=True) с логированием"
+        "skipped": 3,
+        "next_task": null
       },
       "verify": {
         "checked_py": 36,
