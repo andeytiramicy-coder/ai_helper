@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 13:50:22
+ОБНОВЛЕНО: 2026-12-15 13:51:58
 ФАЙЛЫ (43):
 - api_actions.py
 - autopilot.py
@@ -6612,18 +6612,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 4800,
-  "updated_at": "2026-12-15 13:50:19",
+  "pid": 8680,
+  "updated_at": "2026-12-15 13:51:53",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 95,
+        "done": 96,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файлах desktop_hub.py и hub_actions.py добавь запись mc_server_launcher: launcher_ui.py в словарь ENTRY_SCRIPTS, а в hub_views.py разреши отображение кнопки btn_proc (Запустить) для проекта mc_server_launcher"
+        "next_task": "Проект: ai_helper | В файле desktop_hub.py добавь \"mc_server_launcher\": \"launcher_ui.py\" в словарь ENTRY_SCRIPTS и в методе _is_factory_mode_project исключи mc_server_launcher (return proj == \"ai_helper\" or (self.current_dept == \"Minecraft TwilightFox\" and proj != \"mc_server_launcher\") or proj.startswith(\"Twilight\"))"
       },
       "verify": {
         "checked_py": 37,
