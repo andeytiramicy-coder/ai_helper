@@ -1,19 +1,19 @@
 {
-  "pid": 7456,
-  "updated_at": "2026-12-15 13:33:51",
+  "pid": 4800,
+  "updated_at": "2026-12-15 13:48:44",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 93,
+        "pending": 2,
+        "done": 94,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле autopilot.py в методе _json и do_POST добавь очистку текста от двойной кодировки UTF-8/CP1251 через fix_mojibake из engine.py"
+        "next_task": "Проект: ai_helper | В файле tracker_excel.py добавь проект mc_server_launcher в список отдела Minecraft TwilightFox в словаре DEPARTMENTS"
       },
       "verify": {
-        "checked_py": 39,
+        "checked_py": 37,
         "syntax_ok": false,
         "syntax_errors": [
           "engine.py: строка 1 (invalid non-printable character U+FEFF)"

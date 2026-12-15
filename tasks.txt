@@ -94,3 +94,5 @@
 [DONE] Проект: mc_server_launcher | Создай файл запуска Start_MC_Server.bat (запуск launcher_ui.py без лишних консолей) и README.md с инструкцией
 [DONE] Проект: ai_helper | В файле engine.py добавь функцию fix_mojibake(text: str) -> str (пробует text.encode('cp1251').decode('utf-8') при наличии маркеров Р С / РЎв) и применяй её при формировании промпта в start_task_prompt и чтении payload в handle_step
 [DONE] Проект: ai_helper | В файле autopilot.py в методе _json и do_POST добавь очистку текста от двойной кодировки UTF-8/CP1251 через fix_mojibake из engine.py
+[DONE] Проект: ai_helper | В файле tracker_excel.py добавь проект mc_server_launcher в список отдела Minecraft TwilightFox в словаре DEPARTMENTS
+Проект: ai_helper | В файлах desktop_hub.py и hub_actions.py добавь запись mc_server_launcher: launcher_ui.py в словарь ENTRY_SCRIPTS, а в hub_views.py разреши отображение кнопки btn_proc (Запустить) для проекта mc_server_launcher

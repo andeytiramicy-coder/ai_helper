@@ -12,7 +12,7 @@ CRASH_LOG = Path(__file__).resolve().parent / "crash_log.txt"
 
 DEPARTMENTS = {
     "Minecraft TwilightFox": [
-        "TwilightFox-Plugins", "TwilightBreweryAddon", "TwilightProfessions", "TwilightArtifacts",
+        "mc_server_launcher", "TwilightFox-Plugins", "TwilightBreweryAddon", "TwilightProfessions", "TwilightArtifacts",
         "TwilightRaces", "TwilightShop", "TwilightResourceWorld",
         "TwilightCrafts", "TwilightFurniture", "TwilightEvents", "TwilightHub",
     ],
@@ -22,7 +22,7 @@ DEPARTMENTS = {
 }
 
 def get_department(project_name: str) -> str:
-    if project_name.startswith("Twilight"):
+    if project_name.startswith("Twilight") or project_name == "mc_server_launcher":
         return "Minecraft TwilightFox"
     for dept, projects in DEPARTMENTS.items():
         if project_name in projects:
