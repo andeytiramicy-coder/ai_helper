@@ -69,6 +69,7 @@ ai_helper/
 ├── _fix_hunterjob_db.py
 ├── _fix_hunterjob_parsers.py
 ├── _inspect_hunterjob.py
+├── _repo_meta_12.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── _write_swordtest_readme.py
