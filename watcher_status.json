@@ -1,16 +1,16 @@
 {
-  "pid": 11788,
-  "updated_at": "2026-12-15 16:23:24",
+  "pid": 6712,
+  "updated_at": "2026-12-15 16:37:27",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 109,
+        "pending": 3,
+        "done": 110,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Прочитай src/main/java/ru/twilightfox/engine/Engine.java и plugin.yml, затем добавь систему хранения кастомных 3D-моделей и мобов в YAML-файлах (папки models/ и mobs/) с командой /tengine reload"
+        "next_task": "Проект: ai_helper | Переведи README.md на английский (сохранив русскую версию в README.ru.md) и обнови description репозитория на английский через gh repo edit для ai_helper, my_bot и TwilightFox-Plugins"
       },
       "verify": {
         "checked_py": 37,
