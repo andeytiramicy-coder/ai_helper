@@ -1,10 +1,11 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 18:14:29
-ФАЙЛЫ (51):
+ОБНОВЛЕНО: 2026-12-15 18:18:12
+ФАЙЛЫ (52):
 - _apply_all_12_repos.py
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
+- _meta_p1.py
 - _sync_gh_descriptions.py
 - _translate_readmes.py
 - _write_swordtest_readme.py
@@ -218,6 +219,79 @@ for rel in ("app.py", "static/index.html", "static/mini.js"):
         out.append(f"=== {rel} ===\n" + f.read_text("utf-8", errors="ignore"))
 Path(r"C:\Projects\ai_helper\hunterjob_dump.txt").write_text("\n\n".join(out), encoding="utf-8")
 print("DUMP_OK")
+
+
+==================================================
+ФАЙЛ: _meta_p1.py
+==================================================
+PART1 = {
+    "ai_helper": (
+        "AI Code Factory",
+        "Python 3.11+",
+        "Autonomous AI code factory & multi-project control center with AST validation, Git automation, and remote mobile bridge.",
+        "Python-3.11+-3776AB?logo=python&logoColor=white",
+        "AST-Validation-0D9488",
+        ["python", "ai-agents", "code-generation", "ast", "developer-tools", "automation"],
+        [("autopilot.py", "HTTP control server (port 8765) and mobile web studio"), ("engine.py", "Task queue orchestrator and command parser"), ("desktop_hub.py", "Desktop command center with live terminal"), ("task_watcher.py", "Continuous syntax auditing and health monitor")],
+        "python safe_boot.py",
+        "Автономная фабрика кода на базе ИИ и центр управления проектами с AST-валидацией.",
+    ),
+    "Hunterjob": (
+        "Hunterjob Aggregator",
+        "Python • FastAPI / SQLite",
+        "Automated job & freelance aggregator with multi-source API/RSS scrapers, deduplication, and web dashboard.",
+        "Python-FastAPI-009688?logo=fastapi&logoColor=white",
+        "Database-SQLite-003B57",
+        ["python", "fastapi", "sqlite", "web-scraping", "job-board", "etl"],
+        [("app.py", "REST API and job filtering dashboard"), ("database.py", "SQLite persistence and duplicate filtering"), ("parsers/", "Resilient HTTP/XML scrapers"), ("static/", "Lightweight frontend search UI")],
+        "python app.py",
+        "Агрегатор вакансий и фриланс-заказов с парсерами и веб-дашбордом.",
+    ),
+    "Swordtest": (
+        "Swordtest 3D Combat",
+        "Godot 4 • GDScript",
+        "Physics-driven 3D melee combat prototype featuring directional swordplay, parry timing, and modular FSM architecture.",
+        "Godot_Engine-4.3+-478CBF?logo=godotengine&logoColor=white",
+        "Architecture-72_Modules-238636",
+        ["godot4", "gdscript", "gamedev", "3d-game", "combat-system", "state-machine"],
+        [("game_manager.tscn", "Root 3D combat arena and signal coordinator"), ("player/", "Third-person locomotion, stamina, and dodges"), ("combat/", "Combo trees, blade sweeps, and hit-stop"), ("ai/", "State-driven enemy AI with attack telegraphing")],
+        "Open project.godot in Godot 4.3+ and press F5",
+        "3D-прототип ближнего боя на мечах с физическими хитбоксами на Godot 4.",
+    ),
+    "builders_parser": (
+        "Builders Parser",
+        "Python • Data Pipeline",
+        "High-throughput B2B construction directory scraper with data normalization, deduplication, and Excel/CSV export.",
+        "Python-ETL-3776AB?logo=python&logoColor=white",
+        "Export-XLSX_CSV-217346",
+        ["python", "web-scraping", "etl", "data-pipeline", "automation", "excel"],
+        [("main.py", "Pipeline orchestrator and CLI runner"), ("parsers/", "Multi-page directory extractors"), ("normalizer.py", "Phone, tax ID, and address standardization"), ("exporter.py", "Structured Excel and CSV report builder")],
+        "python main.py",
+        "Парсер строительных компаний с нормализацией данных и экспортом в Excel/CSV.",
+    ),
+    "godot_souls": (
+        "Godot 3D Souls",
+        "Godot 4 • GDScript",
+        "3D Souls-like action RPG framework with procedural dungeon generation, stamina combat, and modular enemy AI.",
+        "Godot_Engine-4.3+-478CBF?logo=godotengine&logoColor=white",
+        "Genre-Action_RPG-8B5CF6",
+        ["godot4", "gdscript", "gamedev", "souls-like", "procedural-generation", "3d-rpg"],
+        [("main.tscn", "World bootstrapper and arena loader"), ("combat/", "Stamina melee combat, lock-on, and rolls"), ("world/", "Procedural room layout and navmesh setup"), ("enemies/", "Modular boss and enemy state machines")],
+        "Open project.godot in Godot 4.3+ and press F5",
+        "3D Souls-like экшен-RPG фреймворк с процедурной генерацией уровней на Godot 4.",
+    ),
+    "Exchange": (
+        "Exchange Workspace Sync",
+        "Python • CLI Utility",
+        "Lightweight CLI developer tool and real-time file watcher for automated multi-directory workspace synchronization.",
+        "Python-CLI-3776AB?logo=python&logoColor=white",
+        "Sync-Real_Time-1F6FEB",
+        ["python", "cli", "file-watcher", "developer-tools", "automation", "sync"],
+        [("main.py", "CLI argument parser and sync runner"), ("watcher.py", "Filesystem event monitor with debouncing"), ("sync_core.py", "Incremental diff copier and ignore engine")],
+        "python main.py",
+        "Лёгкая CLI-утилита и наблюдатель файлов для синхронизации рабочих папок.",
+    ),
+}
 
 
 ==================================================
@@ -5005,6 +5079,7 @@ ai_helper/
 │   └── system_health.py
 ├── stress_test/
 │   └── big_module.py
+├── _apply_all_12_repos.py
 ├── _fix_hunterjob_db.py
 ├── _fix_hunterjob_parsers.py
 ├── _inspect_hunterjob.py
@@ -7043,21 +7118,21 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 7780,
-  "updated_at": "2026-12-15 18:14:28",
+  "pid": 4220,
+  "updated_at": "2026-12-15 18:18:09",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 4,
-        "done": 124,
+        "done": 125,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай файл _apply_all_12_repos.py (до 115 строк), который импортирует PROFILE_BIO, PROFILE_README и build_all_meta из _repo_meta_12.py: обновляет био через gh api -X PATCH /user, создаёт/пушит публичный профильный репо andeytiramicy-coder/andeytiramicy-coder с README.md, для всех 12 репозиториев обновляет description и topics через gh repo edit, записывает README.md и README.ru.md в C:\\Projects\\<repo> и делает git add, git commit и git push."
+        "next_task": "Проект: ai_helper | Создай короткий файл _meta_p1.py (строго до 60 строк и до 2200 символов) со словарём PART1 только для 6 репозиториев: ai_helper, Hunterjob, Swordtest, builders_parser, godot_souls, Exchange."
       },
       "verify": {
-        "checked_py": 43,
+        "checked_py": 44,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
