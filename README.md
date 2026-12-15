@@ -21,21 +21,6 @@ ai_helper/
 │   └── url.txt
 ├── plugins/
 │   └── system_health.py
-├── src/
-│   └── main/
-│       ├── java/
-│       │   └── ru/
-│       │       └── twilightfox/
-│       │           ├── brewery/
-│       │           └── engine/
-│       │               ├── Engine.java
-│       │               ├── EntityFactoryAPI.java
-│       │               ├── ItemAndGuiAPI.java
-│       │               ├── ModelEngineAPI.java
-│       │               ├── PhysicsActionAPI.java
-│       │               └── WorldBuilderAPI.java
-│       └── resources/
-│           └── plugin.yml
 ├── stress_test/
 │   └── big_module.py
 ├── active_project.txt
@@ -46,14 +31,12 @@ ai_helper/
 ├── boot_crash.log
 ├── bridge.log
 ├── browser_driver.py
-├── build.gradle
 ├── check_games.py
 ├── crash_log.txt
 ├── desktop_hub.py
 ├── device_lock.txt
 ├── devtunnel.exe
 ├── engine.py
-├── ENGINE_SDK.md
 ├── factory_kernel.py
 ├── file_ops.py
 ├── fix_hub.py
@@ -85,7 +68,6 @@ ai_helper/
 ├── run_twilight_build.py
 ├── safe_boot.py
 ├── session_pin.txt
-├── settings.gradle
 ├── setup_twilight_bundle.py
 ├── Start_AI_Control_Center.bat
 ├── strict_project.lock
