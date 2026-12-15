@@ -1,19 +1,19 @@
 {
   "pid": 9256,
-  "updated_at": "2026-12-15 18:12:37",
+  "updated_at": "2026-12-15 18:12:52",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 5,
-        "done": 124,
+        "pending": 4,
+        "done": 125,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай файл _repo_meta_12.py (строго до 140 строк): добавь PROFILE_BIO (английское био для US IT-рынка), PROFILE_README (визитка профиля andeytiramicy-coder) и словарь _M с данными для первых 6 репозиториев (ai_helper, Hunterjob, Swordtest, builders_parser, godot_souls, Exchange): название, стек, чистое английское description без бейджей, список topics, таблицу архитектуры и команду запуска."
+        "next_task": "Проект: ai_helper | Прочитай _repo_meta_12.py через READ, затем допиши в него через APPEND оставшиеся 6 репозиториев (chaosvale, verblume-v2, TwilightFox-Plugins, wb_stocks_service, my_bot, Verblume) и функцию build_all_meta() -> dict, которая генерирует для каждого репозитория description, topics, README.md на идеальном английском (с бейджами img.shields.io, таблицей архитектуры и Quick Start) и README.ru.md."
       },
       "verify": {
-        "checked_py": 43,
+        "checked_py": 44,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
