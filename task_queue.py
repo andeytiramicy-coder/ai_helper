@@ -82,6 +82,11 @@ def mark_task_in_files(proj: Path, state: dict, task: str, status: str, reason: 
 def find_global_next_task(current_proj: Path, ignore_dirs: set[str], log_fn) -> tuple[Path, str] | None:
     nxt = get_next_task(current_proj)
     if nxt:
+        m = re.match(r"^\s*Проект\s*:\s*([a-zA-Z0-9_.-]+)", nxt, re.IGNORECASE)
+        if m:
+            target = PROJECTS_ROOT / m.group(1)
+            target.mkdir(parents=True, exist_ok=True)
+            return target, nxt
         return current_proj, nxt
     if not PROJECTS_ROOT.exists():
         return None
