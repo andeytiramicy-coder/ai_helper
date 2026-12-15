@@ -1,21 +1,23 @@
 {
-  "pid": 6712,
-  "updated_at": "2026-12-15 16:37:27",
+  "pid": 7964,
+  "updated_at": "2026-12-15 16:52:01",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 110,
+        "pending": 2,
+        "done": 111,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Переведи README.md на английский (сохранив русскую версию в README.ru.md) и обнови description репозитория на английский через gh repo edit для ai_helper, my_bot и TwilightFox-Plugins"
+        "next_task": "Проект: ai_helper | Обнови description на английский через gh repo edit для verblume-v2, Exchange, Swordtest, godot_souls и chaosvale, убрав сырой Markdown бейджей из описания"
       },
       "verify": {
         "checked_py": 37,
-        "syntax_ok": true,
-        "syntax_errors": [],
+        "syntax_ok": false,
+        "syntax_errors": [
+          "engine.py: строка 1 (invalid non-printable character U+FEFF)"
+        ],
         "smoke": []
       }
     },

@@ -19050,3 +19050,118 @@ ConnectionAbortedError: [WinError 10053] Программа на вашем хо
 [16:37:31] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: README.md
 [16:37:31] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Переведи README.md на английский (сохранив русскую версию в README.ru.md) и обнови description репозитория на английский через gh repo edit для ai_helper, my_bot и TwilightFox-Plugins
 [16:37:31] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Обнови description на английский через gh repo edit для verblume-v2, Exchange, Swordtest, godot_souls и chaosvale, убрав сырой Markdown бейджей из описания
+[16:37:35] ⚠️ [ai_helper] В очереди: 2, Готово: 111, Провалено: 2 | Проверено .py: 37
+[16:37:35] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:37:35] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:37:35] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:37:35] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:37:35] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:37:35] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:37:35] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:37:35] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:37:35] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:37:35] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:37:35] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:37:35] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:37:35] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:37:35] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:37:35] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:37:36] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[16:37:43] рџ“– Р§РёС‚Р°СЋ git_export.py...
+[16:37:57] вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ (1/3): Слишком длинно (245 строк, лимит 180)! Разбей git_export.py на 2 части: запиши первые 120-140 строк через === CREATE: git_export.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: git_export.py ===!
+[16:48:07] 🔄 Сброс шага
+[16:48:07] ▶️ Запуск
+[16:48:13] 🔄 Сброс шага
+[16:48:13] ▶️ Запуск
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name 'handle_step' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name 'handle_step' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name 'handle_step' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name 'handle_step' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name 'handle_step' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name 'handle_step' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name 'handle_step' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name 'handle_step' from 'engine' (C:\Projects\ai_helper\engine.py)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+ImportError: cannot import name 'handle_step' from 'engine' (C:\Projects\ai_helper\engine.py)
+[16:51:46] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[16:51:46] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[16:51:46] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[16:51:47] ⚠️ [ai_helper] В очереди: 2, Готово: 111, Провалено: 2 | Проверено .py: 37 | ОШИБКИ СИНТАКСИСА: ['engine.py: строка 1 (invalid non-printable character U+FEFF)']
+[16:51:47] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:51:47] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:51:47] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:51:47] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:51:47] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:51:47] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:51:47] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:51:47] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:51:47] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:51:47] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:51:47] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:51:47] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:51:47] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:51:47] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:51:47] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:51:49] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Обнови description на английский через gh repo edit для verblume-v2, Exchange, Swordtest, godot_souls и chaosvale, убрав сырой Markdown бейджей из описания
