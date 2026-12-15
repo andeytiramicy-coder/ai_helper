@@ -1,16 +1,16 @@
 {
   "pid": 9256,
-  "updated_at": "2026-12-15 17:41:43",
+  "updated_at": "2026-12-15 17:47:00",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 0,
+        "pending": 1,
         "done": 123,
         "failed": 2,
         "skipped": 0,
-        "next_task": null
+        "next_task": "Проект: Swordtest | Запиши подробный английский README.md с бейджами shields.io (Godot 4.3+, GDScript, 72 Modules), описанием боевой системы, архитектуры и управления, сохранив русскую версию в README.ru.md"
       },
       "verify": {
         "checked_py": 42,
