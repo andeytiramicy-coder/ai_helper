@@ -32,6 +32,7 @@ ai_helper/
 │   └── system_health.py
 ├── stress_test/
 │   └── big_module.py
+├── _sync_gh_descriptions.py
 ├── active_project.txt
 ├── api_actions.py
 ├── auto_start.vbs

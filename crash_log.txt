@@ -6685,3 +6685,4 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [16:51:49] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Обнови description на английский через gh repo edit для verblume-v2, Exchange, Swordtest, godot_souls и chaosvale, убрав сырой Markdown бейджей из описания
 [16:52:02] вњ… РЎРѕС…СЂР°РЅРµРЅ: _sync_gh_descriptions.py
 [16:52:02] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Обнови description на английский через gh repo edit для verblume-v2, Exchange, Swordtest, godot_souls и chaosvale, убрав сырой Markdown бейджей из описания
+[16:52:02] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Проверь и переведи README.md на английский (с сохранением README.ru.md) в проектах verblume-v2, Swordtest, godot_souls и chaosvale
