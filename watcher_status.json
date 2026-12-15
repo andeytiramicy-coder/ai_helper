@@ -1,19 +1,19 @@
 {
-  "pid": 7964,
-  "updated_at": "2026-12-15 16:52:01",
+  "pid": 10052,
+  "updated_at": "2026-12-15 16:52:46",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 111,
+        "pending": 5,
+        "done": 112,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Обнови description на английский через gh repo edit для verblume-v2, Exchange, Swordtest, godot_souls и chaosvale, убрав сырой Markdown бейджей из описания"
+        "next_task": "Проект: ai_helper | Проверь и переведи README.md на английский (с сохранением README.ru.md) в проектах verblume-v2, Swordtest, godot_souls и chaosvale"
       },
       "verify": {
-        "checked_py": 37,
+        "checked_py": 38,
         "syntax_ok": false,
         "syntax_errors": [
           "engine.py: строка 1 (invalid non-printable character U+FEFF)"

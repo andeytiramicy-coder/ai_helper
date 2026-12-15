@@ -1,7 +1,8 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 16:52:02
-ФАЙЛЫ (45):
+ОБНОВЛЕНО: 2026-12-15 16:52:47
+ФАЙЛЫ (46):
 - _sync_gh_descriptions.py
+- _translate_readmes.py
 - api_actions.py
 - autopilot.py
 - browser_driver.py
@@ -70,6 +71,66 @@ for repo, desc in REPOS.items():
         text=True,
     )
     print(repo, "OK" if res.returncode == 0 else res.stderr.strip())
+
+
+==================================================
+ФАЙЛ: _translate_readmes.py
+==================================================
+from pathlib import Path
+
+ROOT = Path(r"C:\Projects")
+
+DOCS = {
+    "verblume-v2": (
+        "# Verblume v2\n\n"
+        "🇬🇧 **English** | 🇷🇺 [Русская версия](README.ru.md)\n\n"
+        "Full-stack literary platform and social reader built with TypeScript and Python backend services.\n\n"
+        "## Key Features\n"
+        "- Interactive book publishing and reader workspace\n"
+        "- Short-form literary feeds and community discussions\n"
+        "- Modular TypeScript frontend and asynchronous Python API\n"
+    ),
+    "Swordtest": (
+        "# Swordtest\n\n"
+        "🇬🇧 **English** | 🇷🇺 [Русская версия](README.ru.md)\n\n"
+        "3D melee combat prototype and physics-driven action system built with **Godot 4** and **GDScript**.\n\n"
+        "## Key Features\n"
+        "- Directional sword combat mechanics and hit detection\n"
+        "- Character movement, dodge states, and animation state machines\n"
+        "- Modular 3D scene architecture (`res://game_manager.tscn`)\n"
+    ),
+    "godot_souls": (
+        "# Godot 3D Souls\n\n"
+        "🇬🇧 **English** | 🇷🇺 [Русская версия](README.ru.md)\n\n"
+        "3D Souls-like action RPG framework featuring procedural level generation and enemy AI in **Godot 4**.\n\n"
+        "## Key Features\n"
+        "- Stamina-based melee combat, lock-on targeting, and dodge rolls\n"
+        "- Procedural arena and dungeon room generation\n"
+        "- Modular enemy state machines (`res://main.tscn`)\n"
+    ),
+    "chaosvale": (
+        "# Chaosvale\n\n"
+        "🇬🇧 **English** | 🇷🇺 [Русская версия](README.ru.md)\n\n"
+        "3D sandbox action-RPG and real-time strategy (RTS) simulation built in **Godot 4**.\n\n"
+        "## Key Features\n"
+        "- Hybrid third-person action combat and RTS unit command system\n"
+        "- Dynamic world simulation across 67+ modular GDScript components\n"
+        "- Resource gathering, base interactions, and AI factions\n"
+    ),
+}
+
+for proj, en_text in DOCS.items():
+    pdir = ROOT / proj
+    if not pdir.exists():
+        continue
+    rm = pdir / "README.md"
+    ru = pdir / "README.ru.md"
+    if rm.exists() and not ru.exists():
+        old = rm.read_text("utf-8", errors="ignore")
+        if any("а" <= ch.lower() <= "я" for ch in old):
+            ru.write_text(old, encoding="utf-8")
+    rm.write_text(en_text, encoding="utf-8")
+    print(f"Updated {proj}/README.md")
 
 
 ==================================================
@@ -4657,6 +4718,7 @@ ai_helper/
 │   └── system_health.py
 ├── stress_test/
 │   └── big_module.py
+├── _sync_gh_descriptions.py
 ├── active_project.txt
 ├── api_actions.py
 ├── auto_start.vbs
@@ -6689,21 +6751,21 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 7964,
-  "updated_at": "2026-12-15 16:52:01",
+  "pid": 10052,
+  "updated_at": "2026-12-15 16:52:46",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 111,
+        "pending": 5,
+        "done": 112,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Обнови description на английский через gh repo edit для verblume-v2, Exchange, Swordtest, godot_souls и chaosvale, убрав сырой Markdown бейджей из описания"
+        "next_task": "Проект: ai_helper | Проверь и переведи README.md на английский (с сохранением README.ru.md) в проектах verblume-v2, Swordtest, godot_souls и chaosvale"
       },
       "verify": {
-        "checked_py": 37,
+        "checked_py": 38,
         "syntax_ok": false,
         "syntax_errors": [
           "engine.py: строка 1 (invalid non-printable character U+FEFF)"
