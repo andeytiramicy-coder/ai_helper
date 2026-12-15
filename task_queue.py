@@ -45,6 +45,11 @@ def get_next_task(proj: Path) -> str | None:
     for line in tf.read_text("utf-8").splitlines():
         s = line.strip()
         if s and not s.startswith(("[DONE]", "[FAILED]", "[SKIPPED]", "#")):
+            m = re.match(r"^\s*Проект\s*:\s*([a-zA-Z0-9_.-]+)", s, re.IGNORECASE)
+            if m:
+                target = PROJECTS_ROOT / m.group(1)
+                target.mkdir(parents=True, exist_ok=True)
+                ACTIVE_FILE.write_text(str(target), encoding="utf-8")
             return s
     return None
 

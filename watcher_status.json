@@ -1,16 +1,16 @@
 {
   "pid": 11788,
-  "updated_at": "2026-12-15 16:22:55",
+  "updated_at": "2026-12-15 16:23:24",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 108,
+        "done": 109,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Создай интерактивное сундук-меню /tengine editor для визуального создания и спавна 3D-моделей, боссов и предметов прямо в игре без редактирования кода"
+        "next_task": "Проект: TwilightCoreEngine | Прочитай src/main/java/ru/twilightfox/engine/Engine.java и plugin.yml, затем добавь систему хранения кастомных 3D-моделей и мобов в YAML-файлах (папки models/ и mobs/) с командой /tengine reload"
       },
       "verify": {
         "checked_py": 37,

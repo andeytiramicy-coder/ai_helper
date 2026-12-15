@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 16:22:59
+ОБНОВЛЕНО: 2026-12-15 16:23:29
 ФАЙЛЫ (43):
 - api_actions.py
 - autopilot.py
@@ -5324,6 +5324,11 @@ def get_next_task(proj: Path) -> str | None:
     for line in tf.read_text("utf-8").splitlines():
         s = line.strip()
         if s and not s.startswith(("[DONE]", "[FAILED]", "[SKIPPED]", "#")):
+            m = re.match(r"^\s*Проект\s*:\s*([a-zA-Z0-9_.-]+)", s, re.IGNORECASE)
+            if m:
+                target = PROJECTS_ROOT / m.group(1)
+                target.mkdir(parents=True, exist_ok=True)
+                ACTIVE_FILE.write_text(str(target), encoding="utf-8")
             return s
     return None
 
@@ -6258,17 +6263,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 11788,
-  "updated_at": "2026-12-15 16:22:55",
+  "updated_at": "2026-12-15 16:23:24",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 108,
+        "done": 109,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Создай интерактивное сундук-меню /tengine editor для визуального создания и спавна 3D-моделей, боссов и предметов прямо в игре без редактирования кода"
+        "next_task": "Проект: TwilightCoreEngine | Прочитай src/main/java/ru/twilightfox/engine/Engine.java и plugin.yml, затем добавь систему хранения кастомных 3D-моделей и мобов в YAML-файлах (папки models/ и mobs/) с командой /tengine reload"
       },
       "verify": {
         "checked_py": 37,

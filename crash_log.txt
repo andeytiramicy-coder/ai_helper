@@ -6658,3 +6658,9 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [16:22:37] рџ“– Р§РёС‚Р°СЋ autopilot.py...
 [16:23:01] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: TwilightCoreEngine | Создай интерактивное сундук-меню /tengine editor для визуального создания и спавна 3D-моделей, боссов и предметов прямо в игре без редактирования кода
 [16:23:01] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[16:23:06] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[16:23:10] рџ“Ґ РђРІС‚Рѕ-РґРѕР±Р°РІР»РµРЅРѕ Р·Р°РґР°С‡ РІ ai_helper: 1
+[16:23:10] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: TwilightCoreEngine | Прочитай src/main/java/ru/twilightfox/engine/Engine.java и plugin.yml, затем добавь систему хранения кастомных 3D-моделей и мобов в YAML-файлах (папки models/ и mobs/) с командой /tengine reload
+[16:23:20] рџ“– Р§РёС‚Р°СЋ task_queue.py...
+[16:23:29] вњ… РЎРѕС…СЂР°РЅРµРЅ: task_queue.py
+[16:23:29] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: TwilightCoreEngine | Прочитай src/main/java/ru/twilightfox/engine/Engine.java и plugin.yml, затем добавь систему хранения кастомных 3D-моделей и мобов в YAML-файлах (папки models/ и mobs/) с командой /tengine reload
