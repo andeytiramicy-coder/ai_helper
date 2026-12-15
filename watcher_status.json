@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:36:18",
+  "updated_at": "2026-12-15 18:36:39",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 8,
-        "done": 133,
+        "pending": 7,
+        "done": 134,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\Exchange\\README.md (Real-Time Multi-Directory Workspace Sync CLI & Debounced File Watcher на Python) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, CLI Usage & Ignore Rules, Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\Exchange."
+        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\chaosvale\\README.md (Hybrid 3D Sandbox Action-RPG & Real-Time Strategy RTS на Godot 4 и GDScript, 67 модулей: боевая система героя от третьего лица, тактическая камера RTS, управление отрядами, экономика и AI-фракции) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\chaosvale."
       },
       "verify": {
-        "checked_py": 51,
+        "checked_py": 52,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
