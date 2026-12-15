@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:42:01",
+  "updated_at": "2026-12-15 18:50:58",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 141,
-        "failed": 2,
+        "pending": 0,
+        "done": 142,
+        "failed": 3,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай скрипт fix_and_push_all.py (до 55 строк): 1) запускает все _write_*_readme.py, gen_hunterjob_rm.py и gen_swordtest_rm.py в C:\\Projects\\ai_helper; 2) в каждом README.md из 12 проектов (ai_helper, Hunterjob, Swordtest, builders_parser, godot_souls, Exchange, chaosvale, verblume-v2, TwilightFox-Plugins, wb_stocks_service, my_bot, Verblume) заменяет \"git clone https://github.com\\n\" на \"git clone https://github.com/andeytiramicy-coder/<repo>.git\\n\", убирает дубль \"## 📂 Архитектура проекта\" в ai_helper\\README.md, и вызывает push_big_readmes.push_all()."
+        "next_task": null
       },
       "verify": {
-        "checked_py": 59,
+        "checked_py": 60,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

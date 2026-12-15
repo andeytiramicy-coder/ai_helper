@@ -1,0 +1,36 @@
+[OK] __ (commit=1, push=0): Everything up-to-date
+[OK] ai_helper (commit=1, push=0): Everything up-to-date
+[OK] andeytiramicy-coder (commit=1, push=0): Everything up-to-date
+[OK] builders_parser (commit=0, push=0):    a96439b..8039f8e  HEAD -> master
+[OK] chaosvale (commit=0, push=0):    fdbe72e..8240c47  HEAD -> main
+[ERR(128)] chaosvale-3-ddddd (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/chaosvale-3-ddddd.git/' not found
+[ERR(128)] chaosvaletest (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/chaosvaletest.git/' not found
+[OK] Exchange (commit=0, push=0):    fd16721..662f48e  HEAD -> main
+[OK] godot_souls (commit=0, push=0):    189e0a5..6245430  HEAD -> main
+[OK] Hunterjob (commit=1, push=0): Everything up-to-date
+[ERR(1)] jdk25 (commit=1, push=1): error: failed to push some refs to 'https://github.com/andeytiramicy-coder/jdk25.git'
+[ERR(128)] jdk25_ok (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/jdk25_ok.git/' not found
+[ERR(128)] mc_server_launcher (commit=0, push=128): and the repository exists.
+[ERR(128)] minecraft_test_server (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/minecraft_test_server.git/' not found
+[ERR(128)] ms_jdk25 (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/ms_jdk25.git/' not found
+[OK] my_bot (commit=0, push=0):    fb67d66..7baf372  HEAD -> main
+[ERR(128)] ready_archives (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/ready_archives.git/' not found
+[ERR(128)] ready_plugins (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/ready_plugins.git/' not found
+[OK] Swordtest (commit=0, push=0):    11394f2..6283c00  HEAD -> main
+[ERR(128)] TwilightArtifacts (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/TwilightArtifacts.git/' not found
+[ERR(128)] TwilightBreweryAddon (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/TwilightBreweryAddon.git/' not found
+[ERR(128)] TwilightCoreEngine (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/TwilightCoreEngine.git/' not found
+[ERR(128)] TwilightCrafts (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/TwilightCrafts.git/' not found
+[ERR(128)] TwilightEvents (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/TwilightEvents.git/' not found
+[OK] TwilightFox-Plugins (commit=0, push=0):    1eff8f2..2ddeaa7  HEAD -> master
+[ERR(128)] TwilightFurniture (commit=1, push=128): and the repository exists.
+[ERR(128)] TwilightHub (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/TwilightHub.git/' not found
+[ERR(128)] TwilightProfessions (commit=1, push=128): and the repository exists.
+[ERR(128)] TwilightRaces (commit=1, push=128): and the repository exists.
+[ERR(128)] TwilightResourceWorld (commit=1, push=128): and the repository exists.
+[ERR(128)] TwilightShop (commit=1, push=128): and the repository exists.
+[OK] verblume-v2 (commit=0, push=0):    e968753..7e3697e  HEAD -> master
+[ERR(128)] voxel_action_engine (commit=1, push=128): and the repository exists.
+[OK] wb_stocks_service (commit=0, push=0):    54c5a9e..464d364  HEAD -> main
+[ERR(128)] Работа (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/Работа.git/' not found
+[ERR(128)] сайт (commit=1, push=128): fatal: repository 'https://github.com/andeytiramicy-coder/сайт.git/' not found
