@@ -1,16 +1,16 @@
 {
   "pid": 5412,
-  "updated_at": "2026-12-15 14:37:14",
+  "updated_at": "2026-12-15 14:39:13",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 8,
-        "done": 97,
+        "pending": 7,
+        "done": 98,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле tracker_excel.py добавь TwilightCoreEngine в список отдела Minecraft TwilightFox в словаре DEPARTMENTS, а в jar_builder_cfg.json зарегистрируй модуль TwilightCoreEngine для автосборки JAR"
+        "next_task": "Проект: TwilightCoreEngine | Создай Gradle-проект (build.gradle, settings.gradle, plugin.yml для PaperMC 1.21+ / Java 21+) и фасадный класс Engine.java с едиными точками входа: models(), entities(), physics(), world(), items(), ui()"
       },
       "verify": {
         "checked_py": 37,

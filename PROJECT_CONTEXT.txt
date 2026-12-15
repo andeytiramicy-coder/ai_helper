@@ -1,6 +1,6 @@
-ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 14:37:16
-ФАЙЛЫ (43):
+ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Java / PaperMC Plugin (Gradle / Maven)
+ОБНОВЛЕНО: 2026-12-15 14:39:14
+ФАЙЛЫ (45):
 - api_actions.py
 - autopilot.py
 - browser_driver.py
@@ -35,6 +35,8 @@
 - run_twilight_build.py
 - safe_boot.py
 - setup_twilight_bundle.py
+- src/main/java/ru/twilightfox/engine/Engine.java
+- src/main/resources/plugin.yml
 - stress_test/big_module.py
 - task_queue.py
 - task_watcher.py
@@ -5340,6 +5342,98 @@ if __name__ == "__main__":
 
 
 ==================================================
+ФАЙЛ: src/main/java/ru/twilightfox/engine/Engine.java
+==================================================
+package ru.twilightfox.engine;
+
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class Engine extends JavaPlugin {
+    private static Engine instance;
+    private ModelEngineAPI modelApi;
+    private EntityFactoryAPI entityApi;
+    private PhysicsActionAPI physicsApi;
+    private WorldBuilderAPI worldApi;
+    private ItemAndGuiAPI itemAndGuiApi;
+
+    @Override
+    public void onEnable() {
+        instance = this;
+        this.modelApi = new ModelEngineAPI(this);
+        this.entityApi = new EntityFactoryAPI(this);
+        this.physicsApi = new PhysicsActionAPI(this);
+        this.worldApi = new WorldBuilderAPI(this);
+        this.itemAndGuiApi = new ItemAndGuiAPI(this);
+        Bukkit.getPluginManager().registerEvents(this.physicsApi, this);
+        Bukkit.getPluginManager().registerEvents(this.itemAndGuiApi, this);
+        Bukkit.getPluginManager().registerEvents(this.entityApi, this);
+        getLogger().info("TwilightCoreEngine SDK initialized (models, entities, physics, world, items, ui).");
+    }
+
+    @Override
+    public void onDisable() {
+        if (modelApi != null) modelApi.cleanupAll();
+        if (entityApi != null) entityApi.cleanupAll();
+        instance = null;
+    }
+
+    public static Engine get() {
+        if (instance == null) {
+            throw new IllegalStateException("TwilightCoreEngine is not enabled yet!");
+        }
+        return instance;
+    }
+
+    public static ModelEngineAPI models() { return get().modelApi; }
+    public static EntityFactoryAPI entities() { return get().entityApi; }
+    public static PhysicsActionAPI physics() { return get().physicsApi; }
+    public static WorldBuilderAPI world() { return get().worldApi; }
+    public static ItemAndGuiAPI items() { return get().itemAndGuiApi; }
+    public static ItemAndGuiAPI ui() { return get().itemAndGuiApi; }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        if (!cmd.getName().equalsIgnoreCase("tengine")) return false;
+        String sub = args.length > 0 ? args[0].toLowerCase() : "info";
+        if (sub.equals("clear")) {
+            modelApi.cleanupAll();
+            entityApi.cleanupAll();
+            sender.sendMessage("§a[TwilightCoreEngine] Все активные 3D-риги и сущности очищены.");
+            return true;
+        }
+        if (sub.equals("demo") && sender instanceof Player p) {
+            worldApi.buildArena(p.getLocation(), 10);
+            modelApi.spawnDemoRig(p.getLocation().add(0, 1.5, 3));
+            sender.sendMessage("§b[TwilightCoreEngine] Демо-арена и 3D-риг заспавнены!");
+            return true;
+        }
+        sender.sendMessage("§6TwilightCoreEngine v1.0.0 | §fActive rigs: " + modelApi.activeCount() + " | Custom entities: " + entityApi.activeCount());
+        return true;
+    }
+}
+
+
+==================================================
+ФАЙЛ: src/main/resources/plugin.yml
+==================================================
+name: TwilightCoreEngine
+version: 1.0.0
+main: ru.twilightfox.engine.Engine
+api-version: '1.21'
+authors: [TwilightFox]
+description: Universal high-level SDK and 3D/Action engine for PaperMC plugins
+commands:
+  tengine:
+    description: TwilightCoreEngine diagnostic and demo command
+    usage: /tengine <info|demo|clear>
+    permission: twilight.engine.admin
+
+
+==================================================
 ФАЙЛ: stress_test/big_module.py
 ==================================================
 def func_001() -> int:
@@ -6627,17 +6721,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 5412,
-  "updated_at": "2026-12-15 14:37:14",
+  "updated_at": "2026-12-15 14:39:13",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 8,
-        "done": 97,
+        "pending": 7,
+        "done": 98,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле tracker_excel.py добавь TwilightCoreEngine в список отдела Minecraft TwilightFox в словаре DEPARTMENTS, а в jar_builder_cfg.json зарегистрируй модуль TwilightCoreEngine для автосборки JAR"
+        "next_task": "Проект: TwilightCoreEngine | Создай Gradle-проект (build.gradle, settings.gradle, plugin.yml для PaperMC 1.21+ / Java 21+) и фасадный класс Engine.java с едиными точками входа: models(), entities(), physics(), world(), items(), ui()"
       },
       "verify": {
         "checked_py": 37,

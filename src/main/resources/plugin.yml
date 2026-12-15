@@ -1,0 +1,11 @@
+name: TwilightCoreEngine
+version: 1.0.0
+main: ru.twilightfox.engine.Engine
+api-version: '1.21'
+authors: [TwilightFox]
+description: Universal high-level SDK and 3D/Action engine for PaperMC plugins
+commands:
+  tengine:
+    description: TwilightCoreEngine diagnostic and demo command
+    usage: /tengine <info|demo|clear>
+    permission: twilight.engine.admin
