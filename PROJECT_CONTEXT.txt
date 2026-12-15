@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 18:33:59
-ФАЙЛЫ (54):
+ОБНОВЛЕНО: 2026-12-15 18:34:11
+ФАЙЛЫ (55):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
@@ -21,6 +21,7 @@
 - fix_hub.py
 - fix_twilight_java_version.py
 - games_and_plugins_report.json
+- gen_hunterjob_rm.py
 - git_export.py
 - github_whitelist.json
 - github_whitelist.py
@@ -2885,6 +2886,77 @@ if __name__ == "__main__":
 }
 
 ==================================================
+ФАЙЛ: gen_hunterjob_rm.py
+==================================================
+from pathlib import Path
+
+F = chr(96) * 3
+B = "https://shields.io"
+U = "https://github.com"
+
+def _tree(root: Path, prefix: str = "") -> list[str]:
+    skip = {".git", ".venv", "venv", "__pycache__", ".backups", "logs", "reports"}
+    items = sorted([p for p in root.iterdir() if p.name not in skip and not p.name.startswith(".") and p.suffix not in {".db", ".sqlite", ".bak"}], key=lambda p: (p.is_file(), p.name.lower()))
+    lines = []
+    for i, item in enumerate(items):
+        last = i == len(items) - 1
+        lines.append(f"{prefix}{'└── ' if last else '├── '}{item.name}{'/' if item.is_dir() else ''}")
+        if item.is_dir():
+            lines.extend(_tree(item, prefix + ("    " if last else "│   ")))
+    return lines
+
+proj = Path(r"C:\Projects\Hunterjob")
+tree_txt = "\n".join([f"{proj.name}/"] + (_tree(proj) if proj.exists() else ["├── app.py", "├── database.py", "└── parsers/"]))
+
+readme = (
+    "# 🎯 Hunterjob — Automated Job & Freelance Aggregator\n\n"
+    f"![Python]({B}Python-3.11+-3776AB?logo=python&logoColor=white) "
+    f"![FastAPI]({B}FastAPI-Async-009688?logo=fastapi&logoColor=white) "
+    f"![SQLite]({B}SQLite-Storage-003B57?logo=sqlite&logoColor=white) "
+    f"![ETL]({B}Pipeline-Automated-2EA043)\n\n"
+    "> 🇬🇧 **English** | 🇷🇺 [Русская версия](README.ru.md)\n\n"
+    "**Hunterjob** is a full-stack automated job and freelance aggregation platform engineered with **Python**, **FastAPI**, and **SQLite**. It continuously harvests remote software engineering vacancies and freelance contracts from heterogeneous REST APIs and RSS/XML feeds, normalizes salary and tag metadata, eliminates cross-source duplicates, and serves a fast interactive filtering dashboard.\n\n"
+    "---\n\n"
+    "## 🚀 Key Features\n\n"
+    "- **Multi-Source API & RSS Ingestion (`parsers/`)**\n"
+    "  - Concurrent HTTP/XML scrapers with custom SSL context handling, rotating User-Agents, and fault-tolerant retry backoff.\n"
+    "  - Parses structured JSON endpoints alongside unstructured HTML/RSS feeds into a unified vacancy schema.\n"
+    "- **Smart Deduplication & Normalization (`database.py`)**\n"
+    "  - Canonical URL hashing and title/company fingerprinting prevent duplicate listings across multiple job boards.\n"
+    "  - Indexed SQLite persistence supports instant full-text keyword queries, stack tag filtering, and bookmark states.\n"
+    "- **Interactive Web Dashboard & REST API (`app.py` & `static/`)**\n"
+    "  - High-concurrency FastAPI backend exposing filterable JSON endpoints and a responsive single-page search UI.\n"
+    "  - One-click favorite/archive toggles, source badges, and direct application links.\n"
+    "- **Background Scheduler & Health Monitoring**\n"
+    "  - Periodic background refresh loops keep listings fresh without blocking user requests.\n\n"
+    "---\n\n"
+    "## 🏗 System Architecture\n\n"
+    "| Layer | Component | Responsibility |\n"
+    "| :--- | :--- | :--- |\n"
+    "| **Web & API Gateway** | `app.py` | FastAPI application, REST endpoints, query pagination, and static asset serving |\n"
+    "| **Ingestion & Scrapers** | `parsers/` | Source-specific API/RSS extractors, HTML cleaners, and rate-limit controllers |\n"
+    "| **Persistence & Dedup** | `database.py` | SQLite schema management, indexing, URL hash deduplication, and bookmark storage |\n"
+    "| **Frontend Dashboard** | `static/` | Lightweight responsive UI for live search, tag filtering, and vacancy inspection |\n\n"
+    "---\n\n"
+    "## 🛠 Quick Start\n\n"
+    "### 1. Clone & Install Dependencies\n\n"
+    f"{F}bash\ngit clone {U}Hunterjob.git\ncd Hunterjob\npython -m venv .venv\n.venv\\Scripts\\activate\npip install -r requirements.txt\n{F}\n\n"
+    "### 2. Configure Environment\n\n"
+    "Create a `.env` file in the project root:\n\n"
+    f"{F}env\nAPP_HOST=127.0.0.1\nAPP_PORT=8000\nDB_PATH=hunterjob.db\nFETCH_INTERVAL_MIN=30\n{F}\n\n"
+    "### 3. Run the Server\n\n"
+    f"{F}bash\npython app.py\n{F}\n\n"
+    "Open `http://127.0.0.1:8000` in your browser to explore aggregated vacancies.\n\n"
+    "---\n\n"
+    "## 📂 Project Structure\n\n"
+    f"{F}text\n{tree_txt}\n{F}\n"
+)
+
+if proj.exists():
+    (proj / "README.md").write_text(readme, encoding="utf-8")
+
+
+==================================================
 ФАЙЛ: git_export.py
 ==================================================
 import io
@@ -5187,6 +5259,91 @@ ai_helper/
 ├── tracker_excel.py             # SQLite & Excel (.xlsx) task analytics exporter
 └── validator.py                 # AST syntax gate & structural code validator
 
+## 📂 Архитектура проекта
+
+```text
+ai_helper/
+├── _archive/
+├── _link_repo/
+│   └── url.txt
+├── plugins/
+│   └── system_health.py
+├── stress_test/
+│   └── big_module.py
+├── _fix_hunterjob_db.py
+├── _fix_hunterjob_parsers.py
+├── _inspect_hunterjob.py
+├── _readme_p1.py
+├── _readme_p2.py
+├── _readme_profile.py
+├── _sync_gh_descriptions.py
+├── _translate_readmes.py
+├── _write_swordtest_readme.py
+├── active_project.txt
+├── api_actions.py
+├── auto_start.vbs
+├── autopilot.log
+├── autopilot.py
+├── boot_crash.log
+├── bridge.log
+├── browser_driver.py
+├── check_games.py
+├── crash_log.txt
+├── desktop_hub.py
+├── device_lock.txt
+├── devtunnel.exe
+├── engine.py
+├── factory_kernel.py
+├── file_ops.py
+├── fix_hub.py
+├── fix_twilight_java_version.py
+├── games_and_plugins_report.json
+├── git_export.py
+├── github_whitelist.json
+├── github_whitelist.py
+├── hub_actions.py
+├── hub_builders.py
+├── hub_core.py
+├── hub_runners.py
+├── hub_services.py
+├── hub_ui.py
+├── hub_views.py
+├── iphone_link.txt
+├── jar_builder.py
+├── jar_builder_cfg.json
+├── mobile_url.txt
+├── net_beacon.py
+├── nudge_guard.py
+├── panel_ui.py
+├── push_all_readmes.py
+├── push_readmes.log
+├── README.md
+├── README.ru.md
+├── recovery_guard.py
+├── remote_bridge.py
+├── remote_screen.py
+├── run.log
+├── run_factory.bat
+├── run_twilight_build.py
+├── safe_boot.py
+├── session_pin.txt
+├── setup_twilight_bundle.py
+├── Start_AI_Control_Center.bat
+├── strict_project.lock
+├── task_queue.py
+├── task_watcher.py
+├── text_codec.py
+├── tracker_excel.py
+├── tunnel.log
+├── tunnel.pid
+├── tunnel_err.log
+├── twilight_templates.py
+├── validator.py
+├── watcher.log
+├── watcher_config.json
+└── watcher_status.json
+```
+
 
 ==================================================
 ФАЙЛ: README.ru.md
@@ -7150,17 +7307,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:33:53",
+  "updated_at": "2026-12-15 18:34:07",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 13,
-        "done": 128,
+        "pending": 12,
+        "done": 129,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек в коде — используй F = chr(96) * 3) для репозитория ai_helper (AI Code Factory & Multi-Project Control Center: autopilot.py HTTP 8765, engine.py, desktop_hub.py, factory_kernel.py, validator.py AST gate, git_export.py, remote_bridge.py, plugins/system_health.py, tracker_excel.py) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Configuration, Quick Start и ASCII-деревом файлов. Запиши прямо в C:\\Projects\\ai_helper\\README.md."
+        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\Hunterjob\\README.md (Automated Job & Freelance Aggregator на Python, FastAPI, SQLite, парсеры API/RSS, дедупликация, веб-дашборд) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Configuration (.env), Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\Hunterjob."
       },
       "verify": {
         "checked_py": 47,

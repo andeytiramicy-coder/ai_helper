@@ -1,16 +1,16 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:33:53",
+  "updated_at": "2026-12-15 18:34:07",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 13,
-        "done": 128,
+        "pending": 12,
+        "done": 129,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек в коде — используй F = chr(96) * 3) для репозитория ai_helper (AI Code Factory & Multi-Project Control Center: autopilot.py HTTP 8765, engine.py, desktop_hub.py, factory_kernel.py, validator.py AST gate, git_export.py, remote_bridge.py, plugins/system_health.py, tracker_excel.py) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Configuration, Quick Start и ASCII-деревом файлов. Запиши прямо в C:\\Projects\\ai_helper\\README.md."
+        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\Hunterjob\\README.md (Automated Job & Freelance Aggregator на Python, FastAPI, SQLite, парсеры API/RSS, дедупликация, веб-дашборд) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Configuration (.env), Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\Hunterjob."
       },
       "verify": {
         "checked_py": 47,
