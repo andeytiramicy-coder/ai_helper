@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:34:21",
+  "updated_at": "2026-12-15 18:35:44",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 11,
-        "done": 130,
+        "pending": 10,
+        "done": 131,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\Swordtest\\README.md (Physics-Driven 3D Melee Combat Prototype на Godot 4 и GDScript, 72 модуля: направленные удары, парирования, хит-стоп, i-frame уклонения, FSM врагов) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Controls & Mechanics, Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\Swordtest."
+        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\builders_parser\\README.md (B2B Construction Directory Scraper & Automated Outreach Suite на Python, Playwright, SQLite, DNS/MX проверка доменов, SMTP/IMAP рассылка, экспорт в Excel/CSV) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Quick Start и чистым ASCII-деревом файлов (исключая chrome_profile, exports, *.db, *.xlsx)."
       },
       "verify": {
-        "checked_py": 48,
+        "checked_py": 49,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
