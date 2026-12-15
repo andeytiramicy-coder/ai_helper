@@ -18793,3 +18793,6 @@ ConnectionAbortedError: [WinError 10053] Программа на вашем хо
 [14:41:05] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [14:41:05] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [14:41:06] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[14:41:29] вњ… РЎРѕС…СЂР°РЅРµРЅ: src/main/java/ru/twilightfox/engine/ItemAndGuiAPI.java
+[14:41:29] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: TwilightCoreEngine | Создай конструктор предметов и GUI-меню ItemAndGuiAPI.java (до 150 строк): регистрация кастомных предметов с CustomModelData и коллбэками кликов/ударов, а также быстрая сборка инвентарных меню в 5 строк
+[14:41:29] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: TwilightCoreEngine | Создай документацию ENGINE_SDK.md (краткий справочник всех методов Engine.models/entities/physics/world/items для быстрого скармливания ИИ при генерации новых модулей) и README.md

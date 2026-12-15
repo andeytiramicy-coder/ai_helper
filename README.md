@@ -29,6 +29,7 @@ ai_helper/
 │       │           └── engine/
 │       │               ├── Engine.java
 │       │               ├── EntityFactoryAPI.java
+│       │               ├── ItemAndGuiAPI.java
 │       │               ├── ModelEngineAPI.java
 │       │               ├── PhysicsActionAPI.java
 │       │               └── WorldBuilderAPI.java
