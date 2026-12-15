@@ -1,11 +1,9 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 18:13:09
-ФАЙЛЫ (52):
-- _apply_all_12_repos.py
+ОБНОВЛЕНО: 2026-12-15 18:13:48
+ФАЙЛЫ (50):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
-- _repo_meta_12.py
 - _sync_gh_descriptions.py
 - _translate_readmes.py
 - _write_swordtest_readme.py
@@ -53,105 +51,6 @@
 - validator.py
 - watcher_config.json
 - watcher_status.json
-
-==================================================
-ФАЙЛ: _apply_all_12_repos.py
-==================================================
-import os
-import subprocess
-from pathlib import Path
-from _repo_meta_12 import PROFILE_BIO, PROFILE_README, build_all_meta
-
-ROOT = Path(r"C:\Projects")
-GH_USER = "andeytiramicy-coder"
-NO_WIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-
-
-def _run(cmd: list[str], cwd: Path | None = None, timeout: int = 30) -> subprocess.CompletedProcess:
-    si = subprocess.STARTUPINFO() if os.name == "nt" else None
-    if si is not None:
-        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-        si.wShowWindow = 0
-    return subprocess.run(
-        cmd,
-        cwd=str(cwd) if cwd else None,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=timeout,
-        creationflags=NO_WIN,
-        startupinfo=si,
-    )
-
-
-def update_profile_and_bio() -> None:
-    _run(["gh", "api", "-X", "PATCH", "/user", "-f", f"bio={PROFILE_BIO}"], timeout=20)
-    prof_dir = ROOT / GH_USER
-    prof_dir.mkdir(parents=True, exist_ok=True)
-    (prof_dir / "README.md").write_text(PROFILE_README, encoding="utf-8")
-    if not (prof_dir / ".git").exists():
-        _run(["git", "init"], cwd=prof_dir)
-        _run(["git", "branch", "-M", "main"], cwd=prof_dir)
-        _run(["gh", "repo", "create", f"{GH_USER}/{GH_USER}", "--public"], cwd=prof_dir, timeout=20)
-        _run(["git", "remote", "add", "origin", f"https://github.com{GH_USER}/{GH_USER}.git"], cwd=prof_dir)
-    _run(["git", "add", "README.md"], cwd=prof_dir)
-    if _run(["git", "status", "--porcelain"], cwd=prof_dir).stdout.strip():
-        _run(["git", "commit", "-m", "docs: update developer profile README"], cwd=prof_dir)
-    res = _run(["git", "push", "-u", "origin", "main"], cwd=prof_dir, timeout=30)
-    print("Profile Bio & README:", "OK" if res.returncode == 0 else (res.stderr or res.stdout).strip()[:100])
-
-
-def sync_github_metadata(repo: str, desc: str, topics: list[str]) -> tuple[bool, str]:
-    cur = _run(["gh", "repo", "view", f"{GH_USER}/{repo}", "--json", "repositoryTopics", "-q", ".repositoryTopics[].name"])
-    old_topics = [t.strip() for t in cur.stdout.splitlines() if t.strip()]
-    cmd = ["gh", "repo", "edit", f"{GH_USER}/{repo}", "--description", desc]
-    for t in old_topics:
-        if t not in topics:
-            cmd += ["--remove-topic", t]
-    for t in topics:
-        cmd += ["--add-topic", t]
-    res = _run(cmd, timeout=25)
-    return res.returncode == 0, ("meta OK" if res.returncode == 0 else (res.stderr or res.stdout).strip()[:110])
-
-
-def sync_local_and_push(repo: str, meta: dict) -> str:
-    proj = ROOT / repo
-    if not proj.exists() or not proj.is_dir():
-        return f"WARN [{repo}] folder not found"
-    (proj / "README.md").write_text(meta["readme_en"], encoding="utf-8")
-    (proj / "README.ru.md").write_text(meta["readme_ru"], encoding="utf-8")
-    if not (proj / ".git").exists():
-        _run(["git", "init"], cwd=proj)
-        _run(["git", "branch", "-M", "main"], cwd=proj)
-    remote_url = f"https://github.com{GH_USER}/{repo}.git"
-    cur_origin = _run(["git", "remote", "get-url", "origin"], cwd=proj)
-    if cur_origin.returncode != 0:
-        _run(["git", "remote", "add", "origin", remote_url], cwd=proj)
-    elif cur_origin.stdout.strip() != remote_url:
-        _run(["git", "remote", "set-url", "origin", remote_url], cwd=proj)
-    _run(["git", "add", "README.md", "README.ru.md"], cwd=proj)
-    if _run(["git", "status", "--porcelain"], cwd=proj).stdout.strip():
-        cm = _run(["git", "commit", "-m", "docs: polish English README for international showcase"], cwd=proj)
-        if cm.returncode != 0:
-            return f"ERR [{repo}] commit: {(cm.stderr or cm.stdout).strip()[:100]}"
-    br = _run(["git", "branch", "--show-current"], cwd=proj).stdout.strip() or "main"
-    push = _run(["git", "push", "-u", "origin", br], cwd=proj, timeout=35)
-    return f"OK [{repo}] Push ({br})" if push.returncode == 0 else f"WARN [{repo}] push: {(push.stderr or push.stdout).strip()[:100]}"
-
-
-def main() -> None:
-    update_profile_and_bio()
-    repos_meta = build_all_meta()
-    for repo, meta in repos_meta.items():
-        ok_gh, gh_msg = sync_github_metadata(repo, meta["description"], meta["topics"])
-        git_msg = sync_local_and_push(repo, meta)
-        print(f"{'OK' if ok_gh else 'WARN'} {repo}: {gh_msg} | {git_msg}")
-
-
-if __name__ == "__main__":
-    main()
-
 
 ==================================================
 ФАЙЛ: _fix_hunterjob_db.py
@@ -225,283 +124,6 @@ for rel in ("app.py", "static/index.html", "static/mini.js"):
         out.append(f"=== {rel} ===\n" + f.read_text("utf-8", errors="ignore"))
 Path(r"C:\Projects\ai_helper\hunterjob_dump.txt").write_text("\n\n".join(out), encoding="utf-8")
 print("DUMP_OK")
-
-
-==================================================
-ФАЙЛ: _repo_meta_12.py
-==================================================
-from textwrap import dedent
-
-PROFILE_BIO = "Software Engineer | Python, TypeScript, Java 21 & Godot 4 | AI Automation, Backend Systems & 3D Game Architecture"
-
-PROFILE_README = dedent("""\
-    # Hi, I'm Andrey
-
-    **Software Engineer** specializing in **AI-driven developer tooling, asynchronous Python/TypeScript backends, Java 21 server plugins, and 3D game systems in Godot 4**.
-
-    - **Focus Areas:** Autonomous code generation pipelines, AST validation, high-concurrency APIs, and modular 3D combat/simulation engines.
-    - **Core Stack:** `Python 3.11+` | `TypeScript` | `Java 21` | `Godot 4 (GDScript)` | `FastAPI` | `aiogram 3` | `SQLite / SQL` | `Git / CI`
-    - **Open to:** Remote Software Engineering roles (Backend, Full-Stack, AI Tooling, or Game Engineering).
-
-    ## Featured Engineering Work
-
-    - **[ai_helper](https://github.com)** — Autonomous AI code factory & multi-project control center with AST validation and remote mobile bridge.
-    - **[TwilightFox-Plugins](https://github.com)** — Modular 10-plugin RPG & 3D action ecosystem for PaperMC 1.21+ (Java 21).
-    - **[verblume-v2](https://github.com)** — Full-stack literary publishing platform and social reader built with TypeScript and Python.
-    - **[Swordtest](https://github.com)** & **[chaosvale](https://github.com)** — Decoupled 3D melee combat and hybrid Action-RTS frameworks in Godot 4 (67–72 GDScript modules).
-""").strip() + "\n"
-
-_M = {
-    "ai_helper": (
-        "AI Code Factory",
-        "Python 3.11+",
-        "Autonomous AI code factory & multi-project control center with AST validation, Git automation, and remote mobile bridge.",
-        "Python-3.11+-3776AB?logo=python&logoColor=white",
-        "AST-Validation-0D9488",
-        ["python", "ai-agents", "code-generation", "ast", "developer-tools", "automation"],
-        [
-            ("autopilot.py", "HTTP control server (port 8765) and mobile web studio"),
-            ("engine.py", "Task queue orchestrator and structured command parser"),
-            ("desktop_hub.py", "Desktop command center with live terminal and SQLite/Excel tracker"),
-            ("task_watcher.py", "Continuous syntax auditing and workspace health monitor"),
-        ],
-        "python safe_boot.py",
-        "Автономная фабрика кода на базе ИИ и центр управления проектами с AST-валидацией.",
-    ),
-    "Hunterjob": (
-        "Hunterjob Aggregator",
-        "Python • FastAPI / SQLite",
-        "Automated job & freelance aggregator with multi-source API/RSS scrapers, deduplication, and web dashboard.",
-        "Python-FastAPI-009688?logo=fastapi&logoColor=white",
-        "Database-SQLite-003B57",
-        ["python", "fastapi", "sqlite", "web-scraping", "job-board", "etl"],
-        [
-            ("app.py", "REST API and interactive job filtering dashboard"),
-            ("database.py", "SQLite persistence, indexing, and duplicate filtering"),
-            ("parsers/", "Resilient HTTP/XML scrapers with custom SSL/header handling"),
-            ("static/", "Lightweight frontend search and bookmarking UI"),
-        ],
-        "python app.py",
-        "Агрегатор вакансий и фриланс-заказов с парсерами и веб-дашбордом.",
-    ),
-    "Swordtest": (
-        "Swordtest 3D Combat",
-        "Godot 4 • GDScript",
-        "Physics-driven 3D melee combat prototype featuring directional swordplay, parry timing, and modular FSM architecture.",
-        "Godot_Engine-4.3+-478CBF?logo=godotengine&logoColor=white",
-        "Architecture-72_Modules-238636",
-        ["godot4", "gdscript", "gamedev", "3d-game", "combat-system", "state-machine"],
-        [
-            ("game_manager.tscn", "Root 3D combat arena and global signal coordinator"),
-            ("player/", "Third-person locomotion, stamina economy, and i-frame dodges"),
-            ("combat/", "Combo trees, continuous blade sweeps, and hit-stop feedback"),
-            ("ai/", "State-driven enemy AI with attack telegraphing and spacing"),
-        ],
-        "Open project.godot in Godot 4.3+ and press F5",
-        "3D-прототип ближнего боя на мечах с физическими хитбоксами на Godot 4.",
-    ),
-    "builders_parser": (
-        "Builders Parser",
-        "Python • Data Pipeline",
-        "High-throughput B2B construction directory scraper with data normalization, deduplication, and Excel/CSV export.",
-        "Python-ETL-3776AB?logo=python&logoColor=white",
-        "Export-XLSX_CSV-217346",
-        ["python", "web-scraping", "etl", "data-pipeline", "automation", "excel"],
-        [
-            ("main.py", "Pipeline orchestrator and CLI runner"),
-            ("parsers/", "Multi-page directory extractors with retry backoff"),
-            ("normalizer.py", "Phone, tax ID, and address standardization"),
-            ("exporter.py", "Structured Excel and CSV report builder"),
-        ],
-        "python main.py",
-        "Парсер строительных компаний с нормализацией данных и экспортом в Excel/CSV.",
-    ),
-    "godot_souls": (
-        "Godot 3D Souls",
-        "Godot 4 • GDScript",
-        "3D Souls-like action RPG framework with procedural dungeon generation, stamina combat, and modular enemy AI.",
-        "Godot_Engine-4.3+-478CBF?logo=godotengine&logoColor=white",
-        "Genre-Action_RPG-8B5CF6",
-        ["godot4", "gdscript", "gamedev", "souls-like", "procedural-generation", "3d-rpg"],
-        [
-            ("main.tscn", "World bootstrapper and procedural arena loader"),
-            ("combat/", "Stamina melee combat, target lock-on, and dodge rolls"),
-            ("world/", "Procedural room layout and navigation mesh setup"),
-            ("enemies/", "Modular boss and enemy behavior state machines"),
-        ],
-        "Open project.godot in Godot 4.3+ and press F5",
-        "3D Souls-like экшен-RPG фреймворк с процедурной генерацией уровней на Godot 4.",
-    ),
-    "Exchange": (
-        "Exchange Workspace Sync",
-        "Python • CLI Utility",
-        "Lightweight CLI developer tool and real-time file watcher for automated multi-directory workspace synchronization.",
-        "Python-CLI-3776AB?logo=python&logoColor=white",
-        "Sync-Real_Time-1F6FEB",
-        ["python", "cli", "file-watcher", "developer-tools", "automation", "sync"],
-        [
-            ("main.py", "CLI argument parser and sync session runner"),
-            ("watcher.py", "Low-overhead filesystem event monitor with debouncing"),
-            ("sync_core.py", "Incremental diff copier and ignore-pattern engine"),
-        ],
-        "python main.py",
-        "Лёгкая CLI-утилита и наблюдатель файлов для синхронизации рабочих папок.",
-    ),
-}
-
-_M_PART2 = {
-    "chaosvale": (
-        "Chaosvale 3D Action-RTS",
-        "Godot 4 • GDScript",
-        "Hybrid 3D sandbox action-RPG and real-time strategy (RTS) simulation built across 67 modular GDScript components.",
-        "Godot_Engine-4.3+-478CBF?logo=godotengine&logoColor=white",
-        "Architecture-67_Modules-D97706",
-        ["godot4", "gdscript", "gamedev", "rts", "simulation", "action-rpg"],
-        [
-            ("main.tscn", "3D sandbox world and faction simulation coordinator"),
-            ("rts/", "Squad selection, tactical camera, and unit command queue"),
-            ("combat/", "Third-person hero combat and projectile physics"),
-            ("economy/", "Resource gathering, base structures, and AI factions"),
-        ],
-        "Open project.godot in Godot 4.3+ and press F5",
-        "3D-песочница, объединяющая экшен-RPG от третьего лица и стратегию (RTS) на Godot 4.",
-    ),
-    "verblume-v2": (
-        "Verblume v2",
-        "TypeScript • Python",
-        "Full-stack literary publishing platform and social reader engineered with TypeScript frontend and async Python APIs.",
-        "TypeScript-React-3178C6?logo=typescript&logoColor=white",
-        "Backend-Python_API-3776AB",
-        ["typescript", "python", "fullstack", "web-app", "social-platform", "reader"],
-        [
-            ("frontend/", "TypeScript reader workspace, feeds, and interactive shelves"),
-            ("main.py", "Asynchronous Python REST API and auth layer"),
-            ("models/", "Relational schemas for books, chapters, and discussions"),
-        ],
-        "python main.py",
-        "Полнофункциональная литературная платформа и социальная читалка на TypeScript и Python.",
-    ),
-    "TwilightFox-Plugins": (
-        "TwilightFox Plugins",
-        "Java 21 • PaperMC 1.21+",
-        "Modular 10-plugin RPG & 3D action ecosystem for PaperMC 1.21+ (Java 21) with custom rigs, bosses, and economy.",
-        "Java-21-ED8B00?logo=openjdk&logoColor=white",
-        "PaperMC-1.21+-2EA043",
-        ["java", "java-21", "papermc", "minecraft-plugin", "rpg-engine", "game-server"],
-        [
-            ("TwilightCoreEngine/", "Shared RPG framework, custom items, and event bus"),
-            ("TwilightBreweryAddon/", "Custom brewing recipes and status effect engine"),
-            ("TwilightRaces & Artifacts/", "Playable races, skill trees, and relic gear"),
-            ("build_all.py", "Automated multi-module Gradle/Maven JAR build pipeline"),
-        ],
-        "python build_all.py",
-        "Модульная экосистема из 10 RPG-плагинов для PaperMC 1.21+ на Java 21.",
-    ),
-    "wb_stocks_service": (
-        "WB Stocks Service",
-        "Python • Async REST API",
-        "Asynchronous Wildberries marketplace inventory & warehouse analytics microservice with automated low-stock alerts.",
-        "Python-Asyncio-3776AB?logo=python&logoColor=white",
-        "REST_API-Integration-CB11AB",
-        ["python", "asyncio", "rest-api", "ecommerce", "analytics", "microservice"],
-        [
-            ("main.py", "Async scheduler and analytics pipeline entry point"),
-            ("wb_client.py", "Fault-tolerant HTTP client with rate-limit handling"),
-            ("storage.py", "Historical inventory snapshots and turnover metrics"),
-        ],
-        "python main.py",
-        "Асинхронный микросервис аналитики остатков и складов Wildberries.",
-    ),
-    "my_bot": (
-        "My Bot AI Assistant",
-        "Python • aiogram 3",
-        "Asynchronous Telegram AI assistant bot (aiogram 3) with persistent SQLite memory and background channel monitoring.",
-        "aiogram-3.x-26A5E4?logo=telegram&logoColor=white",
-        "Storage-SQLite-003B57",
-        ["python", "aiogram", "telegram-bot", "llm", "sqlite", "ai-assistant"],
-        [
-            ("main.py", "Bot dispatcher, routers, and graceful polling lifecycle"),
-            ("memory.py", "Per-user SQLite multi-turn dialogue context store"),
-            ("watcher.py", "Background channel monitor with keyword digest rules"),
-            ("llm_client.py", "Adapter for OpenAI-compatible and local Ollama LLMs"),
-        ],
-        "python main.py",
-        "Асинхронный Telegram ИИ-ассистент на aiogram 3 с памятью в SQLite и мониторингом каналов.",
-    ),
-    "Verblume": (
-        "Verblume PWA",
-        "JavaScript • Python Flask",
-        "Offline-capable Progressive Web App (PWA) for book publishing, short-form literary feeds, messaging, and AI assistance.",
-        "PWA-Offline_Ready-5A0FC8?logo=pwa&logoColor=white",
-        "Backend-Python_Flask-000000",
-        ["javascript", "python", "flask", "pwa", "sqlite", "web-app"],
-        [
-            ("app.py", "Flask web server, REST endpoints, and session auth"),
-            ("database.py", "SQLite storage for books, chats, and user profiles"),
-            ("static/", "Service worker, offline cache, and mobile-first UI"),
-        ],
-        "python app.py",
-        "PWA-приложение с офлайн-режимом для публикации и чтения книг, мессенджера и ИИ-ассистента.",
-    ),
-}
-
-_M.update(_M_PART2)
-
-
-def build_all_meta() -> dict[str, dict]:
-    result: dict[str, dict] = {}
-    for slug, (title, stack, desc, b1, b2, topics, arch, run_cmd, ru_desc) in _M.items():
-        rows = "\n".join(f"| `{k}` | {v} |" for k, v in arch)
-        readme_en = dedent(f"""\
-            # {title}
-
-            {desc}
-
-            ![Stack](https://shields.io{b1})
-            ![Component](https://shields.io{b2})
-            ![Status](https://shields.io)
-
-            > 🇬🇧 **English** | 🇷🇺 [Русская версия](README.ru.md)
-
-            ## Key Engineering Highlights
-
-            - **Modular Architecture** — clean separation between core domain logic, external I/O adapters, and configuration.
-            - **Production Reliability** — structured error handling, fault-tolerant retries, and reproducible setup.
-            - **Maintainable Codebase** — typed interfaces and concise modules designed for rapid onboarding.
-
-            ## System Architecture (`{stack}`)
-
-            | Module / Path | Responsibility |
-            | :--- | :--- |
-            {rows}
-
-            ## Quick Start
-
-            ```bash
-            git clone https://github.com{slug}.git
-            cd {slug}
-            {run_cmd}
-            ```
-        """).strip() + "\n"
-        readme_ru = dedent(f"""\
-            # {title}
-
-            {ru_desc}
-
-            > 🇬🇧 [English version](README.md) | 🇷🇺 **Русская версия**
-
-            ## Быстрый запуск
-            ```bash
-            {run_cmd}
-            ```
-        """).strip() + "\n"
-        result[slug] = {
-            "description": desc,
-            "topics": topics,
-            "readme_en": readme_en,
-            "readme_ru": readme_ru,
-        }
-    return result
 
 
 ==================================================
@@ -3099,8 +2721,10 @@ if __name__ == "__main__":
 ФАЙЛ: git_export.py
 ==================================================
 import io
+import json
 import os
 import subprocess
+import threading
 import zipfile
 from pathlib import Path
 
@@ -3152,32 +2776,28 @@ def _ensure_gitignore(proj: Path) -> None:
     gi.write_text("\n".join(merged).strip() + "\n", encoding="utf-8")
 
 def _ensure_git_identity(proj: Path) -> None:
-    name_res = subprocess.run(["git", "config", "user.name"], cwd=proj, capture_output=True, text=True)
+    name_res = _run_silent(["git", "config", "user.name"], cwd=proj)
     if not name_res.stdout.strip():
-        subprocess.run(["git", "config", "user.name", GITHUB_USER], cwd=proj, capture_output=True)
-    email_res = subprocess.run(["git", "config", "user.email"], cwd=proj, capture_output=True, text=True)
+        _run_silent(["git", "config", "user.name", GITHUB_USER], cwd=proj)
+    email_res = _run_silent(["git", "config", "user.email"], cwd=proj)
     if not email_res.stdout.strip():
-        subprocess.run(["git", "config", "user.email", GITHUB_EMAIL], cwd=proj, capture_output=True)
+        _run_silent(["git", "config", "user.email", GITHUB_EMAIL], cwd=proj)
 
 def _build_ascii_tree(root: Path, prefix: str = "") -> list[str]:
     entries = sorted(
         [
             p for p in root.iterdir()
-            if p.name not in SKIP_DIRS
-            and p.name not in SKIP_FILES
-            and not p.name.startswith(".")
-            and p.suffix not in {".zip", ".bak", ".uid", ".db", ".jar"}
+            if p.name not in SKIP_DIRS and p.name not in SKIP_FILES
+            and not p.name.startswith(".") and p.suffix not in {".zip", ".bak", ".uid", ".db", ".jar"}
         ],
         key=lambda p: (p.is_file(), p.name.lower()),
     )
     lines: list[str] = []
     for i, entry in enumerate(entries):
         is_last = i == len(entries) - 1
-        conn = "└── " if is_last else "├── "
-        lines.append(f"{prefix}{conn}{entry.name}{'/' if entry.is_dir() else ''}")
+        lines.append(f"{prefix}{'└── ' if is_last else '├── '}{entry.name}{'/' if entry.is_dir() else ''}")
         if entry.is_dir():
-            ext = "    " if is_last else "│   "
-            lines.extend(_build_ascii_tree(entry, prefix + ext))
+            lines.extend(_build_ascii_tree(entry, prefix + ("    " if is_last else "│   ")))
     return lines
 
 def _update_readme_architecture(proj: Path) -> None:
@@ -3187,40 +2807,59 @@ def _update_readme_architecture(proj: Path) -> None:
     if rm.exists():
         txt = rm.read_text("utf-8", errors="ignore")
         if "## 📂 Архитектура проекта" in txt:
-            head = txt.split("## 📂 Архитектура проекта")[0].rstrip()
-            rm.write_text(head + "\n\n" + arch_block, encoding="utf-8")
-        else:
+            rm.write_text(txt.split("## 📂 Архитектура проекта")[0].rstrip() + "\n\n" + arch_block, encoding="utf-8")
+        elif "## System Architecture" not in txt:
             rm.write_text(txt.rstrip() + "\n\n" + arch_block, encoding="utf-8")
     else:
-        if (proj / "project.godot").exists():
-            stack = "Godot 4 • GDScript"
-        elif (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists() or (proj / "pom.xml").exists():
-            stack = "Java 21 • Minecraft Plugin"
-        else:
-            stack = "Python 3.11+"
-        rm.write_text(f"# {proj.name}\n\n**Стек:** `{stack}`\n\n{arch_block}", encoding="utf-8")
+        rm.write_text(f"# {proj.name}\n\n{arch_block}", encoding="utf-8")
 
 def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
-    base_gh = "/".join(["https://github.com", GITHUB_USER])
-    repo_url = f"{base_gh}/{proj.name}.git"
+    repo_url = f"https://github.com{GITHUB_USER}/{proj.name}.git"
     cur_res = _run_silent(["git", "remote", "get-url", "origin"], cwd=proj)
     if cur_res.returncode == 0:
         if cur_res.stdout.strip() != repo_url:
             _run_silent(["git", "remote", "set-url", "origin", repo_url], cwd=proj)
         return True, ""
-
-    gh_res = _run_silent(
-        ["gh", "repo", "create", f"{GITHUB_USER}/{proj.name}", "--private"],
-        cwd=proj,
-        timeout=25,
-    )
+    gh_res = _run_silent(["gh", "repo", "create", f"{GITHUB_USER}/{proj.name}", "--private"], cwd=proj, timeout=25)
     out_lower = ((gh_res.stderr or "") + (gh_res.stdout or "")).lower()
     if gh_res.returncode == 0 or "already exists" in out_lower:
         _run_silent(["git", "remote", "remove", "origin"], cwd=proj)
         _run_silent(["git", "remote", "add", "origin", repo_url], cwd=proj)
         return True, ""
-
     return False, (gh_res.stderr or gh_res.stdout).strip()[:140]
+
+def _sync_github_meta(proj: Path) -> None:
+    try:
+        view = _run_silent(["gh", "repo", "view", "--json", "description,repositoryTopics"], cwd=proj, timeout=15)
+        cur = json.loads(view.stdout) if view.returncode == 0 and view.stdout.strip() else {}
+        has_desc = bool((cur.get("description") or "").strip())
+        has_topics = bool(cur.get("repositoryTopics"))
+        if has_desc and has_topics:
+            return
+        rm = proj / "README.md"
+        desc = ""
+        if not has_desc and rm.exists():
+            for line in rm.read_text("utf-8", errors="ignore").splitlines():
+                s = line.strip()
+                if s and not s.startswith(("#", "-", "*", "`", "|", ">", "!", "[")):
+                    desc = s[:240]
+                    break
+        cmd = ["gh", "repo", "edit"]
+        if desc:
+            cmd += ["--description", desc]
+        if not has_topics:
+            if (proj / "project.godot").exists():
+                topics = ["godot", "gdscript", "gamedev"]
+            elif (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists() or (proj / "pom.xml").exists():
+                topics = ["java", "minecraft", "paper-plugin"]
+            else:
+                topics = ["python", "automation"]
+            for t in topics:
+                cmd += ["--add-topic", t]
+        if len(cmd) > 3:
+            _run_silent(cmd, cwd=proj, timeout=15)
+    except Exception:
+        pass
 
 def git_push_repo(proj: Path, remote_url: str = "") -> str:
     try:
@@ -3287,31 +2926,6 @@ def git_push_all_projects(root_dir: Path) -> str:
     summary = "\n".join(pushed) if pushed else "✅ Все репозитории актуальны (изменений нет)."
     return f"{summary}\n⏭️ Пропущено без изменений: {skipped}"
 
-def _sync_github_meta(proj: Path) -> None:
-    try:
-        rm = proj / "README.md"
-        desc = ""
-        if rm.exists():
-            for line in rm.read_text("utf-8", errors="ignore").splitlines():
-                s = line.strip()
-                if s and not s.startswith(("#", "-", "*", "`", "|", ">", "!")):
-                    desc = s[:240]
-                    break
-        if (proj / "project.godot").exists():
-            topics = ["godot", "gdscript", "gamedev"]
-        elif (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists() or (proj / "pom.xml").exists():
-            topics = ["java", "minecraft", "paper-plugin"]
-        else:
-            topics = ["python", "automation"]
-        cmd = ["gh", "repo", "edit"]
-        if desc:
-            cmd += ["--description", desc]
-        for t in topics:
-            cmd += ["--add-topic", t]
-        subprocess.run(cmd, cwd=proj, capture_output=True, timeout=15)
-    except Exception:
-        pass
-
 def build_project_zip(proj: Path) -> bytes:
     submit_name = f"{proj.name}_submit.zip"
     buf = io.BytesIO()
@@ -3326,19 +2940,8 @@ def build_project_zip(proj: Path) -> bytes:
     (proj / submit_name).write_bytes(data)
     return data
 
-
-import threading
-def git_push_repo_async(proj, log_fn=None, remote_url=""):
-    def _w():
-        r = git_push_repo(proj, remote_url)
-        if log_fn:
-            log_fn(f"☁️ Авто-GitHub ({proj.name}): {r}")
-    threading.Thread(target=_w, daemon=True).start()
-
-
-import threading
-def git_push_repo_async(proj, log_fn=None, remote_url=""):
-    def _w():
+def git_push_repo_async(proj: Path, log_fn=None, remote_url: str = "") -> None:
+    def _w() -> None:
         r = git_push_repo(proj, remote_url)
         if log_fn:
             log_fn(f"☁️ Авто-GitHub ({proj.name}): {r}")
@@ -5236,6 +4839,10 @@ def register(kernel, app=None) -> None:
 ==================================================
 ФАЙЛ: README.md
 ==================================================
+
+
+https://github.com/user-attachments/assets/ab39ce2d-9e96-456a-8259-c38dfed9c736
+
 # 🤖 My Bot — Asynchronous Telegram AI Assistant & Channel Monitor
 
 [![Python](https://shields.io)](https://python.org)
@@ -5307,7 +4914,6 @@ ai_helper/
 ├── _fix_hunterjob_db.py
 ├── _fix_hunterjob_parsers.py
 ├── _inspect_hunterjob.py
-├── _repo_meta_12.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── _write_swordtest_readme.py
@@ -7343,21 +6949,21 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 7780,
-  "updated_at": "2026-12-15 18:13:06",
+  "pid": 9256,
+  "updated_at": "2026-12-15 18:13:43",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 126,
+        "pending": 0,
+        "done": 124,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай скрипт _apply_all_12_repos.py (до 130 строк), который импортирует build_all_meta, PROFILE_BIO и PROFILE_README из _repo_meta_12.py: обновляет био профиля через gh api -X PATCH /user, создаёт/пушит публичный профильный репо andeytiramicy-coder/andeytiramicy-coder с README.md, для всех 12 репозиториев обновляет description и topics через gh repo edit, записывает README.md и README.ru.md в C:\\Projects\\<repo> и делает git add, git commit и git push."
+        "next_task": null
       },
       "verify": {
-        "checked_py": 44,
+        "checked_py": 43,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

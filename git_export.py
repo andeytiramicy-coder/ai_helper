@@ -1,6 +1,8 @@
 import io
+import json
 import os
 import subprocess
+import threading
 import zipfile
 from pathlib import Path
 
@@ -52,32 +54,28 @@ def _ensure_gitignore(proj: Path) -> None:
     gi.write_text("\n".join(merged).strip() + "\n", encoding="utf-8")
 
 def _ensure_git_identity(proj: Path) -> None:
-    name_res = subprocess.run(["git", "config", "user.name"], cwd=proj, capture_output=True, text=True)
+    name_res = _run_silent(["git", "config", "user.name"], cwd=proj)
     if not name_res.stdout.strip():
-        subprocess.run(["git", "config", "user.name", GITHUB_USER], cwd=proj, capture_output=True)
-    email_res = subprocess.run(["git", "config", "user.email"], cwd=proj, capture_output=True, text=True)
+        _run_silent(["git", "config", "user.name", GITHUB_USER], cwd=proj)
+    email_res = _run_silent(["git", "config", "user.email"], cwd=proj)
     if not email_res.stdout.strip():
-        subprocess.run(["git", "config", "user.email", GITHUB_EMAIL], cwd=proj, capture_output=True)
+        _run_silent(["git", "config", "user.email", GITHUB_EMAIL], cwd=proj)
 
 def _build_ascii_tree(root: Path, prefix: str = "") -> list[str]:
     entries = sorted(
         [
             p for p in root.iterdir()
-            if p.name not in SKIP_DIRS
-            and p.name not in SKIP_FILES
-            and not p.name.startswith(".")
-            and p.suffix not in {".zip", ".bak", ".uid", ".db", ".jar"}
+            if p.name not in SKIP_DIRS and p.name not in SKIP_FILES
+            and not p.name.startswith(".") and p.suffix not in {".zip", ".bak", ".uid", ".db", ".jar"}
         ],
         key=lambda p: (p.is_file(), p.name.lower()),
     )
     lines: list[str] = []
     for i, entry in enumerate(entries):
         is_last = i == len(entries) - 1
-        conn = "└── " if is_last else "├── "
-        lines.append(f"{prefix}{conn}{entry.name}{'/' if entry.is_dir() else ''}")
+        lines.append(f"{prefix}{'└── ' if is_last else '├── '}{entry.name}{'/' if entry.is_dir() else ''}")
         if entry.is_dir():
-            ext = "    " if is_last else "│   "
-            lines.extend(_build_ascii_tree(entry, prefix + ext))
+            lines.extend(_build_ascii_tree(entry, prefix + ("    " if is_last else "│   ")))
     return lines
 
 def _update_readme_architecture(proj: Path) -> None:
@@ -87,40 +85,59 @@ def _update_readme_architecture(proj: Path) -> None:
     if rm.exists():
         txt = rm.read_text("utf-8", errors="ignore")
         if "## 📂 Архитектура проекта" in txt:
-            head = txt.split("## 📂 Архитектура проекта")[0].rstrip()
-            rm.write_text(head + "\n\n" + arch_block, encoding="utf-8")
-        else:
+            rm.write_text(txt.split("## 📂 Архитектура проекта")[0].rstrip() + "\n\n" + arch_block, encoding="utf-8")
+        elif "## System Architecture" not in txt:
             rm.write_text(txt.rstrip() + "\n\n" + arch_block, encoding="utf-8")
     else:
-        if (proj / "project.godot").exists():
-            stack = "Godot 4 • GDScript"
-        elif (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists() or (proj / "pom.xml").exists():
-            stack = "Java 21 • Minecraft Plugin"
-        else:
-            stack = "Python 3.11+"
-        rm.write_text(f"# {proj.name}\n\n**Стек:** `{stack}`\n\n{arch_block}", encoding="utf-8")
+        rm.write_text(f"# {proj.name}\n\n{arch_block}", encoding="utf-8")
 
 def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
-    base_gh = "/".join(["https://github.com", GITHUB_USER])
-    repo_url = f"{base_gh}/{proj.name}.git"
+    repo_url = f"https://github.com{GITHUB_USER}/{proj.name}.git"
     cur_res = _run_silent(["git", "remote", "get-url", "origin"], cwd=proj)
     if cur_res.returncode == 0:
         if cur_res.stdout.strip() != repo_url:
             _run_silent(["git", "remote", "set-url", "origin", repo_url], cwd=proj)
         return True, ""
-
-    gh_res = _run_silent(
-        ["gh", "repo", "create", f"{GITHUB_USER}/{proj.name}", "--private"],
-        cwd=proj,
-        timeout=25,
-    )
+    gh_res = _run_silent(["gh", "repo", "create", f"{GITHUB_USER}/{proj.name}", "--private"], cwd=proj, timeout=25)
     out_lower = ((gh_res.stderr or "") + (gh_res.stdout or "")).lower()
     if gh_res.returncode == 0 or "already exists" in out_lower:
         _run_silent(["git", "remote", "remove", "origin"], cwd=proj)
         _run_silent(["git", "remote", "add", "origin", repo_url], cwd=proj)
         return True, ""
-
     return False, (gh_res.stderr or gh_res.stdout).strip()[:140]
+
+def _sync_github_meta(proj: Path) -> None:
+    try:
+        view = _run_silent(["gh", "repo", "view", "--json", "description,repositoryTopics"], cwd=proj, timeout=15)
+        cur = json.loads(view.stdout) if view.returncode == 0 and view.stdout.strip() else {}
+        has_desc = bool((cur.get("description") or "").strip())
+        has_topics = bool(cur.get("repositoryTopics"))
+        if has_desc and has_topics:
+            return
+        rm = proj / "README.md"
+        desc = ""
+        if not has_desc and rm.exists():
+            for line in rm.read_text("utf-8", errors="ignore").splitlines():
+                s = line.strip()
+                if s and not s.startswith(("#", "-", "*", "`", "|", ">", "!", "[")):
+                    desc = s[:240]
+                    break
+        cmd = ["gh", "repo", "edit"]
+        if desc:
+            cmd += ["--description", desc]
+        if not has_topics:
+            if (proj / "project.godot").exists():
+                topics = ["godot", "gdscript", "gamedev"]
+            elif (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists() or (proj / "pom.xml").exists():
+                topics = ["java", "minecraft", "paper-plugin"]
+            else:
+                topics = ["python", "automation"]
+            for t in topics:
+                cmd += ["--add-topic", t]
+        if len(cmd) > 3:
+            _run_silent(cmd, cwd=proj, timeout=15)
+    except Exception:
+        pass
 
 def git_push_repo(proj: Path, remote_url: str = "") -> str:
     try:
@@ -187,31 +204,6 @@ def git_push_all_projects(root_dir: Path) -> str:
     summary = "\n".join(pushed) if pushed else "✅ Все репозитории актуальны (изменений нет)."
     return f"{summary}\n⏭️ Пропущено без изменений: {skipped}"
 
-def _sync_github_meta(proj: Path) -> None:
-    try:
-        rm = proj / "README.md"
-        desc = ""
-        if rm.exists():
-            for line in rm.read_text("utf-8", errors="ignore").splitlines():
-                s = line.strip()
-                if s and not s.startswith(("#", "-", "*", "`", "|", ">", "!")):
-                    desc = s[:240]
-                    break
-        if (proj / "project.godot").exists():
-            topics = ["godot", "gdscript", "gamedev"]
-        elif (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists() or (proj / "pom.xml").exists():
-            topics = ["java", "minecraft", "paper-plugin"]
-        else:
-            topics = ["python", "automation"]
-        cmd = ["gh", "repo", "edit"]
-        if desc:
-            cmd += ["--description", desc]
-        for t in topics:
-            cmd += ["--add-topic", t]
-        subprocess.run(cmd, cwd=proj, capture_output=True, timeout=15)
-    except Exception:
-        pass
-
 def build_project_zip(proj: Path) -> bytes:
     submit_name = f"{proj.name}_submit.zip"
     buf = io.BytesIO()
@@ -226,19 +218,8 @@ def build_project_zip(proj: Path) -> bytes:
     (proj / submit_name).write_bytes(data)
     return data
 
-
-import threading
-def git_push_repo_async(proj, log_fn=None, remote_url=""):
-    def _w():
-        r = git_push_repo(proj, remote_url)
-        if log_fn:
-            log_fn(f"☁️ Авто-GitHub ({proj.name}): {r}")
-    threading.Thread(target=_w, daemon=True).start()
-
-
-import threading
-def git_push_repo_async(proj, log_fn=None, remote_url=""):
-    def _w():
+def git_push_repo_async(proj: Path, log_fn=None, remote_url: str = "") -> None:
+    def _w() -> None:
         r = git_push_repo(proj, remote_url)
         if log_fn:
             log_fn(f"☁️ Авто-GitHub ({proj.name}): {r}")

@@ -1,19 +1,19 @@
 {
-  "pid": 7780,
-  "updated_at": "2026-12-15 18:13:06",
+  "pid": 9256,
+  "updated_at": "2026-12-15 18:13:43",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 126,
+        "pending": 0,
+        "done": 124,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай скрипт _apply_all_12_repos.py (до 130 строк), который импортирует build_all_meta, PROFILE_BIO и PROFILE_README из _repo_meta_12.py: обновляет био профиля через gh api -X PATCH /user, создаёт/пушит публичный профильный репо andeytiramicy-coder/andeytiramicy-coder с README.md, для всех 12 репозиториев обновляет description и topics через gh repo edit, записывает README.md и README.ru.md в C:\\Projects\\<repo> и делает git add, git commit и git push."
+        "next_task": null
       },
       "verify": {
-        "checked_py": 44,
+        "checked_py": 43,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

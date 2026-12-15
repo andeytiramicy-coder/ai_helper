@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/ab39ce2d-9e96-456a-8259-c38dfed9c736
+
 # 🤖 My Bot — Asynchronous Telegram AI Assistant & Channel Monitor
 
 [![Python](https://shields.io)](https://python.org)
@@ -66,11 +70,9 @@ ai_helper/
 │   └── system_health.py
 ├── stress_test/
 │   └── big_module.py
-├── _apply_all_12_repos.py
 ├── _fix_hunterjob_db.py
 ├── _fix_hunterjob_parsers.py
 ├── _inspect_hunterjob.py
-├── _repo_meta_12.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── _write_swordtest_readme.py
