@@ -1,16 +1,16 @@
 {
   "pid": 6668,
-  "updated_at": "2026-12-15 14:40:57",
+  "updated_at": "2026-12-15 14:41:27",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 102,
+        "pending": 2,
+        "done": 103,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Создай генератор локаций и арен WorldBuilderAPI.java (до 150 строк): быстрое процедурное построение арен, данжей, платформ, спавн-точек, триггер-зон и партикл-эффектов по координатам"
+        "next_task": "Проект: TwilightCoreEngine | Создай конструктор предметов и GUI-меню ItemAndGuiAPI.java (до 150 строк): регистрация кастомных предметов с CustomModelData и коллбэками кликов/ударов, а также быстрая сборка инвентарных меню в 5 строк"
       },
       "verify": {
         "checked_py": 37,
