@@ -1,16 +1,16 @@
 {
-  "pid": 5412,
-  "updated_at": "2026-12-15 14:40:35",
+  "pid": 6668,
+  "updated_at": "2026-12-15 14:40:57",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
-        "done": 101,
+        "pending": 3,
+        "done": 102,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Создай движок кастомной физики и экшен-мувмента PhysicsActionAPI.java (до 150 строк): векторные рывки (Dash), гравитация, отбрасывание, хитбоксы по лучам/сферам (RayTrace), бег по стенам и захват цели"
+        "next_task": "Проект: TwilightCoreEngine | Создай генератор локаций и арен WorldBuilderAPI.java (до 150 строк): быстрое процедурное построение арен, данжей, платформ, спавн-точек, триггер-зон и партикл-эффектов по координатам"
       },
       "verify": {
         "checked_py": 37,
