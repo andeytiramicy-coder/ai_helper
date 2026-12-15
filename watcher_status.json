@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:37:42",
+  "updated_at": "2026-12-15 18:37:56",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 138,
+        "pending": 2,
+        "done": 139,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\my_bot\\README.md (Asynchronous Telegram AI Assistant & Channel Monitor на Python, aiogram 3, SQLite, Ollama / OpenAI-compatible LLM) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Configuration (.env), Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\my_bot."
+        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\Verblume\\README.md (Offline-Capable Literary Progressive Web App PWA на JavaScript, Service Worker, Python Flask и SQLite: чтение книг офлайн, лента постов, мессенджер, ИИ-ассистент) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\Verblume."
       },
       "verify": {
-        "checked_py": 56,
+        "checked_py": 57,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
