@@ -1,16 +1,16 @@
 {
-  "pid": 3592,
-  "updated_at": "2026-12-15 13:28:14",
+  "pid": 7456,
+  "updated_at": "2026-12-15 13:29:29",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 0,
+        "pending": 3,
         "done": 89,
         "failed": 1,
-        "skipped": 3,
-        "next_task": null
+        "skipped": 0,
+        "next_task": "Проект: mc_server_launcher | Создай модуль server_backend.py (до 150 строк) для скачивания ядра PaperMC (1.21+), автосоздания eula.txt и server.properties (online-mode=false, плоский мир), копирования .jar плагинов в папку plugins и управления процессом java сервера с чтением логов в реальном времени"
       },
       "verify": {
         "checked_py": 36,
