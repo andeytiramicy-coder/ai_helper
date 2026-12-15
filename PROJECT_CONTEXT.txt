@@ -1,6 +1,7 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 16:55:27
-ФАЙЛЫ (46):
+ОБНОВЛЕНО: 2026-12-15 17:00:35
+ФАЙЛЫ (47):
+- _fix_hunterjob_db.py
 - _sync_gh_descriptions.py
 - _translate_readmes.py
 - api_actions.py
@@ -47,6 +48,32 @@
 - validator.py
 - watcher_config.json
 - watcher_status.json
+
+==================================================
+ФАЙЛ: _fix_hunterjob_db.py
+==================================================
+from pathlib import Path
+import re
+
+db_file = Path(r"C:\Projects\Hunterjob\database.py")
+if db_file.exists():
+    txt = db_file.read_text("utf-8")
+    if "from pathlib import Path" not in txt:
+        txt = "from pathlib import Path\n" + txt
+    txt = re.sub(
+        r'^DB_PATH\s*=.*$',
+        'DB_PATH = Path(__file__).resolve().parent / "data" / "hunterjob.db"',
+        txt,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    txt = txt.replace(
+        "sqlite3.connect(DB_PATH)",
+        "Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True); conn = sqlite3.connect(DB_PATH, timeout=30)"
+    ).replace("conn = Path(DB_PATH)", "Path(DB_PATH)")
+    db_file.write_text(txt, encoding="utf-8")
+    print("FIXED:", db_file)
+
 
 ==================================================
 ФАЙЛ: _sync_gh_descriptions.py
@@ -4700,6 +4727,82 @@ def register(kernel, app=None) -> None:
 - Dynamic world simulation across 67+ modular GDScript components
 - Resource gathering, base interactions, and AI factions
 
+## 📂 Архитектура проекта
+
+```text
+ai_helper/
+├── _archive/
+├── _link_repo/
+│   └── url.txt
+├── plugins/
+│   └── system_health.py
+├── stress_test/
+│   └── big_module.py
+├── _sync_gh_descriptions.py
+├── _translate_readmes.py
+├── active_project.txt
+├── api_actions.py
+├── auto_start.vbs
+├── autopilot.log
+├── autopilot.py
+├── boot_crash.log
+├── bridge.log
+├── browser_driver.py
+├── check_games.py
+├── crash_log.txt
+├── desktop_hub.py
+├── device_lock.txt
+├── devtunnel.exe
+├── engine.py
+├── factory_kernel.py
+├── file_ops.py
+├── fix_hub.py
+├── fix_twilight_java_version.py
+├── games_and_plugins_report.json
+├── git_export.py
+├── github_whitelist.json
+├── github_whitelist.py
+├── hub_actions.py
+├── hub_builders.py
+├── hub_core.py
+├── hub_runners.py
+├── hub_services.py
+├── hub_ui.py
+├── hub_views.py
+├── iphone_link.txt
+├── jar_builder.py
+├── jar_builder_cfg.json
+├── mobile_url.txt
+├── net_beacon.py
+├── nudge_guard.py
+├── panel_ui.py
+├── README.md
+├── README.ru.md
+├── recovery_guard.py
+├── remote_bridge.py
+├── remote_screen.py
+├── run.log
+├── run_factory.bat
+├── run_twilight_build.py
+├── safe_boot.py
+├── session_pin.txt
+├── setup_twilight_bundle.py
+├── Start_AI_Control_Center.bat
+├── strict_project.lock
+├── task_queue.py
+├── task_watcher.py
+├── text_codec.py
+├── tracker_excel.py
+├── tunnel.log
+├── tunnel.pid
+├── tunnel_err.log
+├── twilight_templates.py
+├── validator.py
+├── watcher.log
+├── watcher_config.json
+└── watcher_status.json
+```
+
 
 ==================================================
 ФАЙЛ: README.ru.md
@@ -6663,18 +6766,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 10052,
-  "updated_at": "2026-12-15 16:55:15",
+  "pid": 7964,
+  "updated_at": "2026-12-15 17:00:29",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 116,
+        "done": 117,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: chaosvale | Переведи README.md на английский (сохранив текущую русскую версию в README.ru.md) и добавь переключатель языков в начале файла"
+        "next_task": "Проект: Hunterjob | Прочитай database.py через READ и исправь get_conn(): сделай DB_PATH абсолютным через Path(__file__).resolve().parent, создавай родительскую директорию DB_PATH.parent.mkdir(parents=True, exist_ok=True) перед sqlite3.connect(DB_PATH, timeout=30) и обнови файл через REPLACE_ALL"
       },
       "verify": {
         "checked_py": 39,
