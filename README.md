@@ -28,6 +28,7 @@ ai_helper/
 │       │           ├── brewery/
 │       │           └── engine/
 │       │               ├── Engine.java
+│       │               ├── EntityFactoryAPI.java
 │       │               └── ModelEngineAPI.java
 │       └── resources/
 │           └── plugin.yml
