@@ -1,16 +1,16 @@
 {
   "pid": 7456,
-  "updated_at": "2026-12-15 13:33:26",
+  "updated_at": "2026-12-15 13:33:51",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 92,
+        "pending": 1,
+        "done": 93,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле engine.py добавь функцию fix_mojibake(text: str) -> str (пробует text.encode('cp1251').decode('utf-8') при наличии маркеров Р С / РЎв) и применяй её при формировании промпта в start_task_prompt и чтении payload в handle_step"
+        "next_task": "Проект: ai_helper | В файле autopilot.py в методе _json и do_POST добавь очистку текста от двойной кодировки UTF-8/CP1251 через fix_mojibake из engine.py"
       },
       "verify": {
         "checked_py": 39,

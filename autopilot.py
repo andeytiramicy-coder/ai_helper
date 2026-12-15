@@ -8,6 +8,7 @@ import threading
 import time
 from api_actions import dispatch_post
 from engine import LOGS, PROJECTS_ROOT, STATE, _find_global_next_task, _get_projects_tree, get_project_dir, log, start_task_prompt
+from text_codec import fix_mojibake
 from file_ops import CODE_EXTS
 from git_export import build_project_zip
 from net_beacon import start_tunnel_and_publish
@@ -40,7 +41,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw_bytes)
 
     def _json(self, obj: dict):
-        self._send_raw(json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+        raw = fix_mojibake(json.dumps(obj, ensure_ascii=False))
+        self._send_raw(raw.encode("utf-8"), "application/json; charset=utf-8")
 
     def do_OPTIONS(self):
         self.send_response(204); self._cors(); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
@@ -96,7 +98,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(403); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers(); return
         path = urlparse(self.path).path
         length = int(self.headers.get("Content-Length", 0))
-        data = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+        raw_in = fix_mojibake(self.rfile.read(length).decode("utf-8", errors="replace")) if length else ""
+        data = json.loads(raw_in) if raw_in else {}
         self._json(dispatch_post(path, data, self))
 
     def log_message(self, *args): pass

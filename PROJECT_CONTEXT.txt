@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 13:33:32
+ОБНОВЛЕНО: 2026-12-15 13:33:58
 ФАЙЛЫ (45):
 - api_actions.py
 - autopilot.py
@@ -209,6 +209,7 @@ import threading
 import time
 from api_actions import dispatch_post
 from engine import LOGS, PROJECTS_ROOT, STATE, _find_global_next_task, _get_projects_tree, get_project_dir, log, start_task_prompt
+from text_codec import fix_mojibake
 from file_ops import CODE_EXTS
 from git_export import build_project_zip
 from net_beacon import start_tunnel_and_publish
@@ -241,7 +242,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw_bytes)
 
     def _json(self, obj: dict):
-        self._send_raw(json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+        raw = fix_mojibake(json.dumps(obj, ensure_ascii=False))
+        self._send_raw(raw.encode("utf-8"), "application/json; charset=utf-8")
 
     def do_OPTIONS(self):
         self.send_response(204); self._cors(); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
@@ -297,7 +299,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(403); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers(); return
         path = urlparse(self.path).path
         length = int(self.headers.get("Content-Length", 0))
-        data = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+        raw_in = fix_mojibake(self.rfile.read(length).decode("utf-8", errors="replace")) if length else ""
+        data = json.loads(raw_in) if raw_in else {}
         self._json(dispatch_post(path, data, self))
 
     def log_message(self, *args): pass
@@ -6939,17 +6942,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 7456,
-  "updated_at": "2026-12-15 13:33:26",
+  "updated_at": "2026-12-15 13:33:51",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 92,
+        "pending": 1,
+        "done": 93,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле engine.py добавь функцию fix_mojibake(text: str) -> str (пробует text.encode('cp1251').decode('utf-8') при наличии маркеров Р С / РЎв) и применяй её при формировании промпта в start_task_prompt и чтении payload в handle_step"
+        "next_task": "Проект: ai_helper | В файле autopilot.py в методе _json и do_POST добавь очистку текста от двойной кодировки UTF-8/CP1251 через fix_mojibake из engine.py"
       },
       "verify": {
         "checked_py": 39,
