@@ -130,6 +130,7 @@ ai_helper/
 ├── _write_chaosvale_readme.py
 ├── _write_exchange_readme.py
 ├── _write_godot_souls_readme.py
+├── _write_my_bot_readme.py
 ├── _write_swordtest_readme.py
 ├── _write_twilightfox_readme.py
 ├── _write_verblume_readme.py
