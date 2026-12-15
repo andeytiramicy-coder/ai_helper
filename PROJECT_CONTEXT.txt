@@ -1,10 +1,11 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 18:29:12
-ФАЙЛЫ (51):
+ОБНОВЛЕНО: 2026-12-15 18:29:24
+ФАЙЛЫ (52):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
 - _readme_p1.py
+- _readme_p2.py
 - _sync_gh_descriptions.py
 - _translate_readmes.py
 - _write_swordtest_readme.py
@@ -193,6 +194,64 @@ def gen_p1() -> dict[str, str]:
             ["**Debounced File Watcher** — batches rapid IDE saves into atomic sync passes.", "**Ignore Rule Engine** — skips build artifacts, virtualenvs, and cache trees.", "**Zero-Dependency Core** — fast cross-platform execution using Python stdlib."],
             [("main.py", "CLI entry point and configuration loader"), ("watcher.py", "Filesystem event listener with debounce timer"), ("sync_core.py", "Incremental diff copier and ignore filter")],
             "python main.py",
+        ),
+    }
+
+
+==================================================
+ФАЙЛ: _readme_p2.py
+==================================================
+from _readme_p1 import _doc
+
+def gen_p2() -> dict[str, str]:
+    return {
+        "chaosvale": _doc(
+            "chaosvale", "Chaosvale — 3D Sandbox Action-RPG & RTS",
+            "Godot-4.3+-478CBF?logo=godotengine&logoColor=white", "Modules-67_Scripts-D97706",
+            "Hybrid 3D sandbox combining third-person hero combat with real-time strategy (RTS) squad command and base economy in Godot 4.",
+            ["**Dual-Mode Gameplay** — seamless transition between third-person action combat and top-down RTS command.", "**Autonomous AI Factions** — resource gathering, base building, and tactical squad coordination.", "**Modular Architecture** — 67 decoupled GDScript systems connected via event signals."],
+            [("main.tscn", "3D sandbox world and faction simulation root"), ("rts/", "Squad selection, tactical camera, and command queue"), ("combat/", "Hero melee/ranged combat and projectile physics"), ("economy/", "Resource nodes, structures, and AI economy")],
+            "Open project.godot in Godot 4.3+ and press F5",
+        ),
+        "verblume-v2": _doc(
+            "verblume-v2", "Verblume v2 — Literary Publishing & Social Reader",
+            "TypeScript-React-3178C6?logo=typescript&logoColor=white", "Backend-Python_API-3776AB",
+            "Full-stack literary publishing platform and social reader engineered with a TypeScript frontend and asynchronous Python REST APIs.",
+            ["**Distraction-Free Reader** — responsive typography, chapter navigation, and personal bookshelves.", "**Social Literary Feeds** — real-time author updates, reviews, and inline reader discussions.", "**Async Python Backend** — high-concurrency REST API with structured relational data models."],
+            [("frontend/", "TypeScript reader workspace, feeds, and shelves"), ("main.py", "Asynchronous Python API server and authentication"), ("models/", "Relational schemas for books, chapters, and comments")],
+            "python main.py",
+        ),
+        "TwilightFox-Plugins": _doc(
+            "TwilightFox-Plugins", "TwilightFox Plugins — PaperMC 1.21+ RPG Ecosystem",
+            "Java-21-ED8B00?logo=openjdk&logoColor=white", "PaperMC-1.21+-2EA043",
+            "Modular 10-plugin RPG and 3D action ecosystem for PaperMC 1.21+ (Java 21) featuring custom items, races, bosses, and automated JAR builds.",
+            ["**Shared Core Engine** — centralized RPG stats, custom item registry, and cross-plugin event bus.", "**Rich Gameplay Modules** — playable races, skill trees, custom brewing, artifacts, and world events.", "**Automated Multi-Build** — single-command Python orchestrator compiling all 10 Gradle/Maven plugins."],
+            [("TwilightCoreEngine/", "Shared RPG framework, custom items, and event bus"), ("TwilightBreweryAddon/", "Custom brewing recipes and status effect engine"), ("TwilightRaces & Artifacts/", "Playable races, skill trees, and relic gear"), ("build_all.py", "Automated multi-plugin JAR build pipeline")],
+            "python build_all.py",
+        ),
+        "wb_stocks_service": _doc(
+            "wb_stocks_service", "WB Stocks Service — Wildberries Inventory Analytics",
+            "Python-Asyncio-3776AB?logo=python&logoColor=white", "REST_API-Integration-CB11AB",
+            "Asynchronous marketplace warehouse and inventory analytics microservice for Wildberries with automated low-stock alerting.",
+            ["**Resilient API Client** — async HTTP polling with exponential backoff and rate-limit compliance.", "**Turnover Analytics** — tracks warehouse stock velocity and forecasts depletion windows.", "**Automated Alerts** — instant notifications when SKU inventory drops below safety thresholds."],
+            [("main.py", "Async scheduler and analytics pipeline runner"), ("wb_client.py", "Fault-tolerant Wildberries REST API client"), ("storage.py", "Historical inventory snapshots and metrics")],
+            "python main.py",
+        ),
+        "my_bot": _doc(
+            "my_bot", "My Bot — Asynchronous Telegram AI Assistant",
+            "aiogram-3.x-26A5E4?logo=telegram&logoColor=white", "Storage-SQLite-003B57",
+            "Asynchronous Telegram AI assistant built with Python and aiogram 3 featuring persistent SQLite memory and background channel monitoring.",
+            ["**Persistent Dialogue Memory** — per-user multi-turn conversation context stored in SQLite.", "**Background Channel Watcher** — monitors target Telegram channels and delivers keyword-filtered digests.", "**Pluggable LLM Adapter** — supports local Ollama models and OpenAI-compatible cloud APIs."],
+            [("main.py", "Bot dispatcher, routers, and polling lifecycle"), ("memory.py", "Per-user SQLite conversational context store"), ("watcher.py", "Background channel monitor and keyword filter"), ("llm_client.py", "Unified adapter for local and cloud LLMs")],
+            "python main.py",
+        ),
+        "Verblume": _doc(
+            "Verblume", "Verblume — Offline-Capable Literary PWA",
+            "PWA-Offline_Ready-5A0FC8?logo=pwa&logoColor=white", "Backend-Python_Flask-000000",
+            "Progressive Web App (PWA) for book publishing, short-form literary feeds, messaging, and AI reading assistance with offline caching.",
+            ["**Offline-First PWA** — Service Worker caching enables seamless reading without network access.", "**Integrated Social & AI** — built-in reader messaging, short posts, and AI writing tools.", "**Lightweight Flask Core** — fast server-side rendering and SQLite persistence."],
+            [("app.py", "Flask web server, REST endpoints, and session auth"), ("database.py", "SQLite storage for books, messages, and profiles"), ("static/", "Service Worker, offline cache, and mobile UI")],
+            "python app.py",
         ),
     }
 
@@ -4946,6 +5005,87 @@ cd ai_helper
 python safe_boot.py
 ```
 
+## 📂 Архитектура проекта
+
+```text
+ai_helper/
+├── _archive/
+├── _link_repo/
+│   └── url.txt
+├── plugins/
+│   └── system_health.py
+├── stress_test/
+│   └── big_module.py
+├── _fix_hunterjob_db.py
+├── _fix_hunterjob_parsers.py
+├── _inspect_hunterjob.py
+├── _readme_p1.py
+├── _sync_gh_descriptions.py
+├── _translate_readmes.py
+├── _write_swordtest_readme.py
+├── active_project.txt
+├── api_actions.py
+├── auto_start.vbs
+├── autopilot.log
+├── autopilot.py
+├── boot_crash.log
+├── bridge.log
+├── browser_driver.py
+├── check_games.py
+├── crash_log.txt
+├── desktop_hub.py
+├── device_lock.txt
+├── devtunnel.exe
+├── engine.py
+├── factory_kernel.py
+├── file_ops.py
+├── fix_hub.py
+├── fix_twilight_java_version.py
+├── games_and_plugins_report.json
+├── git_export.py
+├── github_whitelist.json
+├── github_whitelist.py
+├── hub_actions.py
+├── hub_builders.py
+├── hub_core.py
+├── hub_runners.py
+├── hub_services.py
+├── hub_ui.py
+├── hub_views.py
+├── iphone_link.txt
+├── jar_builder.py
+├── jar_builder_cfg.json
+├── mobile_url.txt
+├── net_beacon.py
+├── nudge_guard.py
+├── panel_ui.py
+├── README.md
+├── README.ru.md
+├── recovery_guard.py
+├── remote_bridge.py
+├── remote_screen.py
+├── run.log
+├── run_factory.bat
+├── run_twilight_build.py
+├── safe_boot.py
+├── session_pin.txt
+├── setup_twilight_bundle.py
+├── Start_AI_Control_Center.bat
+├── strict_project.lock
+├── task_queue.py
+├── task_watcher.py
+├── text_codec.py
+├── tracker_excel.py
+├── tunnel.log
+├── tunnel.pid
+├── tunnel_err.log
+├── twilight_templates.py
+├── validator.py
+├── watcher.log
+├── watcher_config.json
+└── watcher_status.json
+```
+
 
 ==================================================
 ФАЙЛ: README.ru.md
@@ -6909,20 +7049,20 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:29:09",
+  "updated_at": "2026-12-15 18:29:23",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
-        "done": 124,
+        "pending": 3,
+        "done": 125,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай короткий модуль _readme_p1.py (до 130 строк, БЕЗ тройных кавычек — для блоков кода используй F = chr(96) * 3): функция gen_p1() -> dict, которая возвращает богатые английские README.md (с бейджами shields.io, разделами Key Features, System Architecture таблицей, Tech Stack и Quick Start) для 6 репозиториев: ai_helper, Hunterjob, Swordtest, builders_parser, godot_souls, Exchange."
+        "next_task": "Проект: ai_helper | Создай короткий модуль _readme_p2.py (до 130 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3): функция gen_p2() -> dict, которая возвращает богатые английские README.md (с бейджами shields.io, разделами Key Features, System Architecture таблицей, Tech Stack и Quick Start) для 6 репозиториев: chaosvale, verblume-v2, TwilightFox-Plugins, wb_stocks_service, my_bot, Verblume."
       },
       "verify": {
-        "checked_py": 43,
+        "checked_py": 44,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

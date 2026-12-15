@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:29:09",
+  "updated_at": "2026-12-15 18:29:23",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
-        "done": 124,
+        "pending": 3,
+        "done": 125,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай короткий модуль _readme_p1.py (до 130 строк, БЕЗ тройных кавычек — для блоков кода используй F = chr(96) * 3): функция gen_p1() -> dict, которая возвращает богатые английские README.md (с бейджами shields.io, разделами Key Features, System Architecture таблицей, Tech Stack и Quick Start) для 6 репозиториев: ai_helper, Hunterjob, Swordtest, builders_parser, godot_souls, Exchange."
+        "next_task": "Проект: ai_helper | Создай короткий модуль _readme_p2.py (до 130 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3): функция gen_p2() -> dict, которая возвращает богатые английские README.md (с бейджами shields.io, разделами Key Features, System Architecture таблицей, Tech Stack и Quick Start) для 6 репозиториев: chaosvale, verblume-v2, TwilightFox-Plugins, wb_stocks_service, my_bot, Verblume."
       },
       "verify": {
-        "checked_py": 43,
+        "checked_py": 44,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
