@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:37:07",
+  "updated_at": "2026-12-15 18:37:21",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 5,
-        "done": 136,
+        "pending": 4,
+        "done": 137,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\TwilightFox-Plugins\\README.md (Modular 10-Plugin RPG & 3D Action Ecosystem для PaperMC 1.21+ на Java 21: TwilightCoreEngine, TwilightBreweryAddon, TwilightRaces, TwilightArtifacts, TwilightProfessions, TwilightCrafts, TwilightShop, TwilightHub, TwilightEvents, TwilightResourceWorld, build_all.py) с 4 бейджами shields.io, Key Features, большой таблицей всех 10 модулей, Build Pipeline и Quick Start."
+        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\wb_stocks_service\\README.md (Asynchronous Wildberries Warehouse & Inventory Analytics Microservice на Python asyncio и REST API: мониторинг остатков, расчёт оборачиваемости, алерты о низких остатках) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Configuration (.env), Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\wb_stocks_service."
       },
       "verify": {
-        "checked_py": 54,
+        "checked_py": 55,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
