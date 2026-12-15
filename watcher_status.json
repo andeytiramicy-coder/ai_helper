@@ -1,16 +1,16 @@
 {
   "pid": 4800,
-  "updated_at": "2026-12-15 13:48:44",
+  "updated_at": "2026-12-15 13:50:19",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 94,
+        "pending": 1,
+        "done": 95,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле tracker_excel.py добавь проект mc_server_launcher в список отдела Minecraft TwilightFox в словаре DEPARTMENTS"
+        "next_task": "Проект: ai_helper | В файлах desktop_hub.py и hub_actions.py добавь запись mc_server_launcher: launcher_ui.py в словарь ENTRY_SCRIPTS, а в hub_views.py разреши отображение кнопки btn_proc (Запустить) для проекта mc_server_launcher"
       },
       "verify": {
         "checked_py": 37,

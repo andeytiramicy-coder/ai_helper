@@ -6562,3 +6562,11 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [13:48:45] вћ• Р”РѕРїРёСЃР°РЅ: tracker_excel.py
 [13:48:45] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | В файле tracker_excel.py добавь проект mc_server_launcher в список отдела Minecraft TwilightFox в словаре DEPARTMENTS
 [13:48:45] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | В файлах desktop_hub.py и hub_actions.py добавь запись mc_server_launcher: launcher_ui.py в словарь ENTRY_SCRIPTS, а в hub_views.py разреши отображение кнопки btn_proc (Запустить) для проекта mc_server_launcher
+[13:48:51] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[13:49:03] вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ (1/3): Слишком длинно (242 строк, лимит 180)! Разбей hub_actions.py на 2 части: запиши первые 120-140 строк через === CREATE: hub_actions.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: hub_actions.py ===!
+[13:49:20] вњ… РЎРѕС…СЂР°РЅРµРЅ: hub_actions.py
+[13:49:26] ⏰ Авто-пинок при простое (2/3)
+[13:49:53] вћ• Р”РѕРїРёСЃР°РЅ: hub_actions.py
+[13:49:59] ⏰ Авто-пинок при простое (3/3)
+[13:50:22] вњ… РЎРѕС…СЂР°РЅРµРЅ: hub_views.py
+[13:50:22] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | В файлах desktop_hub.py и hub_actions.py добавь запись mc_server_launcher: launcher_ui.py в словарь ENTRY_SCRIPTS, а в hub_views.py разреши отображение кнопки btn_proc (Запустить) для проекта mc_server_launcher

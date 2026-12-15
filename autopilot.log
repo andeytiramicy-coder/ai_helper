@@ -18437,3 +18437,89 @@ ConnectionAbortedError: [WinError 10053] Программа на вашем хо
 [13:48:45] вћ• Р”РѕРїРёСЃР°РЅ: tracker_excel.py
 [13:48:45] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | В файле tracker_excel.py добавь проект mc_server_launcher в список отдела Minecraft TwilightFox в словаре DEPARTMENTS
 [13:48:45] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | В файлах desktop_hub.py и hub_actions.py добавь запись mc_server_launcher: launcher_ui.py в словарь ENTRY_SCRIPTS, а в hub_views.py разреши отображение кнопки btn_proc (Запустить) для проекта mc_server_launcher
+[13:48:51] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[13:48:52] ⚠️ [ai_helper] В очереди: 1, Готово: 95, Провалено: 1 | Проверено .py: 37 | ОШИБКИ СИНТАКСИСА: ['engine.py: строка 1 (invalid non-printable character U+FEFF)']
+[13:48:52] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:48:52] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:48:52] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:48:52] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:48:52] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:48:52] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:48:52] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:48:52] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:48:52] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:48:52] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:48:52] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:48:52] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:48:52] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:48:52] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:48:52] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:49:03] вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ (1/3): Слишком длинно (242 строк, лимит 180)! Разбей hub_actions.py на 2 части: запиши первые 120-140 строк через === CREATE: hub_actions.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: hub_actions.py ===!
+[13:49:20] вњ… РЎРѕС…СЂР°РЅРµРЅ: hub_actions.py
+[13:49:26] ⏰ Авто-пинок при простое (2/3)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49290)
+Traceback (most recent call last):
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\socketserver.py", line 694, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\socketserver.py", line 359, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\socketserver.py", line 763, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\http\server.py", line 474, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\http\server.py", line 462, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "C:\Projects\ai_helper\autopilot.py", line 92, in do_GET
+    self._json({"active": proj.name, "projects": projs, "files": files, "tasks": tf.read_text("utf-8") if tf.exists() else "", "paused": STATE["paused"], "current_task": STATE["current_task"], "manager_ans": STATE.get("manager_ans", ""), "logs": LOGS[-40:]})
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\ai_helper\autopilot.py", line 45, in _json
+    self._send_raw(raw.encode("utf-8"), "application/json; charset=utf-8")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\ai_helper\autopilot.py", line 41, in _send_raw
+    self.wfile.write(raw_bytes)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\socketserver.py", line 842, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+----------------------------------------
+[13:49:53] вћ• Р”РѕРїРёСЃР°РЅ: hub_actions.py
+[13:49:59] ⏰ Авто-пинок при простое (3/3)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49702)
+Traceback (most recent call last):
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\socketserver.py", line 694, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\socketserver.py", line 359, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\socketserver.py", line 763, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\http\server.py", line 474, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\http\server.py", line 462, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "C:\Projects\ai_helper\autopilot.py", line 92, in do_GET
+    self._json({"active": proj.name, "projects": projs, "files": files, "tasks": tf.read_text("utf-8") if tf.exists() else "", "paused": STATE["paused"], "current_task": STATE["current_task"], "manager_ans": STATE.get("manager_ans", ""), "logs": LOGS[-40:]})
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\ai_helper\autopilot.py", line 45, in _json
+    self._send_raw(raw.encode("utf-8"), "application/json; charset=utf-8")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\ai_helper\autopilot.py", line 41, in _send_raw
+    self.wfile.write(raw_bytes)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\socketserver.py", line 842, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+----------------------------------------

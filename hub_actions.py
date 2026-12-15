@@ -30,6 +30,7 @@ ENTRY_SCRIPTS = {
     "ai_helper": "autopilot.py",
     "builders_parser": "main.py",
     "Hunterjob": "app.py",
+    "mc_server_launcher": "launcher_ui.py",
     "my_bot": "main.py",
     "wb_stocks_service": "main.py",
     "сайт": "main.py",

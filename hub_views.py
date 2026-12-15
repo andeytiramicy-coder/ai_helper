@@ -71,7 +71,7 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
             app.scope_frame.pack_forget()
     if hasattr(app, "lbl_term_cwd"):
         app.lbl_term_cwd.configure(text=f"PS {proj}>")
-    is_java = app.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
+    is_java = (app.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")) and proj != "mc_server_launcher"
     app.btn_build.configure(text="🔨 Собрать JAR" if is_java else "🗜 Собрать архив", bg="#d97706" if is_java else "#0284c7")
     for attr, ref, side in (("btn_build_all_jars", app.btn_build, "after"), ("btn_jar_log", getattr(app, "btn_build_all_jars", app.btn_build), "after")):
         w = getattr(app, attr, None)
@@ -87,7 +87,7 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
     else:
         if not app.btn_proc.winfo_ismapped(): app.btn_proc.pack(side=tk.LEFT, padx=5)
         if not app.btn_restart_proc.winfo_ismapped(): app.btn_restart_proc.pack(side=tk.LEFT, padx=5)
-        run = app._is_autopilot_running() if app._is_factory_mode_project(proj) else app._is_proj_running(proj)
+        run = app._is_autopilot_running() if (app._is_factory_mode_project(proj) and proj != "mc_server_launcher") else app._is_proj_running(proj)
         app.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
     include_all = (proj == "ai_helper" and app.scope_filter == "ALL")
     cur_t = ((getattr(app, "_ap_state", None) or {}).get("current_task") or "").strip()
