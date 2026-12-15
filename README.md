@@ -1,44 +1,35 @@
-# 🎯 HunterJob Global — Automated Job Aggregator & AI Proposal Generator
+# 🤖 My Bot — Asynchronous Telegram AI Assistant & Channel Monitor
 
 [![Python](https://shields.io)](https://python.org)
-[![FastAPI](https://shields.io)](https://tiangolo.com)
+[![aiogram](https://shields.io)](https://aiogram.dev)
 [![SQLite](https://shields.io)](https://sqlite.org)
-[![LLM](https://shields.io)](#ai-cover-letter-generator)
+[![Asyncio](https://shields.io)](https://python.org)
 
 🇬🇧 **English** | 🇷🇺 [Русская версия](README.ru.md)
 
-An automated **job market & freelance aggregator** paired with a **local LLM cover-letter generator**, built on **Python**, **FastAPI**, and **SQLite**. Designed to continuously scrape vacancies and freelance orders, match them against your developer portfolio, and streamline one-click applications.
+An asynchronous **Telegram AI assistant bot** engineered with **Python** and **aiogram 3**, featuring persistent per-user conversation memory in **SQLite**, automated background channel monitoring, and modular LLM API integration.
 
 ---
 
 ## 🚀 Key Features
 
-- **Multi-Source Background Scrapers** — parallel workers continuously fetch and deduplicate openings from **HeadHunter (HH.ru)**, **Kwork**, **FL.ru**, and **Habr Freelance**.
-- **AI Cover Letter Generator** — integrates with local LLMs (**Ollama**) to analyze each job description and automatically draft tailored proposals highlighting relevant projects from your portfolio.
-- **High-Speed Triage Dashboard** — dark-mode web interface (`FastAPI` + vanilla JS) with instant region filtering (`All`, `CIS / Russia`, `Global / US`), one-click clipboard copy, and proposal regeneration.
-- **Keyboard-Driven Workflow** — process dozens of leads per minute using built-in hotkeys (`Space` to apply & open URL, `→` to skip).
-- **Zero-Config SQLite Persistence** — self-initializing `data/hunterjob.db` storage with URL deduplication, status tracking (`new`, `applied`, `skipped`), and thread-safe connection handling.
+- **Fully Asynchronous Core (`aiogram 3`)** — non-blocking event loop handling text messages, slash commands, callback queries, and inline keyboards with low latency.
+- **Persistent Conversation Memory (`SQLite`)** — stores multi-turn dialogue history per user/chat, enabling context-aware LLM responses with one-click history reset commands.
+- **Automated Channel Monitoring** — background `asyncio` workers track target Telegram channels, filter posts by custom keyword rules, and deliver real-time digests.
+- **Pluggable AI Backend** — clean adapter layer supporting local (Ollama) and cloud OpenAI-compatible LLM endpoints via environment configuration.
+- **Resilient Error Handling** — structured logging, graceful shutdown hooks, and automatic rate-limit backoff for Telegram Bot API requests.
 
 ---
 
 ## 🏗️ Architecture
 
-| Component | File(s) | Responsibility |
-| :--- | :--- | :--- |
-| **Web Server & REST API** | `app.py` | FastAPI endpoints (`/api/jobs`, `/api/apply`, `/api/skip`, `/api/regenerate`) and background loop lifecycle |
-| **Scraper Workers** | `parsers/` / scraper modules | Multi-threaded HTTP/RSS/HTML collectors for HH.ru, Kwork, FL.ru, and Habr Freelance |
-| **Database Layer** | `database.py` | Thread-safe SQLite connection manager (`data/hunterjob.db`), schema migrations, and queue queries |
-| **AI Proposal Engine** | LLM client module | Prompts local Ollama models with job specs + portfolio context to generate personalized cover letters |
-| **Frontend UI** | `static/index.html`, `static/mini.js` | Lightweight single-page triage card UI with real-time counters and keyboard listeners |
-
----
-
-## ⌨️ Keyboard Shortcuts
-
-| Key | Action |
+| Layer | Responsibility |
 | :--- | :--- |
-| `Space` | Copy generated proposal, mark job as applied, and open source listing in browser |
-| `→` (Right Arrow) | Skip current listing and advance to the next item in queue |
+| **Bot Entry & Dispatcher** | Initializes `Bot` & `Dispatcher`, registers routers/middlewares, and manages background polling tasks |
+| **Handlers & Routers** | Processes user commands (`/start`, `/clear`, `/help`), inline menus, and conversational AI prompts |
+| **Storage Layer (`SQLite`)** | Manages chat history tables, user preferences, and channel subscription state |
+| **Channel Watcher Worker** | Asynchronous background loop polling subscribed channels and dispatching filtered alerts |
+| **AI Service Client** | Formats system/user message windows and communicates with external or local LLM APIs |
 
 ---
 
@@ -47,93 +38,19 @@ An automated **job market & freelance aggregator** paired with a **local LLM cov
 ### 1. Clone & Install Dependencies
 ```bash
 git clone https://github.com
-cd Hunterjob
-pip install fastapi uvicorn
+cd my_bot
+pip install -r requirements.txt
 ```
 
-### 2. Run the Application
+### 2. Configure Environment
+Create a `.env` file in the project root:
+```env
+BOT_TOKEN=your_telegram_bot_token
+AI_API_URL=http://localhost:11434/v1/chat/completions
+AI_API_KEY=optional_api_key
+AI_MODEL=llama3
+```
+
+### 3. Run the Bot
 ```bash
-python app.py
-```
-
-### 3. Open the Dashboard
-Navigate to **`http://127.0.0.1:8000`** in your browser. Background scrapers will start populating the queue automatically.
-
-## 📂 Архитектура проекта
-
-```text
-ai_helper/
-├── _archive/
-├── _link_repo/
-│   └── url.txt
-├── plugins/
-│   └── system_health.py
-├── stress_test/
-│   └── big_module.py
-├── _fix_hunterjob_db.py
-├── _fix_hunterjob_parsers.py
-├── _inspect_hunterjob.py
-├── _sync_gh_descriptions.py
-├── _translate_readmes.py
-├── active_project.txt
-├── api_actions.py
-├── auto_start.vbs
-├── autopilot.log
-├── autopilot.py
-├── boot_crash.log
-├── bridge.log
-├── browser_driver.py
-├── check_games.py
-├── crash_log.txt
-├── desktop_hub.py
-├── device_lock.txt
-├── devtunnel.exe
-├── engine.py
-├── factory_kernel.py
-├── file_ops.py
-├── fix_hub.py
-├── fix_twilight_java_version.py
-├── games_and_plugins_report.json
-├── git_export.py
-├── github_whitelist.json
-├── github_whitelist.py
-├── hub_actions.py
-├── hub_builders.py
-├── hub_core.py
-├── hub_runners.py
-├── hub_services.py
-├── hub_ui.py
-├── hub_views.py
-├── iphone_link.txt
-├── jar_builder.py
-├── jar_builder_cfg.json
-├── mobile_url.txt
-├── net_beacon.py
-├── nudge_guard.py
-├── panel_ui.py
-├── README.md
-├── README.ru.md
-├── recovery_guard.py
-├── remote_bridge.py
-├── remote_screen.py
-├── run.log
-├── run_factory.bat
-├── run_twilight_build.py
-├── safe_boot.py
-├── session_pin.txt
-├── setup_twilight_bundle.py
-├── Start_AI_Control_Center.bat
-├── strict_project.lock
-├── task_queue.py
-├── task_watcher.py
-├── text_codec.py
-├── tracker_excel.py
-├── tunnel.log
-├── tunnel.pid
-├── tunnel_err.log
-├── twilight_templates.py
-├── validator.py
-├── watcher.log
-├── watcher_config.json
-└── watcher_status.json
-```
+python bot.py
