@@ -1,7 +1,8 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 17:00:35
-ФАЙЛЫ (47):
+ОБНОВЛЕНО: 2026-12-15 17:08:22
+ФАЙЛЫ (48):
 - _fix_hunterjob_db.py
+- _fix_hunterjob_parsers.py
 - _sync_gh_descriptions.py
 - _translate_readmes.py
 - api_actions.py
@@ -73,6 +74,39 @@ if db_file.exists():
     ).replace("conn = Path(DB_PATH)", "Path(DB_PATH)")
     db_file.write_text(txt, encoding="utf-8")
     print("FIXED:", db_file)
+
+
+==================================================
+ФАЙЛ: _fix_hunterjob_parsers.py
+==================================================
+from pathlib import Path
+import re
+
+root = Path(r"C:\Projects\Hunterjob")
+for py in sorted(root.rglob("*.py")):
+    txt = py.read_text("utf-8", errors="ignore")
+    orig = txt
+    if "api.hh.ru" in txt and "User-Agent" not in txt:
+        txt = txt.replace(
+            "urllib.request.urlopen(",
+            "urllib.request.urlopen(urllib.request.Request(" if "Request(" not in txt else "urllib.request.urlopen("
+        )
+    if "fl.ru" in txt.lower() and "_create_unverified_context" not in txt:
+        if "import ssl" not in txt:
+            txt = "import ssl\n" + txt
+        txt = re.sub(
+            r"urllib\.request\.urlopen\(([^,()]+)\)",
+            r"urllib.request.urlopen(\1, context=ssl._create_unverified_context())",
+            txt,
+        )
+    if "https://habr.com" in txt.lower() and "re.sub" not in txt:
+        txt = txt.replace(
+            "ET.fromstring(",
+            "ET.fromstring(re.sub(r'&(?!amp;|lt;|gt;|quot;|apos;|#)', '&amp;', ",
+        )
+    if txt != orig:
+        py.write_text(txt, encoding="utf-8")
+        print("PATCHED:", py.name)
 
 
 ==================================================
@@ -1504,7 +1538,7 @@ if __name__ == "__main__":
 ==================================================
 ФАЙЛ: engine.py
 ==================================================
-﻿from datetime import datetime
+from datetime import datetime
 import importlib
 from pathlib import Path
 import re
@@ -4738,6 +4772,7 @@ ai_helper/
 │   └── system_health.py
 ├── stress_test/
 │   └── big_module.py
+├── _fix_hunterjob_db.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── active_project.txt
@@ -6766,25 +6801,23 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 7964,
-  "updated_at": "2026-12-15 17:00:29",
+  "pid": 9256,
+  "updated_at": "2026-12-15 17:08:17",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 117,
+        "done": 118,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: Hunterjob | Прочитай database.py через READ и исправь get_conn(): сделай DB_PATH абсолютным через Path(__file__).resolve().parent, создавай родительскую директорию DB_PATH.parent.mkdir(parents=True, exist_ok=True) перед sqlite3.connect(DB_PATH, timeout=30) и обнови файл через REPLACE_ALL"
+        "next_task": "Проект: Hunterjob | Прочитай файлы парсеров через READ и исправь 3 ошибки: 1) добавь корректный User-Agent в запросы к api.hh.ru (исправление HTTP 406); 2) используй ssl._create_unverified_context() при загрузке RSS FL.ru; 3) добавь обработку некорректного XML для Habr Freelance"
       },
       "verify": {
-        "checked_py": 39,
-        "syntax_ok": false,
-        "syntax_errors": [
-          "engine.py: строка 1 (invalid non-printable character U+FEFF)"
-        ],
+        "checked_py": 40,
+        "syntax_ok": true,
+        "syntax_errors": [],
         "smoke": []
       }
     },

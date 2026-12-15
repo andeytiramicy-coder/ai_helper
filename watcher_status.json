@@ -1,23 +1,21 @@
 {
-  "pid": 7964,
-  "updated_at": "2026-12-15 17:00:29",
+  "pid": 9256,
+  "updated_at": "2026-12-15 17:08:17",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 117,
+        "done": 118,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: Hunterjob | Прочитай database.py через READ и исправь get_conn(): сделай DB_PATH абсолютным через Path(__file__).resolve().parent, создавай родительскую директорию DB_PATH.parent.mkdir(parents=True, exist_ok=True) перед sqlite3.connect(DB_PATH, timeout=30) и обнови файл через REPLACE_ALL"
+        "next_task": "Проект: Hunterjob | Прочитай файлы парсеров через READ и исправь 3 ошибки: 1) добавь корректный User-Agent в запросы к api.hh.ru (исправление HTTP 406); 2) используй ssl._create_unverified_context() при загрузке RSS FL.ru; 3) добавь обработку некорректного XML для Habr Freelance"
       },
       "verify": {
-        "checked_py": 39,
-        "syntax_ok": false,
-        "syntax_errors": [
-          "engine.py: строка 1 (invalid non-printable character U+FEFF)"
-        ],
+        "checked_py": 40,
+        "syntax_ok": true,
+        "syntax_errors": [],
         "smoke": []
       }
     },
