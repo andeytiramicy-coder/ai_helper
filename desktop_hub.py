@@ -30,7 +30,7 @@ from tracker_excel import (
 )
 
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
-ENTRY_SCRIPTS = {"ai_helper": "autopilot.py", "builders_parser": "main.py", "Hunterjob": "app.py", "my_bot": "main.py", "wb_stocks_service": "main.py", "сайт": "main.py", "verblume-v2": "main.py"}
+ENTRY_SCRIPTS = {"ai_helper": "autopilot.py", "builders_parser": "main.py", "Hunterjob": "app.py", "mc_server_launcher": "launcher_ui.py", "my_bot": "main.py", "wb_stocks_service": "main.py", "сайт": "main.py", "verblume-v2": "main.py"}
 CORE_SERVICES = {"autopilot": ("Автопилот", "autopilot.py"), "watcher": ("Наблюдатель", "task_watcher.py"), "bridge": ("Мобильный мост", "remote_bridge.py")}
 
 
@@ -267,7 +267,7 @@ class AIControlCenter(tk.Tk):
         return self._is_service_alive("autopilot")
 
     def _is_factory_mode_project(self, proj: str) -> bool:
-        return proj == "ai_helper" or self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
+        return proj == "ai_helper" or (self.current_dept == "Minecraft TwilightFox" and proj != "mc_server_launcher") or proj.startswith("Twilight")
 
     def _start_single_service(self, key: str) -> None:
         if self._is_service_alive(key):
@@ -463,7 +463,7 @@ class AIControlCenter(tk.Tk):
                 self.scope_frame.pack_forget()
         if hasattr(self, "lbl_term_cwd"):
             self.lbl_term_cwd.configure(text=f"PS {proj}>")
-        is_java = self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
+        is_java = (self.current_dept == "Minecraft TwilightFox" and proj != "mc_server_launcher") or proj.startswith("Twilight")
         self.btn_build.configure(text="🔨 Собрать JAR" if is_java else "🗜 Собрать архив", bg="#d97706" if is_java else "#0284c7")
         if not self.btn_proc.winfo_ismapped():
             self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)

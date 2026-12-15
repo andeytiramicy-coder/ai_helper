@@ -12,8 +12,8 @@ CRASH_LOG = Path(__file__).resolve().parent / "crash_log.txt"
 
 DEPARTMENTS = {
     "Minecraft TwilightFox": [
-        "mc_server_launcher", "TwilightFox-Plugins", "TwilightBreweryAddon", "TwilightProfessions", "TwilightArtifacts",
-        "TwilightRaces", "TwilightShop", "TwilightResourceWorld",
+        "TwilightCoreEngine", "mc_server_launcher", "TwilightFox-Plugins", "TwilightBreweryAddon", "TwilightProfessions",
+        "TwilightArtifacts", "TwilightRaces", "TwilightShop", "TwilightResourceWorld",
         "TwilightCrafts", "TwilightFurniture", "TwilightEvents", "TwilightHub",
     ],
     "Бизнес-отдел": ["builders_parser", "wb_stocks_service", "Hunterjob", "my_bot", "сайт", "verblume-v2"],

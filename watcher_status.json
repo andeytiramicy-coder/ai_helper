@@ -1,16 +1,16 @@
 {
-  "pid": 8680,
-  "updated_at": "2026-12-15 13:51:53",
+  "pid": 5412,
+  "updated_at": "2026-12-15 14:37:14",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 96,
+        "pending": 8,
+        "done": 97,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле desktop_hub.py добавь \"mc_server_launcher\": \"launcher_ui.py\" в словарь ENTRY_SCRIPTS и в методе _is_factory_mode_project исключи mc_server_launcher (return proj == \"ai_helper\" or (self.current_dept == \"Minecraft TwilightFox\" and proj != \"mc_server_launcher\") or proj.startswith(\"Twilight\"))"
+        "next_task": "Проект: ai_helper | В файле tracker_excel.py добавь TwilightCoreEngine в список отдела Minecraft TwilightFox в словаре DEPARTMENTS, а в jar_builder_cfg.json зарегистрируй модуль TwilightCoreEngine для автосборки JAR"
       },
       "verify": {
         "checked_py": 37,
