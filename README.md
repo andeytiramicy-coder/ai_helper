@@ -30,7 +30,8 @@ ai_helper/
 │       │               ├── Engine.java
 │       │               ├── EntityFactoryAPI.java
 │       │               ├── ModelEngineAPI.java
-│       │               └── PhysicsActionAPI.java
+│       │               ├── PhysicsActionAPI.java
+│       │               └── WorldBuilderAPI.java
 │       └── resources/
 │           └── plugin.yml
 ├── stress_test/
