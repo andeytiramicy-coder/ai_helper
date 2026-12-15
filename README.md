@@ -126,6 +126,7 @@ ai_helper/
 ├── _readme_profile.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
+├── _write_builders_readme.py
 ├── _write_swordtest_readme.py
 ├── active_project.txt
 ├── api_actions.py
