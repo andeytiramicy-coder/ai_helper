@@ -1,19 +1,19 @@
 {
-  "pid": 1380,
-  "updated_at": "2026-12-15 13:30:20",
+  "pid": 7456,
+  "updated_at": "2026-12-15 13:33:26",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 91,
+        "pending": 2,
+        "done": 92,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: mc_server_launcher | Создай файл запуска Start_MC_Server.bat (запуск launcher_ui.py без лишних консолей) и README.md с инструкцией"
+        "next_task": "Проект: ai_helper | В файле engine.py добавь функцию fix_mojibake(text: str) -> str (пробует text.encode('cp1251').decode('utf-8') при наличии маркеров Р С / РЎв) и применяй её при формировании промпта в start_task_prompt и чтении payload в handle_step"
       },
       "verify": {
-        "checked_py": 38,
+        "checked_py": 39,
         "syntax_ok": false,
         "syntax_errors": [
           "engine.py: строка 1 (invalid non-printable character U+FEFF)"

@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 13:30:25
-ФАЙЛЫ (44):
+ОБНОВЛЕНО: 2026-12-15 13:33:32
+ФАЙЛЫ (45):
 - api_actions.py
 - autopilot.py
 - browser_driver.py
@@ -40,6 +40,7 @@
 - stress_test/big_module.py
 - task_queue.py
 - task_watcher.py
+- text_codec.py
 - tracker_excel.py
 - twilight_templates.py
 - validator.py
@@ -4776,6 +4777,87 @@ def register(kernel, app=None) -> None:
 Запустите двойным кликом файл **`Start_MC_Server.bat`** (или `python launcher_ui.py`).
 Подключение из клиента Minecraft: **`localhost`** (`127.0.0.1:25565`).
 
+## 📂 Архитектура проекта
+
+```text
+ai_helper/
+├── _archive/
+├── _link_repo/
+│   └── url.txt
+├── plugins/
+│   └── system_health.py
+├── src/
+│   └── main/
+│       └── java/
+│           └── ru/
+│               └── twilightfox/
+│                   └── brewery/
+├── stress_test/
+│   └── big_module.py
+├── active_project.txt
+├── api_actions.py
+├── auto_start.vbs
+├── autopilot.log
+├── autopilot.py
+├── boot_crash.log
+├── bridge.log
+├── browser_driver.py
+├── check_games.py
+├── crash_log.txt
+├── desktop_hub.py
+├── device_lock.txt
+├── devtunnel.exe
+├── engine.py
+├── factory_kernel.py
+├── file_ops.py
+├── fix_hub.py
+├── fix_twilight_java_version.py
+├── games_and_plugins_report.json
+├── git_export.py
+├── github_whitelist.json
+├── github_whitelist.py
+├── hub_actions.py
+├── hub_builders.py
+├── hub_core.py
+├── hub_runners.py
+├── hub_services.py
+├── hub_ui.py
+├── hub_views.py
+├── iphone_link.txt
+├── jar_builder.py
+├── jar_builder_cfg.json
+├── launcher_ui.py
+├── mobile_url.txt
+├── net_beacon.py
+├── nudge_guard.py
+├── panel_ui.py
+├── README.md
+├── recovery_guard.py
+├── remote_bridge.py
+├── remote_screen.py
+├── run.log
+├── run_factory.bat
+├── run_twilight_build.py
+├── safe_boot.py
+├── server_backend.py
+├── session_pin.txt
+├── setup_twilight_bundle.py
+├── Start_AI_Control_Center.bat
+├── Start_MC_Server.bat
+├── strict_project.lock
+├── task_queue.py
+├── task_watcher.py
+├── tracker_excel.py
+├── tunnel.log
+├── tunnel.pid
+├── tunnel_err.log
+├── twilight_templates.py
+├── validator.py
+├── watcher.log
+├── watcher_config.json
+└── watcher_status.json
+```
+
 
 ==================================================
 ФАЙЛ: recovery_guard.py
@@ -6279,6 +6361,31 @@ if __name__ == "__main__":
 
 
 ==================================================
+ФАЙЛ: text_codec.py
+==================================================
+import re
+
+MOJIBAKE_RE = re.compile(r"(?:Р[А-Яа-яЁё]|С[А-Яа-яЁё]|вЂ|в„)")
+
+def fix_mojibake(text: str) -> str:
+    """Исправляет двойную перекодировку UTF-8 <-> CP1251 при наличии маркеров."""
+    if not text or not MOJIBAKE_RE.search(text):
+        return text
+    cur = text
+    for _ in range(2):
+        try:
+            fixed = cur.encode("cp1251").decode("utf-8")
+            if fixed == cur:
+                break
+            cur = fixed
+            if not MOJIBAKE_RE.search(cur):
+                break
+        except Exception:
+            break
+    return cur
+
+
+==================================================
 ФАЙЛ: tracker_excel.py
 ==================================================
 import re
@@ -6831,21 +6938,21 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 1380,
-  "updated_at": "2026-12-15 13:30:20",
+  "pid": 7456,
+  "updated_at": "2026-12-15 13:33:26",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 91,
+        "pending": 2,
+        "done": 92,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: mc_server_launcher | Создай файл запуска Start_MC_Server.bat (запуск launcher_ui.py без лишних консолей) и README.md с инструкцией"
+        "next_task": "Проект: ai_helper | В файле engine.py добавь функцию fix_mojibake(text: str) -> str (пробует text.encode('cp1251').decode('utf-8') при наличии маркеров Р С / РЎв) и применяй её при формировании промпта в start_task_prompt и чтении payload в handle_step"
       },
       "verify": {
-        "checked_py": 38,
+        "checked_py": 39,
         "syntax_ok": false,
         "syntax_errors": [
           "engine.py: строка 1 (invalid non-printable character U+FEFF)"
