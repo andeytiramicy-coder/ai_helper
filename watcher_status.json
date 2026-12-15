@@ -1,16 +1,16 @@
 {
   "pid": 9256,
-  "updated_at": "2026-12-15 17:39:47",
+  "updated_at": "2026-12-15 17:41:43",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 122,
+        "pending": 0,
+        "done": 123,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: my_bot | Оформи максимально подробный и красивый README.md на английском языке (с бейджами shields.io, описанием асинхронного Telegram-бота на aiogram 3, памяти на SQLite, мониторинга каналов и запуском), сохранив русскую версию в README.ru.md и добавив переключатель языков в начале"
+        "next_task": null
       },
       "verify": {
         "checked_py": 42,
