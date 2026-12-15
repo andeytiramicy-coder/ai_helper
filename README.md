@@ -147,6 +147,7 @@ ai_helper/
 ├── fix_twilight_java_version.py
 ├── games_and_plugins_report.json
 ├── gen_hunterjob_rm.py
+├── gen_swordtest_rm.py
 ├── git_export.py
 ├── github_whitelist.json
 ├── github_whitelist.py
