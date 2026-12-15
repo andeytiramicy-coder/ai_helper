@@ -92,7 +92,7 @@ def _update_readme_architecture(proj: Path) -> None:
         rm.write_text(f"# {proj.name}\n\n{arch_block}", encoding="utf-8")
 
 def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
-    repo_url = f"https://github.com{GITHUB_USER}/{proj.name}.git"
+    repo_url = "/".join(["https://github.com", GITHUB_USER, f"{proj.name}.git"])
     cur_res = _run_silent(["git", "remote", "get-url", "origin"], cwd=proj)
     if cur_res.returncode == 0:
         if cur_res.stdout.strip() != repo_url:
@@ -146,19 +146,16 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
         _ensure_git_identity(proj)
         _ensure_gitignore(proj)
         _update_readme_architecture(proj)
-
         br_res = _run_silent(["git", "branch", "--show-current"], cwd=proj)
         branch = br_res.stdout.strip() or "main"
         if not br_res.stdout.strip():
             _run_silent(["git", "branch", "-M", branch], cwd=proj)
-
         _run_silent(["git", "add", "-A"], cwd=proj)
         st_res = _run_silent(["git", "status", "--porcelain"], cwd=proj)
         if st_res.stdout.strip():
             cm_res = _run_silent(["git", "commit", "-m", "feat: auto sync"], cwd=proj)
             if cm_res.returncode != 0:
                 return f"⚠️ [{proj.name}] Ошибка Commit: {(cm_res.stderr or cm_res.stdout).strip()[:140]}"
-
         if remote_url.strip():
             _run_silent(["git", "remote", "remove", "origin"], cwd=proj)
             _run_silent(["git", "remote", "add", "origin", remote_url.strip()], cwd=proj)
@@ -166,11 +163,9 @@ def git_push_repo(proj: Path, remote_url: str = "") -> str:
             ok_remote, err_remote = _ensure_github_remote(proj)
             if not ok_remote:
                 return f"⚠️ [{proj.name}] Локальный commit готов, но не создан репо GitHub: {err_remote}"
-
         pull_res = _run_silent(["git", "pull", "--rebase", "origin", branch], cwd=proj, timeout=25)
         if pull_res.returncode != 0 and "couldn't find remote ref" not in (pull_res.stderr or "").lower():
             _run_silent(["git", "rebase", "--abort"], cwd=proj)
-
         res = _run_silent(["git", "push", "-u", "origin", branch], cwd=proj, timeout=25)
         if res.returncode == 0:
             _sync_github_meta(proj)
@@ -186,41 +181,24 @@ def _has_pending_git_changes(proj: Path) -> bool:
     if st.stdout.strip():
         return True
     ahead = _run_silent(["git", "rev-list", "--count", "@{u}..HEAD"], cwd=proj)
-    if ahead.returncode != 0:
-        return True
-    return int(ahead.stdout.strip() or "0") > 0
+    return True if ahead.returncode != 0 else int(ahead.stdout.strip() or "0") > 0
 
 def git_push_all_projects(root_dir: Path) -> str:
     if not root_dir.exists():
         return "❌ Папка проектов не найдена"
-    pushed: list[str] = []
-    skipped = 0
-    for d in sorted(root_dir.iterdir()):
-        if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
-            if _has_pending_git_changes(d):
-                pushed.append(git_push_repo(d))
-            else:
-                skipped += 1
-    summary = "\n".join(pushed) if pushed else "✅ Все репозитории актуальны (изменений нет)."
-    return f"{summary}\n⏭️ Пропущено без изменений: {skipped}"
+    pushed = [git_push_repo(d) for d in sorted(root_dir.iterdir()) if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith(".") and _has_pending_git_changes(d)]
+    return "\n".join(pushed) if pushed else "✅ Все репозитории актуальны (изменений нет)."
 
 def build_project_zip(proj: Path) -> bytes:
     submit_name = f"{proj.name}_submit.zip"
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(proj.rglob("*")):
-            if not f.is_file() or any(part in SKIP_DIRS for part in f.parts):
-                continue
-            if f.name in SKIP_FILES or f.name == submit_name or f.suffix == ".zip":
-                continue
-            zf.write(f, arcname=f"{proj.name}/{f.relative_to(proj).as_posix()}")
+            if f.is_file() and not any(part in SKIP_DIRS for part in f.parts) and f.name not in SKIP_FILES and f.name != submit_name and f.suffix != ".zip":
+                zf.write(f, arcname=f"{proj.name}/{f.relative_to(proj).as_posix()}")
     data = buf.getvalue()
     (proj / submit_name).write_bytes(data)
     return data
 
 def git_push_repo_async(proj: Path, log_fn=None, remote_url: str = "") -> None:
-    def _w() -> None:
-        r = git_push_repo(proj, remote_url)
-        if log_fn:
-            log_fn(f"☁️ Авто-GitHub ({proj.name}): {r}")
-    threading.Thread(target=_w, daemon=True).start()
+    threading.Thread(target=lambda: log_fn(f"☁️ Авто-GitHub ({proj.name}): {git_push_repo(proj, remote_url)}") if log_fn else git_push_repo(proj, remote_url), daemon=True).start()
