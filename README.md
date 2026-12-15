@@ -71,6 +71,7 @@ ai_helper/
 ├── _inspect_hunterjob.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
+├── _write_swordtest_readme.py
 ├── active_project.txt
 ├── api_actions.py
 ├── auto_start.vbs
