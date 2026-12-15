@@ -18324,3 +18324,6 @@ ImportError: cannot import name '_find_global_next_task' from 'engine' (C:\Proje
 [13:33:35] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [13:33:35] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [13:33:35] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:33:58] вњ… РЎРѕС…СЂР°РЅРµРЅ: autopilot.py
+[13:33:58] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | В файле autopilot.py в методе _json и do_POST добавь очистку текста от двойной кодировки UTF-8/CP1251 через fix_mojibake из engine.py
+[13:33:58] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.

@@ -81,6 +81,7 @@ ai_helper/
 ├── strict_project.lock
 ├── task_queue.py
 ├── task_watcher.py
+├── text_codec.py
 ├── tracker_excel.py
 ├── tunnel.log
 ├── tunnel.pid
