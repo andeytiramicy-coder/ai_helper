@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:29:43",
+  "updated_at": "2026-12-15 18:33:53",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 127,
+        "pending": 13,
+        "done": 128,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай и сразу выполни в фоне модуль push_all_readmes.py (до 60 строк, БЕЗ underscores в начале имени файла, чтобы task_watcher не удалил его): импортирует gen_p1, gen_p2, get_profile_readme, записывает README.md в C:\\Projects\\andeytiramicy-coder и во все 12 папок проектов в C:\\Projects, делает git add README.md, git commit -m \"docs: rich English README\" и git push -u origin HEAD --force во всех папках."
+        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек в коде — используй F = chr(96) * 3) для репозитория ai_helper (AI Code Factory & Multi-Project Control Center: autopilot.py HTTP 8765, engine.py, desktop_hub.py, factory_kernel.py, validator.py AST gate, git_export.py, remote_bridge.py, plugins/system_health.py, tracker_excel.py) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Configuration, Quick Start и ASCII-деревом файлов. Запиши прямо в C:\\Projects\\ai_helper\\README.md."
       },
       "verify": {
-        "checked_py": 46,
+        "checked_py": 47,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
