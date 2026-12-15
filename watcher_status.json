@@ -1,23 +1,21 @@
 {
-  "pid": 5412,
-  "updated_at": "2026-12-15 14:42:26",
+  "pid": 11788,
+  "updated_at": "2026-12-15 16:18:45",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 104,
+        "pending": 2,
+        "done": 105,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Создай документацию ENGINE_SDK.md (краткий справочник всех методов Engine.models/entities/physics/world/items для быстрого скармливания ИИ при генерации новых модулей) и README.md"
+        "next_task": "Проект: mc_server_launcher | Прочитай файлы проекта через READ и исправь запуск/остановку сервера: перед стартом PaperMC принудительно завершай зависшие процессы java.exe, запущенные из папки server_data, и удаляй зависший world/session.lock если процесс не активен"
       },
       "verify": {
         "checked_py": 37,
-        "syntax_ok": false,
-        "syntax_errors": [
-          "engine.py: строка 1 (invalid non-printable character U+FEFF)"
-        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
         "smoke": []
       }
     },
