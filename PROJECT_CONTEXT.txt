@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 18:18:33
-ФАЙЛЫ (54):
+ОБНОВЛЕНО: 2026-12-15 18:19:11
+ФАЙЛЫ (55):
 - _apply_all_12_repos.py
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -8,6 +8,7 @@
 - _meta_p1.py
 - _meta_p2.py
 - _repo_meta_12.py
+- _run_sync_now.py
 - _sync_gh_descriptions.py
 - _translate_readmes.py
 - _write_swordtest_readme.py
@@ -416,6 +417,24 @@ def build_all_meta() -> dict[str, dict]:
         )
         result[slug] = {"description": desc, "topics": topics, "readme_en": readme_en, "readme_ru": readme_ru}
     return result
+
+
+==================================================
+ФАЙЛ: _run_sync_now.py
+==================================================
+import contextlib
+import threading
+import _apply_all_12_repos
+
+def _worker() -> None:
+    with open("sync_12.log", "w", encoding="utf-8") as log_file:
+        with contextlib.redirect_stdout(log_file), contextlib.redirect_stderr(log_file):
+            try:
+                _apply_all_12_repos.main()
+            except Exception as exc:
+                print(f"ERROR: {exc}")
+
+threading.Thread(target=_worker, daemon=False).start()
 
 
 ==================================================
@@ -5209,6 +5228,7 @@ ai_helper/
 ├── _inspect_hunterjob.py
 ├── _meta_p1.py
 ├── _meta_p2.py
+├── _repo_meta_12.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── _write_swordtest_readme.py
@@ -7245,20 +7265,20 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:18:31",
+  "updated_at": "2026-12-15 18:19:05",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 127,
+        "pending": 1,
+        "done": 128,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай файл _repo_meta_12.py (до 55 строк, без тройных кавычек), который импортирует PART1 из _meta_p1 и PART2 из _meta_p2, содержит PROFILE_BIO, PROFILE_README и функцию build_all_meta() -> dict (с бейджами shields.io, таблицей архитектуры и git clone https://github.com/andeytiramicy-coder/{slug}.git)."
+        "next_task": "Проект: ai_helper | Создай и сразу импортируй модуль _run_sync_now.py (15 строк), который запускает _apply_all_12_repos.main() в фоне и пишет лог в sync_12.log."
       },
       "verify": {
-        "checked_py": 46,
+        "checked_py": 47,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

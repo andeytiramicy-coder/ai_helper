@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:18:31",
+  "updated_at": "2026-12-15 18:19:05",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 127,
+        "pending": 1,
+        "done": 128,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай файл _repo_meta_12.py (до 55 строк, без тройных кавычек), который импортирует PART1 из _meta_p1 и PART2 из _meta_p2, содержит PROFILE_BIO, PROFILE_README и функцию build_all_meta() -> dict (с бейджами shields.io, таблицей архитектуры и git clone https://github.com/andeytiramicy-coder/{slug}.git)."
+        "next_task": "Проект: ai_helper | Создай и сразу импортируй модуль _run_sync_now.py (15 строк), который запускает _apply_all_12_repos.main() в фоне и пишет лог в sync_12.log."
       },
       "verify": {
-        "checked_py": 46,
+        "checked_py": 47,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
