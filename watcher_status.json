@@ -1,19 +1,19 @@
 {
-  "pid": 7456,
-  "updated_at": "2026-12-15 13:29:46",
+  "pid": 1380,
+  "updated_at": "2026-12-15 13:30:20",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 90,
+        "pending": 1,
+        "done": 91,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: mc_server_launcher | Создай десктопное приложение launcher_ui.py (до 160 строк) на Tkinter с отдельным окном: кнопки «Добавить .jar плагины», «Синхронизировать из ready_plugins», «Запустить / Остановить сервер», живой лог консоли сервера и строка ввода команд (op, reload и др.)"
+        "next_task": "Проект: mc_server_launcher | Создай файл запуска Start_MC_Server.bat (запуск launcher_ui.py без лишних консолей) и README.md с инструкцией"
       },
       "verify": {
-        "checked_py": 37,
+        "checked_py": 38,
         "syntax_ok": false,
         "syntax_errors": [
           "engine.py: строка 1 (invalid non-printable character U+FEFF)"
