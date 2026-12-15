@@ -1,16 +1,16 @@
 {
-  "pid": 5412,
-  "updated_at": "2026-12-15 14:39:13",
+  "pid": 6668,
+  "updated_at": "2026-12-15 14:39:36",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 7,
-        "done": 98,
+        "pending": 6,
+        "done": 99,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Создай Gradle-проект (build.gradle, settings.gradle, plugin.yml для PaperMC 1.21+ / Java 21+) и фасадный класс Engine.java с едиными точками входа: models(), entities(), physics(), world(), items(), ui()"
+        "next_task": "Проект: TwilightCoreEngine | Создай модуль координатных 3D-моделей ModelEngineAPI.java (до 150 строк): спавн составных 3D-ригов на ItemDisplay/BlockDisplay, движение и вращение костей по координатам (X,Y,Z), кривые Безье и плавная интерполяция"
       },
       "verify": {
         "checked_py": 37,
