@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:35:44",
+  "updated_at": "2026-12-15 18:35:57",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 10,
-        "done": 131,
+        "pending": 9,
+        "done": 132,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\builders_parser\\README.md (B2B Construction Directory Scraper & Automated Outreach Suite на Python, Playwright, SQLite, DNS/MX проверка доменов, SMTP/IMAP рассылка, экспорт в Excel/CSV) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Quick Start и чистым ASCII-деревом файлов (исключая chrome_profile, exports, *.db, *.xlsx)."
+        "next_task": "Проект: ai_helper | Сгенерируй огромный подробный README.md (160-220 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3) для C:\\Projects\\godot_souls\\README.md (3D Souls-Like Action RPG Framework на Godot 4 и GDScript: процедурная генерация подземелий, NavMesh, боевая система со стаминой, таргет-лок, многофазные боссы) с 4 бейджами shields.io, Key Features, большой таблицей Architecture, Quick Start и ASCII-деревом реальных файлов из C:\\Projects\\godot_souls."
       },
       "verify": {
-        "checked_py": 49,
+        "checked_py": 50,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
