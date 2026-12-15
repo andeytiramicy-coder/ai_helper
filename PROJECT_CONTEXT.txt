@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 13:28:09
+ОБНОВЛЕНО: 2026-12-15 13:28:16
 ФАЙЛЫ (42):
 - api_actions.py
 - autopilot.py
@@ -6621,17 +6621,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 3592,
-  "updated_at": "2026-12-15 13:28:06",
+  "updated_at": "2026-12-15 13:28:14",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
-        "done": 88,
+        "pending": 0,
+        "done": 89,
         "failed": 1,
-        "skipped": 0,
-        "next_task": "Проект: ai_helper | В файле engine.py в функции _resolve_target_project замени блок if not target.exists(): return None на target.mkdir(parents=True, exist_ok=True)"
+        "skipped": 3,
+        "next_task": null
       },
       "verify": {
         "checked_py": 36,
