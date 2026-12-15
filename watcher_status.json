@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:20:30",
+  "updated_at": "2026-12-15 18:29:09",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 130,
+        "pending": 4,
+        "done": 124,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Запусти _apply_all_12_repos.main() в фоне через создание и импорт модуля _run_sync_2.py (15 строк), который пишет результат работы в sync_12.log."
+        "next_task": "Проект: ai_helper | Создай короткий модуль _readme_p1.py (до 130 строк, БЕЗ тройных кавычек — для блоков кода используй F = chr(96) * 3): функция gen_p1() -> dict, которая возвращает богатые английские README.md (с бейджами shields.io, разделами Key Features, System Architecture таблицей, Tech Stack и Quick Start) для 6 репозиториев: ai_helper, Hunterjob, Swordtest, builders_parser, godot_souls, Exchange."
       },
       "verify": {
-        "checked_py": 48,
+        "checked_py": 43,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
