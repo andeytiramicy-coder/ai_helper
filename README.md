@@ -77,6 +77,7 @@ ai_helper/
 ├── _meta_p1.py
 ├── _meta_p2.py
 ├── _repo_meta_12.py
+├── _run_sync_now.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── _write_swordtest_readme.py

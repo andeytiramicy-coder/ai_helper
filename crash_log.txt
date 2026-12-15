@@ -6799,3 +6799,4 @@ error: failed to push some refs
 [18:18:34] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): fatal: unable to access 'https://github.comandeytiramicy-coder/ai_helper.git/': Could not resolve host: github.comandeytiramicy-coder
 [18:19:11] вњ… РЎРѕС…СЂР°РЅРµРЅ: _run_sync_now.py
 [18:19:11] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Создай и сразу импортируй модуль _run_sync_now.py (15 строк), который запускает _apply_all_12_repos.main() в фоне и пишет лог в sync_12.log.
+[18:19:11] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
