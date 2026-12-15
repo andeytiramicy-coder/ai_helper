@@ -1,16 +1,16 @@
 {
   "pid": 5412,
-  "updated_at": "2026-12-15 14:40:05",
+  "updated_at": "2026-12-15 14:40:35",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 5,
-        "done": 100,
+        "pending": 4,
+        "done": 101,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Создай конструктор сущностей и боссов EntityFactoryAPI.java (до 150 строк): Fluent-билдер для создания кастомных мобов/NPC за 3 строки (модель, HP, скорость, хитбоксы, поведение ИИ, комбо-атаки и события смерти)"
+        "next_task": "Проект: TwilightCoreEngine | Создай движок кастомной физики и экшен-мувмента PhysicsActionAPI.java (до 150 строк): векторные рывки (Dash), гравитация, отбрасывание, хитбоксы по лучам/сферам (RayTrace), бег по стенам и захват цели"
       },
       "verify": {
         "checked_py": 37,
