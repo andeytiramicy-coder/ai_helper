@@ -1,4 +1,5 @@
 from pathlib import Path
+import subprocess
 
 ROOT = Path(r"C:\Projects")
 
@@ -41,15 +42,19 @@ DOCS = {
     ),
 }
 
-for proj, en_text in DOCS.items():
-    pdir = ROOT / proj
-    if not pdir.exists():
-        continue
-    rm = pdir / "README.md"
-    ru = pdir / "README.ru.md"
-    if rm.exists() and not ru.exists():
-        old = rm.read_text("utf-8", errors="ignore")
-        if any("а" <= ch.lower() <= "я" for ch in old):
-            ru.write_text(old, encoding="utf-8")
-    rm.write_text(en_text, encoding="utf-8")
-    print(f"Updated {proj}/README.md")
+def main() -> None:
+    for proj, en_text in DOCS.items():
+        pdir = ROOT / proj
+        if not pdir.exists():
+            continue
+        rm = pdir / "README.md"
+        ru = pdir / "README.ru.md"
+        if rm.exists() and not ru.exists():
+            old = rm.read_text("utf-8", errors="ignore")
+            if any("а" <= ch.lower() <= "я" for ch in old):
+                ru.write_text(old, encoding="utf-8")
+        rm.write_text(en_text, encoding="utf-8")
+        print(f"Updated {proj}/README.md")
+
+if __name__ == "__main__":
+    main()

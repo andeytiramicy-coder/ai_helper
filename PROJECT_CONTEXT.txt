@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 16:52:47
+ОБНОВЛЕНО: 2026-12-15 16:53:16
 ФАЙЛЫ (46):
 - _sync_gh_descriptions.py
 - _translate_readmes.py
@@ -77,6 +77,7 @@ for repo, desc in REPOS.items():
 ФАЙЛ: _translate_readmes.py
 ==================================================
 from pathlib import Path
+import subprocess
 
 ROOT = Path(r"C:\Projects")
 
@@ -119,18 +120,22 @@ DOCS = {
     ),
 }
 
-for proj, en_text in DOCS.items():
-    pdir = ROOT / proj
-    if not pdir.exists():
-        continue
-    rm = pdir / "README.md"
-    ru = pdir / "README.ru.md"
-    if rm.exists() and not ru.exists():
-        old = rm.read_text("utf-8", errors="ignore")
-        if any("а" <= ch.lower() <= "я" for ch in old):
-            ru.write_text(old, encoding="utf-8")
-    rm.write_text(en_text, encoding="utf-8")
-    print(f"Updated {proj}/README.md")
+def main() -> None:
+    for proj, en_text in DOCS.items():
+        pdir = ROOT / proj
+        if not pdir.exists():
+            continue
+        rm = pdir / "README.md"
+        ru = pdir / "README.ru.md"
+        if rm.exists() and not ru.exists():
+            old = rm.read_text("utf-8", errors="ignore")
+            if any("а" <= ch.lower() <= "я" for ch in old):
+                ru.write_text(old, encoding="utf-8")
+        rm.write_text(en_text, encoding="utf-8")
+        print(f"Updated {proj}/README.md")
+
+if __name__ == "__main__":
+    main()
 
 
 ==================================================
@@ -4719,6 +4724,7 @@ ai_helper/
 ├── stress_test/
 │   └── big_module.py
 ├── _sync_gh_descriptions.py
+├── _translate_readmes.py
 ├── active_project.txt
 ├── api_actions.py
 ├── auto_start.vbs
@@ -6752,20 +6758,20 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 10052,
-  "updated_at": "2026-12-15 16:52:46",
+  "updated_at": "2026-12-15 16:53:14",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 5,
-        "done": 112,
+        "pending": 4,
+        "done": 113,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Проверь и переведи README.md на английский (с сохранением README.ru.md) в проектах verblume-v2, Swordtest, godot_souls и chaosvale"
+        "next_task": "Проект: verblume-v2 | Переведи README.md на английский (сохранив текущую русскую версию в README.ru.md) и добавь переключатель языков в начале файла"
       },
       "verify": {
-        "checked_py": 38,
+        "checked_py": 39,
         "syntax_ok": false,
         "syntax_errors": [
           "engine.py: строка 1 (invalid non-printable character U+FEFF)"
