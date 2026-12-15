@@ -6672,3 +6672,4 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [16:37:20] ⏰ Авто-пинок при простое (1/3)
 [16:37:31] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: README.md
 [16:37:31] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Переведи README.md на английский (сохранив русскую версию в README.ru.md) и обнови description репозитория на английский через gh repo edit для ai_helper, my_bot и TwilightFox-Plugins
+[16:37:31] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Обнови description на английский через gh repo edit для verblume-v2, Exchange, Swordtest, godot_souls и chaosvale, убрав сырой Markdown бейджей из описания
