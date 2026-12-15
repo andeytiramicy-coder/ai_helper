@@ -18523,3 +18523,6 @@ Traceback (most recent call last):
     ~~~~~~~~~~~~~~~~~~^^^
 ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
 ----------------------------------------
+[13:50:22] вњ… РЎРѕС…СЂР°РЅРµРЅ: hub_views.py
+[13:50:22] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | В файлах desktop_hub.py и hub_actions.py добавь запись mc_server_launcher: launcher_ui.py в словарь ENTRY_SCRIPTS, а в hub_views.py разреши отображение кнопки btn_proc (Запустить) для проекта mc_server_launcher
+[13:50:22] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
