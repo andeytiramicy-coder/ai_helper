@@ -1,19 +1,19 @@
 {
-  "pid": 9256,
-  "updated_at": "2026-12-15 17:08:17",
+  "pid": 7780,
+  "updated_at": "2026-12-15 17:12:14",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 118,
+        "done": 119,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: Hunterjob | Прочитай файлы парсеров через READ и исправь 3 ошибки: 1) добавь корректный User-Agent в запросы к api.hh.ru (исправление HTTP 406); 2) используй ssl._create_unverified_context() при загрузке RSS FL.ru; 3) добавь обработку некорректного XML для Habr Freelance"
+        "next_task": "Проект: Hunterjob | Прочитай static/mini.js, static/index.html и app.py через READ, затем исправь работу вкладок фильтрации (Все, РФ / СНГ, США / Мир) и обновление их счётчиков в mini.js через REPLACE_ALL"
       },
       "verify": {
-        "checked_py": 40,
+        "checked_py": 41,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

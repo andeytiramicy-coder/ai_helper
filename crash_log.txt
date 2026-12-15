@@ -6729,3 +6729,8 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [17:08:22] вњ… РЎРѕС…СЂР°РЅРµРЅ: _fix_hunterjob_parsers.py
 [17:08:22] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: Hunterjob | Прочитай файлы парсеров через READ и исправь 3 ошибки: 1) добавь корректный User-Agent в запросы к api.hh.ru (исправление HTTP 406); 2) используй ssl._create_unverified_context() при загрузке RSS FL.ru; 3) добавь обработку некорректного XML для Habr Freelance
 [17:08:22] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[17:08:28] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[17:11:14] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: Hunterjob | Прочитай static/mini.js, static/index.html и app.py через READ, затем исправь работу вкладок фильтрации (Все, РФ / СНГ, США / Мир) и обновление их счётчиков в mini.js через REPLACE_ALL
+[17:11:49] рџ“– Р§РёС‚Р°СЋ task_queue.py...
+[17:12:19] вњ… РЎРѕС…СЂР°РЅРµРЅ: _inspect_hunterjob.py
+[17:12:19] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: Hunterjob | Прочитай static/mini.js, static/index.html и app.py через READ, затем исправь работу вкладок фильтрации (Все, РФ / СНГ, США / Мир) и обновление их счётчиков в mini.js через REPLACE_ALL

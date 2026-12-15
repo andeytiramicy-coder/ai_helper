@@ -1,8 +1,9 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 17:08:22
-ФАЙЛЫ (48):
+ОБНОВЛЕНО: 2026-12-15 17:12:19
+ФАЙЛЫ (49):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
+- _inspect_hunterjob.py
 - _sync_gh_descriptions.py
 - _translate_readmes.py
 - api_actions.py
@@ -107,6 +108,21 @@ for py in sorted(root.rglob("*.py")):
     if txt != orig:
         py.write_text(txt, encoding="utf-8")
         print("PATCHED:", py.name)
+
+
+==================================================
+ФАЙЛ: _inspect_hunterjob.py
+==================================================
+from pathlib import Path
+
+root = Path(r"C:\Projects\Hunterjob")
+out = []
+for rel in ("app.py", "static/index.html", "static/mini.js"):
+    f = root / rel
+    if f.exists():
+        out.append(f"=== {rel} ===\n" + f.read_text("utf-8", errors="ignore"))
+Path(r"C:\Projects\ai_helper\hunterjob_dump.txt").write_text("\n\n".join(out), encoding="utf-8")
+print("DUMP_OK")
 
 
 ==================================================
@@ -4773,6 +4789,7 @@ ai_helper/
 ├── stress_test/
 │   └── big_module.py
 ├── _fix_hunterjob_db.py
+├── _fix_hunterjob_parsers.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── active_project.txt
@@ -6801,21 +6818,21 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 9256,
-  "updated_at": "2026-12-15 17:08:17",
+  "pid": 7780,
+  "updated_at": "2026-12-15 17:12:14",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
         "pending": 1,
-        "done": 118,
+        "done": 119,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: Hunterjob | Прочитай файлы парсеров через READ и исправь 3 ошибки: 1) добавь корректный User-Agent в запросы к api.hh.ru (исправление HTTP 406); 2) используй ssl._create_unverified_context() при загрузке RSS FL.ru; 3) добавь обработку некорректного XML для Habr Freelance"
+        "next_task": "Проект: Hunterjob | Прочитай static/mini.js, static/index.html и app.py через READ, затем исправь работу вкладок фильтрации (Все, РФ / СНГ, США / Мир) и обновление их счётчиков в mini.js через REPLACE_ALL"
       },
       "verify": {
-        "checked_py": 40,
+        "checked_py": 41,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
