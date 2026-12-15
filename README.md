@@ -134,6 +134,7 @@ ai_helper/
 ├── _write_swordtest_readme.py
 ├── _write_twilightfox_readme.py
 ├── _write_verblume_readme.py
+├── _write_verblume_v1_readme.py
 ├── _write_wb_stocks_readme.py
 ├── active_project.txt
 ├── api_actions.py
