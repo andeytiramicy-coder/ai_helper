@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 17:37:17
+ОБНОВЛЕНО: 2026-12-15 17:38:34
 ФАЙЛЫ (49):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -4766,92 +4766,89 @@ def register(kernel, app=None) -> None:
 ==================================================
 ФАЙЛ: README.md
 ==================================================
-# ⚔️ Swordtest — 3D Melee Combat & Physics Action Prototype
+# 🎯 HunterJob Global — Automated Job Aggregator & AI Proposal Generator
 
-[![Godot Engine](https://shields.io)](https://godotengine.org)
-[![GDScript](https://shields.io)](https://godotengine.org)
-[![Architecture](https://shields.io)](#architecture)
-[![Genre](https://shields.io)](#combat-system)
+[![Python](https://shields.io)](https://python.org)
+[![FastAPI](https://shields.io)](https://tiangolo.com)
+[![SQLite](https://shields.io)](https://sqlite.org)
+[![LLM](https://shields.io)](#ai-cover-letter-generator)
 
 🇬🇧 **English** | 🇷🇺 [Русская версия](README.ru.md)
 
-A physics-driven **3D melee combat prototype** built in **Godot 4** and **GDScript**, engineered around responsive directional swordplay, stamina-based movement, finite state machines (FSM), and modular 3D scene architecture.
+An automated **job market & freelance aggregator** paired with a **local LLM cover-letter generator**, built on **Python**, **FastAPI**, and **SQLite**. Designed to continuously scrape vacancies and freelance orders, match them against your developer portfolio, and streamline one-click applications.
 
 ---
 
-## 🎯 Overview
+## 🚀 Key Features
 
-**Swordtest** serves as an extensible action-combat sandbox and technical showcase for third-person 3D melee mechanics in Godot 4. Rather than relying on monolithic player scripts, the codebase is cleanly decoupled across **72 typed GDScript modules**, separating input buffering, animation state machines, weapon hitbox sweeps, camera rig smoothing, and enemy AI behaviors.
-
----
-
-## ⚔️ Combat System & Gameplay Mechanics
-
-- **Directional Sword Combat & Combo Chains** — multi-stage light and heavy attack sequences with frame-accurate active hitbox windows, input buffering, and combo cancel transitions.
-- **Physics-Driven Hit Detection** — continuous raycast/shape-sweep weapon blade checks (`Area3D` / `ShapeCast3D`) ensuring reliable collision registration even during high-velocity swings.
-- **Defensive Mechanics & Stamina Economy** — timed parries, directional dodge rolls with invulnerability frames (`i-frames`), posture/stamina regeneration curves, and hit-stop feedback.
-- **Third-Person Camera & Lock-On Rig** — smooth spring-arm camera tracking with soft/hard target lock-on, strafing orientation, and dynamic field-of-view adjustments.
-- **Modular Enemy AI** — state-driven enemy controllers capable of spacing, telegraphing attacks, reacting to stagger/knockback impulses, and executing counter-combos.
+- **Multi-Source Background Scrapers** — parallel workers continuously fetch and deduplicate openings from **HeadHunter (HH.ru)**, **Kwork**, **FL.ru**, and **Habr Freelance**.
+- **AI Cover Letter Generator** — integrates with local LLMs (**Ollama**) to analyze each job description and automatically draft tailored proposals highlighting relevant projects from your portfolio.
+- **High-Speed Triage Dashboard** — dark-mode web interface (`FastAPI` + vanilla JS) with instant region filtering (`All`, `CIS / Russia`, `Global / US`), one-click clipboard copy, and proposal regeneration.
+- **Keyboard-Driven Workflow** — process dozens of leads per minute using built-in hotkeys (`Space` to apply & open URL, `→` to skip).
+- **Zero-Config SQLite Persistence** — self-initializing `data/hunterjob.db` storage with URL deduplication, status tracking (`new`, `applied`, `skipped`), and thread-safe connection handling.
 
 ---
 
-## 🏗️ Architecture (72 GDScript Modules)
+## 🏗️ Architecture
 
-The project follows strict separation of concerns using Godot 4 composition patterns (`Node3D` components, signals, and typed `Resource` configs):
-
-| Layer | Responsibility | Key Components |
+| Component | File(s) | Responsibility |
 | :--- | :--- | :--- |
-| **Core & Entry** | Scene lifecycle, global combat signals, arena initialization | `game_manager.tscn`, game loop & state coordinators |
-| **Player Controller** | Locomotion, gravity/air control, dodge rolls, stamina pool | Movement state nodes, input buffer handlers |
-| **Combat & Hitboxes** | Combo trees, damage calculation, knockback & hit-stop | Weapon blade sweepers, hurtbox receivers |
-| **Camera Rig** | Spring-arm collision avoidance, target lock-on interpolation | Third-person camera controller |
-| **Enemy AI** | Aggro detection, attack telegraphing, combat state transitions | AI behavior state machines |
-| **UI & Telemetry** | Health/stamina bars, lock-on reticles, debug state overlays | HUD controllers |
+| **Web Server & REST API** | `app.py` | FastAPI endpoints (`/api/jobs`, `/api/apply`, `/api/skip`, `/api/regenerate`) and background loop lifecycle |
+| **Scraper Workers** | `parsers/` / scraper modules | Multi-threaded HTTP/RSS/HTML collectors for HH.ru, Kwork, FL.ru, and Habr Freelance |
+| **Database Layer** | `database.py` | Thread-safe SQLite connection manager (`data/hunterjob.db`), schema migrations, and queue queries |
+| **AI Proposal Engine** | LLM client module | Prompts local Ollama models with job specs + portfolio context to generate personalized cover letters |
+| **Frontend UI** | `static/index.html`, `static/mini.js` | Lightweight single-page triage card UI with real-time counters and keyboard listeners |
 
 ---
 
-## 🎮 Default Controls
+## ⌨️ Keyboard Shortcuts
 
-| Action | Keyboard & Mouse |
+| Key | Action |
 | :--- | :--- |
-| **Move** | `W` `A` `S` `D` |
-| **Camera Look** | `Mouse Move` |
-| **Light Attack / Combo** | `Left Mouse Button (LMB)` |
-| **Heavy Attack / Parry** | `Right Mouse Button (RMB)` |
-| **Dodge Roll / Dash** | `Space` |
-| **Sprint** | `Shift` |
-| **Target Lock-On** | `Middle Mouse Button (MMB)` / `Tab` |
+| `Space` | Copy generated proposal, mark job as applied, and open source listing in browser |
+| `→` (Right Arrow) | Skip current listing and advance to the next item in queue |
 
 ---
 
-## 🚀 Getting Started
+## 🛠️ Quick Start
 
-### Prerequisites
-- **Godot Engine 4.3+** (Standard or .NET build)
-- GPU supporting Vulkan (`Forward+` or `Mobile` renderer)
+### 1. Clone & Install Dependencies
+```bash
+git clone https://github.com
+cd Hunterjob
+pip install fastapi uvicorn
+```
 
-### Running the Project
-1. Clone the repository:
-   ```bash
-   git clone https://github.com
-   ```
-2. Open **Godot 4**, click **Import**, and select `project.godot` inside the `Swordtest` directory.
-3. Press **`F5`** (or click **Run Project**) to launch the main combat arena (`res://game_manager.tscn`).
+### 2. Run the Application
+```bash
+python app.py
+```
+
+### 3. Open the Dashboard
+Navigate to **`http://127.0.0.1:8000`** in your browser. Background scrapers will start populating the queue automatically.
 
 
 ==================================================
 ФАЙЛ: README.ru.md
 ==================================================
-# Swordtest — 3D Прототип Боевой Системы на Godot 4
+# 🎯 HunterJob Global — Автоматизированный агрегатор вакансий и AI-генератор откликов
 
 🇬🇧 [English version](README.md) | 🇷🇺 **Русская версия**
 
-3D-прототип ближнего боя на мечах с физически-ориентированной боевой системой, разработанный на **Godot 4** и **GDScript**.
+Автоматизированная платформа для поиска вакансий и фриланс-заказов с генерацией персонализированных сопроводительных писем через локальные LLM, построенная на **Python**, **FastAPI** и **SQLite**.
 
-## Основные возможности
-- **Направленный ближний бой**: цепочки комбо-атак, парирование, уклонения и точная регистрация попаданий хитбоксов оружия.
-- **Тактическое перемещение**: контроллер персонажа от третьего лица с системой выносливости, фиксацией цели (lock-on) и рывками.
-- **Модульная 3D-архитектура**: 72 типизированных скрипта GDScript и главная боевая сцена (`res://game_manager.tscn`).
+## 🚀 Основные возможности
+- **Мультиплатформенный парсинг** — параллельный фоновый сбор заказов и вакансий с **HH.ru**, **Kwork**, **FL.ru** и **Habr Freelance**.
+- **AI-генератор откликов (LLM / Ollama)** — автоматическое составление сопроводительных писем под каждую задачу с учётом релевантного опыта из ваших проектов.
+- **Быстрый веб-интерфейс и горячие клавиши** — тёмная панель управления с фильтрацией по регионам (`Все`, `РФ / СНГ`, `США / Мир`), мгновенным откликом (`Space`) и пропуском (`→`).
+- **Надёжное хранение** — локальная база данных SQLite (`data/hunterjob.db`) с дедупликацией и отслеживанием очереди.
+
+## 🛠 Запуск
+```bash
+pip install fastapi uvicorn
+python app.py
+```
+После запуска интерфейс доступен по адресу: `http://127.0.0.1:8000`
 
 
 ==================================================
@@ -6801,18 +6798,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 9256,
-  "updated_at": "2026-12-15 17:37:14",
+  "pid": 7780,
+  "updated_at": "2026-12-15 17:38:33",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 120,
+        "pending": 2,
+        "done": 121,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: Swordtest | Оформи максимально подробный и красивый README.md на английском языке для иностранных компаний (с бейджами shields.io, описанием боевой системы на Godot 4, архитектуры 72 скриптов, управлением и запуском), сохранив текущую русскую версию в README.ru.md и добавив переключатель языков в начале"
+        "next_task": "Проект: Hunterjob | Оформи максимально подробный и красивый README.md на английском языке (с бейджами shields.io, описанием парсеров HH/Kwork/FL/Habr, генератора откликов через LLM, горячих клавиш, архитектуры FastAPI + SQLite и инструкцией запуска), сохранив русскую версию в README.ru.md и добавив переключатель языков в начале"
       },
       "verify": {
         "checked_py": 42,

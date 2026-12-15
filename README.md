@@ -1,150 +1,60 @@
-# ⚔️ Swordtest — 3D Melee Combat & Physics Action Prototype
+# 🎯 HunterJob Global — Automated Job Aggregator & AI Proposal Generator
 
-[![Godot Engine](https://shields.io)](https://godotengine.org)
-[![GDScript](https://shields.io)](https://godotengine.org)
-[![Architecture](https://shields.io)](#architecture)
-[![Genre](https://shields.io)](#combat-system)
+[![Python](https://shields.io)](https://python.org)
+[![FastAPI](https://shields.io)](https://tiangolo.com)
+[![SQLite](https://shields.io)](https://sqlite.org)
+[![LLM](https://shields.io)](#ai-cover-letter-generator)
 
 🇬🇧 **English** | 🇷🇺 [Русская версия](README.ru.md)
 
-A physics-driven **3D melee combat prototype** built in **Godot 4** and **GDScript**, engineered around responsive directional swordplay, stamina-based movement, finite state machines (FSM), and modular 3D scene architecture.
+An automated **job market & freelance aggregator** paired with a **local LLM cover-letter generator**, built on **Python**, **FastAPI**, and **SQLite**. Designed to continuously scrape vacancies and freelance orders, match them against your developer portfolio, and streamline one-click applications.
 
 ---
 
-## 🎯 Overview
+## 🚀 Key Features
 
-**Swordtest** serves as an extensible action-combat sandbox and technical showcase for third-person 3D melee mechanics in Godot 4. Rather than relying on monolithic player scripts, the codebase is cleanly decoupled across **72 typed GDScript modules**, separating input buffering, animation state machines, weapon hitbox sweeps, camera rig smoothing, and enemy AI behaviors.
-
----
-
-## ⚔️ Combat System & Gameplay Mechanics
-
-- **Directional Sword Combat & Combo Chains** — multi-stage light and heavy attack sequences with frame-accurate active hitbox windows, input buffering, and combo cancel transitions.
-- **Physics-Driven Hit Detection** — continuous raycast/shape-sweep weapon blade checks (`Area3D` / `ShapeCast3D`) ensuring reliable collision registration even during high-velocity swings.
-- **Defensive Mechanics & Stamina Economy** — timed parries, directional dodge rolls with invulnerability frames (`i-frames`), posture/stamina regeneration curves, and hit-stop feedback.
-- **Third-Person Camera & Lock-On Rig** — smooth spring-arm camera tracking with soft/hard target lock-on, strafing orientation, and dynamic field-of-view adjustments.
-- **Modular Enemy AI** — state-driven enemy controllers capable of spacing, telegraphing attacks, reacting to stagger/knockback impulses, and executing counter-combos.
+- **Multi-Source Background Scrapers** — parallel workers continuously fetch and deduplicate openings from **HeadHunter (HH.ru)**, **Kwork**, **FL.ru**, and **Habr Freelance**.
+- **AI Cover Letter Generator** — integrates with local LLMs (**Ollama**) to analyze each job description and automatically draft tailored proposals highlighting relevant projects from your portfolio.
+- **High-Speed Triage Dashboard** — dark-mode web interface (`FastAPI` + vanilla JS) with instant region filtering (`All`, `CIS / Russia`, `Global / US`), one-click clipboard copy, and proposal regeneration.
+- **Keyboard-Driven Workflow** — process dozens of leads per minute using built-in hotkeys (`Space` to apply & open URL, `→` to skip).
+- **Zero-Config SQLite Persistence** — self-initializing `data/hunterjob.db` storage with URL deduplication, status tracking (`new`, `applied`, `skipped`), and thread-safe connection handling.
 
 ---
 
-## 🏗️ Architecture (72 GDScript Modules)
+## 🏗️ Architecture
 
-The project follows strict separation of concerns using Godot 4 composition patterns (`Node3D` components, signals, and typed `Resource` configs):
-
-| Layer | Responsibility | Key Components |
+| Component | File(s) | Responsibility |
 | :--- | :--- | :--- |
-| **Core & Entry** | Scene lifecycle, global combat signals, arena initialization | `game_manager.tscn`, game loop & state coordinators |
-| **Player Controller** | Locomotion, gravity/air control, dodge rolls, stamina pool | Movement state nodes, input buffer handlers |
-| **Combat & Hitboxes** | Combo trees, damage calculation, knockback & hit-stop | Weapon blade sweepers, hurtbox receivers |
-| **Camera Rig** | Spring-arm collision avoidance, target lock-on interpolation | Third-person camera controller |
-| **Enemy AI** | Aggro detection, attack telegraphing, combat state transitions | AI behavior state machines |
-| **UI & Telemetry** | Health/stamina bars, lock-on reticles, debug state overlays | HUD controllers |
+| **Web Server & REST API** | `app.py` | FastAPI endpoints (`/api/jobs`, `/api/apply`, `/api/skip`, `/api/regenerate`) and background loop lifecycle |
+| **Scraper Workers** | `parsers/` / scraper modules | Multi-threaded HTTP/RSS/HTML collectors for HH.ru, Kwork, FL.ru, and Habr Freelance |
+| **Database Layer** | `database.py` | Thread-safe SQLite connection manager (`data/hunterjob.db`), schema migrations, and queue queries |
+| **AI Proposal Engine** | LLM client module | Prompts local Ollama models with job specs + portfolio context to generate personalized cover letters |
+| **Frontend UI** | `static/index.html`, `static/mini.js` | Lightweight single-page triage card UI with real-time counters and keyboard listeners |
 
 ---
 
-## 🎮 Default Controls
+## ⌨️ Keyboard Shortcuts
 
-| Action | Keyboard & Mouse |
+| Key | Action |
 | :--- | :--- |
-| **Move** | `W` `A` `S` `D` |
-| **Camera Look** | `Mouse Move` |
-| **Light Attack / Combo** | `Left Mouse Button (LMB)` |
-| **Heavy Attack / Parry** | `Right Mouse Button (RMB)` |
-| **Dodge Roll / Dash** | `Space` |
-| **Sprint** | `Shift` |
-| **Target Lock-On** | `Middle Mouse Button (MMB)` / `Tab` |
+| `Space` | Copy generated proposal, mark job as applied, and open source listing in browser |
+| `→` (Right Arrow) | Skip current listing and advance to the next item in queue |
 
 ---
 
-## 🚀 Getting Started
+## 🛠️ Quick Start
 
-### Prerequisites
-- **Godot Engine 4.3+** (Standard or .NET build)
-- GPU supporting Vulkan (`Forward+` or `Mobile` renderer)
-
-### Running the Project
-1. Clone the repository:
-   ```bash
-   git clone https://github.com
-   ```
-2. Open **Godot 4**, click **Import**, and select `project.godot` inside the `Swordtest` directory.
-3. Press **`F5`** (or click **Run Project**) to launch the main combat arena (`res://game_manager.tscn`).
-
-## 📂 Архитектура проекта
-
-```text
-ai_helper/
-├── _archive/
-├── _link_repo/
-│   └── url.txt
-├── plugins/
-│   └── system_health.py
-├── stress_test/
-│   └── big_module.py
-├── _fix_hunterjob_db.py
-├── _fix_hunterjob_parsers.py
-├── _inspect_hunterjob.py
-├── _sync_gh_descriptions.py
-├── _translate_readmes.py
-├── active_project.txt
-├── api_actions.py
-├── auto_start.vbs
-├── autopilot.log
-├── autopilot.py
-├── boot_crash.log
-├── bridge.log
-├── browser_driver.py
-├── check_games.py
-├── crash_log.txt
-├── desktop_hub.py
-├── device_lock.txt
-├── devtunnel.exe
-├── engine.py
-├── factory_kernel.py
-├── file_ops.py
-├── fix_hub.py
-├── fix_twilight_java_version.py
-├── games_and_plugins_report.json
-├── git_export.py
-├── github_whitelist.json
-├── github_whitelist.py
-├── hub_actions.py
-├── hub_builders.py
-├── hub_core.py
-├── hub_runners.py
-├── hub_services.py
-├── hub_ui.py
-├── hub_views.py
-├── iphone_link.txt
-├── jar_builder.py
-├── jar_builder_cfg.json
-├── mobile_url.txt
-├── net_beacon.py
-├── nudge_guard.py
-├── panel_ui.py
-├── README.md
-├── README.ru.md
-├── recovery_guard.py
-├── remote_bridge.py
-├── remote_screen.py
-├── run.log
-├── run_factory.bat
-├── run_twilight_build.py
-├── safe_boot.py
-├── session_pin.txt
-├── setup_twilight_bundle.py
-├── Start_AI_Control_Center.bat
-├── strict_project.lock
-├── task_queue.py
-├── task_watcher.py
-├── text_codec.py
-├── tracker_excel.py
-├── tunnel.log
-├── tunnel.pid
-├── tunnel_err.log
-├── twilight_templates.py
-├── validator.py
-├── watcher.log
-├── watcher_config.json
-└── watcher_status.json
+### 1. Clone & Install Dependencies
+```bash
+git clone https://github.com
+cd Hunterjob
+pip install fastapi uvicorn
 ```
+
+### 2. Run the Application
+```bash
+python app.py
+```
+
+### 3. Open the Dashboard
+Navigate to **`http://127.0.0.1:8000`** in your browser. Background scrapers will start populating the queue automatically.
