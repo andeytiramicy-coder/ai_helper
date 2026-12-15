@@ -127,6 +127,7 @@ ai_helper/
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── _write_builders_readme.py
+├── _write_godot_souls_readme.py
 ├── _write_swordtest_readme.py
 ├── active_project.txt
 ├── api_actions.py
