@@ -86,3 +86,8 @@
 [DONE] Проект: ai_helper | Обнови BUILD_ALL_CODE в twilight_templates.py: импортируй find_java_home и find_gradle_exe из C:\Projects\ai_helper\jar_builder.py (через sys.path) для автоматического поиска JDK и gradle.bat при сборке всех 10 плагинов
 [DONE] Проект: ai_helper | Напиши и запусти скрипт fix_twilight_java_version.py, который во всех папках C:\Projects\Twilight* заменит JavaLanguageVersion.of(25) и VERSION_25 на 21 в build.gradle и build.gradle.kts, а затем запустит run_twilight_build.py
 [DONE] Проект: ai_helper | Обнови fix_twilight_java_version.py: добавь замену URL репозитория PaperMC (https://papermc.io -> https://papermc.io) во всех build.gradle и build.gradle.kts проектов Twilight*, а затем запусти run_twilight_build.py
+[DONE] Проект: Hunterjob | Удали временный файл techlead_finder.py через DELETE
+[DONE] Проект: ai_helper | В файле engine.py в функции _resolve_target_project замени проверку отсутствия папки (if not target.exists(): return None) на автоматическое создание папки target.mkdir(parents=True, exist_ok=True) с логированием
+Проект: techlead_direct | Создай файл gh_lead_parser.py (до 150 строк) для поиска зарубежных и российских IT-организаций и их топ-контрибьюторов/техлидов через GitHub API (извлечение login, имени, email, блога/соцсетей и репозитория)
+Проект: techlead_direct | Создай файл hh_org_matcher.py (до 140 строк) для парсинга IT-компаний с hh.ru через открытый API и сопоставления их с GitHub-организациями и техлидами из gh_lead_parser.py
+Проект: techlead_direct | Создай файл main.py (до 150 строк) с CLI-интерфейсом, интерактивным вводом стека и экспортом собранных контактов техлидов (RU + Global) в таблицу techleads_direct.csv

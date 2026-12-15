@@ -28,3 +28,10 @@ Traceback (most recent call last):
     proc = subprocess.Popen([exe, "--path", str(p_dir)], cwd=str(p_dir), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", encoding="utf-8", errors="replace")
                                                                                                                                                                           ^^^^^^^^^^^^^^^^
 SyntaxError: keyword argument repeated: errors
+
+============================================================
+[2026-12-14 19:39:40] Сбой запуска desktop_hub.py (код 1073807364)
+Python: C:\Projects\.venv\Scripts\python.exe
+CWD: C:\Projects\ai_helper
+------------------------------------------------------------
+

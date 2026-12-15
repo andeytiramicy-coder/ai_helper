@@ -6465,3 +6465,36 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [19:17:51] ♻️ Переписан: fix_twilight_java_version.py
 [19:17:51] 🏁 Готово: Проект: ai_helper | Обнови fix_twilight_java_version.py: добавь замену URL репозитория PaperMC (https://papermc.io -> https://papermc.io) во всех build.gradle и build.gradle.kts проектов Twilight*, а затем запусти run_twilight_build.py
 [19:17:51] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[19:17:57] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[13:15:14] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[13:15:14] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:17:02] 🔀 Переключение на указанный проект: Hunterjob
+[13:17:02] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Создай модуль techlead_finder.py для поиска российских компаний через API hh.ru и зарубежных компаний и их мейнтейнеров (техлидов) через GitHub API с экспортом контактов в leads_techleads.csv
+[13:17:14] ⚠️ Валидация (1/3): Слишком длинно (234 строк, лимит 180)! Разбей techlead_finder.py на 2 части: запиши первые 120-140 строк через === CREATE: techlead_finder.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: techlead_finder.py ===!
+[13:17:23] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[13:17:23] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: Hunterjob
+[13:18:09] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[13:18:09] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: Hunterjob
+[13:18:11] 🌐 Автопереключение на очередь проекта: ai_helper
+[13:18:11] 🔀 Переключение на указанный проект: Hunterjob
+[13:18:11] ▶️ [Hunterjob] Старт: Проект: Hunterjob | Удали временный файл techlead_finder.py через DELETE
+[13:18:17] ✅ Сохранен: techlead_finder.py
+[13:18:17] 🏁 Готово: Проект: Hunterjob | Удали временный файл techlead_finder.py через DELETE
+[13:18:17] 🌐 Автопереключение на очередь проекта: ai_helper
+[13:18:17] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: techlead_direct | Создай файл gh_lead_parser.py (до 150 строк) для поиска зарубежных и российских IT-организаций и их топ-контрибьюторов/техлидов через GitHub API (извлечение login, имени, email, блога/соцсетей и репозитория)
+[13:18:17] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: techlead_direct | Создай файл hh_org_matcher.py (до 140 строк) для парсинга IT-компаний с hh.ru через открытый API и сопоставления их с GitHub-организациями и техлидами из gh_lead_parser.py
+[13:18:17] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: techlead_direct | Создай файл main.py (до 150 строк) с CLI-интерфейсом и экспортом собранных контактов техлидов (RU + Global) в таблицу techleads_direct.csv и README.md
+[13:18:22] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[13:18:23] 🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.
+[13:18:27] ☁️ Авто-GitHub (Hunterjob): ✅ [Hunterjob] Отправлено на GitHub (main)!
+[13:18:43] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: techlead_direct | Создай файл main.py (до 150 строк) с CLI-интерфейсом и экспортом собранных контактов техлидов (RU + Global) в таблицу techleads_direct.csv и README.md
+[13:18:43] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: techlead_direct | Создай файл hh_org_matcher.py (до 140 строк) для парсинга IT-компаний с hh.ru через открытый API и сопоставления их с GitHub-организациями и техлидами из gh_lead_parser.py
+[13:18:43] ⏭️ Пропуск задачи (папка проекта не найдена в C:\Projects): Проект: techlead_direct | Создай файл gh_lead_parser.py (до 150 строк) для поиска зарубежных и российских IT-организаций и их топ-контрибьюторов/техлидов через GitHub API (извлечение login, имени, email, блога/соцсетей и репозитория)
+[13:18:54] 🔄 Сброс шага
+[13:18:54] ▶️ Запуск
+[13:20:20] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[13:20:20] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:20:26] ▶️ [ai_helper] Старт: Проект: ai_helper | В файле engine.py в функции _resolve_target_project замени проверку отсутствия папки (if not target.exists(): return None) на автоматическое создание папки target.mkdir(parents=True, exist_ok=True) с логированием
+[13:20:34] ⚠️ Валидация (1/3): Слишком длинно (488 строк, лимит 180)! Разбей engine.py на 2 части: запиши первые 120-140 строк через === CREATE: engine.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: engine.py ===!
+[13:20:43] ✅ Сохранен: engine.py
+[13:20:53] 🏁 Готово: Проект: ai_helper | В файле engine.py в функции _resolve_target_project замени проверку отсутствия папки (if not target.exists(): return None) на автоматическое создание папки target.mkdir(parents=True, exist_ok=True) с логированием
