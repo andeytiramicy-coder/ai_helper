@@ -1,12 +1,13 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Java / PaperMC Plugin (Gradle / Maven)
-ОБНОВЛЕНО: 2026-12-15 14:41:29
-ФАЙЛЫ (50):
+ОБНОВЛЕНО: 2026-12-15 14:42:29
+ФАЙЛЫ (51):
 - api_actions.py
 - autopilot.py
 - browser_driver.py
 - check_games.py
 - desktop_hub.py
 - engine.py
+- ENGINE_SDK.md
 - factory_kernel.py
 - file_ops.py
 - fix_hub.py
@@ -1878,6 +1879,50 @@ def handle_step(payload: dict) -> dict:
         }
     return {"action": "wait"}
 
+
+
+==================================================
+ФАЙЛ: ENGINE_SDK.md
+==================================================
+# TwilightCoreEngine SDK Reference (`ru.twilightfox.engine.Engine`)
+
+Подключение в `plugin.yml`: `depend: [TwilightCoreEngine]`
+
+## 1. Координатные 3D-модели (`Engine.models()`)
+- `RigInstance rig = Engine.models().spawn(Location origin)` — создать пустой 3D-риг.
+- `rig.addBone(String name, Material mat, int customModelData, Vector3f offset, Vector3f scale)` — добавить кость (`ItemDisplay`).
+- `rig.moveBone(String name, double x, double y, double z, float rx, float ry, float rz, int ticks)` — плавно переместить и повернуть кость по локальным координатам и углам Эйлера.
+- `rig.moveTo(double x, double y, double z)` — переместить весь риг в мировые координаты.
+- `rig.bezierMove(String bone, Vector3f p0, Vector3f p1, Vector3f p2, int steps)` — запустить движение кости по квадратичной кривой Безье.
+- `rig.destroy()` — удалить риг.
+
+## 2. Конструктор сущностей и боссов (`Engine.entities()`)
+- `CustomEntityHandle mob = Engine.entities().create(String id, EntityType type)`
+  - `.name(String title)` — отображаемое имя.
+  - `.hp(double maxHp)` — здоровье.
+  - `.speed(double speed)` — скорость передвижения.
+  - `.model(boolean hideBase, Consumer<RigInstance> rigSetup)` — прикрепить 3D-риг и скрыть базовую модель.
+  - `.ai(Consumer<CustomEntityHandle> tick)` — логика ИИ (вызывается каждые 2 тика).
+  - `.onDeath(Consumer<EntityDeathEvent> handler)` — обработчик смерти.
+  - `.spawn(Location loc)` — заспавнить сущность.
+
+## 3. Физика и Action-мувмент (`Engine.physics()`)
+- `Engine.physics().dash(LivingEntity entity, double power, double liftY, int invulnerableTicks)` — векторный рывок с i-frames неуязвимости.
+- `Engine.physics().knockback(LivingEntity target, Location source, double force, double upY)` — физическое отбрасывание от точки.
+- `Engine.physics().pullTo(Entity entity, Location target, double speed)` — притягивание (крюк-кошка).
+- `List<LivingEntity> hit = Engine.physics().hitSphere(Location center, double radius, double damage, LivingEntity attacker)` — сферический хитбокс урона.
+- `LivingEntity target = Engine.physics().rayTraceTarget(LivingEntity source, double range, double raySize)` — захват цели по взгляду.
+- `Engine.physics().wallRun(Player player, boolean enabled)` — включить/выключить бег по стенам.
+
+## 4. Генератор локаций и зон (`Engine.world()`)
+- `Engine.world().buildArena(Location center, int radius)` — построить круглую арену из глубинного сланца со стенами.
+- `Engine.world().platform(Location center, int halfSize, Material mat)` — построить квадратную платформу.
+- `Engine.world().ringParticles(Location center, double radius, Particle particle, int points)` — кольцо частиц.
+- `Engine.world().registerZone(String id, Location center, double radius, Consumer<Player> onEnter)` — триггер-зона входа игрока.
+
+## 5. Предметы и GUI-меню (`Engine.items()` / `Engine.ui()`)
+- `ItemStack item = Engine.items().registerItem(String id, Material mat).name(String name).modelData(int cmd).onUse(Consumer<Player> fn).onHit(BiConsumer<Player, EntityDamageByEntityEvent> fn).build()`
+- `Engine.ui().menu(String title, int rows).button(int slot, Material mat, String label, Consumer<Player> onClick).open(Player p)`
 
 
 ==================================================
@@ -4603,107 +4648,19 @@ def register(kernel, app=None) -> None:
 ==================================================
 ФАЙЛ: README.md
 ==================================================
-# Minecraft PaperMC Dev Server Launcher
+# TwilightCoreEngine
 
-Автономная десктопная утилита для быстрого запуска локального тестового сервера **Minecraft (PaperMC 1.21+)** и проверки плагинов в отдельном окне без привязки к AI Control Center.
+Высокоуровневый SDK и 3D/Action-движок поверх **PaperMC 1.21+ (Java 21+)** для быстрой разработки игровых механик, кастомных 3D-моделей, боссов, физики и арен без рутинного бойлерплейта.
 
-## Возможности
-- **Автозагрузка ядра:** при первом запуске автоматически скачивает актуальный билд PaperMC 1.21+, принимает EULA и настраивает `server.properties` (`online-mode=false`, плоский мир, творческий режим).
-- **Быстрое добавление плагинов:** кнопка выбора `.jar`-файлов с диска или синхронизация в один клик из `C:\Projects\ready_plugins`.
-- **Живая консоль:** вывод логов сервера в реальном времени и отправка команд (`op`, `reload`, `iareload`, `stop`).
+## Архитектура SDK
+- `Engine.models()` (`ModelEngineAPI`) — координатные 3D-риги на `ItemDisplay`, кривые Безье и плавная интерполяция костей.
+- `Engine.entities()` (`EntityFactoryAPI`) — Fluent-конструктор боссов и кастомных мобов с привязкой 3D-моделей и ИИ.
+- `Engine.physics()` (`PhysicsActionAPI`) — векторные рывки (Dash + i-frames), отбрасывание, притягивание, сферические хитбоксы, RayTrace и бег по стенам.
+- `Engine.world()` (`WorldBuilderAPI`) — процедурная генерация арен, платформ, колец частиц и триггер-зон.
+- `Engine.items()` / `Engine.ui()` (`ItemAndGuiAPI`) — регистрация предметов с `CustomModelData` и сборка инвентарных GUI-меню.
 
-## Запуск
-Запустите двойным кликом файл **`Start_MC_Server.bat`** (или `python launcher_ui.py`).
-Подключение из клиента Minecraft: **`localhost`** (`127.0.0.1:25565`).
-
-## 📂 Архитектура проекта
-
-```text
-ai_helper/
-├── _archive/
-├── _link_repo/
-│   └── url.txt
-├── plugins/
-│   └── system_health.py
-├── src/
-│   └── main/
-│       ├── java/
-│       │   └── ru/
-│       │       └── twilightfox/
-│       │           ├── brewery/
-│       │           └── engine/
-│       │               ├── Engine.java
-│       │               ├── EntityFactoryAPI.java
-│       │               ├── ModelEngineAPI.java
-│       │               ├── PhysicsActionAPI.java
-│       │               └── WorldBuilderAPI.java
-│       └── resources/
-│           └── plugin.yml
-├── stress_test/
-│   └── big_module.py
-├── active_project.txt
-├── api_actions.py
-├── auto_start.vbs
-├── autopilot.log
-├── autopilot.py
-├── boot_crash.log
-├── bridge.log
-├── browser_driver.py
-├── build.gradle
-├── check_games.py
-├── crash_log.txt
-├── desktop_hub.py
-├── device_lock.txt
-├── devtunnel.exe
-├── engine.py
-├── factory_kernel.py
-├── file_ops.py
-├── fix_hub.py
-├── fix_twilight_java_version.py
-├── games_and_plugins_report.json
-├── git_export.py
-├── github_whitelist.json
-├── github_whitelist.py
-├── hub_actions.py
-├── hub_builders.py
-├── hub_core.py
-├── hub_runners.py
-├── hub_services.py
-├── hub_ui.py
-├── hub_views.py
-├── iphone_link.txt
-├── jar_builder.py
-├── jar_builder_cfg.json
-├── mobile_url.txt
-├── net_beacon.py
-├── nudge_guard.py
-├── panel_ui.py
-├── README.md
-├── recovery_guard.py
-├── remote_bridge.py
-├── remote_screen.py
-├── run.log
-├── run_factory.bat
-├── run_twilight_build.py
-├── safe_boot.py
-├── session_pin.txt
-├── settings.gradle
-├── setup_twilight_bundle.py
-├── Start_AI_Control_Center.bat
-├── strict_project.lock
-├── task_queue.py
-├── task_watcher.py
-├── text_codec.py
-├── tracker_excel.py
-├── tunnel.log
-├── tunnel.pid
-├── tunnel_err.log
-├── twilight_templates.py
-├── validator.py
-├── watcher.log
-├── watcher_config.json
-└── watcher_status.json
-```
+## Проверка в игре
+После установки `TwilightCoreEngine.jar` в `plugins/` выполните команду **`/tengine demo`** для мгновенного построения тестовой арены и спавна анимированного 3D-рига. Полный справочник методов для генерации модулей находится в **`ENGINE_SDK.md`**.
 
 
 ==================================================
@@ -7341,18 +7298,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 6668,
-  "updated_at": "2026-12-15 14:41:27",
+  "pid": 5412,
+  "updated_at": "2026-12-15 14:42:26",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 103,
+        "pending": 1,
+        "done": 104,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Создай конструктор предметов и GUI-меню ItemAndGuiAPI.java (до 150 строк): регистрация кастомных предметов с CustomModelData и коллбэками кликов/ударов, а также быстрая сборка инвентарных меню в 5 строк"
+        "next_task": "Проект: TwilightCoreEngine | Создай документацию ENGINE_SDK.md (краткий справочник всех методов Engine.models/entities/physics/world/items для быстрого скармливания ИИ при генерации новых модулей) и README.md"
       },
       "verify": {
         "checked_py": 37,

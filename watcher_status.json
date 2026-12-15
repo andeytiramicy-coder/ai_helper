@@ -1,16 +1,16 @@
 {
-  "pid": 6668,
-  "updated_at": "2026-12-15 14:41:27",
+  "pid": 5412,
+  "updated_at": "2026-12-15 14:42:26",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 103,
+        "pending": 1,
+        "done": 104,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Создай конструктор предметов и GUI-меню ItemAndGuiAPI.java (до 150 строк): регистрация кастомных предметов с CustomModelData и коллбэками кликов/ударов, а также быстрая сборка инвентарных меню в 5 строк"
+        "next_task": "Проект: TwilightCoreEngine | Создай документацию ENGINE_SDK.md (краткий справочник всех методов Engine.models/entities/physics/world/items для быстрого скармливания ИИ при генерации новых модулей) и README.md"
       },
       "verify": {
         "checked_py": 37,

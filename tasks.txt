@@ -104,4 +104,4 @@
 [DONE] Проект: TwilightCoreEngine | Создай движок кастомной физики и экшен-мувмента PhysicsActionAPI.java (до 150 строк): векторные рывки (Dash), гравитация, отбрасывание, хитбоксы по лучам/сферам (RayTrace), бег по стенам и захват цели
 [DONE] Проект: TwilightCoreEngine | Создай генератор локаций и арен WorldBuilderAPI.java (до 150 строк): быстрое процедурное построение арен, данжей, платформ, спавн-точек, триггер-зон и партикл-эффектов по координатам
 [DONE] Проект: TwilightCoreEngine | Создай конструктор предметов и GUI-меню ItemAndGuiAPI.java (до 150 строк): регистрация кастомных предметов с CustomModelData и коллбэками кликов/ударов, а также быстрая сборка инвентарных меню в 5 строк
-Проект: TwilightCoreEngine | Создай документацию ENGINE_SDK.md (краткий справочник всех методов Engine.models/entities/physics/world/items для быстрого скармливания ИИ при генерации новых модулей) и README.md
+[DONE] Проект: TwilightCoreEngine | Создай документацию ENGINE_SDK.md (краткий справочник всех методов Engine.models/entities/physics/world/items для быстрого скармливания ИИ при генерации новых модулей) и README.md
