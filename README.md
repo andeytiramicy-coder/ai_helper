@@ -20,6 +20,7 @@ ai_helper/
 │   └── system_health.py
 ├── stress_test/
 │   └── big_module.py
+├── _fix_hunterjob_db.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── active_project.txt

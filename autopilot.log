@@ -19330,3 +19330,4 @@ ImportError: cannot import name 'handle_step' from 'engine' (C:\Projects\ai_help
 [17:00:08] ⏰ Авто-пинок при простое (1/3)
 [17:00:35] вњ… РЎРѕС…СЂР°РЅРµРЅ: _fix_hunterjob_db.py
 [17:00:35] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: Hunterjob | Прочитай database.py через READ и исправь get_conn(): сделай DB_PATH абсолютным через Path(__file__).resolve().parent, создавай родительскую директорию DB_PATH.parent.mkdir(parents=True, exist_ok=True) перед sqlite3.connect(DB_PATH, timeout=30) и обнови файл через REPLACE_ALL
+[17:00:36] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
