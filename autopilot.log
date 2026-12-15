@@ -18693,3 +18693,6 @@ ConnectionAbortedError: [WinError 10053] Программа на вашем хо
 [14:38:19] ⏰ Авто-пинок при простое (2/3)
 [14:38:43] вњ… РЎРѕС…СЂР°РЅРµРЅ: src/main/resources/plugin.yml
 [14:38:49] ⏰ Авто-пинок при простое (3/3)
+[14:39:14] вњ… РЎРѕС…СЂР°РЅРµРЅ: src/main/java/ru/twilightfox/engine/Engine.java
+[14:39:14] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: TwilightCoreEngine | Создай Gradle-проект (build.gradle, settings.gradle, plugin.yml для PaperMC 1.21+ / Java 21+) и фасадный класс Engine.java с едиными точками входа: models(), entities(), physics(), world(), items(), ui()
+[14:39:14] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: TwilightCoreEngine | Создай модуль координатных 3D-моделей ModelEngineAPI.java (до 150 строк): спавн составных 3D-ригов на ItemDisplay/BlockDisplay, движение и вращение костей по координатам (X,Y,Z), кривые Безье и плавная интерполяция
