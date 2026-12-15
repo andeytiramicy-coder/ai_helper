@@ -33,6 +33,7 @@ ai_helper/
 ├── stress_test/
 │   └── big_module.py
 ├── _sync_gh_descriptions.py
+├── _translate_readmes.py
 ├── active_project.txt
 ├── api_actions.py
 ├── auto_start.vbs
