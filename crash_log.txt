@@ -6612,3 +6612,6 @@ ValueError: Синтаксическая ошибка в git_export.py (стро
 [14:39:41] вњ… РЎРѕС…СЂР°РЅРµРЅ: src/main/java/ru/twilightfox/engine/ModelEngineAPI.java
 [14:39:41] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: TwilightCoreEngine | Создай модуль координатных 3D-моделей ModelEngineAPI.java (до 150 строк): спавн составных 3D-ригов на ItemDisplay/BlockDisplay, движение и вращение костей по координатам (X,Y,Z), кривые Безье и плавная интерполяция
 [14:39:41] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: TwilightCoreEngine | Создай конструктор сущностей и боссов EntityFactoryAPI.java (до 150 строк): Fluent-билдер для создания кастомных мобов/NPC за 3 строки (модель, HP, скорость, хитбоксы, поведение ИИ, комбо-атаки и события смерти)
+[14:39:46] ☁️ Авто-GitHub (ai_helper): ✅ [ai_helper] Отправлено на GitHub (main)!
+[14:40:08] вњ… РЎРѕС…СЂР°РЅРµРЅ: src/main/java/ru/twilightfox/engine/EntityFactoryAPI.java
+[14:40:08] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: TwilightCoreEngine | Создай конструктор сущностей и боссов EntityFactoryAPI.java (до 150 строк): Fluent-билдер для создания кастомных мобов/NPC за 3 строки (модель, HP, скорость, хитбоксы, поведение ИИ, комбо-атаки и события смерти)

@@ -1,16 +1,16 @@
 {
-  "pid": 6668,
-  "updated_at": "2026-12-15 14:39:36",
+  "pid": 5412,
+  "updated_at": "2026-12-15 14:40:05",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 6,
-        "done": 99,
+        "pending": 5,
+        "done": 100,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: TwilightCoreEngine | Создай модуль координатных 3D-моделей ModelEngineAPI.java (до 150 строк): спавн составных 3D-ригов на ItemDisplay/BlockDisplay, движение и вращение костей по координатам (X,Y,Z), кривые Безье и плавная интерполяция"
+        "next_task": "Проект: TwilightCoreEngine | Создай конструктор сущностей и боссов EntityFactoryAPI.java (до 150 строк): Fluent-билдер для создания кастомных мобов/NPC за 3 строки (модель, HP, скорость, хитбоксы, поведение ИИ, комбо-атаки и события смерти)"
       },
       "verify": {
         "checked_py": 37,
