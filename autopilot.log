@@ -19871,3 +19871,22 @@ error: failed to push some refs
 [18:20:23] вћ• Р”РѕРїРёСЃР°РЅ: git_export.py
 [18:20:23] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Прочитай git_export.py через READ и исправь в _ensure_github_remote сборку URL на "/".join(["https://github.com", GITHUB_USER, f"{proj.name}.git"]), а также обнови remote origin в текущем репозитории на https://github.com/andeytiramicy-coder/ai_helper.git.
 [18:20:23] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Запусти _apply_all_12_repos.main() в фоне через создание и импорт модуля _run_sync_2.py (15 строк), который пишет результат работы в sync_12.log.
+[18:20:25] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): To https://github.com/andeytiramicy-coder/ai_helper.git
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs
+[18:20:30] ⚠️ [ai_helper] В очереди: 1, Готово: 130, Провалено: 2 | Проверено .py: 48
+[18:20:30] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[18:20:30] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[18:20:30] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[18:20:30] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[18:20:30] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[18:20:30] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:20:30] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[18:20:30] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:20:30] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:20:30] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:20:30] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[18:20:30] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:20:30] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:20:30] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[18:20:30] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0

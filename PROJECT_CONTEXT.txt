@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 18:20:23
-ФАЙЛЫ (55):
+ОБНОВЛЕНО: 2026-12-15 18:20:32
+ФАЙЛЫ (56):
 - _apply_all_12_repos.py
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -8,6 +8,7 @@
 - _meta_p1.py
 - _meta_p2.py
 - _repo_meta_12.py
+- _run_sync_2.py
 - _run_sync_now.py
 - _sync_gh_descriptions.py
 - _translate_readmes.py
@@ -417,6 +418,24 @@ def build_all_meta() -> dict[str, dict]:
         )
         result[slug] = {"description": desc, "topics": topics, "readme_en": readme_en, "readme_ru": readme_ru}
     return result
+
+
+==================================================
+ФАЙЛ: _run_sync_2.py
+==================================================
+import contextlib
+import threading
+import _apply_all_12_repos
+
+def _worker() -> None:
+    with open("sync_12.log", "w", encoding="utf-8") as log_file:
+        with contextlib.redirect_stdout(log_file), contextlib.redirect_stderr(log_file):
+            try:
+                _apply_all_12_repos.main()
+            except Exception as exc:
+                print(f"ERROR: {exc}")
+
+threading.Thread(target=_worker, daemon=False).start()
 
 
 ==================================================
@@ -7244,17 +7263,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:20:16",
+  "updated_at": "2026-12-15 18:20:30",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 129,
+        "pending": 1,
+        "done": 130,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай git_export.py через READ и исправь в _ensure_github_remote сборку URL на \"/\".join([\"https://github.com\", GITHUB_USER, f\"{proj.name}.git\"]), а также обнови remote origin в текущем репозитории на https://github.com/andeytiramicy-coder/ai_helper.git."
+        "next_task": "Проект: ai_helper | Запусти _apply_all_12_repos.main() в фоне через создание и импорт модуля _run_sync_2.py (15 строк), который пишет результат работы в sync_12.log."
       },
       "verify": {
         "checked_py": 48,

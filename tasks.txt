@@ -131,4 +131,4 @@
 [DONE] Проект: ai_helper | Создай файл _repo_meta_12.py (до 55 строк, без тройных кавычек), который импортирует PART1 из _meta_p1 и PART2 из _meta_p2, содержит PROFILE_BIO, PROFILE_README и функцию build_all_meta() -> dict (с бейджами shields.io, таблицей архитектуры и git clone https://github.com/andeytiramicy-coder/{slug}.git).
 [DONE] Проект: ai_helper | Создай и сразу импортируй модуль _run_sync_now.py (15 строк), который запускает _apply_all_12_repos.main() в фоне и пишет лог в sync_12.log.
 [DONE] Проект: ai_helper | Прочитай git_export.py через READ и исправь в _ensure_github_remote сборку URL на "/".join(["https://github.com", GITHUB_USER, f"{proj.name}.git"]), а также обнови remote origin в текущем репозитории на https://github.com/andeytiramicy-coder/ai_helper.git.
-Проект: ai_helper | Запусти _apply_all_12_repos.main() в фоне через создание и импорт модуля _run_sync_2.py (15 строк), который пишет результат работы в sync_12.log.
+[DONE] Проект: ai_helper | Запусти _apply_all_12_repos.main() в фоне через создание и импорт модуля _run_sync_2.py (15 строк), который пишет результат работы в sync_12.log.
