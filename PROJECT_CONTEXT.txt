@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 16:18:48
+ОБНОВЛЕНО: 2026-12-15 16:19:09
 ФАЙЛЫ (43):
 - api_actions.py
 - autopilot.py
@@ -6274,17 +6274,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 11788,
-  "updated_at": "2026-12-15 16:18:45",
+  "updated_at": "2026-12-15 16:19:06",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 105,
+        "pending": 1,
+        "done": 106,
         "failed": 1,
         "skipped": 0,
-        "next_task": "Проект: mc_server_launcher | Прочитай файлы проекта через READ и исправь запуск/остановку сервера: перед стартом PaperMC принудительно завершай зависшие процессы java.exe, запущенные из папки server_data, и удаляй зависший world/session.lock если процесс не активен"
+        "next_task": "Проект: ai_helper | Исправь кодировку и удали BOM (U+FEFF) в начале файла engine.py через READ и REPLACE_ALL"
       },
       "verify": {
         "checked_py": 37,
