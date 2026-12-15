@@ -1,11 +1,12 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-15 18:29:24
-ФАЙЛЫ (52):
+ОБНОВЛЕНО: 2026-12-15 18:29:35
+ФАЙЛЫ (53):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
 - _readme_p1.py
 - _readme_p2.py
+- _readme_profile.py
 - _sync_gh_descriptions.py
 - _translate_readmes.py
 - _write_swordtest_readme.py
@@ -254,6 +255,41 @@ def gen_p2() -> dict[str, str]:
             "python app.py",
         ),
     }
+
+
+==================================================
+ФАЙЛ: _readme_profile.py
+==================================================
+B = "https://shields.io"
+U = "https://github.com"
+
+def get_profile_readme() -> str:
+    badges = (
+        f"![Python]({B}Python-3.11+-3776AB?logo=python&logoColor=white) "
+        f"![TypeScript]({B}TypeScript-3178C6?logo=typescript&logoColor=white) "
+        f"![Java]({B}Java-21-ED8B00?logo=openjdk&logoColor=white) "
+        f"![Godot]({B}Godot-4.3+-478CBF?logo=godotengine&logoColor=white) "
+        f"![FastAPI]({B}FastAPI-009688?logo=fastapi&logoColor=white) "
+        f"![SQLite]({B}SQLite-003B57?logo=sqlite&logoColor=white)"
+    )
+    return (
+        "# Hi, I'm Andrey\n\n"
+        "**Software Engineer** specializing in **AI-driven developer tooling, asynchronous Python/TypeScript backends, Java 21 server plugins, and 3D game architecture in Godot 4**.\n\n"
+        f"{badges}\n\n"
+        "## About Me\n\n"
+        "- **Backend & Automation:** Designing fault-tolerant async APIs, ETL data pipelines, and AST-verified AI code generation systems.\n"
+        "- **Game & Plugin Engineering:** Building decoupled finite state machines, 3D melee combat prototypes, and multi-module PaperMC 1.21+ RPG ecosystems.\n"
+        "- **Availability:** Open to remote Software Engineering opportunities (Backend, Full-Stack, AI Tooling, or Game Engineering).\n\n"
+        "## Featured Engineering Projects\n\n"
+        f"- **[ai_helper]({U}ai_helper)** — Autonomous AI code factory & multi-project control center with AST syntax validation and mobile bridge.\n"
+        f"- **[TwilightFox-Plugins]({U}TwilightFox-Plugins)** — Modular 10-plugin RPG & 3D action ecosystem for PaperMC 1.21+ (Java 21).\n"
+        f"- **[verblume-v2]({U}verblume-v2)** — Full-stack literary publishing platform and social reader built with TypeScript and async Python.\n"
+        f"- **[Swordtest]({U}Swordtest)** & **[chaosvale]({U}chaosvale)** — Physics-driven 3D melee combat and hybrid Action-RTS frameworks in Godot 4.\n"
+        f"- **[Hunterjob]({U}Hunterjob)** & **[builders_parser]({U}builders_parser)** — High-throughput web scrapers with DNS/MX verification and SQLite/Excel pipelines.\n\n"
+        "## Engineering Principles\n\n"
+        "- **Modular Decoupling:** Clean separation between domain logic, I/O adapters, and persistence layers.\n"
+        "- **Automated Verification:** Strict syntax checks, deduplication gates, and reproducible builds.\n"
+    )
 
 
 ==================================================
@@ -5020,6 +5056,7 @@ ai_helper/
 ├── _fix_hunterjob_parsers.py
 ├── _inspect_hunterjob.py
 ├── _readme_p1.py
+├── _readme_p2.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── _write_swordtest_readme.py
@@ -7049,20 +7086,20 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:29:23",
+  "updated_at": "2026-12-15 18:29:29",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 125,
+        "pending": 2,
+        "done": 126,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай короткий модуль _readme_p2.py (до 130 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3): функция gen_p2() -> dict, которая возвращает богатые английские README.md (с бейджами shields.io, разделами Key Features, System Architecture таблицей, Tech Stack и Quick Start) для 6 репозиториев: chaosvale, verblume-v2, TwilightFox-Plugins, wb_stocks_service, my_bot, Verblume."
+        "next_task": "Проект: ai_helper | Создай модуль _readme_profile.py (до 70 строк, БЕЗ тройных кавычек): функция get_profile_readme() -> str с полноценной визиткой профиля andeytiramicy-coder (About Me, Core Tech Stack с бейджами shields.io, Featured Engineering Projects с описаниями и ссылками, Engineering Principles)."
       },
       "verify": {
-        "checked_py": 44,
+        "checked_py": 45,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

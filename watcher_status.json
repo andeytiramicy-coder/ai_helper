@@ -1,19 +1,19 @@
 {
   "pid": 4220,
-  "updated_at": "2026-12-15 18:29:23",
+  "updated_at": "2026-12-15 18:29:29",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
-        "done": 125,
+        "pending": 2,
+        "done": 126,
         "failed": 2,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай короткий модуль _readme_p2.py (до 130 строк, БЕЗ тройных кавычек — используй F = chr(96) * 3): функция gen_p2() -> dict, которая возвращает богатые английские README.md (с бейджами shields.io, разделами Key Features, System Architecture таблицей, Tech Stack и Quick Start) для 6 репозиториев: chaosvale, verblume-v2, TwilightFox-Plugins, wb_stocks_service, my_bot, Verblume."
+        "next_task": "Проект: ai_helper | Создай модуль _readme_profile.py (до 70 строк, БЕЗ тройных кавычек): функция get_profile_readme() -> str с полноценной визиткой профиля andeytiramicy-coder (About Me, Core Tech Stack с бейджами shields.io, Featured Engineering Projects с описаниями и ссылками, Engineering Principles)."
       },
       "verify": {
-        "checked_py": 44,
+        "checked_py": 45,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
