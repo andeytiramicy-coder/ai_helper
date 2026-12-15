@@ -31,6 +31,7 @@ ai_helper/
 ├── _inspect_hunterjob.py
 ├── _readme_p1.py
 ├── _readme_p2.py
+├── _readme_profile.py
 ├── _sync_gh_descriptions.py
 ├── _translate_readmes.py
 ├── _write_swordtest_readme.py
