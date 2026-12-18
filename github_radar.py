@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import Path
 import json
 import os
@@ -12,8 +13,24 @@ from storage import init_db, upsert_lead
 DEFAULT_TOPICS = ["fastapi", "llm-agent", "ai-automation", "python-backend"]
 GH_API_BASE = "https://" + "api" + ".github" + ".com"
 TOKEN_KEYS = ("GITHUB_TOKEN", "GH_TOKEN")
+LOG_FILE = Path(r"C:\Projects\lead_radar\logs\scan_debug.log")
 
-def _load_env_token() -> str:
+def log_debug(msg: str) -> None:
+    line = f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] {msg}"
+    print(line, flush=True)
+    try:
+        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with LOG_FILE.open("a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except Exception:
+        pass
+
+def _mask_token(tok: str) -> str:
+    if not tok:
+        return "NONE"
+    return f"{tok[:4]}...{tok[-3:]} (len={len(tok)})" if len(tok) > 8 else f"len={len(tok)}"
+
+def _load_env_token_with_src() -> tuple[str, str]:
     here = Path(__file__).resolve().parent
     candidates = [
         here / ".env",
@@ -36,46 +53,55 @@ def _load_env_token() -> str:
                 if s.startswith(f"{key}="):
                     val = s.split("=", 1)[1].strip().strip('"').strip("'")
                     if val:
-                        return val
-    return ""
+                        return val, f"{env_f}:{key}"
+    return "", "not_found"
 
-def get_github_token(explicit_token: str | None = None) -> str:
+def get_github_token_info(explicit_token: str | None = None) -> tuple[str, str]:
     if explicit_token is not None and explicit_token.strip():
-        return explicit_token.strip()
+        return explicit_token.strip(), "explicit_arg"
     for key in TOKEN_KEYS:
         val = (os.getenv(key) or "").strip()
         if val:
-            return val
-    return _load_env_token().strip()
+            return val, f"os.environ:{key}"
+    return _load_env_token_with_src()
+
+def get_github_token(explicit_token: str | None = None) -> str:
+    tok, _ = get_github_token_info(explicit_token)
+    return tok
 
 def _gh_request(endpoint: str, token: str = "") -> tuple[dict[str, Any] | list[Any] | None, str]:
     url = f"{GH_API_BASE}{endpoint}"
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "LeadRadar-Scanner/2.5",
+        "User-Agent": "LeadRadar-Scanner/2.6",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
+            rem = resp.headers.get("X-RateLimit-Remaining", "?")
+            lim = resp.headers.get("X-RateLimit-Limit", "?")
+            log_debug(f"GET {url} -> 200 OK | rate={rem}/{lim}")
             return json.loads(resp.read().decode("utf-8")), ""
     except urllib.error.HTTPError as exc:
-        if token and exc.code in (401, 403, 404):
-            return _gh_request(endpoint, "")
         rem = exc.headers.get("X-RateLimit-Remaining", "?")
         lim = exc.headers.get("X-RateLimit-Limit", "?")
-        err_msg = f"HTTP {exc.code} ({exc.reason}), remaining={rem}/{lim}, token={'set' if token else 'none'}"
-        print(f"[WARN] GitHub API {url} | {err_msg}", flush=True)
+        err_msg = f"HTTP {exc.code} ({exc.reason}), remaining={rem}/{lim}, token={_mask_token(token)}"
+        log_debug(f"GET {url} -> FAIL | {err_msg}")
+        if token and exc.code in (401, 403, 404):
+            log_debug(f"Retry without token: {url}")
+            return _gh_request(endpoint, "")
         return None, err_msg
     except Exception as exc:
         err_msg = f"{type(exc).__name__}: {exc}"
-        print(f"[WARN] GitHub API {url}: {err_msg}", flush=True)
+        log_debug(f"GET {url} -> EXC | {err_msg}")
         return None, err_msg
 
 def get_rate_limit(token: str | None = None) -> dict[str, Any]:
-    gh_token = get_github_token(token)
+    gh_token, src = get_github_token_info(token)
+    log_debug(f"Check rate_limit | source={src} | token={_mask_token(gh_token)}")
     data, err = _gh_request("/rate_limit", gh_token)
     if not isinstance(data, dict):
         return {"ok": False, "has_token": bool(gh_token), "limit": 0, "remaining": 0, "error": err}
@@ -85,6 +111,7 @@ def get_rate_limit(token: str | None = None) -> dict[str, Any]:
     return {
         "ok": True,
         "has_token": bool(gh_token),
+        "token_source": src,
         "limit": int(core.get("limit", 0)),
         "remaining": int(core.get("remaining", 0)),
         "search_limit": int(search.get("limit", 0)),
@@ -110,7 +137,11 @@ def scan_github_leads(
 ) -> dict[str, Any]:
     init_db()
     active_topics = [t.strip() for t in (topics or DEFAULT_TOPICS) if t.strip()]
-    gh_token = get_github_token(token)
+    gh_token, tok_src = get_github_token_info(token)
+    log_debug(
+        f"=== START GITHUB SCAN === topics={active_topics} pushed_after={pushed_after} "
+        f"token_src={tok_src} token={_mask_token(gh_token)}"
+    )
 
     seen_users: set[str] = set()
     added_count = 0
@@ -125,14 +156,17 @@ def scan_github_leads(
         search_res, err = _gh_request(f"/search/repositories?q={q}&sort=updated&per_page={per_topic}", gh_token)
         if err:
             last_error = err
+            log_debug(f"Topic '{topic}' search error: {err}")
             if any(code in err for code in ("HTTP 401", "HTTP 403", "HTTP 429")):
                 break
             continue
         if not isinstance(search_res, dict):
+            log_debug(f"Topic '{topic}' invalid search response")
             continue
 
         items = search_res.get("items") or []
         scanned_repos += len(items)
+        log_debug(f"Topic '{topic}': total_count={search_res.get('total_count', '?')}, fetched_items={len(items)}")
 
         for repo in items:
             owner = repo.get("owner") or {}
@@ -146,11 +180,18 @@ def scan_github_leads(
                 last_error = c_err
                 break
             if not isinstance(contribs, list):
+                log_debug(f"Repo {owner_login}/{repo_name}: no contributors list")
                 continue
 
             for item in contribs:
                 login = (item.get("login") or "").strip()
-                if not login or login in seen_users or item.get("type") != "User":
+                if not login:
+                    continue
+                if login in seen_users:
+                    log_debug(f"Skip user {login}: already seen in this run")
+                    continue
+                if item.get("type") != "User":
+                    log_debug(f"Skip {login}: type={item.get('type')}")
                     continue
                 seen_users.add(login)
 
@@ -159,6 +200,7 @@ def scan_github_leads(
                     last_error = p_err
                     break
                 if not isinstance(profile, dict):
+                    log_debug(f"Skip user {login}: failed to load profile")
                     continue
 
                 email = (profile.get("email") or "").strip()
@@ -168,10 +210,11 @@ def scan_github_leads(
                 twitter_user = (profile.get("twitter_username") or "").strip().lstrip("@")
                 twitter_url = f"https://x.com{twitter_user}" if twitter_user else ""
                 blog = (profile.get("blog") or "").strip()
-                github_url = (profile.get("html_url") or f"https://github.com/{login}").strip()
+                github_url = (profile.get("html_url") or f"https://github.com{login}").strip()
                 company_name = (profile.get("company") or owner_login).strip().lstrip("@")
 
                 if not (email or twitter_url or blog):
+                    log_debug(f"Filter out {login} ({owner_login}/{repo_name}): no email, no twitter, no blog")
                     continue
 
                 _, is_new = upsert_lead({
@@ -186,12 +229,18 @@ def scan_github_leads(
                 })
                 if is_new:
                     added_count += 1
+                    log_debug(f"ADDED lead: {login} | email={email or '-'} | site={blog or '-'} | x={twitter_url or '-'}")
                 else:
                     updated_count += 1
+                    log_debug(f"UPDATED lead: {login}")
 
         if any(code in last_error for code in ("HTTP 401", "HTTP 403", "HTTP 429")):
             break
 
+    log_debug(
+        f"=== END GITHUB SCAN === added={added_count} updated={updated_count} "
+        f"repos={scanned_repos} users={len(seen_users)} error={last_error or 'none'}"
+    )
     return {
         "added": added_count,
         "updated": updated_count,
