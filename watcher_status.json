@@ -1,6 +1,6 @@
 {
   "pid": 11544,
-  "updated_at": "2026-12-18 14:01:44",
+  "updated_at": "2026-12-18 14:04:24",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -10,7 +10,7 @@
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | В github_radar.py ускорить сканирование с помощью ThreadPoolExecutor(max_workers=10), ограничить звёзды до stars:5..2500 и брать top-2 контрибьюторов; жестко отсеивать noreply-адреса (users.noreply.github.com, noreply@, actions@github.com), ботов (Claude, Codex, actions-user, [bot]), образовательные домены (.edu, .ac.) и вузы/бигтех в company/bio (university, college, student, school, institute, google, microsoft, oracle, meta, amazon, netflix, databricks, alibaba, tencent, openai, anthropic, telecom)"
+        "next_task": "Проект: ai_helper | Прочитай engine.py и file_ops.py, чтобы исправить баг переключения проектов по префиксу \"Проект: <ИмяПроекта> |\" и добавить подробный лог-отчёт по каждой задаче"
       },
       "verify": {
         "checked_py": 67,
