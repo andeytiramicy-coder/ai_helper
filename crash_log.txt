@@ -7206,3 +7206,21 @@ ValueError: Синтаксическая ошибка в multi_radar.py (стр�
 [15:30:52] ⏰ Авто-пинок при простое (3/3)
 [15:30:59] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: pitch_gen.py
 [15:30:59] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Обновить main.py и ui_html.py: сделать основным режимом поиск по стартапам и инди-вакансиям (HN Who is hiring, Work With Indies, Remotive, Arbeitnow), обновить кнопки и подписи в интерфейсе на актуальные источники, поправить ссылку на GitHub в pitch_gen.py на https://github.com/andeytiramicy-coder
+[15:30:59] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[15:30:59] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[15:49:02] РІвЂ“В¶РїС‘РЏ [ai_helper] Р РЋРЎвЂљР В°РЎР‚РЎвЂљ: Проект: lead_radar | Обновить multi_radar.py: оставить 6 чистых источников без GitHub и HTML-костылей (HN Who is hiring через Algolia API, Remote OK API, We Work Remotely RSS, Work With Indies RSS, Remotive API, Arbeitnow API), добавить авто-извлечение прямых контактов фаундеров/тимлидов (email включая [at], X/Twitter, Telegram) и сортировку лидов с прямыми контактами наверх
+[15:49:25] ⏰ Авто-пинок при простое (1/3)
+[15:49:43] ⏰ Авто-пинок при простое (2/3)
+[15:50:20] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[15:50:20] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[15:50:22] РІвЂ“В¶РїС‘РЏ [ai_helper] Р РЋРЎвЂљР В°РЎР‚РЎвЂљ: Проект: lead_radar | Обновить multi_radar.py: оставить 6 чистых источников (HN Who is hiring через Algolia API, Remote OK API, We Work Remotely RSS, Work With Indies RSS, Remotive API, Arbeitnow API), добавить извлечение прямых контактов фаундеров/тимлидов (email включая [at], X/Twitter, Telegram) и сохранение в SQLite через upsert_lead без битой кодировки в topic и summary
+[15:50:41] ⏰ Авто-пинок при простое (1/3)
+[15:51:01] ⏰ Авто-пинок при простое (2/3)
+[15:51:07] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[15:51:07] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[15:51:14] РІвЂ“В¶РїС‘РЏ [ai_helper] Р РЋРЎвЂљР В°РЎР‚РЎвЂљ: Проект: lead_radar | Обновить main.py: отключить вызов scan_github_leads в полном поиске (_bg_scan_worker), запускать сбор по всем 6 стартап/инди источникам из multi_radar.py с прогрессом по этапам и обогащением сайтов через site_enricher
+[15:51:25] вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ (1/3): Слишком длинно (181 строк, лимит 180)! Разбей main.py на 2 части: запиши первые 120-140 строк через === CREATE: main.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: main.py ===!
+[15:51:34] вњ… РЎРѕС…СЂР°РЅС‘РЅ: main.py
+[15:51:38] ⏰ Авто-пинок при простое (2/3)
+[15:51:46] вћ• Р”РѕРїРёСЃР°РЅ: main.py
+[15:51:46] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Обновить main.py: отключить вызов scan_github_leads в полном поиске (_bg_scan_worker), запускать сбор по всем 6 стартап/инди источникам из multi_radar.py с прогрессом по этапам и обогащением сайтов через site_enricher
