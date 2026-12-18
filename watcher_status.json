@@ -1,19 +1,19 @@
 {
-  "pid": 17320,
-  "updated_at": "2026-12-18 12:00:57",
+  "pid": 1312,
+  "updated_at": "2026-12-18 12:02:08",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 145,
+        "pending": 2,
+        "done": 146,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Создай main.py (FastAPI веб-интерфейс на порту 8090 с автооткрытием браузера): кнопка \"Запустить поиск лидов\", таблица свежих компаний с фильтрами (Все / С почтой / Отправлено), кнопка \"Скопировать письмо\" в один клик и смена статуса лида"
+        "next_task": "Проект: ai_helper | Добавь \"lead_radar\": \"main.py\" в словарь ENTRY_SCRIPTS в desktop_hub.py"
       },
       "verify": {
-        "checked_py": 64,
+        "checked_py": 65,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
