@@ -1,16 +1,16 @@
 {
-  "pid": 2240,
-  "updated_at": "2026-12-18 13:52:48",
+  "pid": 11544,
+  "updated_at": "2026-12-18 13:53:03",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
+        "pending": 3,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Перепиши C:\\Projects\\lead_radar\\github_radar.py: ищи GITHUB_TOKEN / GH_TOKEN в os.environ, C:\\Projects\\lead_radar\\.env, C:\\Projects\\.env и C:\\Projects\\ai_helper\\.env; при HTTP 401/403/404 с токеном делай автоматический фолбэк-запрос без токена; добавь паузу 2.1 сек перед /search/repositories; исправь двойной https:// в ссылках на x.com и github.com; верни scanned_repos и error"
+        "next_task": "Проект: lead_radar | Перепиши C:\\Projects\\lead_radar\\storage.py: добавь колонку summary (с миграцией ALTER TABLE) и сохранение summary в upsert_lead"
       },
       "verify": {
         "checked_py": 66,
@@ -282,4 +282,4 @@
       }
     }
   }
-}}
+}

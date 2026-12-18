@@ -7048,3 +7048,7 @@ error: failed to push some refs
 [13:52:43] ⏰ Авто-пинок при простое (1/3)
 [13:52:53] вћ• Р”РѕРїРёСЃР°РЅ: github_radar.py
 [13:52:53] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Перепиши C:\Projects\lead_radar\github_radar.py: ищи GITHUB_TOKEN / GH_TOKEN в os.environ, C:\Projects\lead_radar\.env, C:\Projects\.env и C:\Projects\ai_helper\.env; при HTTP 401/403/404 с токеном делай автоматический фолбэк-запрос без токена; добавь паузу 2.1 сек перед /search/repositories; исправь двойной https:// в ссылках на x.com и github.com; верни scanned_repos и error
+[13:52:54] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:52:54] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Перепиши C:\Projects\lead_radar\storage.py: добавь колонку summary (с миграцией ALTER TABLE) и сохранение summary в upsert_lead
+[13:53:04] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: storage.py
+[13:53:04] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Перепиши C:\Projects\lead_radar\storage.py: добавь колонку summary (с миграцией ALTER TABLE) и сохранение summary в upsert_lead

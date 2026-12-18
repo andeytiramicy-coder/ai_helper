@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:52:53
+ОБНОВЛЕНО: 2026-12-18 13:53:04
 ФАЙЛЫ (73):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -7842,7 +7842,6 @@ from typing import Any
 
 DB_PATH = Path(__file__).resolve().parent / "data" / "lead_radar.db"
 
-
 def get_conn() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=30)
@@ -7850,7 +7849,6 @@ def get_conn() -> sqlite3.Connection:
     conn.execute("PRAGMA journal_mode=DELETE;")
     conn.execute("PRAGMA synchronous=NORMAL;")
     return conn
-
 
 def init_db() -> None:
     with get_conn() as conn:
@@ -7880,7 +7878,6 @@ def init_db() -> None:
         conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_github ON leads(github);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_email ON leads(email);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_status ON leads(status);")
-
 
 def upsert_lead(data: dict[str, Any]) -> tuple[int, bool]:
     init_db()
@@ -7950,7 +7947,6 @@ def upsert_lead(data: dict[str, Any]) -> tuple[int, bool]:
         )
         return int(cur.lastrowid), True
 
-
 def list_leads(only_with_email: bool = False, status: str = "") -> list[dict[str, Any]]:
     init_db()
     clauses: list[str] = []
@@ -7967,7 +7963,6 @@ def list_leads(only_with_email: bool = False, status: str = "") -> list[dict[str
         rows = conn.execute(sql, params).fetchall()
     return [dict(r) for r in rows]
 
-
 def update_lead_status(lead_id: int, status: str) -> bool:
     init_db()
     with get_conn() as conn:
@@ -7978,13 +7973,11 @@ def update_lead_status(lead_id: int, status: str) -> bool:
         )
         return cur.rowcount > 0
 
-
 def update_lead_pitch(lead_id: int, pitch_text: str) -> bool:
     init_db()
     with get_conn() as conn:
         cur = conn.execute("UPDATE leads SET pitch_text = ? WHERE id = ?", (pitch_text.strip(), lead_id))
         return cur.rowcount > 0
-
 
 def get_daily_sent_count() -> int:
     init_db()
@@ -9274,18 +9267,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 2240,
-  "updated_at": "2026-12-18 13:52:48",
+  "pid": 11544,
+  "updated_at": "2026-12-18 13:53:03",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
+        "pending": 3,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Перепиши C:\\Projects\\lead_radar\\github_radar.py: ищи GITHUB_TOKEN / GH_TOKEN в os.environ, C:\\Projects\\lead_radar\\.env, C:\\Projects\\.env и C:\\Projects\\ai_helper\\.env; при HTTP 401/403/404 с токеном делай автоматический фолбэк-запрос без токена; добавь паузу 2.1 сек перед /search/repositories; исправь двойной https:// в ссылках на x.com и github.com; верни scanned_repos и error"
+        "next_task": "Проект: lead_radar | Перепиши C:\\Projects\\lead_radar\\storage.py: добавь колонку summary (с миграцией ALTER TABLE) и сохранение summary в upsert_lead"
       },
       "verify": {
         "checked_py": 66,
@@ -9557,4 +9550,4 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
       }
     }
   }
-}}
+}

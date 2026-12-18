@@ -150,6 +150,5 @@
 [DONE] Проект: lead_radar | Создай main.py (FastAPI веб-интерфейс на порту 8090 с автооткрытием браузера): кнопка "Запустить поиск лидов", таблица свежих компаний с фильтрами (Все / С почтой / Отправлено), кнопка "Скопировать письмо" в один клик и смена статуса лида
 [DONE] Проект: ai_helper | Добавь "lead_radar": "main.py" в словарь ENTRY_SCRIPTS в desktop_hub.py
 [DONE] Проект: lead_radar | Создай requirements.txt со строками fastapi и uvicorn, чтобы при запуске через AI Control Center все зависимости были установлены
-Проект: lead_radar | Перепиши C:\Projects\lead_radar\storage.py: добавь колонку summary (с миграцией ALTER TABLE) и сохранение summary в upsert_lead
 Проект: lead_radar | Перепиши C:\Projects\lead_radar\main.py: подключи scan_github_leads в _bg_scan_worker (поддержи флаг only_github=True), добавь GET /api/rate_limit, убери заглушку send_email и исправь кодировку русских статусов
 Проект: lead_radar | Перепиши C:\Projects\lead_radar\ui_html.py: добавь кнопку "Только GitHub", индикатор лимита из /api/rate_limit, живой опрос /api/scan_status и вывод summary в таблице

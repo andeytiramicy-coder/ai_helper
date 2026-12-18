@@ -5,7 +5,6 @@ from typing import Any
 
 DB_PATH = Path(__file__).resolve().parent / "data" / "lead_radar.db"
 
-
 def get_conn() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=30)
@@ -13,7 +12,6 @@ def get_conn() -> sqlite3.Connection:
     conn.execute("PRAGMA journal_mode=DELETE;")
     conn.execute("PRAGMA synchronous=NORMAL;")
     return conn
-
 
 def init_db() -> None:
     with get_conn() as conn:
@@ -43,7 +41,6 @@ def init_db() -> None:
         conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_github ON leads(github);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_email ON leads(email);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_status ON leads(status);")
-
 
 def upsert_lead(data: dict[str, Any]) -> tuple[int, bool]:
     init_db()
@@ -113,7 +110,6 @@ def upsert_lead(data: dict[str, Any]) -> tuple[int, bool]:
         )
         return int(cur.lastrowid), True
 
-
 def list_leads(only_with_email: bool = False, status: str = "") -> list[dict[str, Any]]:
     init_db()
     clauses: list[str] = []
@@ -130,7 +126,6 @@ def list_leads(only_with_email: bool = False, status: str = "") -> list[dict[str
         rows = conn.execute(sql, params).fetchall()
     return [dict(r) for r in rows]
 
-
 def update_lead_status(lead_id: int, status: str) -> bool:
     init_db()
     with get_conn() as conn:
@@ -141,13 +136,11 @@ def update_lead_status(lead_id: int, status: str) -> bool:
         )
         return cur.rowcount > 0
 
-
 def update_lead_pitch(lead_id: int, pitch_text: str) -> bool:
     init_db()
     with get_conn() as conn:
         cur = conn.execute("UPDATE leads SET pitch_text = ? WHERE id = ?", (pitch_text.strip(), lead_id))
         return cur.rowcount > 0
-
 
 def get_daily_sent_count() -> int:
     init_db()
