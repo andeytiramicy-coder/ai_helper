@@ -1,6 +1,6 @@
 {
   "pid": 104,
-  "updated_at": "2026-12-18 13:41:27",
+  "updated_at": "2026-12-18 13:42:16",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -10,7 +10,7 @@
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Починить обход Cloudflare 403 на Remotive в lead_radar/multi_radar.py (использовать RSS https://remotive.com или curl/cloudscraper вместо urllib для API) и реализовать рабочий парсер EU-вакансий scan_arbeitnow_companies через https://arbeitnow.com"
+        "next_task": "Проект: lead_radar | Заменить заблокированный API Remotive (403) в lead_radar/multi_radar.py на парсер RSS-ленты https://remotive.com (через xml.etree.ElementTree), а также починить полные URL API для Hacker News, Arbeitnow и Google Translate в multi_radar.py"
       },
       "verify": {
         "checked_py": 65,

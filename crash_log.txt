@@ -6983,3 +6983,9 @@ error: failed to push some refs
 [13:41:11] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Починить обход Cloudflare 403 на Remotive в lead_radar/multi_radar.py (использовать RSS https://remotive.com или curl/cloudscraper вместо urllib для API) и реализовать рабочий парсер EU-вакансий scan_arbeitnow_companies через https://arbeitnow.com
 [13:41:30] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: multi_radar.py
 [13:41:30] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Починить обход Cloudflare 403 на Remotive в lead_radar/multi_radar.py (использовать RSS https://remotive.com или curl/cloudscraper вместо urllib для API) и реализовать рабочий парсер EU-вакансий scan_arbeitnow_companies через https://arbeitnow.com
+[13:41:31] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:41:31] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[13:42:02] рџ“Ґ РђРІС‚Рѕ-РґРѕР±Р°РІР»РµРЅРѕ Р·Р°РґР°С‡ РІ ai_helper: 1
+[13:42:02] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Заменить заблокированный API Remotive (403) в lead_radar/multi_radar.py на парсер RSS-ленты https://remotive.com (через xml.etree.ElementTree), а также починить полные URL API для Hacker News, Arbeitnow и Google Translate в multi_radar.py
+[13:42:17] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: multi_radar.py
+[13:42:17] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Заменить заблокированный API Remotive (403) в lead_radar/multi_radar.py на парсер RSS-ленты https://remotive.com (через xml.etree.ElementTree), а также починить полные URL API для Hacker News, Arbeitnow и Google Translate в multi_radar.py

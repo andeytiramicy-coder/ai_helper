@@ -5,6 +5,7 @@ import ssl
 import subprocess
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from typing import Any
 from storage import init_db, upsert_lead
 
@@ -18,7 +19,7 @@ TARGET_KWS = (
 
 HN_API = "https://algolia.com"
 HN_ITEM = "https://ycombinator.com"
-REM_API = "https://remotive.com"
+REM_RSS = "https://remotive.com"
 ARB_API = "https://arbeitnow.com"
 TR_URL = "https://googleapis.com"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -35,30 +36,31 @@ def translate_ru(text: str) -> str:
     except Exception:
         return clean
 
-def _curl_json(url: str, referer: str = "") -> dict[str, Any] | None:
-    cmd = ["curl.exe", "-sS", "-L", "--compressed", "--max-time", "15", "-H", f"User-Agent: {UA}", "-H", "Accept: application/json"]
-    if referer:
-        cmd.extend(["-H", f"Referer: {referer}"])
-    cmd.append(url)
-    try:
-        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="ignore", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        if res.returncode == 0 and res.stdout.strip().startswith("{"):
-            return json.loads(res.stdout)
-    except Exception:
-        pass
-    return None
-
-def _get_json(url: str, referer: str = "") -> dict[str, Any] | None:
-    headers = {"User-Agent": UA, "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9"}
+def _fetch_text(url: str, referer: str = "") -> str:
+    headers = {"User-Agent": UA, "Accept": "application/json, application/xml, text/xml, */*"}
     if referer:
         headers["Referer"] = referer
     req = urllib.request.Request(url, headers=headers)
     ctx = ssl._create_unverified_context()
     try:
         with urllib.request.urlopen(req, timeout=15, context=ctx) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+            return resp.read().decode("utf-8", errors="ignore")
     except Exception:
-        return _curl_json(url, referer)
+        cmd = ["curl.exe", "-sS", "-L", "--compressed", "--max-time", "15", "-H", f"User-Agent: {UA}", url]
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="ignore", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            return res.stdout if res.returncode == 0 else ""
+        except Exception:
+            return ""
+
+def _get_json(url: str, referer: str = "") -> dict[str, Any] | None:
+    raw = _fetch_text(url, referer).strip()
+    if raw.startswith("{"):
+        try:
+            return json.loads(raw)
+        except Exception:
+            pass
+    return None
 
 def _clean_html(raw: str) -> str:
     txt = html.unescape(raw or "").replace("<p>", "\n").replace("<br>", "\n")
@@ -111,25 +113,31 @@ def scan_hn_hiring(max_items: int = 120) -> dict[str, int]:
 
 def scan_remotive_companies() -> dict[str, int]:
     init_db()
-    data = _get_json(REM_API, referer="https://remotive.com")
-    if not isinstance(data, dict):
+    xml_raw = _fetch_text(REM_RSS, referer="https://remotive.com")
+    if not xml_raw or "<item>" not in xml_raw:
+        return {"added": 0, "updated": 0}
+    try:
+        root = ET.fromstring(xml_raw)
+    except Exception:
         return {"added": 0, "updated": 0}
     added, updated = 0, 0
-    for job in data.get("jobs", []):
-        title = (job.get("title") or "").strip()
-        tags = " ".join(job.get("tags") or [])
-        loc = (job.get("candidate_required_location") or "").lower()
-        if "usa only" in loc or "us only" in loc or not any(k in f"{title} {tags}".lower() for k in TARGET_KWS):
+    for item in root.findall(".//item")[:80]:
+        raw_title = (item.findtext("title") or "").strip()
+        job_url = (item.findtext("link") or "").strip()
+        clean_desc = _clean_html(item.findtext("description") or "")
+        if not any(k in f"{raw_title} {clean_desc[:200]}".lower() for k in TARGET_KWS):
             continue
-        company = (job.get("company_name") or "").strip()
-        job_url = (job.get("url") or "").strip()
-        if not company:
-            continue
-        clean_desc = _clean_html(job.get("description") or "")
+        if " at " in raw_title:
+            role, company = raw_title.rsplit(" at ", 1)
+        elif " - " in raw_title:
+            company, role = raw_title.split(" - ", 1)
+        else:
+            company, role = "Remotive Startup", raw_title
+        company = company.strip()[:50]
         email = _extract_email(clean_desc, ignore=("remotive.com", "remotive.io", "example.com"))
         desc_en = clean_desc[:450]
         _, is_new = upsert_lead({
-            "company": company, "repo": f"{title[:55]} (Remote)", "topic": "Удалённые SaaS",
+            "company": company, "repo": f"{role.strip()[:55]} (Remote)", "topic": "Удалённые SaaS",
             "lead_name": f"{company} Hiring", "email": email, "website": job_url, "github": job_url,
             "summary": f"RU: {translate_ru(desc_en)}\n\nEN: {desc_en}",
         })
