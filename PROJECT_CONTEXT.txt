@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:53:29
-ФАЙЛЫ (73):
+ОБНОВЛЕНО: 2026-12-18 13:53:56
+ФАЙЛЫ (74):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
@@ -8,6 +8,7 @@
 - _readme_p2.py
 - _readme_profile.py
 - _sync_gh_descriptions.py
+- _sync_lead_radar.py
 - _translate_readmes.py
 - _write_builders_readme.py
 - _write_chaosvale_readme.py
@@ -335,6 +336,32 @@ for repo, desc in REPOS.items():
         text=True,
     )
     print(repo, "OK" if res.returncode == 0 else res.stderr.strip())
+
+
+==================================================
+ФАЙЛ: _sync_lead_radar.py
+==================================================
+from pathlib import Path
+import py_compile
+import shutil
+
+SRC = Path(r"C:\Projects\ai_helper")
+DST = Path(r"C:\Projects\lead_radar")
+FILES = ("github_radar.py", "main.py", "storage.py", "ui_html.py")
+
+def main() -> None:
+    DST.mkdir(parents=True, exist_ok=True)
+    for name in FILES:
+        s = SRC / name
+        d = DST / name
+        if not s.exists():
+            raise FileNotFoundError(f"Missing source file: {s}")
+        shutil.copy2(s, d)
+        py_compile.compile(str(d), doraise=True)
+        print(f"OK: {d}")
+
+if __name__ == "__main__":
+    main()
 
 
 ==================================================
@@ -9267,18 +9294,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 11544,
-  "updated_at": "2026-12-18 13:53:26",
+  "pid": 2240,
+  "updated_at": "2026-12-18 13:53:49",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 0,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Перепиши C:\\Projects\\lead_radar\\ui_html.py: добавь кнопку \"Только GitHub\", индикатор лимита из /api/rate_limit, живой опрос /api/scan_status и вывод summary в таблице"
+        "next_task": null
       },
       "verify": {
         "checked_py": 66,
@@ -9550,4 +9577,4 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
       }
     }
   }
-}
+}}
