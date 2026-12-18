@@ -7056,3 +7056,7 @@ error: failed to push some refs
 [13:53:04] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
 [13:53:14] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: main.py
 [13:53:14] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Перепиши C:\Projects\lead_radar\main.py: подключи scan_github_leads в _bg_scan_worker (поддержи флаг only_github=True), добавь GET /api/rate_limit, убери заглушку send_email и исправь кодировку русских статусов
+[13:53:15] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Перепиши C:\Projects\lead_radar\ui_html.py: добавь кнопку "Только GitHub", индикатор лимита из /api/rate_limit, живой опрос /api/scan_status и вывод summary в таблице
+[13:53:15] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:53:29] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: ui_html.py
+[13:53:29] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Перепиши C:\Projects\lead_radar\ui_html.py: добавь кнопку "Только GitHub", индикатор лимита из /api/rate_limit, живой опрос /api/scan_status и вывод summary в таблице
