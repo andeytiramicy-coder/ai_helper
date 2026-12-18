@@ -1,19 +1,19 @@
 {
-  "pid": 6904,
-  "updated_at": "2026-12-18 12:02:23",
+  "pid": 1332,
+  "updated_at": "2026-12-18 13:18:02",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 147,
+        "pending": 2,
+        "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Создай requirements.txt со строками fastapi и uvicorn, чтобы при запуске через AI Control Center все зависимости были установлены"
+        "next_task": "Проект: lead_radar | Обнови main.py: убери автооткрытие новой вкладки браузера по умолчанию (открывай только если передан флаг --open), добавь единый эндпоинт POST /api/scan_all, который собирает стартапы из Hacker News Who is Hiring, Remotive API и GitHub-организаций, а затем сразу запускает пробив сайтов site_enricher.py"
       },
       "verify": {
-        "checked_py": 65,
+        "checked_py": 60,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

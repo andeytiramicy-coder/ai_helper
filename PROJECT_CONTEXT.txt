@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 12:02:26
-ФАЙЛЫ (72):
+ОБНОВЛЕНО: 2026-12-18 13:18:09
+ФАЙЛЫ (68):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
@@ -34,7 +34,6 @@
 - gen_hunterjob_rm.py
 - gen_swordtest_rm.py
 - git_export.py
-- github_radar.py
 - github_whitelist.json
 - github_whitelist.py
 - hub_actions.py
@@ -50,7 +49,6 @@
 - net_beacon.py
 - nudge_guard.py
 - panel_ui.py
-- pitch_gen.py
 - plugins/system_health.py
 - push_all_readmes.py
 - push_big_readmes.py
@@ -62,14 +60,12 @@
 - run_twilight_build.py
 - safe_boot.py
 - setup_twilight_bundle.py
-- storage.py
 - stress_test/big_module.py
 - task_queue.py
 - task_watcher.py
 - text_codec.py
 - tracker_excel.py
 - twilight_templates.py
-- ui_html.py
 - validator.py
 - watcher_config.json
 - watcher_status.json
@@ -2377,26 +2373,91 @@ import sys
 import threading
 import tkinter as tk
 from pathlib import Path
-from tkinter import messagebox
+from tkinter import messagebox, simpledialog
 
-from hub_actions import (
-    ENTRY_SCRIPTS,
-    build_all_twilight_jars_action,
-    is_proj_running,
-    open_add_task_dialog,
-    open_excel_action,
-    run_stress_test_action,
-    start_proj_process,
-    stop_proj_process,
+from git_export import git_push_all_projects, git_push_repo
+from hub_runners import (
+    HELPER_DIR,
+    build_project_archive,
+    build_twilight_jar,
+    launch_godot_project,
+    find_running_pids,
+    restart_ai_helper,
+    spawn_logged_process,
+    stop_external_process,
 )
-from hub_core import BaseControlCenter
-from hub_runners import HELPER_DIR, build_project_archive, build_twilight_jar
-from tracker_excel import PROJECTS_ROOT, delete_task_record, get_project_records, reset_task_record, sync_all_history
+from hub_ui import build_hub_widgets
+from tracker_excel import (
+    DEPARTMENTS,
+    PROJECTS_ROOT,
+    TRACKER_XLSX,
+    delete_task_record,
+    get_project_records,
+    record_task_event,
+    reset_task_record,
+    sync_all_history,
+)
 
-ENTRY_SCRIPTS["lead_radar"] = "main.py"
+ACTIVE_FILE = HELPER_DIR / "active_project.txt"
+ENTRY_SCRIPTS = {"ai_helper": "autopilot.py", "lead_radar": "main.py", "builders_parser": "main.py", "Hunterjob": "app.py", "my_bot": "main.py", "wb_stocks_service": "main.py", "сайт": "main.py"}
+CORE_SERVICES = {"autopilot": ("Автопилот", "autopilot.py"), "watcher": ("Наблюдатель", "task_watcher.py"), "bridge": ("Мобильный мост", "remote_bridge.py")}
 
 
-class AIControlCenter(BaseControlCenter):
+def create_desktop_shortcut() -> None:
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as key:
+            val, _ = winreg.QueryValueEx(key, "Desktop")
+            desktop = Path(os.path.expandvars(val))
+        lnk = desktop / "AI Control Center.lnk"
+        bat = HELPER_DIR / "Start_AI_Control_Center.bat"
+        cmd = f'$ws=New-Object -ComObject WScript.Shell;$s=$ws.CreateShortcut("{lnk}");$s.TargetPath="{bat}";$s.WorkingDirectory="{HELPER_DIR}";$s.WindowStyle=7;$s.Save()'
+        subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True)
+    except Exception:
+        pass
+
+
+class AIControlCenter(tk.Tk):
+    def __init__(self) -> None:
+        super().__init__()
+        self.title("AI Control Center")
+        self.geometry("1220x750")
+        self.configure(bg="#0f172a")
+        self.procs: dict[str, subprocess.Popen] = {}
+        self.svc_procs: dict[str, subprocess.Popen] = {}
+        self.term_proc: subprocess.Popen | None = None
+        self.term_history: list[str] = []
+        self.term_hist_idx: int = 0
+        self.current_dept = list(DEPARTMENTS.keys())[0]
+        self.current_project = DEPARTMENTS[self.current_dept][0]
+        self.scope_filter = "ALL"
+        self.status_filter = "ALL"
+        self._last_snapshot = None
+        build_hub_widgets(self, CORE_SERVICES)
+        create_desktop_shortcut()
+        self._close_legacy_mini_window()
+        self.refresh_all()
+        self.after(3000, self._auto_tick)
+
+    def _close_legacy_mini_window(self) -> None:
+        try:
+            ps = 'Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*mini_control.py*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }'
+            subprocess.Popen(
+                ["powershell", "-NoProfile", "-Command", ps],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except Exception:
+            pass
+
+    def _log(self, text: str) -> None:
+        self.log_box.insert(tk.END, text if text.endswith("\n") else text + "\n")
+        self.log_box.see(tk.END)
+
+    def clear_log(self) -> None:
+        self.log_box.delete("1.0", tk.END)
+
     def on_term_ctrl_key(self, event) -> str | None:
         if event.state & 0x20000:
             return None
@@ -2434,18 +2495,32 @@ class AIControlCenter(BaseControlCenter):
                 )
             except Exception:
                 self.term_proc.terminate()
-            self.term_proc = None
             self._log("⏹ Команда терминала принудительно остановлена.")
-
     def copy_ai_system_prompt(self) -> None:
         prompt_text = (
             "Ты ИИ-разработчик в автономной фабрике кода AI Control Center (корень проектов: C:\\Projects).\n"
-            "1. Очередь задач: C:\\Projects\\ai_helper\\tasks.txt (формат: Проект: <Имя> | <Задача>).\n"
-            "2. Формат ответа строго 1 команда в блоке ```python ... ``` с === END === и === DONE ===."
+            "АРХИТЕКТУРА СИСТЕМЫ:\n"
+            "1. Единая очередь задач хранится в C:\\Projects\\ai_helper\\tasks.txt. Каждая задача имеет префикс вида:\n"
+            "   Проект: <ИмяПроекта> | <Описание задачи>\n"
+            "2. Ключевые модули ядра (C:\\Projects\\ai_helper):\n"
+            "   - autopilot.py — HTTP-сервер (порт 8765) и веб-панель;\n"
+            "   - engine.py — оркестратор очереди, парсинг команд и автопереключение проектов;\n"
+            "   - file_ops.py — чтение/запись/патчинг файлов с бэкапами в .backups/;\n"
+            "   - desktop_hub.py / hub_ui.py / hub_runners.py — десктопный центр управления AI Control Center;\n"
+            "   - tracker_excel.py — синхронизация задач в SQLite (tracker.db) и Excel (PROJECT_TRACKER.xlsx);\n"
+            "   - task_watcher.py — фоновый аудит проектов и проверка синтаксиса;\n"
+            "   - jar_builder.py — сборка Java/PaperMC плагинов (.jar) в C:\\Projects\\ready_plugins.\n"
+            "3. Формат ответов для автопилота (строго 1 команда в блоке ```python ... ```):\n"
+            "   - Чтение файла: === READ: путь/файл.ext ===\nпусто\n=== END ===\n"
+            "   - Полная перезапись: === REPLACE_ALL: путь/файл.ext ===\nкод\n=== END ===\n"
+            "   - Точечная правка: === PATCH: путь/файл.ext ===\n<<< FIND\nстарое\n=== REPLACE\nновое\n>>> END\n=== END ===\n"
+            "   - Создание файла: === CREATE: путь/файл.ext ===\nкод\n=== END ===\n"
+            "   - Массовое добавление задач в очередь: === ADD_TASKS: ai_helper ===\nПроект: Имя | Задача\n=== END ===\n"
+            "   В конце каждого блока обязательно ставь === NEXT: дальше === (если будут ещё шаги) или === DONE === (если задача завершена)."
         )
         self.clipboard_clear()
         self.clipboard_append(prompt_text)
-        self._log("🧠 Системная инструкция для ИИ скопирована!")
+        self._log("🧠 Системная инструкция для ИИ скопирована в буфер обмена!")
 
     def copy_log_to_clipboard(self) -> None:
         try:
@@ -2470,6 +2545,8 @@ class AIControlCenter(BaseControlCenter):
         self._log(f"\nPS {cwd}> {cmd}")
 
         def _exec() -> None:
+            import time
+            t0 = time.perf_counter()
             env = os.environ.copy()
             env["PYTHONIOENCODING"] = "utf-8"
             venv_scripts = PROJECTS_ROOT / ".venv" / "Scripts"
@@ -2489,15 +2566,470 @@ class AIControlCenter(BaseControlCenter):
                 env=env,
             )
             self.term_proc = proc
+            has_output = False
             if proc.stdout:
                 for line in proc.stdout:
+                    has_output = True
                     self.after(0, lambda l=line: self._log(l.rstrip("\n")))
             rc = proc.wait()
+            dt = time.perf_counter() - t0
             if self.term_proc is proc:
                 self.term_proc = None
-            self.after(0, lambda: self._log(f"{'✅ Готово' if rc == 0 else '❌ Ошибка'} (код {rc})"))
+            if rc == 0:
+                extra = " (команда не вернула текста)" if not has_output else ""
+                msg = f"✅ Выполнено успешно (код 0, за {dt:.2f}с){extra}"
+            else:
+                msg = f"❌ Ошибка выполнения (код {rc}, за {dt:.2f}с)"
+            self.after(0, lambda m=msg: self._log(m))
 
         threading.Thread(target=_exec, daemon=True).start()
+
+    def _is_service_alive(self, key: str) -> bool:
+        if key in self.svc_procs and self.svc_procs[key].poll() is None:
+            return True
+        _, scr = CORE_SERVICES[key]
+        return len(find_running_pids(scr)) > 0
+
+    def _is_autopilot_running(self) -> bool:
+        return self._is_service_alive("autopilot")
+
+    def _is_factory_mode_project(self, proj: str) -> bool:
+        return proj == "ai_helper" or self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
+
+    def _start_single_service(self, key: str) -> None:
+        if self._is_service_alive(key):
+            return
+        lbl, scr = CORE_SERVICES[key]
+        sp = HELPER_DIR / scr
+        if not sp.exists():
+            return
+        self._log(f"🚀 Запуск [{lbl}]...")
+        self.svc_procs[key] = spawn_logged_process(
+            key,
+            sp,
+            f"{key}.log",
+            lambda l: self.after(0, lambda x=l: self._log(x)),
+            lambda rc, k=key, lb=lbl: self.after(0, lambda: self._on_service_exit(k, lb, rc)),
+        )
+
+    def _stop_single_service(self, key: str) -> None:
+        lbl, scr = CORE_SERVICES[key]
+        if key in self.svc_procs and self.svc_procs[key].poll() is None:
+            try:
+                self.svc_procs[key].terminate()
+            except Exception:
+                pass
+        self.svc_procs.pop(key, None)
+        stop_external_process(scr)
+        self._log(f"⏹ Служба [{lbl}] остановлена.")
+
+    def set_factory_running(self, should_run: bool) -> None:
+        if should_run:
+            for k in CORE_SERVICES:
+                self._start_single_service(k)
+        else:
+            for k in CORE_SERVICES:
+                self._stop_single_service(k)
+        self._update_svc_btns()
+
+    def restart_factory(self) -> None:
+        self._log("🔄 Перезапуск AI Factory (все 3 службы)...")
+        self.set_factory_running(False)
+        self.after(450, lambda: self.set_factory_running(True))
+
+    def _update_svc_btns(self) -> None:
+        ap_alive = self._is_autopilot_running()
+        for k, (lbl, _) in CORE_SERVICES.items():
+            alive = ap_alive if k == "autopilot" else self._is_service_alive(k)
+            self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
+        if hasattr(self, "btn_factory_toggle"):
+            cur_p = Path(ACTIVE_FILE.read_text("utf-8").strip()).name if ACTIVE_FILE.exists() and ACTIVE_FILE.read_text("utf-8").strip() else self.current_project
+            active_cnt = 0
+            if PROJECTS_ROOT.exists():
+                for tf in PROJECTS_ROOT.glob("*/tasks.txt"):
+                    if not tf.parent.name.startswith("."):
+                        active_cnt += sum(
+                            1 for ln in tf.read_text("utf-8", errors="ignore").splitlines()
+                            if ln.strip() and not ln.strip().startswith(("[DONE]", "[FAILED]", "[SKIPPED]", "#"))
+                        )
+            self.lbl_factory_proj.configure(text=f"Проект: {cur_p} | Задач: {active_cnt}")
+            self.lbl_factory_state.configure(
+                text="🟢 В РАБОТЕ" if ap_alive else "⚪ ОСТАНОВЛЕН",
+                fg="#4ade80" if ap_alive else "#94a3b8",
+            )
+            self.btn_factory_toggle.configure(
+                text="⏹ Стоп" if ap_alive else "▶ Запустить",
+                bg="#dc2626" if ap_alive else "#16a34a",
+            )
+        if hasattr(self, "btn_proc") and self._is_factory_mode_project(self.current_project):
+            self.btn_proc.configure(
+                text="⏹ Стоп" if ap_alive else "🚀 Запустить",
+                bg="#dc2626" if ap_alive else "#0d9488",
+            )
+
+    def _on_service_exit(self, key: str, lbl: str, rc: int | None) -> None:
+        self._update_svc_btns()
+        if rc not in (None, 0, -15, 1):
+            lf = HELPER_DIR / f"{key}.log"
+            tail = "\n".join(lf.read_text("utf-8", errors="ignore").splitlines()[-10:]) if lf.exists() else ""
+            self._log(f"❌ Служба [{lbl}] упала (код {rc}):\n{tail}")
+
+    def toggle_core_service(self, key: str) -> None:
+        if key == "autopilot":
+            self.set_factory_running(not self._is_autopilot_running())
+            return
+        if self._is_service_alive(key):
+            self._stop_single_service(key)
+        else:
+            self._start_single_service(key)
+        self._update_svc_btns()
+
+    def push_current_git(self) -> None:
+        p = self.current_project
+        threading.Thread(target=lambda: (self.after(0, lambda: self._log(f"📦 Commit & Push [{p}]...")), self.after(0, lambda r=git_push_repo(PROJECTS_ROOT / p): self._log(r))), daemon=True).start()
+
+    def push_all_git(self) -> None:
+        threading.Thread(target=lambda: (self.after(0, lambda: self._log("🚀 Массовый Commit & Push...")), self.after(0, lambda r=git_push_all_projects(PROJECTS_ROOT): self._log(r))), daemon=True).start()
+
+    def select_department(self, dept: str) -> None:
+        self.current_dept = dept
+        for d, b in self.dept_btns.items():
+            b.configure(bg="#2563eb" if d == dept else "#1e293b")
+        self.proj_list.delete(0, tk.END)
+        for p in DEPARTMENTS[dept]:
+            self.proj_list.insert(tk.END, p)
+        if DEPARTMENTS[dept]:
+            self.proj_list.selection_set(0)
+            self.select_project(DEPARTMENTS[dept][0], force=True)
+
+    def set_scope_filter(self, scope: str) -> None:
+        self.scope_filter = scope
+        if hasattr(self, "scope_btns"):
+            for k, b in self.scope_btns.items():
+                b.configure(bg="#2563eb" if k == scope else "#334155")
+        self.select_project(self.current_project, force=True)
+
+    def set_status_filter(self, status: str) -> None:
+        self.status_filter = status
+        if hasattr(self, "status_btns"):
+            for k, b in self.status_btns.items():
+                b.configure(bg="#2563eb" if k == status else "#334155")
+        self.select_project(self.current_project, force=True)
+
+    def select_project(self, proj: str, force: bool = False) -> None:
+        self.current_project = proj
+        self.lbl_title.configure(text=f"📁 {proj} ({self.current_dept})")
+        if hasattr(self, "scope_frame"):
+            if proj == "ai_helper":
+                if not self.scope_frame.winfo_ismapped():
+                    self.scope_frame.pack(side=tk.LEFT, padx=(0, 8), before=self.status_btns["ALL"])
+            else:
+                self.scope_frame.pack_forget()
+        if hasattr(self, "lbl_term_cwd"):
+            self.lbl_term_cwd.configure(text=f"PS {proj}>")
+        is_java = self.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")
+        self.btn_build.configure(text="🔨 Собрать JAR" if is_java else "🗜 Собрать архив", bg="#d97706" if is_java else "#0284c7")
+        if is_java:
+            self.btn_proc.pack_forget()
+            self.btn_restart_proc.pack_forget()
+            if hasattr(self, "btn_build_all_jars") and not self.btn_build_all_jars.winfo_ismapped():
+                self.btn_build_all_jars.pack(side=tk.LEFT, padx=5, after=self.btn_build)
+            if hasattr(self, "btn_jar_log") and not self.btn_jar_log.winfo_ismapped():
+                self.btn_jar_log.pack(side=tk.LEFT, padx=5, after=self.btn_build_all_jars)
+        else:
+            if hasattr(self, "btn_build_all_jars"):
+                self.btn_build_all_jars.pack_forget()
+            if hasattr(self, "btn_jar_log"):
+                self.btn_jar_log.pack_forget()
+            if not self.btn_proc.winfo_ismapped():
+                self.btn_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
+            if not self.btn_restart_proc.winfo_ismapped():
+                self.btn_restart_proc.pack(side=tk.LEFT, padx=5, before=self.btn_build)
+            run = proj in self.procs and self.procs[proj].poll() is None
+            self.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
+        include_all = (proj == "ai_helper" and self.scope_filter == "ALL")
+        all_recs = get_project_records(proj, include_all=include_all)
+        recs = all_recs if self.status_filter == "ALL" else [r for r in all_recs if r[1] == self.status_filter]
+        snap = (proj, self.scope_filter, self.status_filter, tuple((r[0], r[1], r[4], r[6]) for r in recs))
+        if not force and snap == self._last_snapshot:
+            return
+        self._last_snapshot = snap
+        self.lbl_stat.configure(text=f"✅ Готово: {sum(r[1]=='ГОТОВО' for r in all_recs)} | ⏳ В очереди: {sum(r[1]=='В ОЧЕРЕДИ' for r in all_recs)} | ❌ Ошибок: {sum(r[1]=='ОШИБКА' for r in all_recs)}")
+        sel_tid = str(self.tree.item(self.tree.selection()[0], "values")[0]) if self.tree.selection() else None
+        self.tree.delete(*self.tree.get_children())
+        target = None
+        for r in recs:
+            iid = self.tree.insert("", tk.END, values=(r[0], r[1], r[2], r[4], r[6]), tags=(r[1],))
+            if sel_tid and str(r[0]) == sel_tid:
+                target = iid
+        if target:
+            self.tree.selection_set(target)
+        elif force:
+            jl = PROJECTS_ROOT / proj / "jar_build.log"
+            rl = PROJECTS_ROOT / proj / "run.log"
+            self.log_box.delete("1.0", tk.END)
+            if is_java and jl.exists():
+                self.log_box.insert("1.0", f"--- {proj}/jar_build.log (последние 40 строк) ---\n" + "\n".join(jl.read_text("utf-8", errors="ignore").splitlines()[-40:]) + "\n")
+                self.log_box.see(tk.END)
+            elif rl.exists():
+                self.log_box.insert("1.0", f"--- {proj}/run.log ---\n" + "\n".join(rl.read_text("utf-8", errors="ignore").splitlines()[-25:]) + "\n")
+            elif recs:
+                self._show_rec(recs[0])
+
+    def _get_selected_task_text(self) -> str | None:
+        sel = self.tree.selection()
+        if not sel:
+            return None
+        vals = self.tree.item(sel[0], "values")
+        return str(vals[2]) if len(vals) > 2 else None
+
+    def show_tree_menu(self, event) -> None:
+        row_id = self.tree.identify_row(event.y)
+        if row_id:
+            self.tree.selection_set(row_id)
+            self.tree_menu.tk_popup(event.x_root, event.y_root)
+
+    def retry_selected_task(self) -> None:
+        task = self._get_selected_task_text()
+        if not task:
+            return
+        reset_task_record(self.current_project, task)
+        sync_all_history()
+        self.select_project(self.current_project, force=True)
+        self._log(f"🔄 Задача возвращена в очередь [{self.current_project}]: {task}")
+
+    def delete_selected_task(self) -> None:
+        sel = self.tree.selection()
+        if not sel:
+            return
+        items = list(sel)
+        tasks = [str(self.tree.item(iid, "values")[2]) for iid in items if len(self.tree.item(iid, "values")) > 2]
+        if not tasks:
+            return
+        for iid in items:
+            self.tree.delete(iid)
+        for task in tasks:
+            delete_task_record(self.current_project, task)
+            self._log(f"🗑 Задача удалена из [{self.current_project}]: {task}")
+        sync_all_history()
+        self.select_project(self.current_project, force=True)
+
+    def copy_selected_task(self) -> None:
+        task = self._get_selected_task_text()
+        if task:
+            self.clipboard_clear()
+            self.clipboard_append(task)
+            self._log("📋 Текст задачи скопирован в буфер.")
+
+    def on_row_sel(self, _e=None) -> None:
+        sel = self.tree.selection()
+        if sel:
+            tid = str(self.tree.item(sel[0], "values")[0])
+            for r in get_project_records(self.current_project):
+                if str(r[0]) == tid:
+                    self._show_rec(r)
+                    break
+
+    def _show_rec(self, r: tuple) -> None:
+        self._log(f"\n📌 ID #{r[0]} | {r[1]} | {r[3] or '-'} -> {r[4] or '-'}\nЗадача: {r[2]}\n{'-'*60}\n{r[6] or 'Ошибок нет.'}")
+
+    
+
+    def add_task(self) -> None:
+        self.update_idletasks()
+        dlg = tk.Toplevel(self)
+        dlg.title(f"Новые задачи -> {self.current_project}")
+        w, h = 540, 290
+        x = self.winfo_rootx() + (self.winfo_width() - w) // 2
+        y = self.winfo_rooty() + (self.winfo_height() - h) // 2
+        dlg.geometry(f"{w}x{h}+{max(0, x)}+{max(0, y)}")
+        dlg.configure(bg="#0f172a")
+        dlg.transient(self)
+        dlg.grab_set()
+
+        tk.Label(dlg, text=f"Вставь задачу для {self.current_project} (каждая строка — отдельная задача):", bg="#0f172a", fg="#38bdf8", font=("Segoe UI", 10, "bold")).pack(anchor=tk.W, padx=12, pady=(10, 6))
+        box = tk.Text(dlg, bg="#1e293b", fg="#f8fafc", insertbackground="#38bdf8", font=("Segoe UI", 10), relief=tk.FLAT, height=8, wrap=tk.WORD)
+        box.pack(fill=tk.BOTH, expand=True, padx=12)
+        box.focus_set()
+
+        def _paste() -> None:
+            try:
+                box.insert(tk.INSERT, self.clipboard_get())
+            except Exception:
+                pass
+
+        def _on_ctrl_key(e) -> str | None:
+            if e.keycode == 86:
+                _paste()
+                return "break"
+            return None
+
+        box.bind("<Control-KeyPress>", _on_ctrl_key)
+
+        def _save() -> None:
+            raw_lines = [ln.strip() for ln in box.get("1.0", tk.END).splitlines() if ln.strip()]
+            if raw_lines:
+                tagged_lines = [
+                    ln if ln.lower().startswith("проект:") else f"Проект: {self.current_project} | {ln}"
+                    for ln in raw_lines
+                ]
+                unified_dir = PROJECTS_ROOT / "ai_helper"
+                unified_dir.mkdir(parents=True, exist_ok=True)
+                tf = unified_dir / "tasks.txt"
+                old = tf.read_text("utf-8") if tf.exists() else ""
+                tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "\n".join(tagged_lines) + "\n", encoding="utf-8")
+                for c in tagged_lines:
+                    record_task_event(self.current_project, c, "В ОЧЕРЕДИ")
+                sync_all_history()
+                self.select_project(self.current_project, force=True)
+            dlg.destroy()
+
+        bar = tk.Frame(dlg, bg="#0f172a")
+        bar.pack(fill=tk.X, padx=12, pady=10)
+        tk.Button(bar, text="📋 Вставить из буфера", bg="#334155", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=_paste).pack(side=tk.LEFT)
+        tk.Button(bar, text="✅ Добавить в очередь", bg="#16a34a", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=5, cursor="hand2", command=_save).pack(side=tk.RIGHT)
+
+    def _is_proj_running(self, proj: str) -> bool:
+        return proj in self.procs and self.procs[proj].poll() is None
+
+    def _stop_proj_process(self, proj: str) -> None:
+        if proj in self.procs and self.procs[proj].poll() is None:
+            try:
+                self.procs[proj].terminate()
+            except Exception:
+                pass
+        target_pattern = ENTRY_SCRIPTS.get(proj, proj)
+        stop_external_process(target_pattern)
+
+    def _start_proj_process(self, proj: str) -> None:
+        on_line = lambda l: self.after(0, lambda x=l: self._log(x)) if self.current_project == proj else None
+        on_exit = lambda rc: self.after(0, lambda: (self._log(f"⏹ [{proj}] завершён ({rc})."), self.select_project(self.current_project, force=True)))
+        if self.current_dept == "Игровой отдел":
+            self._log(f"🎮 Запуск Godot для {proj}...")
+            proc = launch_godot_project(proj, on_line, on_exit)
+            if proc:
+                self.procs[proj] = proc
+            return
+        sp = PROJECTS_ROOT / proj / ENTRY_SCRIPTS.get(proj, "main.py")
+        if not sp.exists():
+            messagebox.showwarning("Нет скрипта", f"Не найден: {sp}")
+            return
+        self._log(f"🚀 Запуск {sp.name} (лог: {proj}/run.log)...")
+        self.procs[proj] = spawn_logged_process(proj, sp, "run.log", on_line, on_exit)
+
+    def toggle_proc(self) -> None:
+        proj = self.current_project
+        if self._is_proj_running(proj):
+            self._stop_proj_process(proj)
+            self._log(f"⏹ [{proj}] остановлен.")
+            self.select_project(proj, force=True)
+            return
+        self._start_proj_process(proj)
+        self.select_project(proj, force=True)
+
+    def restart_proc(self) -> None:
+        proj = self.current_project
+        self._log(f"🔄 Рестарт [{proj}]...")
+        self._stop_proj_process(proj)
+        self.after(300, lambda: (self._start_proj_process(proj), self.select_project(proj, force=True)))
+
+    def show_jar_build_log(self) -> None:
+        proj = self.current_project
+        jl = PROJECTS_ROOT / proj / "jar_build.log"
+        self.log_box.delete("1.0", tk.END)
+        if not jl.exists():
+            self.log_box.insert("1.0", f"ℹ️ Лог сборки {proj}/jar_build.log ещё не создан. Нажми «🔨 Собрать JAR».\n")
+            return
+        self.log_box.insert("1.0", f"=== ПОЛНЫЙ ЛОГ СБОРКИ {proj}/jar_build.log ===\n" + jl.read_text("utf-8", errors="ignore") + "\n")
+        self.log_box.see(tk.END)
+
+    def build_artifact(self) -> None:
+        proj = self.current_project
+        fn = build_twilight_jar if proj.startswith("Twilight") else build_project_archive
+        fn(proj, lambda m: self.after(0, lambda x=m: self._log(x)), lambda: self.after(0, lambda: self.select_project(proj, force=True)))
+
+    def build_all_twilight_jars(self) -> None:
+        builder = HELPER_DIR / "jar_builder.py"
+        if not builder.exists():
+            self._log("❌ Файл jar_builder.py не найден.")
+            return
+        plugins = list(DEPARTMENTS.get("Minecraft TwilightFox", []))
+
+        def _run_all() -> None:
+            from datetime import datetime
+            batch_id = f"JAR-{datetime.now().strftime('%H%M%S')}"
+            stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            fin_stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+            self.after(0, lambda: self._log(f"\n🚀 [{batch_id}] Пакетная сборка {len(plugins)} плагинов TwilightFox..."))
+            ok_list: list[str] = []
+            err_list: list[str] = []
+            for idx, p in enumerate(plugins, 1):
+                p_dir = PROJECTS_ROOT / p
+                if not p_dir.exists():
+                    continue
+                item_id = f"{batch_id}-{idx:02d}"
+                self.after(0, lambda name=p, bid=item_id: self._log(f"🔨 [{bid}] Сборка {name}..."))
+                res = subprocess.run(
+                    [sys.executable, str(builder), p],
+                    cwd=str(HELPER_DIR),
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+                out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
+                ok = res.returncode == 0
+                status_label = "ГОТОВО" if ok else "ОШИБКА"
+                try:
+                    with open(p_dir / "jar_build.log", "a", encoding="utf-8") as jf:
+                        jf.write(f"\n=== [{item_id}] {stamp} | {p} | {status_label} ===\n{out}\n")
+                except Exception:
+                    pass
+                if ok:
+                    ok_list.append(p)
+                    record_task_event(p, f"[{item_id}] Сборка JAR ({p})", "ГОТОВО", finished_at=fin_stamp)
+                else:
+                    err_list.append(p)
+                    record_task_event(p, f"[{item_id}] Сборка JAR ({p})", "ОШИБКА", finished_at=fin_stamp, error_log=out[-2500:])
+                    self.after(0, lambda name=p, bid=item_id, msg=out[-500:]: self._log(f"❌ [{bid}] Ошибка в {name}:\n{msg}"))
+            sync_all_history()
+            summary = f"\n📊 [{batch_id}] Итог сборки JAR: ✅ Успешно: {len(ok_list)} | ❌ С ошибками: {len(err_list)}"
+            if err_list:
+                summary += f" ({', '.join(err_list)})"
+            self.after(0, lambda: (self._log(summary), self.select_project(self.current_project, force=True)))
+
+        threading.Thread(target=_run_all, daemon=True).start()
+
+    def restart_helper_app(self) -> None:
+        self._log("🔄 Перезапуск AI Helper и всех фоновых служб...")
+        threading.Thread(target=restart_ai_helper, daemon=True).start()
+
+    def open_excel(self) -> None:
+        sync_all_history()
+        if TRACKER_XLSX.exists():
+            os.startfile(str(TRACKER_XLSX))
+
+    def refresh_all(self) -> None:
+        sync_all_history()
+        self._update_svc_btns()
+        self.select_department(self.current_dept)
+
+    def _auto_tick(self) -> None:
+        try:
+            sync_all_history()
+            self._update_svc_btns()
+            self.select_project(self.current_project, force=False)
+        except Exception:
+            pass
+        self.after(3000, self._auto_tick)
+
+    def run_factory_stress_test(self) -> None:
+        from hub_actions import run_stress_test_action
+        run_stress_test_action(self)
+
+if __name__ == "__main__":
+    AIControlCenter().mainloop()
 
 
 ==================================================
@@ -2522,6 +3054,7 @@ from file_ops import (
 from git_export import git_push_repo_async
 from nudge_guard import maybe_nudge, track_reply
 from recovery_guard import check_stalled_or_broken, note_sent
+from task_queue import append_unique_tasks, find_global_next_task, get_next_task, mark_task_in_files, normalize_task_key
 from validator import check_unclosed_tags, clean_markdown, validate_code
 
 HELPER_DIR = Path(__file__).parent
@@ -2701,7 +3234,7 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
     proj = _resolve_target_project(base_proj, task)
     if proj is None:
         log(f"вЏ­пёЏ РџСЂРѕРїСѓСЃРє Р·Р°РґР°С‡Рё (РїР°РїРєР° РїСЂРѕРµРєС‚Р° РЅРµ РЅР°Р№РґРµРЅР° РІ C:\\Projects): {task}")
-        mark_task(base_proj, task, "SKIPPED", "РїР°РїРєР° РЅРµ РЅР°Р№РґРµРЅР°")
+        mark_task_in_files(base_proj, STATE, task, "SKIPPED", "РїР°РїРєР° РЅРµ РЅР°Р№РґРµРЅР°")
         found = _find_global_next_task(base_proj)
         return start_task_prompt(*found) if found else {"action": "idle"}
     STATE["current_task"], STATE["retries"], STATE["task_proj"], STATE["queue_proj"] = task, 0, str(proj), str(base_proj)
@@ -2726,7 +3259,7 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
 def _fail_and_next(base_proj: Path, reason: str) -> dict:
     bad_t = STATE["current_task"]
     log(f"вќЊ Р—Р°РґР°С‡Р° РїСЂРѕРІР°Р»РµРЅР° ({reason}): {bad_t}")
-    mark_task(base_proj, bad_t, "FAILED", reason)
+    mark_task_in_files(base_proj, STATE, bad_t, "FAILED", reason)
     nxt = get_next_task(base_proj)
     return start_task_prompt(base_proj, nxt) if nxt else {"action": "idle"}
 
@@ -2853,7 +3386,7 @@ def handle_step(payload: dict) -> dict:
         if "=== DONE ===" in source:
             done_t = STATE["current_task"]
             log(f"рџЏЃ Р“РѕС‚РѕРІРѕ: {done_t}")
-            mark_task(base_proj, done_t, "DONE")
+            mark_task_in_files(base_proj, STATE, done_t, "DONE")
             git_commit(proj, f"feat: {done_t}")
             found = _find_global_next_task(base_proj)
             if found:
@@ -2927,8 +3460,7 @@ def handle_step(payload: dict) -> dict:
             if not ok_p:
                 STATE["retries"] += 1
                 if STATE["retries"] >= MAX_RETRIES:
-                    mark_task(
-                        proj, STATE["current_task"], "FAILED", "РѕС€РёР±РєР° PATCH"
+                    mark_task_in_files(proj, STATE, STATE["current_task"], "FAILED", "РѕС€РёР±РєР° PATCH"
                     )
                     return handle_step(payload)
                 return {"action": "reply", "text": res_p}
@@ -2944,8 +3476,7 @@ def handle_step(payload: dict) -> dict:
                     f"вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ ({STATE['retries']}/{MAX_RETRIES}): {err}"
                 )
                 if STATE["retries"] >= MAX_RETRIES:
-                    mark_task(
-                        base_proj,
+                    mark_task_in_files(base_proj, STATE,
                         STATE["current_task"],
                         "FAILED",
                         "РѕС€РёР±РєР° РІР°Р»РёРґР°С†РёРё",
@@ -2972,7 +3503,7 @@ def handle_step(payload: dict) -> dict:
     if "=== DONE ===" in tail:
         done_t = STATE["current_task"]
         log(f"рџЏЃ Р“РѕС‚РѕРІРѕ: {done_t}")
-        mark_task(base_proj, done_t, "DONE")
+        mark_task_in_files(base_proj, STATE, done_t, "DONE")
         git_commit(proj, f"feat: {done_t}")
         git_push_repo_async(proj, log)
         found = _find_global_next_task(base_proj)
@@ -3945,123 +4476,6 @@ def build_project_zip(proj: Path) -> bytes:
                 continue
             zf.write(f, f.relative_to(proj).as_posix())
     return buf.getvalue()
-
-
-==================================================
-ФАЙЛ: github_radar.py
-==================================================
-import json
-import os
-import time
-import urllib.parse
-import urllib.request
-from typing import Any
-
-from storage import init_db, upsert_lead
-
-DEFAULT_TOPICS = ["fastapi", "llm-agent", "ai-automation", "python-backend"]
-
-
-def _gh_request(endpoint: str, token: str = "") -> dict[str, Any] | list[Any] | None:
-    url = f"https://github.com{endpoint}"
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "LeadRadar-Scanner/1.0",
-    }
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except Exception as exc:
-        print(f"[WARN] GitHub API {endpoint}: {exc}")
-        return None
-
-
-def scan_github_leads(
-    topics: list[str] | None = None,
-    pushed_after: str = "2026-06-01",
-    per_topic: int = 12,
-    token: str | None = None,
-) -> dict[str, int]:
-    init_db()
-    active_topics = topics or DEFAULT_TOPICS
-    gh_token = (token if token is not None else os.getenv("GITHUB_TOKEN", "")).strip()
-
-    seen_orgs: set[str] = set()
-    seen_users: set[str] = set()
-    added_count = 0
-    updated_count = 0
-
-    for topic in active_topics:
-        q = urllib.parse.quote(f"topic:{topic} stars:20..10000 pushed:>{pushed_after}")
-        search_res = _gh_request(f"/search/repositories?q={q}&sort=updated&per_page={per_topic}", gh_token)
-        if not isinstance(search_res, dict):
-            continue
-
-        for repo in search_res.get("items", []):
-            owner = repo.get("owner") or {}
-            if owner.get("type") != "Organization":
-                continue
-
-            org_login = (owner.get("login") or "").strip()
-            if not org_login or org_login in seen_orgs:
-                continue
-            seen_orgs.add(org_login)
-
-            org_data = _gh_request(f"/orgs/{org_login}", gh_token)
-            org_dict = org_data if isinstance(org_data, dict) else {}
-            company_name = (org_dict.get("name") or org_login).strip()
-            company_site = (org_dict.get("blog") or "").strip()
-            repo_name = (repo.get("name") or "").strip()
-
-            contribs = _gh_request(f"/repos/{org_login}/{repo_name}/contributors?per_page=3", gh_token)
-            if not isinstance(contribs, list):
-                continue
-
-            for item in contribs:
-                login = (item.get("login") or "").strip()
-                if not login or login in seen_users or item.get("type") != "User":
-                    continue
-                seen_users.add(login)
-
-                profile = _gh_request(f"/users/{login}", gh_token)
-                if not isinstance(profile, dict):
-                    continue
-
-                email = (profile.get("email") or "").strip()
-                twitter_user = (profile.get("twitter_username") or "").strip()
-                twitter_url = f"https://x.com{twitter_user}" if twitter_user else ""
-                blog = (profile.get("blog") or "").strip()
-                github_url = (profile.get("html_url") or f"https://github.com{login}").strip()
-
-                if not (email or twitter_url or blog):
-                    continue
-
-                _, is_new = upsert_lead({
-                    "company": company_name,
-                    "repo": repo_name,
-                    "topic": topic,
-                    "lead_name": (profile.get("name") or login).strip(),
-                    "email": email,
-                    "twitter": twitter_url,
-                    "website": blog or company_site,
-                    "github": github_url,
-                })
-                if is_new:
-                    added_count += 1
-                else:
-                    updated_count += 1
-                time.sleep(0.25)
-        time.sleep(1.0)
-
-    return {"added": added_count, "updated": updated_count, "total_scanned_users": len(seen_users)}
-
-
-if __name__ == "__main__":
-    stats = scan_github_leads()
-    print(f"Scan finished: {stats}")
 
 
 ==================================================
@@ -5639,6 +6053,7 @@ if __name__ == "__main__":
 ==================================================
 ФАЙЛ: main.py
 ==================================================
+import sys
 import threading
 import time
 import webbrowser
@@ -5648,32 +6063,30 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from github_radar import DEFAULT_TOPICS, scan_github_leads
+from mailer import send_safe_email
+from multi_radar import scan_hn_hiring, scan_remotive_companies
 from pitch_gen import generate_pitch
-from storage import init_db, list_leads, update_lead_pitch, update_lead_status
+from site_enricher import enrich_all_websites
+from storage import get_daily_sent_count, init_db, list_leads, update_lead_pitch, update_lead_status
 from ui_html import DASHBOARD_HTML
 
 app = FastAPI(title="Lead Radar")
 
-
 class ScanRequest(BaseModel):
     topics: str = ""
-    pushed_after: str = "2026-06-01"
-
+    pushed_after: str = "2026-01-01"
 
 class StatusRequest(BaseModel):
     id: int
     status: str
 
-
 @app.on_event("startup")
 def on_startup() -> None:
     init_db()
 
-
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
     return DASHBOARD_HTML
-
 
 @app.get("/api/leads")
 def api_leads(filter: str = "ALL") -> list[dict]:
@@ -5684,12 +6097,32 @@ def api_leads(filter: str = "ALL") -> list[dict]:
         return list_leads(status="SENT")
     return list_leads()
 
+@app.post("/api/scan_all")
+def api_scan_all(req: ScanRequest) -> dict[str, int]:
+    r_hn = scan_hn_hiring()
+    r_rem = scan_remotive_companies()
+    topics = [t.strip() for t in req.topics.split(",") if t.strip()] or DEFAULT_TOPICS
+    r_gh = scan_github_leads(topics=topics, pushed_after=req.pushed_after, per_topic=8)
+    r_enr = enrich_all_websites(limit=25)
+    return {
+        "added": r_hn["added"] + r_rem["added"] + r_gh["added"],
+        "enriched": r_enr["enriched"],
+    }
 
 @app.post("/api/scan")
 def api_scan(req: ScanRequest) -> dict[str, int]:
     topics = [t.strip() for t in req.topics.split(",") if t.strip()] or DEFAULT_TOPICS
     return scan_github_leads(topics=topics, pushed_after=req.pushed_after)
 
+@app.post("/api/scan_multi")
+def api_scan_multi() -> dict[str, int]:
+    r1 = scan_hn_hiring()
+    r2 = scan_remotive_companies()
+    return {"added": r1["added"] + r2["added"], "updated": r1["updated"] + r2["updated"]}
+
+@app.post("/api/enrich")
+def api_enrich() -> dict[str, int]:
+    return enrich_all_websites(limit=35)
 
 @app.get("/api/pitch/{lead_id}")
 def api_pitch(lead_id: int) -> dict[str, str]:
@@ -5703,21 +6136,28 @@ def api_pitch(lead_id: int) -> dict[str, str]:
         update_lead_pitch(lead_id, pitch)
     return {"pitch": pitch}
 
+@app.post("/api/send_email/{lead_id}")
+def api_send_email(lead_id: int) -> dict:
+    rows = list_leads()
+    lead = next((r for r in rows if int(r["id"]) == lead_id), None)
+    if not lead:
+        return {"ok": False, "msg": "Лид не найден"}
+    pitch = (lead.get("pitch_text") or "").strip() or generate_pitch(lead)
+    ok, msg = send_safe_email(lead_id, lead.get("email") or "", pitch)
+    return {"ok": ok, "msg": msg}
+
+@app.get("/api/quota")
+def api_quota() -> dict[str, int]:
+    return {"sent_today": get_daily_sent_count(), "daily_limit": 12}
 
 @app.post("/api/status")
 def api_status(req: StatusRequest) -> dict[str, bool]:
-    ok = update_lead_status(req.id, req.status)
-    return {"ok": ok}
-
-
-def _open_browser() -> None:
-    time.sleep(1.1)
-    webbrowser.open("http://127.0.0.1:8090")
-
+    return {"ok": update_lead_status(req.id, req.status)}
 
 if __name__ == "__main__":
     init_db()
-    threading.Thread(target=_open_browser, daemon=True).start()
+    if "--open" in sys.argv:
+        threading.Thread(target=lambda: (time.sleep(1.0), webbrowser.open("http://127.0.0.1:8090")), daemon=True).start()
     uvicorn.run(app, host="127.0.0.1", port=8090)
 
 
@@ -6002,45 +6442,6 @@ async function openFile(){
 async function saveFile(){ await api('write_file', {file: document.getElementById('fileSelect').value, content: document.getElementById('fileEditor').value}); }
 loadState(); setInterval(loadState, 2000);
 </script></body></html>"""
-
-
-==================================================
-ФАЙЛ: pitch_gen.py
-==================================================
-from typing import Any
-
-MY_GITHUB = "https://github.com"
-
-TOPIC_HOOKS = {
-    "fastapi": "building fast async APIs with FastAPI",
-    "llm-agent": "shipping autonomous LLM agent workflows",
-    "ai-automation": "automating developer workflows with AI",
-    "python-backend": "scaling Python backend services",
-}
-
-
-def generate_pitch(lead: dict[str, Any], my_github: str = MY_GITHUB) -> str:
-    raw_name = (lead.get("lead_name") or "").strip()
-    first_name = raw_name.split()[0] if raw_name else "there"
-    company = (lead.get("company") or "your team").strip()
-    repo = (lead.get("repo") or "").strip()
-    topic = (lead.get("topic") or "").strip().lower()
-
-    hook = TOPIC_HOOKS.get(topic, f"working on {topic}" if topic else "building modern Python tools")
-    project_ref = f"{company} ({repo})" if repo and repo.lower() != company.lower() else (repo or company)
-
-    subject = f"Python / AI Engineer — quick note on {repo or company}"
-    body = (
-        f"Subject: {subject}\n\n"
-        f"Hi {first_name},\n\n"
-        f"I came across {project_ref} on GitHub — really like how you're {hook}.\n\n"
-        f"I'm a Python & AI Automation developer. Recently I built an AST-verified code generation "
-        f"orchestrator and async data pipelines (code is on my GitHub: {my_github}).\n\n"
-        f"Are you open to bringing on a remote contractor to help ship backend or AI features faster?\n\n"
-        f"Best,\n"
-        f"Andrey"
-    )
-    return body
 
 
 ==================================================
@@ -6939,148 +7340,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-==================================================
-ФАЙЛ: storage.py
-==================================================
-import sqlite3
-from datetime import datetime
-from pathlib import Path
-from typing import Any
-
-DB_PATH = Path(__file__).resolve().parent / "data" / "lead_radar.db"
-
-
-def get_conn() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, timeout=30)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL;")
-    conn.execute("PRAGMA synchronous=NORMAL;")
-    return conn
-
-
-def init_db() -> None:
-    with get_conn() as conn:
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS leads (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                company TEXT NOT NULL DEFAULT '',
-                repo TEXT NOT NULL DEFAULT '',
-                topic TEXT NOT NULL DEFAULT '',
-                lead_name TEXT NOT NULL DEFAULT '',
-                email TEXT NOT NULL DEFAULT '',
-                twitter TEXT NOT NULL DEFAULT '',
-                website TEXT NOT NULL DEFAULT '',
-                github TEXT NOT NULL DEFAULT '',
-                status TEXT NOT NULL DEFAULT 'NEW',
-                pitch_text TEXT NOT NULL DEFAULT '',
-                created_at TEXT NOT NULL
-            )
-            """
-        )
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_github ON leads(github);")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_email ON leads(email);")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_status ON leads(status);")
-
-
-def upsert_lead(data: dict[str, Any]) -> tuple[int, bool]:
-    init_db()
-    github = (data.get("github") or "").strip()
-    email = (data.get("email") or "").strip().lower()
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    with get_conn() as conn:
-        existing = None
-        if github:
-            existing = conn.execute("SELECT id FROM leads WHERE github = ?", (github,)).fetchone()
-        if not existing and email:
-            existing = conn.execute("SELECT id FROM leads WHERE lower(email) = ?", (email,)).fetchone()
-
-        if existing:
-            lead_id = int(existing["id"])
-            conn.execute(
-                """
-                UPDATE leads
-                SET company = COALESCE(NULLIF(?, ''), company),
-                    repo = COALESCE(NULLIF(?, ''), repo),
-                    topic = COALESCE(NULLIF(?, ''), topic),
-                    lead_name = COALESCE(NULLIF(?, ''), lead_name),
-                    email = COALESCE(NULLIF(?, ''), email),
-                    twitter = COALESCE(NULLIF(?, ''), twitter),
-                    website = COALESCE(NULLIF(?, ''), website),
-                    pitch_text = COALESCE(NULLIF(?, ''), pitch_text)
-                WHERE id = ?
-                """,
-                (
-                    (data.get("company") or "").strip(),
-                    (data.get("repo") or "").strip(),
-                    (data.get("topic") or "").strip(),
-                    (data.get("lead_name") or "").strip(),
-                    email,
-                    (data.get("twitter") or "").strip(),
-                    (data.get("website") or "").strip(),
-                    (data.get("pitch_text") or "").strip(),
-                    lead_id,
-                ),
-            )
-            return lead_id, False
-
-        cur = conn.execute(
-            """
-            INSERT INTO leads (
-                company, repo, topic, lead_name, email,
-                twitter, website, github, status, pitch_text, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                (data.get("company") or "").strip(),
-                (data.get("repo") or "").strip(),
-                (data.get("topic") or "").strip(),
-                (data.get("lead_name") or "").strip(),
-                email,
-                (data.get("twitter") or "").strip(),
-                (data.get("website") or "").strip(),
-                github,
-                (data.get("status") or "NEW").strip(),
-                (data.get("pitch_text") or "").strip(),
-                now,
-            ),
-        )
-        return int(cur.lastrowid), True
-
-
-def list_leads(only_with_email: bool = False, status: str = "") -> list[dict[str, Any]]:
-    init_db()
-    clauses: list[str] = []
-    params: list[Any] = []
-    if only_with_email:
-        clauses.append("email != ''")
-    if status and status.upper() != "ALL":
-        clauses.append("status = ?")
-        params.append(status.upper())
-
-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-    sql = f"SELECT * FROM leads {where} ORDER BY id DESC"
-    with get_conn() as conn:
-        rows = conn.execute(sql, params).fetchall()
-    return [dict(r) for r in rows]
-
-
-def update_lead_status(lead_id: int, status: str) -> bool:
-    init_db()
-    with get_conn() as conn:
-        cur = conn.execute("UPDATE leads SET status = ? WHERE id = ?", (status.strip().upper(), lead_id))
-        return cur.rowcount > 0
-
-
-def update_lead_pitch(lead_id: int, pitch_text: str) -> bool:
-    init_db()
-    with get_conn() as conn:
-        cur = conn.execute("UPDATE leads SET pitch_text = ? WHERE id = ?", (pitch_text.strip(), lead_id))
-        return cur.rowcount > 0
 
 
 ==================================================
@@ -8006,7 +8265,7 @@ def get_project_records(project: str, include_all: bool = False) -> list[tuple]:
     conn = _connect()
     cur = conn.cursor()
     if include_all:
-        cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history ORDER BY id DESC")
+        cur.execute("SELECT MAX(id), status, task_text, started_at, finished_at, changed_files, error_log FROM task_history GROUP BY trim(task_text) ORDER BY MAX(id) DESC")
     else:
         cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history WHERE project=? ORDER BY id DESC", (project,))
     res = cur.fetchall()
@@ -8273,99 +8532,6 @@ def render_readme(plugins_meta: list) -> str:
 
 
 ==================================================
-ФАЙЛ: ui_html.py
-==================================================
-DASHBOARD_HTML = """<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lead Radar — Поиск тимлидов</title>
-<style>
-body{background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0;padding:18px;max-width:1280px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-h1{margin:0;font-size:22px;color:#38bdf8}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input,button{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 12px;font-size:13.5px}
-button{cursor:pointer;font-weight:600}
-.btn-go{background:#16a34a;border-color:#22c55e}.btn-blue{background:#2563eb;border-color:#3b82f6}.btn-warn{background:#d97706;border-color:#f59e0b}
-.btn-flt.active{background:#2563eb;border-color:#60a5fa}
-table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:10px;overflow:hidden;font-size:13.5px}
-th,td{padding:10px 12px;border-bottom:1px solid #334155;text-align:left;vertical-align:top}
-th{background:#020617;color:#94a3b8;font-weight:700}
-a{color:#38bdf8;text-decoration:none}
-.badge{padding:3px 8px;border-radius:12px;font-size:11.5px;font-weight:700}
-.st-NEW{background:#1e3a8a;color:#bfdbfe}.st-SENT{background:#14532d;color:#bbf7d0}.st-SKIP{background:#334155;color:#cbd5e1}
-#toast{position:fixed;right:18px;bottom:18px;background:#16a34a;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;display:none}
-</style></head><body>
-<div class="top">
-  <h1>📡 Lead Radar — Прямой выход на тимлидов</h1>
-  <div class="bar">
-    <input id="topics" value="fastapi, llm-agent, ai-automation, python-backend" style="width:290px" placeholder="Темы через запятую">
-    <button id="scanBtn" class="btn-go" onclick="runScan()">🚀 Запустить поиск лидов</button>
-  </div>
-</div>
-<div class="bar" style="margin-bottom:12px">
-  <button class="btn-flt active" data-f="ALL" onclick="setFilter('ALL',this)">Все (<span id="cAll">0</span>)</button>
-  <button class="btn-flt" data-f="EMAIL" onclick="setFilter('EMAIL',this)">✉️ С почтой</button>
-  <button class="btn-flt" data-f="SENT" onclick="setFilter('SENT',this)">✅ Отправлено</button>
-  <span id="scanInfo" style="color:#94a3b8;font-size:13px;margin-left:8px"></span>
-</div>
-<table><thead><tr>
-  <th>Компания / Репо</th><th>Тимлид</th><th>Контакты</th><th>Статус</th><th>Действия</th>
-</tr></thead><tbody id="tbody"></tbody></table>
-<div id="toast">Скопировано в буфер!</div>
-<script>
-let curFilter = 'ALL', leadsCache = {};
-function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2200); }
-function setFilter(f, btn){ curFilter=f; document.querySelectorAll('.btn-flt').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadLeads(); }
-async function runScan(){
-  const btn=document.getElementById('scanBtn'); btn.disabled=true; btn.textContent='⏳ Сканирую GitHub...';
-  const topics=document.getElementById('topics').value;
-  try{
-    const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topics})});
-    const d=await r.json();
-    document.getElementById('scanInfo').textContent=`Добавлено: ${d.added}, обновлено: ${d.updated}`;
-    toast(`Найдено новых: ${d.added}`);
-  }finally{ btn.disabled=false; btn.textContent='🚀 Запустить поиск лидов'; loadLeads(); }
-}
-async function loadLeads(){
-  const r=await fetch('/api/leads?filter='+curFilter);
-  const rows=await r.json();
-  document.getElementById('cAll').textContent=rows.length;
-  leadsCache={};
-  const tb=document.getElementById('tbody');
-  tb.innerHTML=rows.map(x=>{
-    leadsCache[x.id]=x;
-    const links=[
-      x.email?`<div>✉️ <b>${x.email}</b></div>`:'',
-      x.twitter?`<a href="${x.twitter}" target="_blank">X/Twitter</a>`:'',
-      x.website?`<a href="${x.website}" target="_blank">Сайт</a>`:'',
-      x.github?`<a href="${x.github}" target="_blank">GitHub</a>`:''
-    ].filter(Boolean).join(' · ');
-    return `<tr>
-      <td><b>${x.company}</b><br><span style="color:#94a3b8">${x.repo} · #${x.topic}</span></td>
-      <td>${x.lead_name}</td>
-      <td>${links||'—'}</td>
-      <td><span class="badge st-${x.status}">${x.status}</span></td>
-      <td>
-        <button class="btn-blue" onclick="copyPitch(${x.id})">📋 Скопировать письмо</button>
-        <button class="btn-go" onclick="setStatus(${x.id},'SENT')">✅ Отправлено</button>
-        <button onclick="setStatus(${x.id},'SKIP')">⏭</button>
-      </td></tr>`;
-  }).join('');
-}
-async function copyPitch(id){
-  const r=await fetch('/api/pitch/'+id); const d=await r.json();
-  await navigator.clipboard.writeText(d.pitch);
-  toast('Письмо скопировано! Вставь в почту и отправь.');
-}
-async function setStatus(id, status){
-  await fetch('/api/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,status})});
-  loadLeads();
-}
-loadLeads();
-</script></body></html>"""
-
-
-==================================================
 ФАЙЛ: validator.py
 ==================================================
 import ast
@@ -8473,21 +8639,21 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 6904,
-  "updated_at": "2026-12-18 12:02:23",
+  "pid": 1332,
+  "updated_at": "2026-12-18 13:18:02",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
-        "done": 147,
+        "pending": 2,
+        "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Создай requirements.txt со строками fastapi и uvicorn, чтобы при запуске через AI Control Center все зависимости были установлены"
+        "next_task": "Проект: lead_radar | Обнови main.py: убери автооткрытие новой вкладки браузера по умолчанию (открывай только если передан флаг --open), добавь единый эндпоинт POST /api/scan_all, который собирает стартапы из Hacker News Who is Hiring, Remotive API и GitHub-организаций, а затем сразу запускает пробив сайтов site_enricher.py"
       },
       "verify": {
-        "checked_py": 65,
+        "checked_py": 60,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

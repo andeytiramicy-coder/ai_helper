@@ -47,3 +47,22 @@ Traceback (most recent call last):
   File "C:\Projects\ai_helper\hub_views.py", line 4, in <module>
     from git_export import git_push_all_projects, git_push_repo
 ImportError: cannot import name 'git_push_all_projects' from 'git_export' (C:\Projects\ai_helper\git_export.py)
+
+============================================================
+[2026-12-18 12:03:28] Сбой запуска desktop_hub.py (код 1)
+Python: C:\Projects\.venv\Scripts\python.exe
+CWD: C:\Projects\ai_helper
+------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 659, in <module>
+    AIControlCenter().mainloop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 67, in __init__
+    build_hub_widgets(self, CORE_SERVICES)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\ai_helper\hub_ui.py", line 87, in build_hub_widgets
+    make_btn(act, "🧪 Затестить", "#059669", app.run_factory_stress_test).pack(side=tk.LEFT, padx=5)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\AppData\Local\Python\pythoncore-3.15-64\Lib\tkinter\__init__.py", line 2665, in __getattr__
+    return getattr(self.tk, attr)
+AttributeError: '_tkinter.tkapp' object has no attribute 'run_factory_stress_test'

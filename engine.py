@@ -17,6 +17,7 @@ from file_ops import (
 from git_export import git_push_repo_async
 from nudge_guard import maybe_nudge, track_reply
 from recovery_guard import check_stalled_or_broken, note_sent
+from task_queue import append_unique_tasks, find_global_next_task, get_next_task, mark_task_in_files, normalize_task_key
 from validator import check_unclosed_tags, clean_markdown, validate_code
 
 HELPER_DIR = Path(__file__).parent
@@ -196,7 +197,7 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
     proj = _resolve_target_project(base_proj, task)
     if proj is None:
         log(f"вЏ­пёЏ РџСЂРѕРїСѓСЃРє Р·Р°РґР°С‡Рё (РїР°РїРєР° РїСЂРѕРµРєС‚Р° РЅРµ РЅР°Р№РґРµРЅР° РІ C:\\Projects): {task}")
-        mark_task(base_proj, task, "SKIPPED", "РїР°РїРєР° РЅРµ РЅР°Р№РґРµРЅР°")
+        mark_task_in_files(base_proj, STATE, task, "SKIPPED", "РїР°РїРєР° РЅРµ РЅР°Р№РґРµРЅР°")
         found = _find_global_next_task(base_proj)
         return start_task_prompt(*found) if found else {"action": "idle"}
     STATE["current_task"], STATE["retries"], STATE["task_proj"], STATE["queue_proj"] = task, 0, str(proj), str(base_proj)
@@ -221,7 +222,7 @@ def start_task_prompt(base_proj: Path, task: str) -> dict:
 def _fail_and_next(base_proj: Path, reason: str) -> dict:
     bad_t = STATE["current_task"]
     log(f"вќЊ Р—Р°РґР°С‡Р° РїСЂРѕРІР°Р»РµРЅР° ({reason}): {bad_t}")
-    mark_task(base_proj, bad_t, "FAILED", reason)
+    mark_task_in_files(base_proj, STATE, bad_t, "FAILED", reason)
     nxt = get_next_task(base_proj)
     return start_task_prompt(base_proj, nxt) if nxt else {"action": "idle"}
 
@@ -348,7 +349,7 @@ def handle_step(payload: dict) -> dict:
         if "=== DONE ===" in source:
             done_t = STATE["current_task"]
             log(f"рџЏЃ Р“РѕС‚РѕРІРѕ: {done_t}")
-            mark_task(base_proj, done_t, "DONE")
+            mark_task_in_files(base_proj, STATE, done_t, "DONE")
             git_commit(proj, f"feat: {done_t}")
             found = _find_global_next_task(base_proj)
             if found:
@@ -422,8 +423,7 @@ def handle_step(payload: dict) -> dict:
             if not ok_p:
                 STATE["retries"] += 1
                 if STATE["retries"] >= MAX_RETRIES:
-                    mark_task(
-                        proj, STATE["current_task"], "FAILED", "РѕС€РёР±РєР° PATCH"
+                    mark_task_in_files(proj, STATE, STATE["current_task"], "FAILED", "РѕС€РёР±РєР° PATCH"
                     )
                     return handle_step(payload)
                 return {"action": "reply", "text": res_p}
@@ -439,8 +439,7 @@ def handle_step(payload: dict) -> dict:
                     f"вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ ({STATE['retries']}/{MAX_RETRIES}): {err}"
                 )
                 if STATE["retries"] >= MAX_RETRIES:
-                    mark_task(
-                        base_proj,
+                    mark_task_in_files(base_proj, STATE,
                         STATE["current_task"],
                         "FAILED",
                         "РѕС€РёР±РєР° РІР°Р»РёРґР°С†РёРё",
@@ -467,7 +466,7 @@ def handle_step(payload: dict) -> dict:
     if "=== DONE ===" in tail:
         done_t = STATE["current_task"]
         log(f"рџЏЃ Р“РѕС‚РѕРІРѕ: {done_t}")
-        mark_task(base_proj, done_t, "DONE")
+        mark_task_in_files(base_proj, STATE, done_t, "DONE")
         git_commit(proj, f"feat: {done_t}")
         git_push_repo_async(proj, log)
         found = _find_global_next_task(base_proj)

@@ -174,7 +174,7 @@ def get_project_records(project: str, include_all: bool = False) -> list[tuple]:
     conn = _connect()
     cur = conn.cursor()
     if include_all:
-        cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history ORDER BY id DESC")
+        cur.execute("SELECT MAX(id), status, task_text, started_at, finished_at, changed_files, error_log FROM task_history GROUP BY trim(task_text) ORDER BY MAX(id) DESC")
     else:
         cur.execute("SELECT id, status, task_text, started_at, finished_at, changed_files, error_log FROM task_history WHERE project=? ORDER BY id DESC", (project,))
     res = cur.fetchall()
