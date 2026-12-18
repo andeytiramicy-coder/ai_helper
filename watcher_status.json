@@ -1,19 +1,19 @@
 {
-  "pid": 11244,
-  "updated_at": "2026-12-18 13:31:28",
+  "pid": 8024,
+  "updated_at": "2026-12-18 13:31:43",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Перепиши multi_radar.py: парси коммерческие стартапы с удалённым наймом (без US-only) из Hacker News Who is Hiring (Algolia API) и Remotive API по стеку python, fastapi, ai, llm, agent, backend, automation, сохраняя суть стартапа с автопереводом на русский язык в поле summary"
+        "next_task": "Проект: lead_radar | Перепиши ui_html.py в двухпанельный интерфейс (всё в одном окне): слева таблица стартапов с фильтрами (Все / С почтой / Отправлено) и автообновлением каждые 1.5 сек во время сканирования, справа карточка выбранного стартапа с русским переводом описания, редактируемым письмом и кнопками Скопировать письмо, Отправлено и Пропустить"
       },
       "verify": {
-        "checked_py": 62,
+        "checked_py": 63,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
@@ -282,4 +282,4 @@
       }
     }
   }
-}
+}}
