@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from github_radar import DEFAULT_TOPICS, get_rate_limit, scan_github_leads
-from multi_radar import scan_hn_hiring, scan_remotive_companies
+from multi_radar import scan_hn_hiring
 from pitch_gen import generate_pitch
 from site_enricher import enrich_all_websites
 from storage import get_daily_sent_count, init_db, list_leads, update_lead_pitch, update_lead_status
@@ -76,13 +76,10 @@ def _bg_scan_worker(topics_raw: str = "", pushed_after: str = "2026-01-01", only
             SCAN_STATE["stage"] = f"Готово! {gh_info}"
             return
 
-        SCAN_STATE["stage"] = f"{gh_info} | 2/4 Hacker News..."
+        SCAN_STATE["stage"] = f"{gh_info} | 2/3 Hacker News..."
         r1 = scan_hn_hiring(max_items=120)
         SCAN_STATE["added"] += r1["added"]
-        SCAN_STATE["stage"] = f"{gh_info} | 3/4 Remotive (всего +{SCAN_STATE['added']})..."
-        r2 = scan_remotive_companies()
-        SCAN_STATE["added"] += r2["added"]
-        SCAN_STATE["stage"] = f"{gh_info} | 4/4 Проверка сайтов..."
+        SCAN_STATE["stage"] = f"{gh_info} | 3/3 Проверка сайтов (всего +{SCAN_STATE['added']})..."
         r4 = enrich_all_websites(limit=35)
         SCAN_STATE["enriched"] = r4["enriched"]
         SCAN_STATE["stage"] = (
