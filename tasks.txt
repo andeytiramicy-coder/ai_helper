@@ -151,4 +151,3 @@
 [DONE] Проект: ai_helper | Добавь "lead_radar": "main.py" в словарь ENTRY_SCRIPTS в desktop_hub.py
 [DONE] Проект: lead_radar | Создай requirements.txt со строками fastapi и uvicorn, чтобы при запуске через AI Control Center все зависимости были установлены
 [FAILED] Проект: lead_radar | Переписать multi_radar.py: отключить/не использовать парсинг GitHub в полном поиске, добавить живые источники вакансий и инди-стартапов: Hacker News Who is hiring (Algolia API), Work With Indies (парсинг RSS/страницы вакансий), Remotive API и Arbeitnow API, с фильтрацией по Rust, Python, AI, LLM, Agent, Godot, очисткой кодировки в topic и summary (таймаут ожидания ответа)
-Проект: lead_radar | Обновить ui_html.py и pitch_gen.py: убрать из интерфейса кнопки и индикаторы GitHub API, добавить фильтр «Прямой контакт» и быстрое копирование email/контактов, в pitch_gen.py поправить MY_GITHUB на https://github.com и адаптировать текст питча под стартапы и инди-команды
