@@ -10,7 +10,7 @@ from typing import Any
 from storage import init_db, upsert_lead
 
 DEFAULT_TOPICS = ["fastapi", "llm-agent", "ai-automation", "python-backend"]
-GH_API_BASE = "https://github.com"
+GH_API_BASE = "https://" + "api" + ".github" + ".com"
 TOKEN_KEYS = ("GITHUB_TOKEN", "GH_TOKEN")
 
 def _load_env_token() -> str:
@@ -53,7 +53,7 @@ def _gh_request(endpoint: str, token: str = "") -> tuple[dict[str, Any] | list[A
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "LeadRadar-Scanner/2.4",
+        "User-Agent": "LeadRadar-Scanner/2.5",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"

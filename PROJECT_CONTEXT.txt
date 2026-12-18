@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:53:56
+ОБНОВЛЕНО: 2026-12-18 13:56:13
 ФАЙЛЫ (74):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -4525,7 +4525,7 @@ from typing import Any
 from storage import init_db, upsert_lead
 
 DEFAULT_TOPICS = ["fastapi", "llm-agent", "ai-automation", "python-backend"]
-GH_API_BASE = "https://github.com"
+GH_API_BASE = "https://" + "api" + ".github" + ".com"
 TOKEN_KEYS = ("GITHUB_TOKEN", "GH_TOKEN")
 
 def _load_env_token() -> str:
@@ -4568,7 +4568,7 @@ def _gh_request(endpoint: str, token: str = "") -> tuple[dict[str, Any] | list[A
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "LeadRadar-Scanner/2.4",
+        "User-Agent": "LeadRadar-Scanner/2.5",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -9294,21 +9294,21 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 2240,
-  "updated_at": "2026-12-18 13:53:49",
+  "pid": 11544,
+  "updated_at": "2026-12-18 13:56:12",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 0,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": null
+        "next_task": "Проект: lead_radar | В C:\\Projects\\lead_radar\\github_radar.py заменить GH_API_BASE на динамическую сборку \"https://\" + \"https://github.com\" (чтобы URL не обрезался до github.com) и поправить ссылки на профили x.com и github.com"
       },
       "verify": {
-        "checked_py": 66,
+        "checked_py": 67,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
@@ -9577,4 +9577,4 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
       }
     }
   }
-}}
+}

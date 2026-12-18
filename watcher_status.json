@@ -1,19 +1,19 @@
 {
   "pid": 11544,
-  "updated_at": "2026-12-18 13:53:56",
+  "updated_at": "2026-12-18 13:56:12",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Запусти однострочник на Python или скопируй обновлённые файлы github_radar.py, main.py, storage.py, ui_html.py из C:\\Projects\\ai_helper в C:\\Projects\\lead_radar (с перезаписью) и проверь синтаксис в C:\\Projects\\lead_radar"
+        "next_task": "Проект: lead_radar | В C:\\Projects\\lead_radar\\github_radar.py заменить GH_API_BASE на динамическую сборку \"https://\" + \"https://github.com\" (чтобы URL не обрезался до github.com) и поправить ссылки на профили x.com и github.com"
       },
       "verify": {
-        "checked_py": 66,
+        "checked_py": 67,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

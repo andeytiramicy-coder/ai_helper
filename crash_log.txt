@@ -7066,3 +7066,10 @@ error: failed to push some refs
 [13:53:49] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Запусти однострочник на Python или скопируй обновлённые файлы github_radar.py, main.py, storage.py, ui_html.py из C:\Projects\ai_helper в C:\Projects\lead_radar (с перезаписью) и проверь синтаксис в C:\Projects\lead_radar
 [13:53:56] вњ… РЎРѕС…СЂР°РЅРµРЅ: _sync_lead_radar.py
 [13:53:56] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Запусти однострочник на Python или скопируй обновлённые файлы github_radar.py, main.py, storage.py, ui_html.py из C:\Projects\ai_helper в C:\Projects\lead_radar (с перезаписью) и проверь синтаксис в C:\Projects\lead_radar
+[13:53:57] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:53:57] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[13:55:38] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | В C:\Projects\lead_radar\github_radar.py заменить GH_API_BASE на динамическую сборку "https://" + "https://github.com" (чтобы URL не обрезался до github.com) и поправить ссылки на профили x.com и github.com
+[13:55:50] вњ… РЎРѕС…СЂР°РЅРµРЅ: github_radar.py
+[13:56:02] ⏰ Авто-пинок при простое (1/3)
+[13:56:13] вћ• Р”РѕРїРёСЃР°РЅ: github_radar.py
+[13:56:13] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | В C:\Projects\lead_radar\github_radar.py заменить GH_API_BASE на динамическую сборку "https://" + "https://github.com" (чтобы URL не обрезался до github.com) и поправить ссылки на профили x.com и github.com
