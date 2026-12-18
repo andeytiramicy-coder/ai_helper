@@ -1,6 +1,6 @@
 {
-  "pid": 2240,
-  "updated_at": "2026-12-18 14:09:28",
+  "pid": 11544,
+  "updated_at": "2026-12-18 14:10:06",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -10,10 +10,10 @@
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Удали временные скрипты _read_engine_mid.py, _read_engine_tail.py, _sync_lead_radar.py и копии файлов lead_radar (github_radar.py, main.py, multi_radar.py, site_enricher.py, storage.py, ui_html.py) из папки C:\\Projects\\ai_helper, чтобы не засорять корень ядра"
+        "next_task": "Проект: ai_helper | Допиши в engine.py функцию handle_step через APPEND (с определением proj через _resolve_target_project(base_proj, STATE.get(\"current_task\") or \"\") и записью APPEND через write_with_backup), чтобы восстановить полный рабочий код engine.py"
       },
       "verify": {
-        "checked_py": 69,
+        "checked_py": 70,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

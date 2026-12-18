@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 14:09:31
+ОБНОВЛЕНО: 2026-12-18 14:10:11
 ФАЙЛЫ (77):
 - _cleanup_helper_junk.py
 - _fix_hunterjob_db.py
@@ -3609,6 +3609,217 @@ def handle_step(payload: dict) -> dict:
         }
     return {"action": "wait"}
 
+def handle_step(payload: dict) -> dict:
+    try:
+        importlib.reload(file_ops)
+        importlib.reload(git_export)
+    except Exception:
+        pass
+    base_proj = get_project_dir()
+    cur_t = STATE.get("current_task") or ""
+    proj = _resolve_target_project(base_proj, cur_t) if cur_t else (Path(STATE["task_proj"]) if STATE.get("task_proj") else base_proj)
+    if cur_t:
+        STATE["task_proj"] = str(proj)
+
+    source = (
+        (payload.get("codeBlock") or "")
+        .replace("\xa0", " ")
+        .replace("\(\r\\)n", "\n")
+    )
+
+    if "=== MANAGER_REPLY ===" in source and "=== END ===" in source:
+        m = re.search(r"===\s*MANAGER_REPLY\s*===\s*\n(.*?)\n===\s*END\s*===", source, re.DOTALL)
+        if m:
+            STATE["manager_ans"] = m.group(1).strip()
+            STATE["manager_req"] = None
+            log("💬 ИИ-Менеджер подготовил ответ клиенту!")
+            return {"action": "wait"}
+
+    if STATE["manager_req"]:
+        req = STATE["manager_req"]
+        STATE["manager_req"] = None
+        log("📨 Запрашиваю ответ у ИИ-Менеджера...")
+        prompt = (
+            f"Ты ИИ-менеджер IT-студии. Сообщение/ТЗ клиента:\n{req}\n\n"
+            "Выдай строго в едином блоке ```python ... ```:\n"
+            "=== MANAGER_REPLY ===\n"
+            "1) ОТВЕТ КЛИЕНТУ:\n(вежливый, уверенный текст отклика без воды)\n\n"
+            "2) 3 УТОЧНЯЮЩИХ ВОПРОСА:\n...\n\n"
+            "3) ЗАДАЧИ ДЛЯ ОЧЕРЕДИ:\n(список коротких задач по 1 на строку)\n"
+            "=== END ==="
+        )
+        return {"action": "reply", "text": prompt}
+
+    if "ADD_TASKS:" in source and "END" in source:
+        matches = list(re.finditer(
+            r"={2,3}\s*ADD_TASKS:\s*([^\n=]+?)\s*={2,3}\s*(.*?)\s*={2,3}\s*END\s*={2,3}",
+            source,
+            re.DOTALL,
+        ))
+        if matches:
+            added_total = 0
+            last_target = base_proj
+            for m_tasks in matches:
+                target_name = re.sub(r"[^a-zA-Z0-9_.-]", "", m_tasks.group(1).strip())
+                t_proj = (PROJECTS_ROOT / target_name) if target_name else base_proj
+                t_proj.mkdir(parents=True, exist_ok=True)
+                tf = t_proj / "tasks.txt"
+                raw_lines = [l.strip() for l in m_tasks.group(2).splitlines() if l.strip()]
+                added_cnt = append_unique_tasks(tf, raw_lines, max_batch=6)
+                if added_cnt > 0:
+                    export_context_doc(t_proj)
+                    added_total += added_cnt
+                    last_target = t_proj
+                    log(f"📥 Авто-добавлено задач в {t_proj.name}: {added_cnt}")
+            if added_total > 0:
+                ACTIVE_FILE.write_text(str(last_target), encoding="utf-8")
+                nxt = get_next_task(last_target)
+                return start_task_prompt(last_target, nxt) if nxt else {"action": "wait"}
+            return {"action": "wait"}
+
+    if STATE["paused"]:
+        return {"action": "idle"}
+
+    if not STATE["current_task"]:
+        found = _find_global_next_task(base_proj)
+        if found:
+            return start_task_prompt(*found)
+        if STATE.get("task_proj"):
+            finished_proj = Path(STATE["task_proj"])
+            STATE["task_proj"] = None
+            git_push_repo_async(finished_proj, log)
+            log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
+            try:
+                winsound.MessageBeep()
+            except Exception:
+                pass
+            return {
+                "action": "reply",
+                "text": "✅ Все задачи выполнены! (Не забудь проверить README.md и сдачу проекта).",
+            }
+        return {"action": "idle"}
+
+    unclosed_err = check_unclosed_tags(source, STATE["current_task"])
+    if unclosed_err:
+        bad_sig = hash(("UNCLOSED", STATE["current_task"], len(source)))
+        if bad_sig not in PROCESSED:
+            PROCESSED.add(bad_sig)
+            STATE["retries"] += 1
+            log(f"⚠️ Обрыв тега команды ({STATE['retries']}/{MAX_RETRIES}) — запрашиваю продолжение/разбиение")
+            if STATE["retries"] >= MAX_RETRIES:
+                return _fail_and_next(base_proj, "ответ обрезался до === END ===")
+            return note_sent({"action": "reply", "text": unclosed_err}, STATE["current_task"])
+
+    matches = BLOCK_RE.findall(source)
+    if not matches:
+        if "=== DONE ===" in source:
+            done_t = STATE["current_task"]
+            log(f"🏁 Готово: {done_t}")
+            mark_task_in_files(base_proj, STATE, done_t, "DONE")
+            git_commit(proj, f"feat: {done_t}")
+            found = _find_global_next_task(base_proj)
+            if found:
+                return start_task_prompt(*found)
+            STATE["task_proj"] = None
+            git_push_repo_async(proj, log)
+            log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
+            try:
+                winsound.MessageBeep()
+            except Exception:
+                pass
+            return {
+                "action": "reply",
+                "text": "✅ Все задачи выполнены! (Не забудь проверить README.md и сдачу проекта).",
+            }
+        rec = check_stalled_or_broken(
+            source, STATE, PROCESSED, MAX_RETRIES, log,
+            lambda r: _fail_and_next(base_proj, r), is_duplicate=False,
+        )
+        return rec if rec else {"action": "wait"}
+
+    act, rel, code = matches[-1]
+    rel_clean = rel.strip()
+    if rel_clean.startswith(f"{proj.name}/"):
+        rel_clean = rel_clean[len(proj.name) + 1 :]
+
+    sig = hash((str(proj), STATE["current_task"], act, rel_clean, code.strip()))
+    if sig in PROCESSED:
+        rec = check_stalled_or_broken(
+            source, STATE, PROCESSED, MAX_RETRIES, log,
+            lambda r: _fail_and_next(base_proj, r), is_duplicate=True,
+        )
+        return rec if rec else {"action": "wait"}
+    PROCESSED.add(sig)
+
+    tgt = proj / rel_clean
+    if act == "READ":
+        if not tgt.exists():
+            return {"action": "reply", "text": f"Файл {rel_clean} не найден. Доступные файлы: {_list_project_files(proj)}"}
+        log(f"📖 Читаю {rel_clean}...")
+        return {
+            "action": "reply",
+            "text": (
+                f"Содержимое {rel_clean}:\n```text\n{tgt.read_text('utf-8')}\n```\n"
+                f"Теперь выполни задачу и обнови {rel_clean} через REPLACE_ALL или PATCH, в конце поставь === DONE ===."
+            ),
+        }
+
+    if act == "DELETE" and tgt.exists():
+        tgt.unlink()
+        export_context_doc(proj)
+        log(f"🗑️ Удалён: {rel_clean}")
+    elif act == "APPEND":
+        prev = tgt.read_text("utf-8") if tgt.exists() else ""
+        merged = (prev.rstrip("\n") + "\n\n" + clean_markdown(code)).strip()
+        write_with_backup(proj, tgt, merged)
+        log(f"➕ Дописан: {rel_clean}")
+    else:
+        if act == "PATCH":
+            ok_p, res_p = apply_patch(tgt, code)
+            if not ok_p:
+                STATE["retries"] += 1
+                if STATE["retries"] >= MAX_RETRIES:
+                    mark_task_in_files(proj, STATE, STATE["current_task"], "FAILED", "ошибка PATCH")
+                    return handle_step(payload)
+                return {"action": "reply", "text": res_p}
+            clean = res_p.strip()
+        else:
+            clean = clean_markdown(code)
+
+        if "=== NEXT: дальше ===" not in source[source.rfind(code) :]:
+            ok, err = validate_code(rel_clean, clean, MAX_LINES)
+            if not ok:
+                STATE["retries"] += 1
+                log(f"⚠️ Валидация ({STATE['retries']}/{MAX_RETRIES}): {err}")
+                if STATE["retries"] >= MAX_RETRIES:
+                    mark_task_in_files(base_proj, STATE, STATE["current_task"], "FAILED", "ошибка валидации")
+                    STATE["task_proj"] = None
+                    return handle_step(payload)
+                return {"action": "reply", "text": err}
+
+        write_with_backup(proj, tgt, clean)
+        log(f"{'♻️ Переписан' if act in ('REPLACE_ALL', 'OVERWRITE') else '✅ Сохранён'}: {rel_clean}")
+
+    tail = source[source.rfind(code) :] if code else source
+    if "=== NEXT: дальше ===" in tail:
+        return {"action": "reply", "text": "дальше (продолжай через APPEND! В конце === NEXT: дальше === или === DONE ===)"}
+    if "=== DONE ===" in tail:
+        done_t = STATE["current_task"]
+        log(f"🏁 Готово: {done_t}")
+        mark_task_in_files(base_proj, STATE, done_t, "DONE")
+        git_commit(proj, f"feat: {done_t}")
+        git_push_repo_async(proj, log)
+        found = _find_global_next_task(base_proj)
+        if found:
+            return start_task_prompt(*found)
+        STATE["task_proj"] = None
+        log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
+        try:
+            winsound.MessageBeep()
+        except Exception:
+            pass
+        return {"action": "reply", "text": "✅ Все задачи выполнены!"}
+    return {"action": "wait"}
 
 
 ==================================================
@@ -9331,8 +9542,8 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 2240,
-  "updated_at": "2026-12-18 14:09:28",
+  "pid": 11544,
+  "updated_at": "2026-12-18 14:10:06",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -9342,10 +9553,10 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Удали временные скрипты _read_engine_mid.py, _read_engine_tail.py, _sync_lead_radar.py и копии файлов lead_radar (github_radar.py, main.py, multi_radar.py, site_enricher.py, storage.py, ui_html.py) из папки C:\\Projects\\ai_helper, чтобы не засорять корень ядра"
+        "next_task": "Проект: ai_helper | Допиши в engine.py функцию handle_step через APPEND (с определением proj через _resolve_target_project(base_proj, STATE.get(\"current_task\") or \"\") и записью APPEND через write_with_backup), чтобы восстановить полный рабочий код engine.py"
       },
       "verify": {
-        "checked_py": 69,
+        "checked_py": 70,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

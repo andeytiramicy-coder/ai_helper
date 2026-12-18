@@ -7131,3 +7131,8 @@ error: failed to push some refs
 [14:09:19] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Удали временные скрипты _read_engine_mid.py, _read_engine_tail.py, _sync_lead_radar.py и копии файлов lead_radar (github_radar.py, main.py, multi_radar.py, site_enricher.py, storage.py, ui_html.py) из папки C:\Projects\ai_helper, чтобы не засорять корень ядра
 [14:09:31] вњ… РЎРѕС…СЂР°РЅРµРЅ: _cleanup_helper_junk.py
 [14:09:31] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Удали временные скрипты _read_engine_mid.py, _read_engine_tail.py, _sync_lead_radar.py и копии файлов lead_radar (github_radar.py, main.py, multi_radar.py, site_enricher.py, storage.py, ui_html.py) из папки C:\Projects\ai_helper, чтобы не засорять корень ядра
+[14:09:31] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[14:09:31] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[14:09:53] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Допиши в engine.py функцию handle_step через APPEND (с определением proj через _resolve_target_project(base_proj, STATE.get("current_task") or "") и записью APPEND через write_with_backup), чтобы восстановить полный рабочий код engine.py
+[14:10:11] вћ• Р”РѕРїРёСЃР°РЅ: engine.py
+[14:10:11] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Допиши в engine.py функцию handle_step через APPEND (с определением proj через _resolve_target_project(base_proj, STATE.get("current_task") or "") и записью APPEND через write_with_backup), чтобы восстановить полный рабочий код engine.py
