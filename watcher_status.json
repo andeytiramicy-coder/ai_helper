@@ -1,16 +1,16 @@
 {
-  "pid": 12740,
-  "updated_at": "2026-12-18 16:36:24",
+  "pid": 17252,
+  "updated_at": "2026-12-18 17:43:45",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 0,
+        "pending": 1,
         "done": 148,
         "failed": 6,
         "skipped": 0,
-        "next_task": null
+        "next_task": "Проект: ai_helper | Прочитай hub_runners.py и desktop_hub.py через READ и сделай так, чтобы reset_factory_step при нажатии 🔄 всегда удалял STOP.flag, принудительно перезапускал autopilot.py (если порт 8765 не отвечает) и сбрасывал текущую задачу на старт с нуля"
       },
       "verify": {
         "checked_py": 65,

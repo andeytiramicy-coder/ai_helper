@@ -44,6 +44,8 @@ PROCESSED = set()
 LOGS: list[str] = []
 STATE = {
     "current_task": None,
+    "task_proj": None,
+    "queue_proj": None,
     "retries": 0,
     "last_proj": None,
     "last_file": None,
@@ -73,7 +75,8 @@ def get_project_dir() -> Path:
     KERNEL.switch_project(p)
     if STATE["last_proj"] != str(p):
         STATE["last_proj"] = str(p)
-        STATE["current_task"], STATE["retries"] = None, 0
+        if not STATE.get("current_task"):
+            STATE["retries"] = 0
         if init_git_repo(p):
             log(f"📦 Git инициализирован в {p.name}")
         export_context_doc(p)
@@ -108,23 +111,33 @@ def _get_projects_tree() -> str:
             preview = ", ".join(files[:12]) + (" ..." if len(files) > 12 else "")
             lines.append(f"- {d.name}/ ({len(files)} файлов): {preview}")
     return "\n".join(lines) or "пусто"
-
-
-def _resolve_target_project(default_proj: Path, task: str) -> Path:
-    target, _ = parse_project_task(task, default_proj)
+def _switch_active_project(target: Path, reason: str = "") -> Path:
     ensure_project_cwd(target)
     KERNEL.switch_project(target)
-    if target.name != default_proj.name:
-        log(f"🔄 Переключение на указанный проект: {target.name}")
-    ACTIVE_FILE.write_text(str(target), encoding="utf-8")
-    STATE["last_proj"] = str(target)
+    prev = str(STATE.get("last_proj") or "")
+    if prev != str(target):
+        ACTIVE_FILE.write_text(str(target), encoding="utf-8")
+        STATE["last_proj"] = str(target)
+        if init_git_repo(target):
+            log(f"📦 Git инициализирован в {target.name}")
+        export_context_doc(target)
+        if reason:
+            log(f"{reason}: {target.name}")
     return target
 
 
-def _find_global_next_task(current_proj: Path) -> tuple[Path, str] | None:
+def _resolve_target_project(default_proj: Path, task: str, silent: bool = False) -> Path:
+    target, _ = parse_project_task(task, default_proj)
+    reason = "" if silent else "🔄 Переключение на указанный проект"
+    return _switch_active_project(target, reason=reason)
+
+
+def _find_global_next_task(current_proj: Path, switch_now: bool = False) -> tuple[Path, str] | None:
     nxt = get_next_task(current_proj)
     if nxt:
-        return _resolve_target_project(current_proj, nxt), nxt
+        STATE["queue_proj"] = str(current_proj)
+        target = _resolve_target_project(current_proj, nxt, silent=not switch_now) if switch_now else parse_project_task(nxt, current_proj)[0]
+        return target, nxt
     if not PROJECTS_ROOT.exists():
         return None
     skip = file_ops.IGNORE_PROJECTS | file_ops.SKIP_DIRS
@@ -133,16 +146,20 @@ def _find_global_next_task(current_proj: Path) -> tuple[Path, str] | None:
             continue
         t = get_next_task(d)
         if t:
-            target = _resolve_target_project(d, t)
-            log(f"🌐 Автопереключение на очередь проекта: {target.name}")
+            STATE["queue_proj"] = str(d)
+            if switch_now:
+                target = _resolve_target_project(d, t, silent=False)
+                if target.resolve() == d.resolve():
+                    log(f"🌐 Автопереключение на очередь проекта: {target.name}")
+            else:
+                target = parse_project_task(t, d)[0]
             return target, t
     return None
 
 
 def start_task_prompt(proj: Path, task: str) -> str:
     target_proj, clean_task = parse_project_task(task, proj)
-    ensure_project_cwd(target_proj)
-    KERNEL.switch_project(target_proj)
+    _switch_active_project(target_proj, reason="🔄 Переключение на указанный проект")
     STATE["current_task"] = task
     STATE["task_proj"] = str(target_proj)
     STATE["retries"] = 0
@@ -157,12 +174,22 @@ def start_task_prompt(proj: Path, task: str) -> str:
     )
 
 
+def _mark_done_everywhere(target_proj: Path, task: str, status: str = "DONE", reason: str = "") -> None:
+    mark_task_in_files(target_proj, STATE, task, status, reason)
+    q_raw = STATE.get("queue_proj")
+    if q_raw:
+        q_proj = Path(q_raw)
+        if q_proj.resolve() != target_proj.resolve() and q_proj.exists():
+            mark_task_in_files(q_proj, STATE, task, status, reason)
+
+
 def _fail_and_next(proj: Path, reason: str) -> dict:
     cur = STATE.get("current_task")
     if cur:
-        mark_task_in_files(proj, STATE, cur, "FAILED", reason)
+        _mark_done_everywhere(proj, cur, "FAILED", reason)
         log(f"❌ Задача провалена ({reason}): {cur}")
-    nxt = _find_global_next_task(proj)
+    STATE["current_task"] = None
+    nxt = _find_global_next_task(proj, switch_now=True)
     if nxt:
         t_proj, t_txt = nxt
         return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
@@ -177,16 +204,17 @@ def handle_step(data: dict) -> dict:
     raw_text = fix_mojibake(str(data.get("codeBlock") or data.get("text") or data.get("response") or ""))
 
     if not STATE.get("current_task"):
-        nxt = _find_global_next_task(base_proj)
+        nxt = _find_global_next_task(base_proj, switch_now=True)
         if not nxt:
             return {"action": "wait"}
         t_proj, t_txt = nxt
+        if raw_text.strip():
+            PROCESSED.add(hash((t_txt, auto_close_unclosed_blocks(raw_text).strip())))
         return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
 
     task = STATE["current_task"]
-    target_proj = _resolve_target_project(base_proj, task)
+    target_proj = _resolve_target_project(base_proj, task, silent=True)
     ensure_project_cwd(target_proj)
-
     if not raw_text.strip():
         stalled = check_stalled_or_broken("", STATE, PROCESSED, MAX_RETRIES, log, lambda r: _fail_and_next(target_proj, r))
         return stalled or {"action": "wait"}
@@ -207,6 +235,18 @@ def handle_step(data: dict) -> dict:
 
     matches = BLOCK_RE.findall(source)
     if not matches:
+        if "=== DONE ===" in source:
+            PROCESSED.add(sig)
+            _mark_done_everywhere(target_proj, task, "DONE")
+            STATE["current_task"] = None
+            log(f"🎉 Выполнено без правки файлов [{target_proj.name}]: {task}")
+            nxt = _find_global_next_task(target_proj, switch_now=True)
+            if nxt:
+                t_proj, t_txt = nxt
+                return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
+            STATE["paused"] = True
+            log("🏁 Очередь пуста — все задачи выполнены!")
+            return {"action": "reply", "text": "🏁 Очередь пуста (0 задач) — все задачи успешно выполнены! Добавляйте следующие и жмите Старт."}
         stalled = check_stalled_or_broken(source, STATE, PROCESSED, MAX_RETRIES, log, lambda r: _fail_and_next(target_proj, r))
         return stalled or {"action": "wait"}
 
@@ -249,7 +289,7 @@ def handle_step(data: dict) -> dict:
         code_lines = code.splitlines()
 
         if len(code_lines) > MAX_LINES:
-            code = "\n".join(code_lines[:150])
+            code = "\n".join(code_lines[:450])
             was_truncated = True
             is_done = False
 
@@ -289,13 +329,16 @@ def handle_step(data: dict) -> dict:
     git_commit(target_proj, f"ai: {cmd} {rel_path}")
 
     if "=== DONE ===" in source and not was_truncated:
-        mark_task_in_files(target_proj, STATE, task, "DONE")
+        _mark_done_everywhere(target_proj, task, "DONE")
+        STATE["current_task"] = None
         log(f"🎉 Выполнено [{target_proj.name}]: {task}")
         git_push_repo_async(target_proj, log)
-        nxt = _find_global_next_task(target_proj)
+        nxt = _find_global_next_task(target_proj, switch_now=True)
         if nxt:
             t_proj, t_txt = nxt
             return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
-        return {"action": "wait"}
+        STATE["paused"] = True
+        log("🏁 Очередь пуста — все задачи выполнены!")
+        return {"action": "reply", "text": "🏁 Очередь пуста (0 задач) — все задачи успешно выполнены! Добавляйте следующие и жмите Старт."}
 
     return note_sent({"action": "reply", "text": f"✅ {cmd} {rel_path} выполнен. Продолжай задачу ({task}) или завершай с === DONE ===."}, task)

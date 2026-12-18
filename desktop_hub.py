@@ -263,11 +263,55 @@ class AIControlCenter(tk.Tk):
                 self._stop_single_service(k)
         self._update_svc_btns()
 
+    def _call_autopilot_api(self, endpoint: str, payload: dict | None = None) -> dict:
+        import json
+        import urllib.request
+        url = f"http://127.0.0.1:8765{endpoint}"
+        body = json.dumps(payload or {}).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={"Content-Type": "application/json", "X-Dev-Token": "9517"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def reset_factory_step(self) -> None:
+        self._log("🔄 Сброс шага и перезапуск текущей задачи с нуля...")
+        stop_f = HELPER_DIR / "STOP.flag"
+        if stop_f.exists():
+            try:
+                stop_f.unlink()
+            except Exception:
+                pass
+
+        def _do() -> None:
+            import time
+            for attempt in range(2):
+                for _ in range(4):
+                    try:
+                        self._call_autopilot_api("/api/reset_task")
+                        self._call_autopilot_api("/api/resume")
+                        self.after(0, lambda: (self._update_svc_btns(), self._log("✅ Задача сброшена и перезапущена с нуля!")))
+                        return
+                    except Exception as e:
+                        last_err = e
+                        time.sleep(0.5)
+                if attempt == 0:
+                    self.after(0, lambda: self._log("⚠️ Порт 8765 не отвечает — принудительно перезапускаю службы AI Factory..."))
+                    self.after(0, lambda: self.set_factory_running(False))
+                    time.sleep(0.6)
+                    self.after(0, lambda: self.set_factory_running(True))
+                    time.sleep(1.8)
+            self.after(0, lambda err=last_err: self._log(f"❌ Не удалось поднять автопилот (8765): {err}"))
+
+        threading.Thread(target=_do, daemon=True).start()
+
     def restart_factory(self) -> None:
         self._log("🔄 Перезапуск AI Factory (все 3 службы)...")
         self.set_factory_running(False)
         self.after(450, lambda: self.set_factory_running(True))
-
     def _update_svc_btns(self) -> None:
         ap_alive = self._is_autopilot_running()
         for k, (lbl, _) in CORE_SERVICES.items():

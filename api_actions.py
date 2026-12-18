@@ -8,6 +8,7 @@ import traceback
 from pathlib import Path
 from engine import (
     ACTIVE_FILE,
+    PROCESSED,
     PROJECTS_ROOT,
     STATE,
     get_project_dir,
@@ -49,12 +50,15 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         return {"ok": True}
     if path == "/api/reset_task":
         cur_t = STATE.get("current_task")
+        PROCESSED.clear()
+        STATE["current_task"] = None
+        STATE["task_proj"] = None
+        STATE["retries"] = 0
+        _clear_stop_and_wake(proj)
         if cur_t:
-            mark_task_in_files(proj, STATE, cur_t, "SKIPPED", "снято вручную")
-            log(f"⏭ Снята текущая задача: {cur_t}")
+            log(f"🔄 Перезапуск текущей задачи с нуля: {cur_t}")
         else:
-            STATE["current_task"], STATE["retries"] = None, 0
-            log("🔄 Сброс шага (очередь свободна)")
+            log("🔄 Сброс шага — запускаю задачу из очереди")
         return {"ok": True}
     if path == "/api/restart":
         log("🔄 Рестарт ядра...")

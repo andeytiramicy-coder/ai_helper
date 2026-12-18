@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 16:36:28
+ОБНОВЛЕНО: 2026-12-18 17:43:47
 ФАЙЛЫ (72):
 - _archive_trash/_fix_hunterjob_db.py
 - _archive_trash/_fix_hunterjob_parsers.py
