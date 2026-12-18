@@ -1,9 +1,10 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 14:05:16
-ФАЙЛЫ (74):
+ОБНОВЛЕНО: 2026-12-18 14:05:50
+ФАЙЛЫ (75):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
+- _read_engine_tail.py
 - _readme_p1.py
 - _readme_p2.py
 - _readme_profile.py
@@ -148,6 +149,18 @@ for rel in ("app.py", "static/index.html", "static/mini.js"):
         out.append(f"=== {rel} ===\n" + f.read_text("utf-8", errors="ignore"))
 Path(r"C:\Projects\ai_helper\hunterjob_dump.txt").write_text("\n\n".join(out), encoding="utf-8")
 print("DUMP_OK")
+
+
+==================================================
+ФАЙЛ: _read_engine_tail.py
+==================================================
+from pathlib import Path
+
+p = Path(r"C:\Projects\ai_helper\engine.py")
+lines = p.read_text("utf-8", errors="ignore").splitlines()
+print(f"TOTAL_LINES={len(lines)}")
+for idx, ln in enumerate(lines[140:], start=141):
+    print(f"{idx}: {ln}")
 
 
 ==================================================
@@ -9275,18 +9288,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 11544,
-  "updated_at": "2026-12-18 14:05:10",
+  "pid": 2240,
+  "updated_at": "2026-12-18 14:05:48",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В file_ops.py исправить экранирование replace(\"\\(\\r\\\\)n\", \"\\n\") на replace(\"\\r\\n\", \"\\n\") в функции apply_patch"
+        "next_task": "Проект: ai_helper | Прочитай нижнюю часть engine.py и исправь переключение целевого проекта по префиксу \"Проект: <ИмяПроекта> |\", чтобы все файловые операции выполнялись строго в C:\\Projects\\<ИмяПроекта> и отражались в logs\\tasks_report.log"
       },
       "verify": {
         "checked_py": 67,
