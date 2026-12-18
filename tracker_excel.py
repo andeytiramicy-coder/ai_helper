@@ -79,6 +79,7 @@ def sync_all_history() -> Path:
     crashes = _parse_crash_logs()
     now_s = datetime.now().strftime("%Y-%m-%d %H:%M")
     skip = {"logs", "unpack", "static", "ready_plugins", "__", "gidhubhelper", "github.com"}
+    active_keys: set[tuple[str, str]] = set()
 
     if PROJECTS_ROOT.exists():
         for d in sorted(PROJECTS_ROOT.iterdir()):
@@ -106,6 +107,8 @@ def sync_all_history() -> Path:
                     if m_proj:
                         proj = m_proj.group(1)
                     dept = get_department(proj)
+                    if st == "В ОЧЕРЕДИ":
+                        active_keys.add((proj, task))
 
                     if st == "ОШИБКА" and not err and proj in crashes:
                         err = " | ".join(crashes[proj][-2:])
@@ -123,6 +126,13 @@ def sync_all_history() -> Path:
                             "INSERT INTO task_history (department, project, task_text, status, started_at, finished_at, changed_files, error_log) VALUES (?,?,?,?,?,?,?,?)",
                             (dept, proj, task, st, "", fin, "", err),
                         )
+
+    for row_id, r_proj, r_task in cur.execute("SELECT id, project, task_text FROM task_history WHERE status='В ОЧЕРЕДИ'").fetchall():
+        if (r_proj, r_task) not in active_keys:
+            cur.execute(
+                "UPDATE task_history SET status='ГОТОВО', finished_at=CASE WHEN finished_at='' THEN ? ELSE finished_at END WHERE id=?",
+                (now_s, row_id),
+            )
 
     conn.commit()
     conn.close()
