@@ -1,16 +1,16 @@
 {
-  "pid": 11544,
-  "updated_at": "2026-12-18 14:09:13",
+  "pid": 2240,
+  "updated_at": "2026-12-18 14:09:28",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В engine.py удалить дублирующие локальные функции (normalize_task_key, append_unique_tasks, get_next_task, _find_global_next_task), чтобы использовались версии из task_queue.py; в handle_step определять proj через _resolve_target_project(base_proj, STATE.get(\"current_task\") or \"\") и перевести ветку APPEND на write_with_backup(proj, tgt, ...), чтобы все операции логировались в logs\\tasks_report.log"
+        "next_task": "Проект: ai_helper | Удали временные скрипты _read_engine_mid.py, _read_engine_tail.py, _sync_lead_radar.py и копии файлов lead_radar (github_radar.py, main.py, multi_radar.py, site_enricher.py, storage.py, ui_html.py) из папки C:\\Projects\\ai_helper, чтобы не засорять корень ядра"
       },
       "verify": {
         "checked_py": 69,

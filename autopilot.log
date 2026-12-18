@@ -21686,3 +21686,21 @@ error: failed to push some refs
 [14:09:05] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [14:09:05] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [14:09:05] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:09:19] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | В engine.py удалить дублирующие локальные функции (normalize_task_key, append_unique_tasks, get_next_task, _find_global_next_task), чтобы использовались версии из task_queue.py; в handle_step определять proj через _resolve_target_project(base_proj, STATE.get("current_task") or "") и перевести ветку APPEND на write_with_backup(proj, tgt, ...), чтобы все операции логировались в logs\tasks_report.log
+[14:09:19] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Удали временные скрипты _read_engine_mid.py, _read_engine_tail.py, _sync_lead_radar.py и копии файлов lead_radar (github_radar.py, main.py, multi_radar.py, site_enricher.py, storage.py, ui_html.py) из папки C:\Projects\ai_helper, чтобы не засорять корень ядра
+[14:09:21] ⚠️ [ai_helper] В очереди: 1, Готово: 148, Провалено: 4 | Проверено .py: 69
+[14:09:21] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[14:09:21] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[14:09:21] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[14:09:21] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:09:21] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:09:21] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:09:21] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[14:09:21] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:09:21] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:09:21] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:09:21] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[14:09:21] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:09:21] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:09:21] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:09:21] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0

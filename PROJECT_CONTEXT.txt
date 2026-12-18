@@ -1,6 +1,7 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 14:09:19
-ФАЙЛЫ (76):
+ОБНОВЛЕНО: 2026-12-18 14:09:31
+ФАЙЛЫ (77):
+- _cleanup_helper_junk.py
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
@@ -77,6 +78,35 @@
 - validator.py
 - watcher_config.json
 - watcher_status.json
+
+==================================================
+ФАЙЛ: _cleanup_helper_junk.py
+==================================================
+from pathlib import Path
+
+ROOT = Path(r"C:\Projects\ai_helper")
+JUNK = (
+    "_read_engine_mid.py",
+    "_read_engine_tail.py",
+    "_sync_lead_radar.py",
+    "github_radar.py",
+    "main.py",
+    "multi_radar.py",
+    "site_enricher.py",
+    "storage.py",
+    "ui_html.py",
+)
+
+def main() -> None:
+    for name in JUNK:
+        p = ROOT / name
+        if p.exists():
+            p.unlink()
+            print(f"REMOVED: {p}")
+
+if __name__ == "__main__":
+    main()
+
 
 ==================================================
 ФАЙЛ: _fix_hunterjob_db.py
@@ -9301,18 +9331,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 11544,
-  "updated_at": "2026-12-18 14:09:13",
+  "pid": 2240,
+  "updated_at": "2026-12-18 14:09:28",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В engine.py удалить дублирующие локальные функции (normalize_task_key, append_unique_tasks, get_next_task, _find_global_next_task), чтобы использовались версии из task_queue.py; в handle_step определять proj через _resolve_target_project(base_proj, STATE.get(\"current_task\") or \"\") и перевести ветку APPEND на write_with_backup(proj, tgt, ...), чтобы все операции логировались в logs\\tasks_report.log"
+        "next_task": "Проект: ai_helper | Удали временные скрипты _read_engine_mid.py, _read_engine_tail.py, _sync_lead_radar.py и копии файлов lead_radar (github_radar.py, main.py, multi_radar.py, site_enricher.py, storage.py, ui_html.py) из папки C:\\Projects\\ai_helper, чтобы не засорять корень ядра"
       },
       "verify": {
         "checked_py": 69,
