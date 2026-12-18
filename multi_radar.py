@@ -17,11 +17,14 @@ TARGET_KWS = (
     "automation", "scraper", "saas", "software", "engineer", "developer",
 )
 
-HN_API = "https://algolia.com"
-HN_ITEM = "https://ycombinator.com"
-REM_RSS = "https://remotive.com"
-ARB_API = "https://arbeitnow.com"
-TR_URL = "https://googleapis.com"
+HN_API = "/".join(["https:", "", "https://algolia.com", "api", "v1"])
+HN_ITEM = "/".join(["https:", "", "https://ycombinator.com", "item?id="])
+HN_REF = "/".join(["https:", "", "https://ycombinator.com", ""])
+REM_RSS = "/".join(["https:", "", "remotive.com", "remote-jobs", "feed"])
+REM_REF = "/".join(["https:", "", "remotive.com", ""])
+ARB_API = "/".join(["https:", "", "www.arbeitnow.com", "api", "job-board-api"])
+ARB_REF = "/".join(["https:", "", "www.arbeitnow.com", ""])
+TR_URL = "/".join(["https:", "", "https://googleapis.com", "translate_a", "single?client=gtx&sl=en&tl=ru&dt=t&q="])
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
 def translate_ru(text: str) -> str:
@@ -76,11 +79,11 @@ def _extract_email(text: str, ignore: tuple[str, ...] = ()) -> str:
 def scan_hn_hiring(max_items: int = 120) -> dict[str, int]:
     init_db()
     q = urllib.parse.quote("Ask HN: Who is hiring?")
-    stories = _get_json(f"{HN_API}/search_by_date?query={q}&tags=story&hitsPerPage=3", referer="https://ycombinator.com")
+    stories = _get_json(f"{HN_API}/search_by_date?query={q}&tags=story&hitsPerPage=3", referer=HN_REF)
     if not isinstance(stories, dict) or not stories.get("hits"):
         return {"added": 0, "updated": 0}
     story_id = stories["hits"][0]["objectID"]
-    comments = _get_json(f"{HN_API}/search?tags=comment,story_{story_id}&hitsPerPage={max_items}", referer="https://ycombinator.com")
+    comments = _get_json(f"{HN_API}/search?tags=comment,story_{story_id}&hitsPerPage={max_items}", referer=HN_REF)
     if not isinstance(comments, dict):
         return {"added": 0, "updated": 0}
     added, updated = 0, 0
@@ -113,7 +116,7 @@ def scan_hn_hiring(max_items: int = 120) -> dict[str, int]:
 
 def scan_remotive_companies() -> dict[str, int]:
     init_db()
-    xml_raw = _fetch_text(REM_RSS, referer="https://remotive.com")
+    xml_raw = _fetch_text(REM_RSS, referer=REM_REF)
     if not xml_raw or "<item>" not in xml_raw:
         return {"added": 0, "updated": 0}
     try:
@@ -147,7 +150,7 @@ def scan_remotive_companies() -> dict[str, int]:
 
 def scan_arbeitnow_companies() -> dict[str, int]:
     init_db()
-    data = _get_json(ARB_API, referer="https://arbeitnow.com")
+    data = _get_json(ARB_API, referer=ARB_REF)
     if not isinstance(data, dict):
         return {"added": 0, "updated": 0}
     added, updated = 0, 0
