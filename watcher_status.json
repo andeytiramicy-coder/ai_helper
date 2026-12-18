@@ -1,16 +1,16 @@
 {
   "pid": 2240,
-  "updated_at": "2026-12-18 13:47:47",
+  "updated_at": "2026-12-18 13:47:55",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
+        "pending": 3,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | В main.py подключить вызов scan_github_leads с переданными topics в _bg_scan_worker, удалить заглушку POST /api/send_email/{lead_id} (отправка писем только вручную через копирование), добавить GET /api/rate_limit для проверки лимита GitHub API и исправить битую кодировку русских строк (?????)"
+        "next_task": "Проект: lead_radar | В multi_radar.py исправить битую кодировку русских строк (?????) в полях topic и summary"
       },
       "verify": {
         "checked_py": 65,
@@ -282,4 +282,4 @@
       }
     }
   }
-}
+}}
