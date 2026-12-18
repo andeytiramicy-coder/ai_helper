@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 14:04:30
+ОБНОВЛЕНО: 2026-12-18 14:05:16
 ФАЙЛЫ (74):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -9276,17 +9276,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 11544,
-  "updated_at": "2026-12-18 14:04:24",
+  "updated_at": "2026-12-18 14:05:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай engine.py и file_ops.py, чтобы исправить баг переключения проектов по префиксу \"Проект: <ИмяПроекта> |\" и добавить подробный лог-отчёт по каждой задаче"
+        "next_task": "Проект: ai_helper | В file_ops.py исправить экранирование replace(\"\\(\\r\\\\)n\", \"\\n\") на replace(\"\\r\\n\", \"\\n\") в функции apply_patch"
       },
       "verify": {
         "checked_py": 67,
