@@ -1,16 +1,16 @@
 {
   "pid": 2240,
-  "updated_at": "2026-12-18 13:47:55",
+  "updated_at": "2026-12-18 13:48:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | В multi_radar.py исправить битую кодировку русских строк (?????) в полях topic и summary"
+        "next_task": "Проект: lead_radar | В site_enricher.py сохранять найденную ссылку LinkedIn без перезаписи оригинального поля website компании"
       },
       "verify": {
         "checked_py": 65,
@@ -282,4 +282,4 @@
       }
     }
   }
-}}
+}
