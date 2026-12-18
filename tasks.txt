@@ -150,3 +150,4 @@
 [DONE] Проект: lead_radar | Создай main.py (FastAPI веб-интерфейс на порту 8090 с автооткрытием браузера): кнопка "Запустить поиск лидов", таблица свежих компаний с фильтрами (Все / С почтой / Отправлено), кнопка "Скопировать письмо" в один клик и смена статуса лида
 [DONE] Проект: ai_helper | Добавь "lead_radar": "main.py" в словарь ENTRY_SCRIPTS в desktop_hub.py
 [DONE] Проект: lead_radar | Создай requirements.txt со строками fastapi и uvicorn, чтобы при запуске через AI Control Center все зависимости были установлены
+Проект: ai_helper | Удали временные скрипты _read_engine_mid.py, _read_engine_tail.py, _sync_lead_radar.py и копии файлов lead_radar (github_radar.py, main.py, multi_radar.py, site_enricher.py, storage.py, ui_html.py) из папки C:\Projects\ai_helper, чтобы не засорять корень ядра

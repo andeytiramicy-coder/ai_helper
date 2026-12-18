@@ -1,19 +1,19 @@
 {
   "pid": 11544,
-  "updated_at": "2026-12-18 14:07:42",
+  "updated_at": "2026-12-18 14:09:13",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Напиши короткий скрипт _read_engine_mid.py для вывода строк 160-220 и 260-380 из C:\\Projects\\ai_helper\\engine.py"
+        "next_task": "Проект: ai_helper | В engine.py удалить дублирующие локальные функции (normalize_task_key, append_unique_tasks, get_next_task, _find_global_next_task), чтобы использовались версии из task_queue.py; в handle_step определять proj через _resolve_target_project(base_proj, STATE.get(\"current_task\") or \"\") и перевести ветку APPEND на write_with_backup(proj, tgt, ...), чтобы все операции логировались в logs\\tasks_report.log"
       },
       "verify": {
-        "checked_py": 68,
+        "checked_py": 69,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
