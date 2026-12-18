@@ -6936,3 +6936,7 @@ error: failed to push some refs
 [13:35:11] ⏰ Авто-пинок при простое (1/3)
 [13:35:21] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: multi_radar.py
 [13:35:21] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Починить опечатки в URL в lead_radar/github_radar.py (https://https://x.com и https://https://github.com) и побитую кодировку строк в lead_radar/multi_radar.py
+[13:35:22] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Обновить UI в lead_radar/ui_html.py для отображения прогресса фонового сканирования через /api/scan_status и вывода сводки (summary) лида
+[13:35:22] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:35:32] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: ui_html.py
+[13:35:32] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Обновить UI в lead_radar/ui_html.py для отображения прогресса фонового сканирования через /api/scan_status и вывода сводки (summary) лида

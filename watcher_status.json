@@ -1,16 +1,16 @@
 {
   "pid": 8024,
-  "updated_at": "2026-12-18 13:35:16",
+  "updated_at": "2026-12-18 13:35:31",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Починить опечатки в URL в lead_radar/github_radar.py (https://https://x.com и https://https://github.com) и побитую кодировку строк в lead_radar/multi_radar.py"
+        "next_task": "Проект: lead_radar | Обновить UI в lead_radar/ui_html.py для отображения прогресса фонового сканирования через /api/scan_status и вывода сводки (summary) лида"
       },
       "verify": {
         "checked_py": 64,

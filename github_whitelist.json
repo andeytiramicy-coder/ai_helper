@@ -2,13 +2,14 @@
   "allowed": [
     "Hunterjob",
     "Swordtest",
+    "TwilightFox-Plugins",
     "builders_parser",
     "chaosvale",
     "godot_souls",
+    "lead_radar",
     "my_bot",
     "verblume-v2",
     "wb_stocks_service",
-    "сайт",
-    "TwilightFox-Plugins"
+    "сайт"
   ]
 }
