@@ -7052,3 +7052,7 @@ error: failed to push some refs
 [13:52:54] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Перепиши C:\Projects\lead_radar\storage.py: добавь колонку summary (с миграцией ALTER TABLE) и сохранение summary в upsert_lead
 [13:53:04] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: storage.py
 [13:53:04] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Перепиши C:\Projects\lead_radar\storage.py: добавь колонку summary (с миграцией ALTER TABLE) и сохранение summary в upsert_lead
+[13:53:04] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Перепиши C:\Projects\lead_radar\main.py: подключи scan_github_leads в _bg_scan_worker (поддержи флаг only_github=True), добавь GET /api/rate_limit, убери заглушку send_email и исправь кодировку русских статусов
+[13:53:04] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:53:14] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: main.py
+[13:53:14] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Перепиши C:\Projects\lead_radar\main.py: подключи scan_github_leads в _bg_scan_worker (поддержи флаг only_github=True), добавь GET /api/rate_limit, убери заглушку send_email и исправь кодировку русских статусов

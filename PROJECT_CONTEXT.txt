@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:53:04
+ОБНОВЛЕНО: 2026-12-18 13:53:14
 ФАЙЛЫ (73):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -9267,18 +9267,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 11544,
-  "updated_at": "2026-12-18 13:53:03",
+  "pid": 2240,
+  "updated_at": "2026-12-18 13:53:10",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Перепиши C:\\Projects\\lead_radar\\storage.py: добавь колонку summary (с миграцией ALTER TABLE) и сохранение summary в upsert_lead"
+        "next_task": "Проект: lead_radar | Перепиши C:\\Projects\\lead_radar\\main.py: подключи scan_github_leads в _bg_scan_worker (поддержи флаг only_github=True), добавь GET /api/rate_limit, убери заглушку send_email и исправь кодировку русских статусов"
       },
       "verify": {
         "checked_py": 66,
