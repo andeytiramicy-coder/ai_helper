@@ -35,3 +35,15 @@ Python: C:\Projects\.venv\Scripts\python.exe
 CWD: C:\Projects\ai_helper
 ------------------------------------------------------------
 
+
+============================================================
+[2026-12-18 11:33:53] Сбой запуска desktop_hub.py (код 1)
+Python: C:\Projects\.venv\Scripts\python.exe
+CWD: C:\Projects\ai_helper
+------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 9, in <module>
+    from hub_views import push_git_view, select_department_view, select_project_view, update_svc_btns_view
+  File "C:\Projects\ai_helper\hub_views.py", line 4, in <module>
+    from git_export import git_push_all_projects, git_push_repo
+ImportError: cannot import name 'git_push_all_projects' from 'git_export' (C:\Projects\ai_helper\git_export.py)

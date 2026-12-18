@@ -104,3 +104,65 @@ def _ensure_github_remote(proj: Path) -> tuple[bool, str]:
         _run_silent(["git", "remote", "add", "origin", repo_url], cwd=proj)
         return True, ""
     return False, "репозиторий не создан на GitHub (создай его вручную перед автопушем)"
+def git_push_repo(proj: Path, remote: str = "") -> str:
+    if not proj.exists() or not proj.is_dir():
+        return f"❌ Проект {proj.name} не найден."
+    if not is_project_allowed(proj.name):
+        return f"🚫 [{proj.name}] Пропущен (не в белом списке GitHub)."
+
+    _ensure_gitignore(proj)
+    if not (proj / ".git").exists():
+        _run_silent(["git", "init"], cwd=proj)
+    _ensure_git_identity(proj)
+    _update_readme_architecture(proj)
+
+    if remote.strip():
+        has_origin = _run_silent(["git", "remote", "get-url", "origin"], cwd=proj).returncode == 0
+        cmd = ["git", "remote", "set-url", "origin", remote.strip()] if has_origin else ["git", "remote", "add", "origin", remote.strip()]
+        _run_silent(cmd, cwd=proj)
+    else:
+        ok, err = _ensure_github_remote(proj)
+        if not ok:
+            return f"⚠️ [{proj.name}] {err}"
+
+    _run_silent(["git", "add", "."], cwd=proj)
+    _run_silent(["git", "commit", "-m", "chore: sync project files"], cwd=proj)
+    res = _run_silent(["git", "push", "-u", "origin", "HEAD", "--force"], cwd=proj, timeout=45)
+    if res.returncode == 0:
+        return f"✅ [{proj.name}] Успешно отправлено на GitHub!"
+    err_msg = (res.stderr or res.stdout or "").strip().splitlines()
+    return f"❌ [{proj.name}] Ошибка push: {err_msg[-1] if err_msg else res.returncode}"
+
+
+def git_push_all_projects(projects_root: Path) -> str:
+    if not projects_root.exists():
+        return f"❌ Папка {projects_root} не найдена."
+    results: list[str] = []
+    for d in sorted(projects_root.iterdir()):
+        if not d.is_dir() or d.name.startswith(".") or d.name in IGNORE_PROJECTS:
+            continue
+        if is_project_allowed(d.name):
+            results.append(git_push_repo(d))
+    return "\n".join(results) if results else "ℹ️ Нет разрешённых проектов для отправки на GitHub."
+
+
+def git_push_repo_async(proj: Path, log_fn=print) -> None:
+    def _worker() -> None:
+        try:
+            log_fn(git_push_repo(proj))
+        except Exception as exc:
+            log_fn(f"⚠️ [{proj.name}] Ошибка фонового Git Push: {exc}")
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def build_project_zip(proj: Path) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for f in sorted(proj.rglob("*")):
+            if not f.is_file() or any(part in SKIP_DIRS for part in f.parts):
+                continue
+            if f.name in SKIP_FILES or f.suffix in {".zip", ".bak", ".uid", ".db"}:
+                continue
+            zf.write(f, f.relative_to(proj).as_posix())
+    return buf.getvalue()

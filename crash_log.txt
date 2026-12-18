@@ -6850,3 +6850,18 @@ error: failed to push some refs
 [18:50:37] ⚠️ Кривая или оборванная команда (3/3)
 [18:50:37] вќЊ Р—Р°РґР°С‡Р° РїСЂРѕРІР°Р»РµРЅР° (неверный формат команды): Проект: ai_helper | Прочитай git_export.py и github_whitelist.py через READ, затем обнови git_export.py: 1) в начале git_push_repo(proj) проверяй is_project_allowed(proj.name) из github_whitelist.py (и разрешай также andeytiramicy-coder) — если проект не в белом списке, сразу возвращай "🚫 [proj.name] Не в белом списке GitHub (нажми «В GitHub» в хабе)"; 2) в _ensure_github_remote убери вызов gh repo create, чтобы автопуш НИКОГДА не создавал новые репозитории сам, а только пушил в уже созданные тобой.
 [18:51:02] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[18:51:06] ☁️ Авто-GitHub (ai_helper): ⚠️ [ai_helper] Ошибка Push (main): To https://github.com/andeytiramicy-coder/ai_helper.git
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs
+[11:35:49] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[11:35:49] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[11:59:05] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Добавь проект "lead_radar" в список DEPARTMENTS["Бизнес-отдел"] в tracker_excel.py и в ENTRY_SCRIPTS ("lead_radar": "main.py") в desktop_hub.py и hub_actions.py, чтобы управлять им из AI Control Center
+[11:59:14] вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ (1/3): Слишком длинно (251 строк, лимит 180)! Разбей tracker_excel.py на 2 части: запиши первые 120-140 строк через === CREATE: tracker_excel.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: tracker_excel.py ===!
+[11:59:24] вњ… РЎРѕС…СЂР°РЅРµРЅ: tracker_excel.py
+[11:59:30] ⏰ Авто-пинок при простое (2/3)
+[11:59:41] вћ• Р”РѕРїРёСЃР°РЅ: tracker_excel.py
+[11:59:53] ⏰ Авто-пинок при простое (3/3)
+[12:00:00] вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ (4/3): Слишком длинно (243 строк, лимит 180)! Разбей hub_actions.py на 2 части: запиши первые 120-140 строк через === CREATE: hub_actions.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: hub_actions.py ===!
+[12:00:00] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Создай storage.py с SQLite-базой (data/lead_radar.db) в режиме WAL для хранения найденных зарубежных компаний и тимлидов (id, company, repo, topic, lead_name, email, twitter, website, github, status, pitch_text, created_at) с дедупликацией по github/email
+[12:00:09] вњ… РЎРѕС…СЂР°РЅРµРЅ: storage.py
+[12:00:09] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Создай storage.py с SQLite-базой (data/lead_radar.db) в режиме WAL для хранения найденных зарубежных компаний и тимлидов (id, company, repo, topic, lead_name, email, twitter, website, github, status, pitch_text, created_at) с дедупликацией по github/email
