@@ -26,9 +26,10 @@ a{color:#38bdf8;text-decoration:none}
   <h1>📡 Lead Radar — Прямой выход на тимлидов</h1>
   <div class="bar">
     <span id="rateBadge" class="rate-pill" title="Нажмите для обновления лимита" onclick="loadRateLimit()" style="cursor:pointer">⏳ GitHub API...</span>
-    <input id="topics" value="fastapi, llm-agent, ai-automation, python-backend" style="width:260px" placeholder="Темы через запятую">
+    <input id="topics" value="fastapi, llm-agent, ai-automation, python-backend" style="width:240px" placeholder="Темы через запятую">
     <button id="scanGhBtn" class="btn-blue" onclick="runScan(true)">🐙 Только GitHub</button>
     <button id="scanBtn" class="btn-go" onclick="runScan(false)">🚀 Полный поиск</button>
+    <button class="btn-warn" onclick="copyLogs()">📄 Лог сканера</button>
   </div>
 </div>
 <div class="bar" style="margin-bottom:12px">
@@ -51,6 +52,12 @@ function setBtnsDisabled(v){
   document.getElementById('scanGhBtn').disabled=v;
   document.getElementById('scanGhBtn').textContent=v?'⏳ GitHub...':'🐙 Только GitHub';
   document.getElementById('scanBtn').textContent=v?'⏳ Сканирую...':'🚀 Полный поиск';
+}
+async function copyLogs(){
+  const r=await fetch('/api/logs?lines=150');
+  const txt=await r.text();
+  await navigator.clipboard.writeText(txt);
+  toast('Лог сканера скопирован в буфер!');
 }
 async function loadRateLimit(){
   const el=document.getElementById('rateBadge');

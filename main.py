@@ -1,13 +1,15 @@
+from pathlib import Path
 import sys
 import threading
 import time
+import traceback
 import webbrowser
 import uvicorn
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import BaseModel
 
-from github_radar import DEFAULT_TOPICS, get_rate_limit, scan_github_leads
+from github_radar import DEFAULT_TOPICS, LOG_FILE, get_rate_limit, log_debug, scan_github_leads
 from multi_radar import scan_hn_hiring
 from pitch_gen import generate_pitch
 from site_enricher import enrich_all_websites
@@ -51,6 +53,14 @@ def api_scan_status() -> dict:
 def api_rate_limit() -> dict:
     return get_rate_limit()
 
+@app.get("/api/logs", response_class=PlainTextResponse)
+def api_logs(lines: int = 120) -> str:
+    p = Path(LOG_FILE)
+    if not p.exists():
+        return "Лог пока пуст (файл logs/scan_debug.log ещё не создан)."
+    all_lines = p.read_text("utf-8", errors="ignore").splitlines()
+    return "\n".join(all_lines[-max(1, min(lines, 500)):])
+
 def _bg_scan_worker(topics_raw: str = "", pushed_after: str = "2026-01-01", only_github: bool = False) -> None:
     topic_list = [t.strip() for t in topics_raw.split(",") if t.strip()] or list(DEFAULT_TOPICS)
     SCAN_STATE.update(
@@ -61,6 +71,7 @@ def _bg_scan_worker(topics_raw: str = "", pushed_after: str = "2026-01-01", only
             "stage": "GitHub: поиск репозиториев...",
         }
     )
+    log_debug(f"Worker started | only_github={only_github} | topics={topic_list}")
     try:
         r0 = scan_github_leads(topics=topic_list, pushed_after=pushed_after)
         SCAN_STATE["added"] += int(r0.get("added", 0))
@@ -79,13 +90,17 @@ def _bg_scan_worker(topics_raw: str = "", pushed_after: str = "2026-01-01", only
         SCAN_STATE["stage"] = f"{gh_info} | 2/3 Hacker News..."
         r1 = scan_hn_hiring(max_items=120)
         SCAN_STATE["added"] += r1["added"]
+        log_debug(f"HN hiring done: added={r1['added']}")
         SCAN_STATE["stage"] = f"{gh_info} | 3/3 Проверка сайтов (всего +{SCAN_STATE['added']})..."
         r4 = enrich_all_websites(limit=35)
         SCAN_STATE["enriched"] = r4["enriched"]
+        log_debug(f"Site enricher done: enriched={r4['enriched']}")
         SCAN_STATE["stage"] = (
             f"Готово! {gh_info} | Всего: +{SCAN_STATE['added']}, сайтов: +{SCAN_STATE['enriched']}"
         )
     except Exception as exc:
+        tb = traceback.format_exc()
+        log_debug(f"WORKER EXCEPTION: {exc}\n{tb}")
         SCAN_STATE["stage"] = f"Ошибка: {exc}"
     finally:
         SCAN_STATE["running"] = False
