@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:50:14
+ОБНОВЛЕНО: 2026-12-18 13:50:50
 ФАЙЛЫ (73):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -6293,26 +6293,22 @@ from ui_html import DASHBOARD_HTML
 app = FastAPI(title="Lead Radar")
 SCAN_STATE = {"running": False, "stage": "Готов к запуску", "added": 0, "enriched": 0}
 
-
 class ScanRequest(BaseModel):
     topics: str = ""
     pushed_after: str = "2026-01-01"
-
+    only_github: bool = False
 
 class StatusRequest(BaseModel):
     id: int
     status: str
 
-
 @app.on_event("startup")
 def on_startup() -> None:
     init_db()
 
-
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
     return DASHBOARD_HTML
-
 
 @app.get("/api/leads")
 def api_leads(filter: str = "ALL") -> list[dict]:
@@ -6323,45 +6319,55 @@ def api_leads(filter: str = "ALL") -> list[dict]:
         return list_leads(status="SENT")
     return list_leads()
 
-
 @app.get("/api/scan_status")
 def api_scan_status() -> dict:
     return SCAN_STATE
-
 
 @app.get("/api/rate_limit")
 def api_rate_limit() -> dict:
     return get_rate_limit()
 
-
-def _bg_scan_worker(topics_raw: str = "", pushed_after: str = "2026-01-01") -> None:
+def _bg_scan_worker(topics_raw: str = "", pushed_after: str = "2026-01-01", only_github: bool = False) -> None:
     topic_list = [t.strip() for t in topics_raw.split(",") if t.strip()] or list(DEFAULT_TOPICS)
     SCAN_STATE.update(
         {
             "running": True,
             "added": 0,
             "enriched": 0,
-            "stage": "1/4 Сканирую GitHub репозитории...",
+            "stage": "GitHub: поиск репозиториев...",
         }
     )
     try:
         r0 = scan_github_leads(topics=topic_list, pushed_after=pushed_after)
-        SCAN_STATE["added"] += r0["added"]
-        SCAN_STATE["stage"] = f"2/4 Сканирую вакансии Hacker News (найдено: {SCAN_STATE['added']})..."
+        SCAN_STATE["added"] += int(r0.get("added", 0))
+        repos_cnt = int(r0.get("scanned_repos", 0))
+        gh_err = (r0.get("error") or "").strip()
+
+        if gh_err:
+            gh_info = f"GitHub ошибка: {gh_err} (репо: {repos_cnt}, +{r0.get('added', 0)})"
+        else:
+            gh_info = f"GitHub: проверено {repos_cnt} репо, добавлено +{r0.get('added', 0)}"
+
+        if only_github:
+            SCAN_STATE["stage"] = f"Готово! {gh_info}"
+            return
+
+        SCAN_STATE["stage"] = f"{gh_info} | 2/4 Hacker News..."
         r1 = scan_hn_hiring(max_items=120)
         SCAN_STATE["added"] += r1["added"]
-        SCAN_STATE["stage"] = f"3/4 Сканирую Remotive SaaS (найдено: {SCAN_STATE['added']})..."
+        SCAN_STATE["stage"] = f"{gh_info} | 3/4 Remotive (всего +{SCAN_STATE['added']})..."
         r2 = scan_remotive_companies()
         SCAN_STATE["added"] += r2["added"]
-        SCAN_STATE["stage"] = "4/4 Проверяю сайты на Email и LinkedIn..."
+        SCAN_STATE["stage"] = f"{gh_info} | 4/4 Проверка сайтов..."
         r4 = enrich_all_websites(limit=35)
         SCAN_STATE["enriched"] = r4["enriched"]
-        SCAN_STATE["stage"] = f"Готово! Добавлено: +{SCAN_STATE['added']}, обогащено сайтов: +{SCAN_STATE['enriched']}"
+        SCAN_STATE["stage"] = (
+            f"Готово! {gh_info} | Всего: +{SCAN_STATE['added']}, сайтов: +{SCAN_STATE['enriched']}"
+        )
     except Exception as exc:
         SCAN_STATE["stage"] = f"Ошибка: {exc}"
     finally:
         SCAN_STATE["running"] = False
-
 
 @app.post("/api/scan")
 @app.post("/api/scan_all")
@@ -6369,16 +6375,14 @@ def api_scan_all(req: ScanRequest) -> dict:
     if not SCAN_STATE["running"]:
         threading.Thread(
             target=_bg_scan_worker,
-            args=(req.topics, req.pushed_after),
+            args=(req.topics, req.pushed_after, req.only_github),
             daemon=True,
         ).start()
     return {"ok": True, "running": True}
 
-
 @app.post("/api/enrich")
 def api_enrich() -> dict[str, int]:
     return enrich_all_websites(limit=35)
-
 
 @app.get("/api/pitch/{lead_id}")
 def api_pitch(lead_id: int) -> dict[str, str]:
@@ -6392,37 +6396,13 @@ def api_pitch(lead_id: int) -> dict[str, str]:
         update_lead_pitch(lead_id, pitch)
     return {"pitch": pitch}
 
-
 @app.get("/api/quota")
 def api_quota() -> dict[str, int]:
     return {"sent_today": get_daily_sent_count(), "daily_limit": 12}
 
-
-@app.get("/api/preview", response_class=HTMLResponse)
-def api_preview(url: str) -> str:
-    import ssl
-    import urllib.request
-
-    if not url.startswith(("http://", "https://")):
-        url = "https://" + url
-    try:
-        ctx = ssl._create_unverified_context()
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 LeadRadar/1.0"})
-        with urllib.request.urlopen(req, timeout=10, context=ctx) as resp:
-            html = resp.read(350_000).decode("utf-8", errors="ignore")
-        base_tag = f'<base href="{url}">'
-        return html.replace("<head>", "<head>" + base_tag, 1) if "<head>" in html else base_tag + html
-    except Exception as exc:
-        return (
-            "<body style='background:#0f172a;color:#f87171;font-family:sans-serif;padding:20px'>"
-            f"Не удалось загрузить страницу: {exc}</body>"
-        )
-
-
 @app.post("/api/status")
 def api_status(req: StatusRequest) -> dict[str, bool]:
     return {"ok": update_lead_status(req.id, req.status)}
-
 
 def _free_port_8090() -> None:
     import os
@@ -6433,7 +6413,6 @@ def _free_port_8090() -> None:
     for ln in (res.stdout or "").splitlines():
         if ln.strip().isdigit() and int(ln.strip()) != os.getpid():
             subprocess.run(["taskkill", "/F", "/PID", ln.strip()], capture_output=True)
-
 
 if __name__ == "__main__":
     _free_port_8090()
@@ -9097,8 +9076,9 @@ a{color:#38bdf8;text-decoration:none}
   <h1>📡 Lead Radar — Прямой выход на тимлидов</h1>
   <div class="bar">
     <span id="rateBadge" class="rate-pill" title="Нажмите для обновления лимита" onclick="loadRateLimit()" style="cursor:pointer">⏳ GitHub API...</span>
-    <input id="topics" value="fastapi, llm-agent, ai-automation, python-backend" style="width:280px" placeholder="Темы через запятую">
-    <button id="scanBtn" class="btn-go" onclick="runScan()">🚀 Запустить поиск лидов</button>
+    <input id="topics" value="fastapi, llm-agent, ai-automation, python-backend" style="width:260px" placeholder="Темы через запятую">
+    <button id="scanGhBtn" class="btn-blue" onclick="runScan(true)">🐙 Только GitHub</button>
+    <button id="scanBtn" class="btn-go" onclick="runScan(false)">🚀 Полный поиск</button>
   </div>
 </div>
 <div class="bar" style="margin-bottom:12px">
@@ -9116,13 +9096,19 @@ let curFilter = 'ALL', pollTimer = null;
 function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2400); }
 function setFilter(f, btn){ curFilter=f; document.querySelectorAll('.btn-flt').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadLeads(); }
+function setBtnsDisabled(v){
+  document.getElementById('scanBtn').disabled=v;
+  document.getElementById('scanGhBtn').disabled=v;
+  document.getElementById('scanGhBtn').textContent=v?'⏳ GitHub...':'🐙 Только GitHub';
+  document.getElementById('scanBtn').textContent=v?'⏳ Сканирую...':'🚀 Полный поиск';
+}
 async function loadRateLimit(){
   const el=document.getElementById('rateBadge');
   try{
     const r=await fetch('/api/rate_limit'); const d=await r.json();
     const ok=d.has_token && d.limit>=5000;
     el.className='rate-pill '+(ok?'rate-ok':'rate-low');
-    el.textContent=`🔑 GitHub API: ${d.remaining}/${d.limit} (Search: ${d.search_remaining||0}/${d.search_limit||0})`;
+    el.textContent=`🔑 GitHub: ${d.remaining}/${d.limit} (Search: ${d.search_remaining||0}/${d.search_limit||0})`;
   }catch(e){ el.className='rate-pill rate-low'; el.textContent='⚠️ Ошибка проверки GitHub API'; }
 }
 function startPolling(){
@@ -9130,22 +9116,23 @@ function startPolling(){
   pollTimer=setInterval(async ()=>{
     try{
       const r=await fetch('/api/scan_status'); const st=await r.json();
-      document.getElementById('scanInfo').textContent=st.stage||'';
-      const btn=document.getElementById('scanBtn');
+      const info=document.getElementById('scanInfo');
+      info.textContent=st.stage||'';
+      info.style.color=(st.stage||'').includes('ошибка')||(st.stage||'').includes('Ошибка')?'#f87171':'#38bdf8';
       if(st.running){
-        btn.disabled=true; btn.textContent='⏳ Сканирую...';
+        setBtnsDisabled(true);
       }else{
         clearInterval(pollTimer); pollTimer=null;
-        btn.disabled=false; btn.textContent='🚀 Запустить поиск лидов';
+        setBtnsDisabled(false);
         loadLeads(); loadRateLimit();
       }
     }catch(e){}
-  }, 1500);
+  }, 1200);
 }
-async function runScan(){
-  const btn=document.getElementById('scanBtn'); btn.disabled=true; btn.textContent='⏳ Запуск...';
+async function runScan(onlyGithub){
+  setBtnsDisabled(true);
   const topics=document.getElementById('topics').value;
-  await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topics})});
+  await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topics,only_github:onlyGithub})});
   startPolling();
 }
 async function loadLeads(){
@@ -9296,18 +9283,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 11544,
-  "updated_at": "2026-12-18 13:50:10",
+  "pid": 2240,
+  "updated_at": "2026-12-18 13:50:48",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | В github_radar.py расширить поиск токена (проверять GITHUB_TOKEN и GH_TOKEN в os.environ, lead_radar/.env, C:\\Projects\\.env и C:\\Projects\\ai_helper\\.env), добавить безопасную паузу 2.1 сек перед /search/repositories (лимит Search API 30 req/min), смягчить фильтр stars в запросе и возвращать из scan_github_leads поля scanned_repos и error при HTTP 401/403/429"
+        "next_task": "Проект: lead_radar | В main.py и ui_html.py отображать в SCAN_STATE['stage'] количество найденных репозиториев GitHub и текст ошибки API при сбое, а также добавить кнопку поиска только по GitHub без ожидания HN/Remotive"
       },
       "verify": {
         "checked_py": 66,

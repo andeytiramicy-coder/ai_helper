@@ -1,16 +1,16 @@
 {
-  "pid": 11544,
-  "updated_at": "2026-12-18 13:50:10",
+  "pid": 2240,
+  "updated_at": "2026-12-18 13:50:48",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | В github_radar.py расширить поиск токена (проверять GITHUB_TOKEN и GH_TOKEN в os.environ, lead_radar/.env, C:\\Projects\\.env и C:\\Projects\\ai_helper\\.env), добавить безопасную паузу 2.1 сек перед /search/repositories (лимит Search API 30 req/min), смягчить фильтр stars в запросе и возвращать из scan_github_leads поля scanned_repos и error при HTTP 401/403/429"
+        "next_task": "Проект: lead_radar | В main.py и ui_html.py отображать в SCAN_STATE['stage'] количество найденных репозиториев GitHub и текст ошибки API при сбое, а также добавить кнопку поиска только по GitHub без ожидания HN/Remotive"
       },
       "verify": {
         "checked_py": 66,

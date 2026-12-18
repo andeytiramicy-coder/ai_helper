@@ -26,8 +26,9 @@ a{color:#38bdf8;text-decoration:none}
   <h1>📡 Lead Radar — Прямой выход на тимлидов</h1>
   <div class="bar">
     <span id="rateBadge" class="rate-pill" title="Нажмите для обновления лимита" onclick="loadRateLimit()" style="cursor:pointer">⏳ GitHub API...</span>
-    <input id="topics" value="fastapi, llm-agent, ai-automation, python-backend" style="width:280px" placeholder="Темы через запятую">
-    <button id="scanBtn" class="btn-go" onclick="runScan()">🚀 Запустить поиск лидов</button>
+    <input id="topics" value="fastapi, llm-agent, ai-automation, python-backend" style="width:260px" placeholder="Темы через запятую">
+    <button id="scanGhBtn" class="btn-blue" onclick="runScan(true)">🐙 Только GitHub</button>
+    <button id="scanBtn" class="btn-go" onclick="runScan(false)">🚀 Полный поиск</button>
   </div>
 </div>
 <div class="bar" style="margin-bottom:12px">
@@ -45,13 +46,19 @@ let curFilter = 'ALL', pollTimer = null;
 function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2400); }
 function setFilter(f, btn){ curFilter=f; document.querySelectorAll('.btn-flt').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadLeads(); }
+function setBtnsDisabled(v){
+  document.getElementById('scanBtn').disabled=v;
+  document.getElementById('scanGhBtn').disabled=v;
+  document.getElementById('scanGhBtn').textContent=v?'⏳ GitHub...':'🐙 Только GitHub';
+  document.getElementById('scanBtn').textContent=v?'⏳ Сканирую...':'🚀 Полный поиск';
+}
 async function loadRateLimit(){
   const el=document.getElementById('rateBadge');
   try{
     const r=await fetch('/api/rate_limit'); const d=await r.json();
     const ok=d.has_token && d.limit>=5000;
     el.className='rate-pill '+(ok?'rate-ok':'rate-low');
-    el.textContent=`🔑 GitHub API: ${d.remaining}/${d.limit} (Search: ${d.search_remaining||0}/${d.search_limit||0})`;
+    el.textContent=`🔑 GitHub: ${d.remaining}/${d.limit} (Search: ${d.search_remaining||0}/${d.search_limit||0})`;
   }catch(e){ el.className='rate-pill rate-low'; el.textContent='⚠️ Ошибка проверки GitHub API'; }
 }
 function startPolling(){
@@ -59,22 +66,23 @@ function startPolling(){
   pollTimer=setInterval(async ()=>{
     try{
       const r=await fetch('/api/scan_status'); const st=await r.json();
-      document.getElementById('scanInfo').textContent=st.stage||'';
-      const btn=document.getElementById('scanBtn');
+      const info=document.getElementById('scanInfo');
+      info.textContent=st.stage||'';
+      info.style.color=(st.stage||'').includes('ошибка')||(st.stage||'').includes('Ошибка')?'#f87171':'#38bdf8';
       if(st.running){
-        btn.disabled=true; btn.textContent='⏳ Сканирую...';
+        setBtnsDisabled(true);
       }else{
         clearInterval(pollTimer); pollTimer=null;
-        btn.disabled=false; btn.textContent='🚀 Запустить поиск лидов';
+        setBtnsDisabled(false);
         loadLeads(); loadRateLimit();
       }
     }catch(e){}
-  }, 1500);
+  }, 1200);
 }
-async function runScan(){
-  const btn=document.getElementById('scanBtn'); btn.disabled=true; btn.textContent='⏳ Запуск...';
+async function runScan(onlyGithub){
+  setBtnsDisabled(true);
   const topics=document.getElementById('topics').value;
-  await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topics})});
+  await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topics,only_github:onlyGithub})});
   startPolling();
 }
 async function loadLeads(){

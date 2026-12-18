@@ -7034,3 +7034,9 @@ error: failed to push some refs
 [13:50:05] ⏰ Авто-пинок при простое (2/3)
 [13:50:14] вћ• Р”РѕРїРёСЃР°РЅ: github_radar.py
 [13:50:14] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | В github_radar.py расширить поиск токена (проверять GITHUB_TOKEN и GH_TOKEN в os.environ, lead_radar/.env, C:\Projects\.env и C:\Projects\ai_helper\.env), добавить безопасную паузу 2.1 сек перед /search/repositories (лимит Search API 30 req/min), смягчить фильтр stars в запросе и возвращать из scan_github_leads поля scanned_repos и error при HTTP 401/403/429
+[13:50:15] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | В main.py и ui_html.py отображать в SCAN_STATE['stage'] количество найденных репозиториев GitHub и текст ошибки API при сбое, а также добавить кнопку поиска только по GitHub без ожидания HN/Remotive
+[13:50:15] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:50:26] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: main.py
+[13:50:38] ⏰ Авто-пинок при простое (1/3)
+[13:50:50] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: ui_html.py
+[13:50:50] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | В main.py и ui_html.py отображать в SCAN_STATE['stage'] количество найденных репозиториев GitHub и текст ошибки API при сбое, а также добавить кнопку поиска только по GitHub без ожидания HN/Remotive
