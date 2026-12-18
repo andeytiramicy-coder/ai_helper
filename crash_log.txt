@@ -6865,3 +6865,7 @@ error: failed to push some refs
 [12:00:00] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Создай storage.py с SQLite-базой (data/lead_radar.db) в режиме WAL для хранения найденных зарубежных компаний и тимлидов (id, company, repo, topic, lead_name, email, twitter, website, github, status, pitch_text, created_at) с дедупликацией по github/email
 [12:00:09] вњ… РЎРѕС…СЂР°РЅРµРЅ: storage.py
 [12:00:09] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Создай storage.py с SQLite-базой (data/lead_radar.db) в режиме WAL для хранения найденных зарубежных компаний и тимлидов (id, company, repo, topic, lead_name, email, twitter, website, github, status, pitch_text, created_at) с дедупликацией по github/email
+[12:00:09] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[12:00:09] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Создай github_radar.py для поиска свежих зарубежных организаций и топ-контрибьюторов (тимлидов/CTO) через GitHub Search API по темам fastapi, llm-agent, ai-automation, python-backend с сохранением контактов в storage.py
+[12:00:18] вњ… РЎРѕС…СЂР°РЅРµРЅ: github_radar.py
+[12:00:18] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Создай github_radar.py для поиска свежих зарубежных организаций и топ-контрибьюторов (тимлидов/CTO) через GitHub Search API по темам fastapi, llm-agent, ai-automation, python-backend с сохранением контактов в storage.py

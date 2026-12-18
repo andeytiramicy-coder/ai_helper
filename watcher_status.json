@@ -1,19 +1,19 @@
 {
   "pid": 17320,
-  "updated_at": "2026-12-18 12:00:06",
+  "updated_at": "2026-12-18 12:00:13",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
-        "done": 142,
+        "pending": 3,
+        "done": 143,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Создай storage.py с SQLite-базой (data/lead_radar.db) в режиме WAL для хранения найденных зарубежных компаний и тимлидов (id, company, repo, topic, lead_name, email, twitter, website, github, status, pitch_text, created_at) с дедупликацией по github/email"
+        "next_task": "Проект: lead_radar | Создай github_radar.py для поиска свежих зарубежных организаций и топ-контрибьюторов (тимлидов/CTO) через GitHub Search API по темам fastapi, llm-agent, ai-automation, python-backend с сохранением контактов в storage.py"
       },
       "verify": {
-        "checked_py": 60,
+        "checked_py": 61,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
