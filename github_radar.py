@@ -17,10 +17,10 @@ def _load_env_token() -> str:
     here = Path(__file__).resolve().parent
     candidates = [
         here / ".env",
-        here.parent / ".env",
-        here.parent / "ai_helper" / ".env",
+        Path(r"C:\Projects\lead_radar\.env"),
         Path(r"C:\Projects\.env"),
         Path(r"C:\Projects\ai_helper\.env"),
+        here.parent / ".env",
         Path.cwd() / ".env",
     ]
     seen: set[Path] = set()
@@ -53,7 +53,7 @@ def _gh_request(endpoint: str, token: str = "") -> tuple[dict[str, Any] | list[A
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "LeadRadar-Scanner/2.3",
+        "User-Agent": "LeadRadar-Scanner/2.4",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -62,11 +62,12 @@ def _gh_request(endpoint: str, token: str = "") -> tuple[dict[str, Any] | list[A
         with urllib.request.urlopen(req, timeout=15) as resp:
             return json.loads(resp.read().decode("utf-8")), ""
     except urllib.error.HTTPError as exc:
+        if token and exc.code in (401, 403, 404):
+            return _gh_request(endpoint, "")
         rem = exc.headers.get("X-RateLimit-Remaining", "?")
         lim = exc.headers.get("X-RateLimit-Limit", "?")
-        reset = exc.headers.get("X-RateLimit-Reset", "?")
-        err_msg = f"HTTP {exc.code} ({exc.reason}), remaining={rem}/{lim}, token={'set' if token else 'MISSING'}"
-        print(f"[WARN] GitHub API {url} | {err_msg}, reset={reset}", flush=True)
+        err_msg = f"HTTP {exc.code} ({exc.reason}), remaining={rem}/{lim}, token={'set' if token else 'none'}"
+        print(f"[WARN] GitHub API {url} | {err_msg}", flush=True)
         return None, err_msg
     except Exception as exc:
         err_msg = f"{type(exc).__name__}: {exc}"
@@ -77,15 +78,7 @@ def get_rate_limit(token: str | None = None) -> dict[str, Any]:
     gh_token = get_github_token(token)
     data, err = _gh_request("/rate_limit", gh_token)
     if not isinstance(data, dict):
-        return {
-            "ok": False,
-            "has_token": bool(gh_token),
-            "limit": 0,
-            "remaining": 0,
-            "used": 0,
-            "reset": 0,
-            "error": err,
-        }
+        return {"ok": False, "has_token": bool(gh_token), "limit": 0, "remaining": 0, "error": err}
     resources = data.get("resources") or {}
     core = resources.get("core") or data.get("rate") or {}
     search = resources.get("search") or {}
@@ -94,8 +87,6 @@ def get_rate_limit(token: str | None = None) -> dict[str, Any]:
         "has_token": bool(gh_token),
         "limit": int(core.get("limit", 0)),
         "remaining": int(core.get("remaining", 0)),
-        "used": int(core.get("used", 0)),
-        "reset": int(core.get("reset", 0)),
         "search_limit": int(search.get("limit", 0)),
         "search_remaining": int(search.get("remaining", 0)),
     }

@@ -7040,3 +7040,11 @@ error: failed to push some refs
 [13:50:38] ⏰ Авто-пинок при простое (1/3)
 [13:50:50] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: ui_html.py
 [13:50:50] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | В main.py и ui_html.py отображать в SCAN_STATE['stage'] количество найденных репозиториев GitHub и текст ошибки API при сбое, а также добавить кнопку поиска только по GitHub без ожидания HN/Remotive
+[13:50:51] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:50:51] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[13:52:20] рџ“Ґ РђРІС‚Рѕ-РґРѕР±Р°РІР»РµРЅРѕ Р·Р°РґР°С‡ РІ ai_helper: 4
+[13:52:20] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Перепиши C:\Projects\lead_radar\github_radar.py: ищи GITHUB_TOKEN / GH_TOKEN в os.environ, C:\Projects\lead_radar\.env, C:\Projects\.env и C:\Projects\ai_helper\.env; при HTTP 401/403/404 с токеном делай автоматический фолбэк-запрос без токена; добавь паузу 2.1 сек перед /search/repositories; исправь двойной https:// в ссылках на x.com и github.com; верни scanned_repos и error
+[13:52:31] вњ… РЎРѕС…СЂР°РЅРµРЅ: github_radar.py
+[13:52:43] ⏰ Авто-пинок при простое (1/3)
+[13:52:53] вћ• Р”РѕРїРёСЃР°РЅ: github_radar.py
+[13:52:53] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Перепиши C:\Projects\lead_radar\github_radar.py: ищи GITHUB_TOKEN / GH_TOKEN в os.environ, C:\Projects\lead_radar\.env, C:\Projects\.env и C:\Projects\ai_helper\.env; при HTTP 401/403/404 с токеном делай автоматический фолбэк-запрос без токена; добавь паузу 2.1 сек перед /search/repositories; исправь двойной https:// в ссылках на x.com и github.com; верни scanned_repos и error
