@@ -7025,3 +7025,12 @@ error: failed to push some refs
 [13:48:12] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
 [13:48:23] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: ui_html.py
 [13:48:23] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | В ui_html.py привязать кнопку поиска к фоновому сканированию с опросом GET /api/scan_status, добавить индикатор лимита запросов GitHub API (из /api/rate_limit) и отображение описания/summary лида для удобного ручного копирования письма
+[13:48:24] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:48:24] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[13:49:37] рџ“Ґ РђРІС‚Рѕ-РґРѕР±Р°РІР»РµРЅРѕ Р·Р°РґР°С‡ РІ ai_helper: 2
+[13:49:37] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | В github_radar.py расширить поиск токена (проверять GITHUB_TOKEN и GH_TOKEN в os.environ, lead_radar/.env, C:\Projects\.env и C:\Projects\ai_helper\.env), добавить безопасную паузу 2.1 сек перед /search/repositories (лимит Search API 30 req/min), смягчить фильтр stars в запросе и возвращать из scan_github_leads поля scanned_repos и error при HTTP 401/403/429
+[13:49:49] вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ (1/3): Слишком длинно (210 строк, лимит 180)! Разбей github_radar.py на 2 части: запиши первые 120-140 строк через === CREATE: github_radar.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: github_radar.py ===!
+[13:49:59] вњ… РЎРѕС…СЂР°РЅРµРЅ: github_radar.py
+[13:50:05] ⏰ Авто-пинок при простое (2/3)
+[13:50:14] вћ• Р”РѕРїРёСЃР°РЅ: github_radar.py
+[13:50:14] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | В github_radar.py расширить поиск токена (проверять GITHUB_TOKEN и GH_TOKEN в os.environ, lead_radar/.env, C:\Projects\.env и C:\Projects\ai_helper\.env), добавить безопасную паузу 2.1 сек перед /search/repositories (лимит Search API 30 req/min), смягчить фильтр stars в запросе и возвращать из scan_github_leads поля scanned_repos и error при HTTP 401/403/429
