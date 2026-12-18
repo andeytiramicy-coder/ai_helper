@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 15:30:04
-ФАЙЛЫ (69):
+ОБНОВЛЕНО: 2026-12-18 15:30:59
+ФАЙЛЫ (72):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
@@ -46,10 +46,12 @@
 - hub_views.py
 - jar_builder.py
 - jar_builder_cfg.json
+- main.py
 - multi_radar.py
 - net_beacon.py
 - nudge_guard.py
 - panel_ui.py
+- pitch_gen.py
 - plugins/system_health.py
 - push_all_readmes.py
 - push_big_readmes.py
@@ -67,6 +69,7 @@
 - text_codec.py
 - tracker_excel.py
 - twilight_templates.py
+- ui_html.py
 - validator.py
 - watcher_config.json
 - watcher_status.json
@@ -6423,6 +6426,100 @@ if __name__ == "__main__":
 
 
 ==================================================
+ФАЙЛ: main.py
+==================================================
+import os
+import json
+import logging
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlparse, parse_qs
+
+import multi_radar
+import github_radar
+import pitch_gen
+import ui_html
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+
+STATE_FILE = os.getenv("LEADS_OUTPUT", "leads_output.json")
+
+
+def load_leads() -> list[dict]:
+    if not os.path.exists(STATE_FILE):
+        return []
+    try:
+        with open(STATE_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return []
+
+
+def save_leads(leads: list[dict]) -> None:
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(leads, f, ensure_ascii=False, indent=2)
+
+
+class RadarHandler(BaseHTTPRequestHandler):
+    def _send_json(self, payload: dict | list, status: int = 200) -> None:
+        raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _send_html(self, html_text: str) -> None:
+        raw = html_text.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_GET(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path == "/":
+            self._send_html(ui_html.render_page())
+            return
+        if parsed.path == "/api/leads":
+            self._send_json({"leads": load_leads()})
+            return
+        if parsed.path == "/api/scan":
+            qs = parse_qs(parsed.query)
+            mode = qs.get("mode", ["startups"])[0]
+            if mode == "github":
+                leads = github_radar.scan_github()
+            else:
+                leads = multi_radar.run_full_scan(use_github=False)
+            save_leads(leads)
+            self._send_json({"mode": mode, "count": len(leads), "leads": leads})
+            return
+        self._send_json({"error": "Not found"}, 404)
+
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path == "/api/pitch":
+            length = int(self.headers.get("Content-Length", "0"))
+            body = self.rfile.read(length).decode("utf-8", errors="replace")
+            data = json.loads(body) if body else {}
+            pitch = pitch_gen.generate_pitch(data)
+            self._send_json({"pitch": pitch})
+            return
+        self._send_json({"error": "Not found"}, 404)
+
+
+def main() -> None:
+    port = int(os.getenv("PORT", "8080"))
+    server = HTTPServer(("0.0.0.0", port), RadarHandler)
+    logging.info(f"Lead Radar running on http://127.0.0.1:{port} (default mode: startups & indie jobs)")
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================================================
 ФАЙЛ: multi_radar.py
 ==================================================
 import os
@@ -6829,6 +6926,28 @@ async function openFile(){
 async function saveFile(){ await api('write_file', {file: document.getElementById('fileSelect').value, content: document.getElementById('fileEditor').value}); }
 loadState(); setInterval(loadState, 2000);
 </script></body></html>"""
+
+
+==================================================
+ФАЙЛ: pitch_gen.py
+==================================================
+GITHUB_URL = "https://github.com/andeytiramicy-coder"
+
+
+def generate_pitch(lead: dict) -> str:
+    topic = (lead.get("topic") or "вашему проекту").strip()
+    source = (lead.get("source") or "вакансии").strip()
+    tags = lead.get("tags") or []
+    tags_str = ", ".join(tags) if tags else "Python, Rust, AI/LLM, Godot"
+
+    return (
+        f"Привет!\n\n"
+        f"Увидел ваш пост «{topic}» ({source}). "
+        f"У меня релевантный опыт в разработке на {tags_str}: "
+        f"проектирую асинхронные бэкенды, AI-агентов/LLM-инструменты, пайплайны парсинга и 3D-игры на Godot 4.\n\n"
+        f"Примеры моих проектов и исходный код можно посмотреть на GitHub: {GITHUB_URL}\n\n"
+        f"Буду рад обсудить задачи и формат сотрудничества!"
+    )
 
 
 ==================================================
@@ -8779,6 +8898,117 @@ def render_readme(plugins_meta: list) -> str:
 
 
 ==================================================
+ФАЙЛ: ui_html.py
+==================================================
+def render_page() -> str:
+    return """<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Radar — Startups & Indie Jobs</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 24px; color: #38bdf8; }
+    .subtitle { color: #94a3b8; margin-bottom: 18px; font-size: 14px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    button { background: #0284c7; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #334155; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .badge { background: #0f172a; color: #38bdf8; border: 1px solid #0284c7; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+    .topic { font-weight: 700; font-size: 16px; color: #f8fafc; }
+    .summary { font-size: 14px; color: #cbd5e1; line-height: 1.45; margin: 8px 0; }
+    .actions { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+    a { color: #38bdf8; text-decoration: none; font-size: 13px; }
+    .pitch-box { margin-top: 10px; background: #0f172a; padding: 10px; border-radius: 6px; white-space: pre-wrap; font-size: 13px; border: 1px solid #475569; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Lead Radar — Стартапы и инди-вакансии</h1>
+    <div class="subtitle">Источники: HN Who is hiring (Algolia), Work With Indies, Remotive API, Arbeitnow API (стек: Rust, Python, AI, LLM, Agent, Godot)</div>
+    <div class="controls">
+      <button id="btn-startups" onclick="runScan('startups')">Сканировать стартапы и инди-вакансии</button>
+      <button id="btn-github" class="secondary" onclick="runScan('github')">Точечный поиск GitHub (stars 5..400)</button>
+    </div>
+    <div id="status" class="subtitle">Готово к запуску.</div>
+    <div id="list"></div>
+  </div>
+  <script>
+    async function loadLeads() {
+      const res = await fetch('/api/leads');
+      const data = await res.json();
+      renderLeads(data.leads || []);
+    }
+    async function runScan(mode) {
+      const b1 = document.getElementById('btn-startups');
+      const b2 = document.getElementById('btn-github');
+      const status = document.getElementById('status');
+      b1.disabled = b2.disabled = true;
+      status.textContent = mode === 'github'
+        ? 'Идёт точечный поиск по GitHub...'
+        : 'Идёт сбор из HN Who is hiring, Work With Indies, Remotive и Arbeitnow...';
+      try {
+        const res = await fetch('/api/scan?mode=' + encodeURIComponent(mode));
+        const data = await res.json();
+        status.textContent = 'Найдено лидов: ' + (data.count || 0);
+        renderLeads(data.leads || []);
+      } catch (e) {
+        status.textContent = 'Ошибка сканирования: ' + e;
+      } finally {
+        b1.disabled = b2.disabled = false;
+      }
+    }
+    function renderLeads(leads) {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      leads.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <div class="card-header">
+            <span class="topic">${escapeHtml(item.topic || '')}</span>
+            <span class="badge">${escapeHtml(item.source || '')}</span>
+          </div>
+          <div class="summary">${escapeHtml(item.summary || '')}</div>
+          <div class="actions">
+            <a href="${escapeAttr(item.url || '#')}" target="_blank" rel="noopener">Открыть источник ↗</a>
+            <button class="secondary" onclick="makePitch(${idx})">Сгенерировать отклик</button>
+          </div>
+          <div id="pitch-${idx}" class="pitch-box"></div>
+        `;
+        div._lead = item;
+        list.appendChild(div);
+      });
+    }
+    async function makePitch(idx) {
+      const cards = document.querySelectorAll('.card');
+      const card = cards[idx];
+      const box = document.getElementById('pitch-' + idx);
+      box.style.display = 'block';
+      box.textContent = 'Генерация...';
+      const res = await fetch('/api/pitch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(card._lead)
+      });
+      const data = await res.json();
+      box.textContent = data.pitch || '';
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+    loadLeads();
+  </script>
+</body>
+</html>"""
+
+
+==================================================
 ФАЙЛ: validator.py
 ==================================================
 import ast
@@ -8887,20 +9117,20 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 2652,
-  "updated_at": "2026-12-18 15:30:02",
+  "updated_at": "2026-12-18 15:30:57",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 5,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Обновить github_radar.py: исправить сломанные ссылки без слэша (https://x.com и https://github.com/), сузить фильтр звезд до stars:5..400, добавить фильтр по био/компании (исключать учёных, PhD, lab, research, university, неактивных с 0-10 коммитами) и требовать наличие коммерческого сайта или X/Twitter"
+        "next_task": "Проект: lead_radar | Обновить main.py и ui_html.py: сделать основным режимом поиск по стартапам и инди-вакансиям (HN Who is hiring, Work With Indies, Remotive, Arbeitnow), обновить кнопки и подписи в интерфейсе на актуальные источники, поправить ссылку на GitHub в pitch_gen.py на https://github.com/andeytiramicy-coder"
       },
       "verify": {
-        "checked_py": 61,
+        "checked_py": 64,
         "syntax_ok": false,
         "syntax_errors": [
           "file_ops.py: строка 1 (invalid non-printable character U+FEFF)"

@@ -1,19 +1,19 @@
 {
   "pid": 2652,
-  "updated_at": "2026-12-18 15:30:02",
+  "updated_at": "2026-12-18 15:30:57",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 5,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Обновить github_radar.py: исправить сломанные ссылки без слэша (https://x.com и https://github.com/), сузить фильтр звезд до stars:5..400, добавить фильтр по био/компании (исключать учёных, PhD, lab, research, university, неактивных с 0-10 коммитами) и требовать наличие коммерческого сайта или X/Twitter"
+        "next_task": "Проект: lead_radar | Обновить main.py и ui_html.py: сделать основным режимом поиск по стартапам и инди-вакансиям (HN Who is hiring, Work With Indies, Remotive, Arbeitnow), обновить кнопки и подписи в интерфейсе на актуальные источники, поправить ссылку на GitHub в pitch_gen.py на https://github.com/andeytiramicy-coder"
       },
       "verify": {
-        "checked_py": 61,
+        "checked_py": 64,
         "syntax_ok": false,
         "syntax_errors": [
           "file_ops.py: строка 1 (invalid non-printable character U+FEFF)"
