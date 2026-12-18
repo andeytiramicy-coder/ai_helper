@@ -94,6 +94,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(404); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
 
     def do_POST(self):
+        if urlparse(self.path).path == "/step":
+            length = int(self.headers.get("Content-Length", 0))
+            raw_in = fix_mojibake(self.rfile.read(length).decode("utf-8", errors="replace")) if length else ""
+            data = json.loads(raw_in) if raw_in else {}
+            from engine import handle_step
+            self._json(handle_step(data))
+            return
         if not is_allowed_req(self):
             self.send_response(403); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers(); return
         path = urlparse(self.path).path

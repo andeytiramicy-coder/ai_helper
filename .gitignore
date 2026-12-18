@@ -39,3 +39,4 @@ build/
 target/
 out/
 *.jar
+_archive_trash/

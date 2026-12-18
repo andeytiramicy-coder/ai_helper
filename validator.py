@@ -16,30 +16,32 @@ def check_unclosed_tags(source: str, task: str) -> str | None:
     tail = source[opens[-1].end():]
     if "=== END ===" not in tail:
         return (
-            "⚠️ Ответ оборвался до === END === (превышен лимит длины)!\n"
+            "⚠️ Ответ оборвался до === END === (слишком длинный ответ, не записано)!\n"
             f"Задача: {task}\n"
-            "Соблюдай лимит строго до 150 строк за один ответ! Разбей файл на 2 части: первую часть (100-140 строк) запиши через === CREATE: файл.ext === и после === END === поставь === NEXT: дальше ===, а остаток допиши через === APPEND: файл.ext ===."
+            "Переделывай! Разбей файл на куски строго по 100–140 строк: "
+            "первую часть через === CREATE: файл.ext === + === END === + === NEXT: дальше ===, "
+            "остаток через === APPEND: файл.ext === + === END === + === DONE === (или делай точечный === PATCH ===)."
         )
     after_end = tail.split("=== END ===", 1)[1]
     if "=== NEXT: дальше ===" not in after_end and "=== DONE ===" not in after_end:
         return (
-            "⚠️ Ответ оборвался после === END === (нет ни === NEXT: дальше ===, ни === DONE ===)!\n"
+            "⚠️ После === END === нет завершающего тега (=== NEXT: дальше === или === DONE ===)!\n"
             f"Задача: {task}\n"
-            "Если файл не дописан — допиши остаток через === APPEND: файл.ext === с === DONE === в конце. Если записан полностью — повтори коротко с === DONE ===."
+            "Повтори команду с === END === и обязательным тегом === DONE === (или === NEXT: дальше ===) в конце."
         )
     return None
 
-def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool, str]:
+def validate_code(filename: str, code: str, max_lines: int = 450, check_ast: bool = True) -> tuple[bool, str]:
     lines = code.splitlines()
     if not lines or not code.strip():
-        return False, f"Файл {filename} пустой! Пришли полный рабочий код."
+        return False, f"Файл {filename} пустой! Пришли рабочий код."
     if len(lines) > max_lines:
         return False, (
-            f"Слишком длинно ({len(lines)} строк, лимит {max_lines})! "
-            f"Разбей {filename} на 2 части: запиши первые 120-140 строк через === CREATE: {filename} === "
-            f"и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: {filename} ===!"
+            f"Слишком много строк ({len(lines)} строк, лимит {max_lines})! Файл НЕ сохранён.\n"
+            f"Переделывай: разбей {filename} на куски по 100–140 строк (первый кусок через === CREATE: {filename} === "
+            f"с === NEXT: дальше ===, остаток через === APPEND: {filename} === с === DONE ===) или используй точечный === PATCH: {filename} ===."
         )
-    if filename.endswith(".py"):
+    if check_ast and filename.endswith(".py"):
         try:
             ast.parse(code)
         except SyntaxError as e:

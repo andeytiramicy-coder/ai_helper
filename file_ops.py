@@ -1,31 +1,122 @@
-﻿import ast
+import os
 import re
 import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from text_codec import fix_mojibake
 
+PROJECTS_ROOT = Path(r"C:\Projects")
 CODE_EXTS = {
     ".py", ".gd", ".cs", ".shader", ".tscn", ".godot",
     ".html", ".css", ".js", ".ts", ".tsx", ".json", ".sql",
     ".cpp", ".c", ".h", ".hpp", ".cmake",
     ".java", ".kt", ".kts", ".yml", ".yaml", ".xml", ".md", ".toml", ".dockerfile",
 }
-PATCH_PART_RE = re.compile(r"<<<\s*FIND\s*(.*?)\n===\s*REPLACE\s*(.*?)\n>>>\s*END", re.DOTALL)
+PATCH_PART_RE = re.compile(r"<<<\s*FIND\s*\n(.*?)\n===\s*REPLACE\s*\n(.*?)\n>>>\s*END", re.DOTALL)
+PROJECT_PREFIX_RE = re.compile(
+    r"^\s*(?:\[(?:DONE|FAILED|SKIPPED)\]\s*)?Проект\s*:\s*([a-zA-Z0-9_.-]+)\s*(?:\|\s*(.*))?$",
+    re.IGNORECASE,
+)
+OPEN_CMD_RE = re.compile(
+    r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):\s*([^\n=]+?)\s*===",
+    re.IGNORECASE,
+)
 IGNORE_PROJECTS = {"logs", "unpack", "Работа", ".vscode", ".venv", "venv", "gidhubhelper", "github.com", "static", "ready_plugins"}
 SKIP_DIRS = {
     ".backups", ".godot", "Library", "Temp", "Logs", "obj", "build",
     "target", "out", "__pycache__", ".git", ".venv", "venv", ".idea", ".gradle",
 }
 
+
+def parse_project_task(task: str, default_proj: Path | None = None) -> tuple[Path, str]:
+    base = default_proj or (PROJECTS_ROOT / "ai_helper")
+    cleaned = fix_mojibake((task or "").strip())
+    m = PROJECT_PREFIX_RE.match(cleaned)
+    if not m:
+        return base, cleaned
+    proj_name = m.group(1).strip()
+    clean_task = (m.group(2) or "").strip() or cleaned
+    target_dir = PROJECTS_ROOT / proj_name
+    target_dir.mkdir(parents=True, exist_ok=True)
+    return target_dir, clean_task
+
+
+def ensure_project_cwd(proj: Path) -> Path:
+    proj.mkdir(parents=True, exist_ok=True)
+    try:
+        if Path(os.getcwd()).resolve() != proj.resolve():
+            os.chdir(proj)
+    except Exception:
+        pass
+    return proj
+
+
+def auto_close_unclosed_blocks(source: str) -> str:
+    if not source:
+        return source
+    text = fix_mojibake(source).replace("\xa0", " ").replace("\r\n", "\n").replace("\r", "\n")
+    opens = list(OPEN_CMD_RE.finditer(text))
+    if not opens:
+        return text
+    last_open = opens[-1]
+    tail = text[last_open.end():]
+    if "=== END ===" not in tail:
+        body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+        text = text[:last_open.end()] + body + "\n=== END ===\n=== NEXT: дальше ==="
+    return text
+
+
+def _safe_target(proj: Path, rel_path: str) -> Path:
+    ensure_project_cwd(proj)
+    target = (proj / rel_path.strip()).resolve()
+    if not target.is_relative_to(proj.resolve()):
+        raise ValueError(f"Выход за пределы проекта: {rel_path}")
+    return target
+
+
+def write_with_backup(proj: Path, rel_path: str, content: str, append: bool = False) -> Path:
+    target = _safe_target(proj, rel_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        bdir = proj / ".backups"
+        bdir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        shutil.copy2(target, bdir / f"{target.name}.{stamp}.bak")
+    if append and target.exists():
+        old = target.read_text("utf-8", errors="ignore")
+        sep = "\n" if old and not old.endswith("\n") else ""
+        target.write_text(old + sep + content, encoding="utf-8")
+    else:
+        target.write_text(content, encoding="utf-8")
+    return target
+
+
+def apply_patch(proj: Path, rel_path: str, patch_body: str) -> tuple[bool, str]:
+    target = _safe_target(proj, rel_path)
+    if not target.exists():
+        return False, f"Файл {rel_path} не найден для PATCH"
+    src = target.read_text("utf-8", errors="ignore")
+    parts = PATCH_PART_RE.findall(patch_body)
+    if not parts:
+        return False, "Не найден блок <<< FIND ... === REPLACE ... >>> END"
+    updated = src
+    for find_txt, repl_txt in parts:
+        if find_txt not in updated:
+            return False, f"Фрагмент не найден в {rel_path}: {find_txt[:80]}..."
+        updated = updated.replace(find_txt, repl_txt, 1)
+    write_with_backup(proj, rel_path, updated, append=False)
+    return True, "OK"
+
+
 def _silent_startupinfo():
-    import os
     if os.name != "nt":
         return None
     si = subprocess.STARTUPINFO()
     si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     si.wShowWindow = 0
     return si
+
 
 def init_git_repo(proj: Path) -> bool:
     if (proj / ".git").exists():
@@ -41,6 +132,7 @@ def init_git_repo(proj: Path) -> bool:
     except Exception:
         return False
 
+
 def git_commit(proj: Path, msg: str) -> None:
     no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     si = _silent_startupinfo()
@@ -49,6 +141,7 @@ def git_commit(proj: Path, msg: str) -> None:
         subprocess.run(["git", "commit", "-m", msg[:72]], cwd=proj, capture_output=True, creationflags=no_win, startupinfo=si)
     except Exception:
         pass
+
 
 def detect_stack(proj: Path) -> str:
     if (proj / "Assets").exists():
@@ -63,157 +156,28 @@ def detect_stack(proj: Path) -> str:
         return "Web (HTML / CSS / JS / Python)"
     return "Python (чистый модульный код)"
 
-def _detect_run_hint(proj: Path) -> str:
-    if (proj / "gradlew.bat").exists():
-        return "gradlew.bat build"
-    if (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists():
-        return "gradle build"
-    if (proj / "pom.xml").exists():
-        return "mvn clean package"
-    if (proj / "project.godot").exists():
-        return "Открыть project.godot в Godot 4 и нажать F5"
-    for entry in ("autopilot.py", "main.py", "app.py", "bot.py", "run.py"):
-        if (proj / entry).exists():
-            return f"python {entry}"
-    return "См. структуру файлов проекта"
 
-def _build_tree_lines(root: Path, prefix: str = "") -> list[str]:
-    entries = sorted(
-        [
-            p for p in root.iterdir()
-            if p.name not in SKIP_DIRS
-            and p.name not in {"PROJECT_CONTEXT.txt", "tasks.txt", ".env", "all_code.txt", "ALL_CODE.txt", "study_code.txt"}
-            and not p.name.startswith(".")
-            and p.suffix not in {".zip", ".bak", ".uid", ".db"}
-        ],
-        key=lambda p: (p.is_file(), p.name.lower()),
-    )
-    lines: list[str] = []
-    for i, entry in enumerate(entries):
-        is_last = i == len(entries) - 1
-        conn = "└── " if is_last else "├── "
-        lines.append(f"{prefix}{conn}{entry.name}{'/' if entry.is_dir() else ''}")
-        if entry.is_dir():
-            ext = "    " if is_last else "│   "
-            lines.extend(_build_tree_lines(entry, prefix + ext))
-    return lines
-
-def ensure_project_readme(proj: Path) -> None:
-    rm = proj / "README.md"
-    if rm.exists() and rm.stat().st_size > 20:
-        return
-    tree = "\n".join([f"{proj.name}/"] + _build_tree_lines(proj))
-    content = (
-        f"# {proj.name}\n\n"
-        f"**Стек:** `{detect_stack(proj)}`\n\n"
-        f"## 🚀 Запуск / Сборка\n\n"
-        f"```bash\n{_detect_run_hint(proj)}\n```\n\n"
-        f"## 📂 Структура файлов\n\n"
-        f"```text\n{tree}\n```\n"
-    )
-    rm.write_text(content, encoding="utf-8")
-
-def export_context_doc(proj: Path) -> None:
-    if not proj.exists() or not proj.is_dir():
-        return
-    ensure_project_readme(proj)
-    files_list, blocks = [], []
-    for f in sorted(proj.rglob("*")):
-        if not f.is_file() or any(part in SKIP_DIRS for part in f.parts):
-            continue
-        if f.suffix in CODE_EXTS and f.name not in {"PROJECT_CONTEXT.txt", "study_code.txt", "ALL_CODE.txt"}:
-            rel = f.relative_to(proj).as_posix()
-            files_list.append(f"- {rel}")
-            blocks.append(f"{'='*50}\nФАЙЛ: {rel}\n{'='*50}\n{f.read_text('utf-8', errors='ignore')}")
-    header = (
+def export_context_doc(proj: Path) -> Path:
+    ensure_project_cwd(proj)
+    files = [
+        f.relative_to(proj).as_posix()
+        for f in sorted(proj.rglob("*"))
+        if f.is_file() and not any(p in SKIP_DIRS for p in f.parts) and f.suffix in CODE_EXTS and f.name != "PROJECT_CONTEXT.txt"
+    ]
+    ctx = (
         f"ПРОЕКТ: {proj} | СТЕК: {detect_stack(proj)}\n"
         f"ОБНОВЛЕНО: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
-        f"ФАЙЛЫ ({len(files_list)}):\n" + "\n".join(files_list) + "\n\n"
+        f"ФАЙЛЫ ({len(files)}):\n" + "\n".join(f"- {f}" for f in files) + "\n"
     )
-    out_file = proj / "PROJECT_CONTEXT.txt"
-    new_text = header + "\n\n".join(blocks)
-    if out_file.exists():
-        old_lines = out_file.read_text("utf-8", errors="ignore").splitlines()
-        new_lines = new_text.splitlines()
-        if len(old_lines) == len(new_lines) and old_lines[2:] == new_lines[2:]:
-            return
-    out_file.write_text(new_text, encoding="utf-8")
+    out = proj / "PROJECT_CONTEXT.txt"
+    out.write_text(ctx, encoding="utf-8")
+    return out
 
-def ensure_all_projects_readme(root_dir: Path) -> None:
-    if not root_dir.exists():
+
+def ensure_all_projects_context(root: Path = PROJECTS_ROOT) -> None:
+    if not root.exists():
         return
-    for d in sorted(root_dir.iterdir()):
-        if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
-            ensure_project_readme(d)
-
-def ensure_all_projects_context(root_dir: Path) -> None:
-    if not root_dir.exists():
-        return
-    for d in sorted(root_dir.iterdir()):
-        if not d.is_dir() or d.name in IGNORE_PROJECTS or d.name.startswith("."):
-            continue
-        ctx_file = d / "PROJECT_CONTEXT.txt"
-        src_files = [
-            f for f in d.rglob("*")
-            if f.is_file()
-            and not any(part in SKIP_DIRS for part in f.parts)
-            and f.suffix in CODE_EXTS
-            and f.name not in {"PROJECT_CONTEXT.txt", "study_code.txt", "ALL_CODE.txt"}
-        ]
-        if not src_files:
-            continue
-        if not ctx_file.exists():
-            export_context_doc(d)
-            continue
-        ctx_mtime = ctx_file.stat().st_mtime
-        if any(f.stat().st_mtime > ctx_mtime for f in src_files):
-            export_context_doc(d)
-
-def apply_patch(tgt: Path, raw_patch: str) -> tuple[bool, str]:
-    if not tgt.exists():
-        return False, f"Файл {tgt.name} не найден. Создай его через === CREATE: {tgt.as_posix()} ===."
-    content = tgt.read_text("utf-8").replace("\r\n", "\n").replace("\t", "    ")
-    parts = PATCH_PART_RE.findall(raw_patch.replace("\xa0", " ").replace("\r\n", "\n").replace("\t", "    "))
-    if not parts:
-        return False, "Неверный формат PATCH. Используй <<< FIND ... === REPLACE ... >>> END."
-    for old_chunk, new_chunk in parts:
-        if old_chunk not in content:
-            return False, f"Фрагмент не найден в {tgt.name}. Актуальный текст:\n```text\n{content}\n```\nПовтори PATCH."
-        content = content.replace(old_chunk, new_chunk, 1)
-    return True, content
-
-def append_audit_report(proj: Path, action: str, tgt: Path, lines_before: int, lines_after: int, status: str = "OK", note: str = "") -> None:
-    try:
-        log_dir = Path(r"C:\Projects\ai_helper\logs")
-        log_dir.mkdir(parents=True, exist_ok=True)
-        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        entry = (
-            f"[{ts}] [{status}] Проект: {proj.name} | {action} -> {tgt.resolve()} | "
-            f"строк: {lines_before} -> {lines_after}" + (f" | {note}" if note else "")
-        )
-        with (log_dir / "tasks_report.log").open("a", encoding="utf-8") as f:
-            f.write(entry + "\n")
-    except Exception:
-        pass
-
-def write_with_backup(proj: Path, tgt: Path, clean_code: str) -> None:
-    tgt.parent.mkdir(parents=True, exist_ok=True)
-    bak_file: Path | None = None
-    lines_before = len(tgt.read_text("utf-8", errors="ignore").splitlines()) if tgt.exists() else 0
-    if tgt.exists():
-        bak_dir = proj / ".backups"
-        bak_dir.mkdir(exist_ok=True)
-        bak_file = bak_dir / f"{tgt.name}.{datetime.now().strftime('%H%M%S')}.bak"
-        shutil.copy2(tgt, bak_file)
-    tgt.write_text(clean_code + "\n", encoding="utf-8")
-    lines_after = len(tgt.read_text("utf-8", errors="ignore").splitlines())
-    if tgt.suffix == ".py":
-        try:
-            ast.parse(tgt.read_text("utf-8"), filename=str(tgt))
-        except SyntaxError as e:
-            if bak_file and bak_file.exists():
-                shutil.copy2(bak_file, tgt)
-            append_audit_report(proj, "WRITE_FAIL", tgt, lines_before, lines_after, "SYNTAX_ERROR", f"line {e.lineno}: {e.msg}")
-            raise ValueError(f"Синтаксическая ошибка в {tgt.name} (строка {e.lineno}): {e.msg}") from e
-    append_audit_report(proj, "WRITE", tgt, lines_before, lines_after, "OK")
-    export_context_doc(proj)
+    for d in root.iterdir():
+        if d.is_dir() and not d.name.startswith(".") and d.name not in IGNORE_PROJECTS:
+            if not (d / "PROJECT_CONTEXT.txt").exists():
+                export_context_doc(d)

@@ -18,7 +18,7 @@ def reset_nudge() -> None:
     NUDGE["task"] = None
 
 
-def maybe_nudge(task: str | None, timeout: float = 18.0, max_nudges: int = 3) -> dict | None:
+def maybe_nudge(task: str | None, timeout: float = 90.0, max_nudges: int = 3) -> dict | None:
     if not task:
         return None
     now = time.time()

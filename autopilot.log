@@ -21831,3 +21831,578 @@ ImportError: cannot import name 'apply_patch' from 'file_ops' (C:\Projects\ai_he
 [15:50:53] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [15:50:53] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [15:51:01] ⏰ Авто-пинок при простое (2/3)
+[15:54:55] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[15:54:55] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[15:54:55] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[15:55:02] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[15:55:02] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[15:55:02] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[15:55:04] РІвЂ“В¶РїС‘РЏ [ai_helper] Р РЋРЎвЂљР В°РЎР‚РЎвЂљ: Проект: ai_helper | Исправить парсинг префикса «Проект: <ИмяПроекта> | <Задача>» в engine.py, factory_kernel.py и file_ops.py: гарантировать переключение рабочей директории на C:\Projects\<ИмяПроекта> вместо зависания в C:\Projects\ai_helper при выполнении READ, CREATE, REPLACE_ALL, APPEND и PATCH, а также добавить автозакрытие незамкнутых блоков ответа без === END ===
+[15:55:05] ⚠️ [ai_helper] В очереди: 1, Готово: 148, Провалено: 5 | Проверено .py: 65 | ОШИБКИ СИНТАКСИСА: ['file_ops.py: строка 1 (invalid non-printable character U+FEFF)']
+[15:55:05] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[15:55:05] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[15:55:05] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[15:55:05] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:55:05] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:55:05] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:55:05] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[15:55:05] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:55:05] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:55:05] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:55:05] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[15:55:05] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:55:05] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:55:05] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:55:05] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:55:11] вљ пёЏ РћР±СЂС‹РІ С‚РµРіР° РєРѕРјР°РЅРґС‹ (1/3) вЂ” Р·Р°РїСЂР°С€РёРІР°СЋ РїСЂРѕРґРѕР»Р¶РµРЅРёРµ/СЂР°Р·Р±РёРµРЅРёРµ
+[15:56:46] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[15:56:46] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[15:56:46] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[15:56:48] ⚠️ [ai_helper] В очереди: 1, Готово: 148, Провалено: 5 | Проверено .py: 65 | ОШИБКИ СИНТАКСИСА: ['file_ops.py: строка 1 (invalid non-printable character U+FEFF)']
+[15:56:48] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[15:56:48] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[15:56:48] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[15:56:48] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:56:48] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:56:48] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:56:48] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[15:56:48] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:56:48] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:56:48] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:56:48] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[15:56:48] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:56:48] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:56:48] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:56:48] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:56:52] РІвЂ“В¶РїС‘РЏ [ai_helper] Р РЋРЎвЂљР В°РЎР‚РЎвЂљ: Проект: ai_helper | Исправить парсинг префикса «Проект: <ИмяПроекта> | <Задача>» в engine.py, factory_kernel.py и file_ops.py: гарантировать переключение рабочей директории на C:\Projects\<ИмяПроекта> вместо зависания в C:\Projects\ai_helper при выполнении READ, CREATE, REPLACE_ALL, APPEND и PATCH, а также добавить автозакрытие незамкнутых блоков ответа без === END ===
+[15:57:04] вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ (1/3): Слишком длинно (188 строк, лимит 180)! Разбей file_ops.py на 2 части: запиши первые 120-140 строк через === CREATE: file_ops.py === и поставь после === END === тег === NEXT: дальше ===, а остаток допиши через === APPEND: file_ops.py ===!
+<unknown>:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:57:15] вњ… РЎРѕС…СЂР°РЅС‘РЅ: file_ops.py
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:57:18] ⚠️ [ai_helper] В очереди: 1, Готово: 148, Провалено: 5 | Проверено .py: 65
+[15:57:18] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[15:57:18] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[15:57:18] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[15:57:18] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:57:18] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:57:18] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:57:18] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[15:57:18] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:57:18] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:57:18] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:57:18] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[15:57:18] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:57:18] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:57:18] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:57:18] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:57:20] ⏰ Авто-пинок при простое (2/3)
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:57:38] ⏰ Авто-пинок при простое (3/3)
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:57:48] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: factory_kernel.py
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:57:59] ⏰ Авто-пинок при простое (4/3)
+[15:57:59] РІСњРЉ Р вЂ”Р В°Р Т‘Р В°РЎвЂЎР В° Р С—РЎР‚Р С•Р Р†Р В°Р В»Р ВµР Р…Р В° (таймаут ожидания ответа): Проект: ai_helper | Исправить парсинг префикса «Проект: <ИмяПроекта> | <Задача>» в engine.py, factory_kernel.py и file_ops.py: гарантировать переключение рабочей директории на C:\Projects\<ИмяПроекта> вместо зависания в C:\Projects\ai_helper при выполнении READ, CREATE, REPLACE_ALL, APPEND и PATCH, а также добавить автозакрытие незамкнутых блоков ответа без === END ===
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:58:03] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 6 | Проверено .py: 65
+[15:58:03] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[15:58:03] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[15:58:03] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[15:58:03] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:58:03] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:58:03] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:03] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[15:58:03] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:03] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:03] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:03] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[15:58:03] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:03] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:03] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:03] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:07] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[15:58:07] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:58:26] ⚠️ [ai_helper] В очереди: 1, Готово: 148, Провалено: 6 | Проверено .py: 65
+[15:58:26] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[15:58:26] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[15:58:26] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[15:58:26] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:58:26] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:58:26] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:26] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[15:58:26] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:26] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:26] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:26] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[15:58:26] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:26] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:26] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:26] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:58:26] РІвЂ“В¶РїС‘РЏ [ai_helper] Р РЋРЎвЂљР В°РЎР‚РЎвЂљ: Проект: ai_helper | Обновить engine.py (убрать дубль handle_step, исправить mojibake в парсинге «Проект: <Имя> | <Задача>», подключить auto_close_unclosed_blocks и ensure_project_cwd для READ/CREATE/REPLACE_ALL/APPEND/PATCH) и очистить регулярки в file_ops.py
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:58:37] вњ… РЎРѕС…СЂР°РЅС‘РЅ: engine.py
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:58:49] ⏰ Авто-пинок при простое (1/3)
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:59:08] ⏰ Авто-пинок при простое (2/3)
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+[15:59:49] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 6 | Проверено .py: 65
+[15:59:49] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[15:59:49] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[15:59:49] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[15:59:49] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:59:49] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[15:59:49] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:59:49] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[15:59:49] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:59:49] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:59:49] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:59:49] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[15:59:49] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:59:49] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:59:49] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[15:59:49] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:51: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = source.replace("\xa0", " ").replace("\(\r\\)n", "\n")
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\engine.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = fix_mojibake(source).replace("\xa0", " ").replace("\(\r\\)n", "\n").replace("\(\r\)", "\n")
+C:\Projects\ai_helper\engine.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  text = fix_mojibake(source).replace("\xa0", " ").replace("\(\r\\)n", "\n").replace("\(\r\)", "\n")
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+[16:01:07] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 6 | Проверено .py: 65 | ОШИБКИ СИНТАКСИСА: ["engine.py: строка 261 (expected an indented block after 'if' statement on line 260)"]
+[16:01:07] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:01:07] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:01:07] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:01:07] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:01:07] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:01:07] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:01:07] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:01:07] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:01:07] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:01:07] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:01:07] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:01:07] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:01:07] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:01:07] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:01:07] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  body = re.sub(r"\n```[a-zA-Z0-9_+-]*\s*$", "", tail.rstrip())
+[16:02:08] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 6 | Проверено .py: 65 | ОШИБКИ СИНТАКСИСА: ["engine.py: строка 261 (expected an indented block after 'if' statement on line 260)", 'file_ops.py: строка 9 (invalid non-printable character U+0012)']
+[16:02:08] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:02:08] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:02:08] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:02:08] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:02:08] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:02:08] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:08] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:02:08] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:08] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:08] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:08] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:02:08] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:08] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:08] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:08] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:24] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 6 | Проверено .py: 65 | ОШИБКИ СИНТАКСИСА: ['file_ops.py: строка 9 (invalid non-printable character U+0012)']
+[16:02:24] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:02:24] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:02:24] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:02:24] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:02:24] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:02:24] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:24] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:02:24] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:24] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:24] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:24] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:02:24] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:24] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:24] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:24] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:31] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 6 | Проверено .py: 65 | ОШИБКИ СИНТАКСИСА: ['file_ops.py: строка 1 (invalid non-printable character U+FEFF)']
+[16:02:31] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:02:31] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:02:31] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:02:31] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:02:31] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:02:31] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:31] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:02:31] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:31] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:31] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:31] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:02:31] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:31] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:31] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:02:31] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:03:16] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 6 | Проверено .py: 65
+[16:03:16] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:03:16] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:03:16] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:03:16] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:03:16] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:03:16] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:03:16] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:03:16] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:03:16] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:03:16] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:03:16] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:03:16] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:03:16] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:03:16] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:03:16] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:03:34] ⏰ Авто-пинок при простое (3/3)
+[16:10:58] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[16:10:58] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[16:10:58] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: lead_radar
+[16:10:59] ⚠️ [ai_helper] В очереди: 3, Готово: 148, Провалено: 6 | Проверено .py: 65 | ОШИБКИ СИНТАКСИСА: ['validator.py: строка 1 (invalid non-printable character U+FEFF)']
+[16:10:59] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:10:59] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:10:59] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:10:59] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:10:59] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:10:59] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:10:59] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:10:59] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:10:59] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:10:59] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:10:59] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:10:59] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:10:59] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:10:59] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:10:59] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:11:00] 🔄 Переключение на указанный проект: lead_radar
+[16:11:00] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:02] 🔄 Переключение на указанный проект: lead_radar
+[16:11:02] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:04] 🔄 Переключение на указанный проект: lead_radar
+[16:11:04] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:06] 🔄 Переключение на указанный проект: lead_radar
+[16:11:06] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:08] 🔄 Переключение на указанный проект: lead_radar
+[16:11:08] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:10] 🔄 Переключение на указанный проект: lead_radar
+[16:11:10] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:12] 🔄 Переключение на указанный проект: lead_radar
+[16:11:12] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:14] 🔄 Переключение на указанный проект: lead_radar
+[16:11:14] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:16] 🔄 Переключение на указанный проект: lead_radar
+[16:11:16] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:18] 🔄 Переключение на указанный проект: lead_radar
+[16:11:18] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:20] 🔄 Переключение на указанный проект: lead_radar
+[16:11:20] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:22] 🔄 Переключение на указанный проект: lead_radar
+[16:11:22] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:24] 🔄 Переключение на указанный проект: lead_radar
+[16:11:24] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:26] 🔄 Переключение на указанный проект: lead_radar
+[16:11:26] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:28] 🔄 Переключение на указанный проект: lead_radar
+[16:11:28] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:11:28] ▶️ [lead_radar] Старт: Проект: lead_radar | Прочитай pitch_gen.py через READ и обнови его через REPLACE_ALL: добавь функцию is_game_lead(lead) и два отдельных шаблона писем в generate_pitch — игровой (Godot 4, 3D-механики, Swordtest, chaosvale, godot_souls) и простой/IT (Python, FastAPI, AI-агенты, ai_helper, Hunterjob, builders_parser) со ссылкой https://github.com/andeytiramicy-coder
+[16:12:34] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[16:12:34] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[16:12:34] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: lead_radar
+[16:12:35] ⚠️ [ai_helper] В очереди: 3, Готово: 148, Провалено: 6 | Проверено .py: 65 | ОШИБКИ СИНТАКСИСА: ['validator.py: строка 1 (invalid non-printable character U+FEFF)']
+[16:12:35] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:12:35] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:12:35] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:12:35] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:12:35] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:12:35] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:12:35] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:12:35] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:12:35] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:12:35] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:12:35] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:12:35] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:12:35] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:12:35] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:12:35] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:12:36] 🔄 Переключение на указанный проект: lead_radar
+[16:12:36] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:12:36] ▶️ [lead_radar] Старт: Проект: lead_radar | Прочитай pitch_gen.py через READ и обнови его через REPLACE_ALL: добавь функцию is_game_lead(lead) и два отдельных шаблона писем в generate_pitch — игровой (Godot 4, 3D-механики, Swordtest, chaosvale, godot_souls) и простой/IT (Python, FastAPI, AI-агенты, ai_helper, Hunterjob, builders_parser) со ссылкой https://github.com/andeytiramicy-coder
+[16:14:02] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[16:14:02] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[16:14:02] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: lead_radar
+[16:14:02] ⚠️ [ai_helper] В очереди: 3, Готово: 148, Провалено: 6 | Проверено .py: 65
+[16:14:02] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:14:02] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:14:02] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:14:02] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:14:02] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:14:02] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:14:02] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:14:02] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:14:02] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:14:02] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:14:02] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:14:02] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:14:02] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:14:02] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:14:02] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:14:04] 🔄 Переключение на указанный проект: lead_radar
+[16:14:04] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:14:06] 🔄 Переключение на указанный проект: lead_radar
+[16:14:06] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:14:07] 🔄 Переключение на указанный проект: lead_radar
+[16:14:07] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:14:07] ▶️ [lead_radar] Старт: Проект: lead_radar | Прочитай pitch_gen.py через READ и обнови его через REPLACE_ALL: добавь функцию is_game_lead(lead) и два отдельных шаблона писем в generate_pitch — игровой (Godot 4, 3D-механики, Swordtest, chaosvale, godot_souls) и простой/IT (Python, FastAPI, AI-агенты, ai_helper, Hunterjob, builders_parser) со ссылкой https://github.com/andeytiramicy-coder
+[16:14:47] ⏰ Авто-пинок при простое (2/3)
+[16:16:00] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[16:16:00] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[16:16:00] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: lead_radar
+[16:16:00] ⚠️ [ai_helper] В очереди: 3, Готово: 148, Провалено: 6 | Проверено .py: 65
+[16:16:00] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:16:00] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:16:00] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:16:00] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:16:00] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:16:00] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:16:00] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:16:00] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:16:00] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:16:00] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:16:00] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:16:00] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:16:00] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:16:00] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:16:00] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:16:02] 🔄 Переключение на указанный проект: lead_radar
+[16:16:02] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:16:04] 🔄 Переключение на указанный проект: lead_radar
+[16:16:04] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:16:06] 🔄 Переключение на указанный проект: lead_radar
+[16:16:06] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:16:08] 🔄 Переключение на указанный проект: lead_radar
+[16:16:08] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:16:08] 🔄 Переключение на указанный проект: lead_radar
+[16:16:08] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:16:08] ▶️ [lead_radar] Старт: Проект: lead_radar | Прочитай pitch_gen.py через READ и обнови его через REPLACE_ALL: добавь функцию is_game_lead(lead) и два отдельных шаблона писем в generate_pitch — игровой (Godot 4, 3D-механики, Swordtest, chaosvale, godot_souls) и простой/IT (Python, FastAPI, AI-агенты, ai_helper, Hunterjob, builders_parser) со ссылкой https://github.com/andeytiramicy-coder
+[16:16:15] 📖 Прочитан [lead_radar]: pitch_gen.py (34 строк)
+[16:16:26] 📖 Прочитан [lead_radar]: pitch_gen.py (34 строк)
+[16:16:35] 📖 Прочитан [lead_radar]: pitch_gen.py (34 строк)
+[16:16:44] 📖 Прочитан [lead_radar]: pitch_gen.py (34 строк)
+[16:28:37] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[16:28:37] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[16:28:37] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: lead_radar
+[16:28:43] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[16:28:43] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[16:28:43] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: lead_radar
+[16:28:44] ⚠️ [ai_helper] В очереди: 3, Готово: 148, Провалено: 6 | Проверено .py: 65
+[16:28:44] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:28:44] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:28:44] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:28:44] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:28:44] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:28:44] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:28:44] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:28:44] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:28:44] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:28:44] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:28:44] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:28:44] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:28:44] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:28:44] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:28:44] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:28:45] 🔄 Переключение на указанный проект: lead_radar
+[16:28:45] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:28:47] 🔄 Переключение на указанный проект: lead_radar
+[16:28:47] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:28:49] 🔄 Переключение на указанный проект: lead_radar
+[16:28:49] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:28:49] ▶️ [lead_radar] Старт: Проект: lead_radar | Прочитай pitch_gen.py через READ и обнови его через REPLACE_ALL: добавь функцию is_game_lead(lead) и два отдельных шаблона писем в generate_pitch — игровой (Godot 4, 3D-механики, Swordtest, chaosvale, godot_souls) и простой/IT (Python, FastAPI, AI-агенты, ai_helper, Hunterjob, builders_parser) со ссылкой https://github.com/andeytiramicy-coder
+[16:28:56] 📖 Прочитан [lead_radar]: pitch_gen.py (34 строк)
+[16:29:17] 🩹 Патч применён [lead_radar]: pitch_gen.py
+[16:29:17] 🎉 Выполнено [lead_radar]: Проект: lead_radar | Прочитай pitch_gen.py через READ и обнови его через REPLACE_ALL: добавь функцию is_game_lead(lead) и два отдельных шаблона писем в generate_pitch — игровой (Godot 4, 3D-механики, Swordtest, chaosvale, godot_souls) и простой/IT (Python, FastAPI, AI-агенты, ai_helper, Hunterjob, builders_parser) со ссылкой https://github.com/andeytiramicy-coder
+[16:29:17] 🔄 Переключение на указанный проект: lead_radar
+[16:29:17] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:29:17] ▶️ [lead_radar] Старт: Проект: lead_radar | Прочитай main.py через READ и обнови эндпоинт /api/leads через PATCH: добавь поле category ("GAME" или "TECH") каждому лиду через is_game_lead и фильтрацию по filter=GAME и filter=TECH
+[16:29:18] ⚠️ [lead_radar] репозиторий не создан на GitHub (создай его вручную перед автопушем)
+[16:29:22] ⚠️ [ai_helper] В очереди: 2, Готово: 148, Провалено: 6 | Проверено .py: 65
+[16:29:22] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:29:22] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:29:22] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:29:22] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:29:22] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:29:22] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:22] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:29:22] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:22] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:22] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:22] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:29:22] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:22] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:22] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:22] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:25] 📖 Прочитан [lead_radar]: main.py (161 строк)
+[16:29:41] 🩹 Патч применён [lead_radar]: main.py
+[16:29:41] 🎉 Выполнено [lead_radar]: Проект: lead_radar | Прочитай main.py через READ и обнови эндпоинт /api/leads через PATCH: добавь поле category ("GAME" или "TECH") каждому лиду через is_game_lead и фильтрацию по filter=GAME и filter=TECH
+[16:29:41] 🔄 Переключение на указанный проект: lead_radar
+[16:29:41] 🌐 Автопереключение на очередь проекта: lead_radar
+[16:29:41] ▶️ [lead_radar] Старт: Проект: lead_radar | Прочитай ui_html.py через READ и добавь через PATCH кнопки фильтра «🎮 Игровые» (GAME) и «💻 Простые» (TECH) в верхнюю панель фильтров, а также бейдж категории в карточке лида
+[16:29:42] ⚠️ [lead_radar] репозиторий не создан на GitHub (создай его вручную перед автопушем)
+[16:29:45] ⚠️ [ai_helper] В очереди: 1, Готово: 148, Провалено: 6 | Проверено .py: 65
+[16:29:45] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:29:45] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:29:45] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:29:45] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:29:45] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:29:45] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:45] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:29:45] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:45] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:45] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:45] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:29:45] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:45] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:45] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:45] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:29:49] 📖 Прочитан [lead_radar]: ui_html.py (132 строк)
+[16:30:07] 🩹 Патч применён [lead_radar]: ui_html.py
+[16:30:14] 🩹 Патч применён [lead_radar]: ui_html.py
+[16:30:14] 🎉 Выполнено [lead_radar]: Проект: lead_radar | Прочитай ui_html.py через READ и добавь через PATCH кнопки фильтра «🎮 Игровые» (GAME) и «💻 Простые» (TECH) в верхнюю панель фильтров, а также бейдж категории в карточке лида
+[16:30:15] ⚠️ [lead_radar] репозиторий не создан на GitHub (создай его вручную перед автопушем)
+[16:30:18] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 6 | Проверено .py: 65
+[16:30:18] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:30:18] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:30:18] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:30:18] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:30:18] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:30:18] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:30:18] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:30:18] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:30:18] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:30:18] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:30:18] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:30:18] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:30:18] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:30:18] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:30:18] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:10] 🌐 Автопереключение на очередь проекта: ai_helper
+[16:36:10] ▶️ [ai_helper] Старт: Проект: ai_helper | Стресс-тест 540+ строк: создай файл stress_test/big_module.py ровно на 540 строк (180 функций def func_001() -> int: ... def func_180() -> int:, по 3 строки на функцию), разбивая запись на порции по 60–75 строк через CREATE + === NEXT: дальше === и последующие APPEND
+[16:36:11] ⚠️ [ai_helper] В очереди: 1, Готово: 148, Провалено: 6 | Проверено .py: 65
+[16:36:11] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:36:11] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:36:11] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:36:11] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:36:11] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:36:11] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:11] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:36:11] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:11] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:11] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:11] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:36:11] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:11] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:11] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:11] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:17] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 6 | Проверено .py: 65
+[16:36:17] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[16:36:17] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[16:36:17] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[16:36:17] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:36:17] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[16:36:17] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:17] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[16:36:17] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:17] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:17] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:17] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[16:36:17] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:17] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:17] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:17] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[16:36:19] ✅ Сохранён [ai_helper]: stress_test/big_module.py

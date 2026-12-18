@@ -1,23 +1,21 @@
 {
-  "pid": 9948,
-  "updated_at": "2026-12-18 15:52:12",
+  "pid": 12740,
+  "updated_at": "2026-12-18 16:36:18",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 0,
         "done": 148,
-        "failed": 5,
+        "failed": 6,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Обновить ui_html.py и pitch_gen.py: убрать из интерфейса кнопки и индикаторы GitHub API, добавить фильтр «Прямой контакт» и быстрое копирование email/контактов, в pitch_gen.py поправить MY_GITHUB на https://github.com и адаптировать текст питча под стартапы и инди-команды"
+        "next_task": null
       },
       "verify": {
         "checked_py": 65,
-        "syntax_ok": false,
-        "syntax_errors": [
-          "file_ops.py: строка 1 (invalid non-printable character U+FEFF)"
-        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
         "smoke": []
       }
     },
@@ -284,4 +282,3 @@
       }
     }
   }
-}}
