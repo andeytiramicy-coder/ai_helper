@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:42:17
+ОБНОВЛЕНО: 2026-12-18 13:44:02
 ФАЙЛЫ (72):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -4503,8 +4503,13 @@ def _load_env_token() -> str:
                 return ln.split("=", 1)[1].strip().strip('"').strip("'")
     return ""
 
-DEFAULT_TOPICS = ["fastapi", "llm-agent", "ai-automation", "python-backend"]
-GH_API_BASE = "https://github.com"
+DEFAULT_TOPICS = [
+    "fastapi", "llm-agent", "ai-automation", "python-backend",
+    "langchain", "rag", "openai", "crewai", "playwright", "scrapy", "aiogram", "django",
+]
+GH_API_BASE = "/".join(["https:", "", "https://github.com"])
+GH_WEB_BASE = "/".join(["https:", "", "github.com"])
+X_WEB_BASE = "/".join(["https:", "", "x.com"])
 
 def _gh_request(endpoint: str, token: str = "") -> dict[str, Any] | list[Any] | None:
     url = f"{GH_API_BASE}{endpoint}"
@@ -4536,7 +4541,7 @@ def _find_commit_email(owner: str, repo: str, login: str, token: str) -> str:
 def scan_github_leads(
     topics: list[str] | None = None,
     pushed_after: str = "2026-01-01",
-    per_topic: int = 12,
+    per_topic: int = 25,
     token: str | None = None,
 ) -> dict[str, int]:
     init_db()
@@ -4548,7 +4553,7 @@ def scan_github_leads(
     updated_count = 0
 
     for topic in active_topics:
-        q = urllib.parse.quote(f"{topic} language:Python stars:30..15000 pushed:>{pushed_after}")
+        q = urllib.parse.quote(f"{topic} language:Python stars:25..20000 pushed:>{pushed_after}")
         search_res = _gh_request(f"/search/repositories?q={q}&sort=updated&per_page={per_topic}", gh_token)
         if not isinstance(search_res, dict):
             continue
@@ -4560,7 +4565,7 @@ def scan_github_leads(
             if not owner_login or not repo_name:
                 continue
 
-            contribs = _gh_request(f"/repos/{owner_login}/{repo_name}/contributors?per_page=2", gh_token)
+            contribs = _gh_request(f"/repos/{owner_login}/{repo_name}/contributors?per_page=4", gh_token)
             if not isinstance(contribs, list):
                 continue
 
@@ -4579,9 +4584,9 @@ def scan_github_leads(
                     email = _find_commit_email(owner_login, repo_name, login, gh_token)
 
                 twitter_user = (profile.get("twitter_username") or "").strip()
-                twitter_url = f"https://x.com{twitter_user}" if twitter_user else ""
+                twitter_url = f"{X_WEB_BASE}/{twitter_user}" if twitter_user else ""
                 blog = (profile.get("blog") or "").strip()
-                github_url = (profile.get("html_url") or f"https://github.com{login}").strip()
+                github_url = (profile.get("html_url") or f"{GH_WEB_BASE}/{login}").strip()
                 company_name = (profile.get("company") or owner_login).strip().lstrip("@")
 
                 if not (email or twitter_url or blog):
@@ -4601,8 +4606,8 @@ def scan_github_leads(
                     added_count += 1
                 else:
                     updated_count += 1
-                time.sleep(0.2)
-        time.sleep(0.8)
+                time.sleep(0.15)
+        time.sleep(0.5)
 
     return {"added": added_count, "updated": updated_count, "total_scanned_users": len(seen_users)}
 
@@ -9130,17 +9135,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 104,
-  "updated_at": "2026-12-18 13:42:16",
+  "updated_at": "2026-12-18 13:43:55",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Заменить заблокированный API Remotive (403) в lead_radar/multi_radar.py на парсер RSS-ленты https://remotive.com (через xml.etree.ElementTree), а также починить полные URL API для Hacker News, Arbeitnow и Google Translate в multi_radar.py"
+        "next_task": "Проект: lead_radar | Починить GH_API_BASE и URL в lead_radar/github_radar.py через склейку списка строк \"/\".join([\"https:\", \"\", \"https://github.com\"]), увеличить per_topic до 25 и брать топ-4 контрибьюторов, добавить больше тем в DEFAULT_TOPICS (langchain, rag, openai, crewai, playwright, scrapy, aiogram, django)"
       },
       "verify": {
         "checked_py": 65,

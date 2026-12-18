@@ -1,16 +1,16 @@
 {
   "pid": 104,
-  "updated_at": "2026-12-18 13:42:16",
+  "updated_at": "2026-12-18 13:43:55",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Заменить заблокированный API Remotive (403) в lead_radar/multi_radar.py на парсер RSS-ленты https://remotive.com (через xml.etree.ElementTree), а также починить полные URL API для Hacker News, Arbeitnow и Google Translate в multi_radar.py"
+        "next_task": "Проект: lead_radar | Починить GH_API_BASE и URL в lead_radar/github_radar.py через склейку списка строк \"/\".join([\"https:\", \"\", \"https://github.com\"]), увеличить per_topic до 25 и брать топ-4 контрибьюторов, добавить больше тем в DEFAULT_TOPICS (langchain, rag, openai, crewai, playwright, scrapy, aiogram, django)"
       },
       "verify": {
         "checked_py": 65,
