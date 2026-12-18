@@ -1,6 +1,6 @@
 {
-  "pid": 2240,
-  "updated_at": "2026-12-18 14:05:48",
+  "pid": 11544,
+  "updated_at": "2026-12-18 14:07:42",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -10,10 +10,10 @@
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Прочитай нижнюю часть engine.py и исправь переключение целевого проекта по префиксу \"Проект: <ИмяПроекта> |\", чтобы все файловые операции выполнялись строго в C:\\Projects\\<ИмяПроекта> и отражались в logs\\tasks_report.log"
+        "next_task": "Проект: ai_helper | Напиши короткий скрипт _read_engine_mid.py для вывода строк 160-220 и 260-380 из C:\\Projects\\ai_helper\\engine.py"
       },
       "verify": {
-        "checked_py": 67,
+        "checked_py": 68,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
