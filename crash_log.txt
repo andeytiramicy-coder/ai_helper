@@ -6999,3 +6999,10 @@ error: failed to push some refs
 [13:44:02] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
 [13:44:20] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: multi_radar.py
 [13:44:20] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Починить все API и RSS URL в lead_radar/multi_radar.py через безопасную склейку строк "/".join([...]) чтобы веб-интерфейс не обрезал пути (https://algolia.com, https://remotive.com, https://arbeitnow.com, https://googleapis.com)
+[13:44:20] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:44:20] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[13:47:16] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[13:47:16] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[13:47:19] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | В github_radar.py убрать искусственные time.sleep, реализовать надёжную загрузку GITHUB_TOKEN (из os.environ, lead_radar/.env и C:\Projects\.env), добавить заголовки Accept/Authorization/X-GitHub-Api-Version, логирование X-RateLimit-Remaining при ошибках, функцию проверки текущего лимита через GET /rate_limit и исправить битые URL (https://https://x.com и https://https://github.com без слэша)
+[13:47:31] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: github_radar.py
+[13:47:31] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | В github_radar.py убрать искусственные time.sleep, реализовать надёжную загрузку GITHUB_TOKEN (из os.environ, lead_radar/.env и C:\Projects\.env), добавить заголовки Accept/Authorization/X-GitHub-Api-Version, логирование X-RateLimit-Remaining при ошибках, функцию проверки текущего лимита через GET /rate_limit и исправить битые URL (https://https://x.com и https://https://github.com без слэша)

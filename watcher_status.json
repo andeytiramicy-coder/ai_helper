@@ -1,16 +1,16 @@
 {
-  "pid": 104,
-  "updated_at": "2026-12-18 13:44:16",
+  "pid": 11544,
+  "updated_at": "2026-12-18 13:47:25",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 6,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Починить все API и RSS URL в lead_radar/multi_radar.py через безопасную склейку строк \"/\".join([...]) чтобы веб-интерфейс не обрезал пути (https://algolia.com, https://remotive.com, https://arbeitnow.com, https://googleapis.com)"
+        "next_task": "Проект: lead_radar | В github_radar.py убрать искусственные time.sleep, реализовать надёжную загрузку GITHUB_TOKEN (из os.environ, lead_radar/.env и C:\\Projects\\.env), добавить заголовки Accept/Authorization/X-GitHub-Api-Version, логирование X-RateLimit-Remaining при ошибках, функцию проверки текущего лимита через GET /rate_limit и исправить битые URL (https://https://x.com и https://https://github.com без слэша)"
       },
       "verify": {
         "checked_py": 65,

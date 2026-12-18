@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:44:20
+ОБНОВЛЕНО: 2026-12-18 13:47:31
 ФАЙЛЫ (72):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -4488,34 +4488,46 @@ def build_project_zip(proj: Path) -> bytes:
 from pathlib import Path
 import json
 import os
-import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any
 
 from storage import init_db, upsert_lead
 
+DEFAULT_TOPICS = ["fastapi", "llm-agent", "ai-automation", "python-backend"]
+GH_API_BASE = "https://github.com"
+
+
 def _load_env_token() -> str:
-    env_f = Path(__file__).resolve().parent / ".env"
-    if env_f.exists():
+    here = Path(__file__).resolve().parent
+    candidates = [here / ".env", here.parent / ".env", Path.cwd() / ".env"]
+    for env_f in candidates:
+        if not env_f.exists():
+            continue
         for ln in env_f.read_text("utf-8", errors="ignore").splitlines():
-            if ln.strip().startswith("GITHUB_TOKEN="):
-                return ln.split("=", 1)[1].strip().strip('"').strip("'")
+            s = ln.strip()
+            if not s or s.startswith("#"):
+                continue
+            if s.startswith("GITHUB_TOKEN="):
+                val = s.split("=", 1)[1].strip().strip('"').strip("'")
+                if val:
+                    return val
     return ""
 
-DEFAULT_TOPICS = [
-    "fastapi", "llm-agent", "ai-automation", "python-backend",
-    "langchain", "rag", "openai", "crewai", "playwright", "scrapy", "aiogram", "django",
-]
-GH_API_BASE = "/".join(["https:", "", "https://github.com"])
-GH_WEB_BASE = "/".join(["https:", "", "github.com"])
-X_WEB_BASE = "/".join(["https:", "", "x.com"])
+
+def get_github_token(explicit_token: str | None = None) -> str:
+    if explicit_token is not None and explicit_token.strip():
+        return explicit_token.strip()
+    return (os.getenv("GITHUB_TOKEN", "") or _load_env_token()).strip()
+
 
 def _gh_request(endpoint: str, token: str = "") -> dict[str, Any] | list[Any] | None:
     url = f"{GH_API_BASE}{endpoint}"
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "LeadRadar-Scanner/2.0",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "LeadRadar-Scanner/2.2",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -4523,9 +4535,46 @@ def _gh_request(endpoint: str, token: str = "") -> dict[str, Any] | list[Any] | 
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        rem = exc.headers.get("X-RateLimit-Remaining", "?")
+        lim = exc.headers.get("X-RateLimit-Limit", "?")
+        reset = exc.headers.get("X-RateLimit-Reset", "?")
+        print(
+            f"[WARN] GitHub API {exc.code} {url} | remaining={rem}/{lim} reset={reset} token={'set' if token else 'MISSING'}: {exc.reason}",
+            flush=True,
+        )
+        return None
     except Exception as exc:
         print(f"[WARN] GitHub API {url}: {exc}", flush=True)
         return None
+
+
+def get_rate_limit(token: str | None = None) -> dict[str, Any]:
+    gh_token = get_github_token(token)
+    data = _gh_request("/rate_limit", gh_token)
+    if not isinstance(data, dict):
+        return {
+            "ok": False,
+            "has_token": bool(gh_token),
+            "limit": 0,
+            "remaining": 0,
+            "used": 0,
+            "reset": 0,
+        }
+    resources = data.get("resources") or {}
+    core = resources.get("core") or data.get("rate") or {}
+    search = resources.get("search") or {}
+    return {
+        "ok": True,
+        "has_token": bool(gh_token),
+        "limit": int(core.get("limit", 0)),
+        "remaining": int(core.get("remaining", 0)),
+        "used": int(core.get("used", 0)),
+        "reset": int(core.get("reset", 0)),
+        "search_limit": int(search.get("limit", 0)),
+        "search_remaining": int(search.get("remaining", 0)),
+    }
+
 
 def _find_commit_email(owner: str, repo: str, login: str, token: str) -> str:
     commits = _gh_request(f"/repos/{owner}/{repo}/commits?author={login}&per_page=3", token)
@@ -4538,22 +4587,23 @@ def _find_commit_email(owner: str, repo: str, login: str, token: str) -> str:
             return mail
     return ""
 
+
 def scan_github_leads(
     topics: list[str] | None = None,
     pushed_after: str = "2026-01-01",
-    per_topic: int = 25,
+    per_topic: int = 20,
     token: str | None = None,
 ) -> dict[str, int]:
     init_db()
-    active_topics = topics or DEFAULT_TOPICS
-    gh_token = (token if token is not None else (os.getenv("GITHUB_TOKEN", "") or _load_env_token())).strip()
+    active_topics = [t.strip() for t in (topics or DEFAULT_TOPICS) if t.strip()]
+    gh_token = get_github_token(token)
 
     seen_users: set[str] = set()
     added_count = 0
     updated_count = 0
 
     for topic in active_topics:
-        q = urllib.parse.quote(f"{topic} language:Python stars:25..20000 pushed:>{pushed_after}")
+        q = urllib.parse.quote(f"{topic} language:Python stars:30..15000 pushed:>{pushed_after}")
         search_res = _gh_request(f"/search/repositories?q={q}&sort=updated&per_page={per_topic}", gh_token)
         if not isinstance(search_res, dict):
             continue
@@ -4565,7 +4615,7 @@ def scan_github_leads(
             if not owner_login or not repo_name:
                 continue
 
-            contribs = _gh_request(f"/repos/{owner_login}/{repo_name}/contributors?per_page=4", gh_token)
+            contribs = _gh_request(f"/repos/{owner_login}/{repo_name}/contributors?per_page=3", gh_token)
             if not isinstance(contribs, list):
                 continue
 
@@ -4583,10 +4633,10 @@ def scan_github_leads(
                 if not email:
                     email = _find_commit_email(owner_login, repo_name, login, gh_token)
 
-                twitter_user = (profile.get("twitter_username") or "").strip()
-                twitter_url = f"{X_WEB_BASE}/{twitter_user}" if twitter_user else ""
+                twitter_user = (profile.get("twitter_username") or "").strip().lstrip("@")
+                twitter_url = f"https://x.com{twitter_user}" if twitter_user else ""
                 blog = (profile.get("blog") or "").strip()
-                github_url = (profile.get("html_url") or f"{GH_WEB_BASE}/{login}").strip()
+                github_url = (profile.get("html_url") or f"https://github.com/{login}").strip()
                 company_name = (profile.get("company") or owner_login).strip().lstrip("@")
 
                 if not (email or twitter_url or blog):
@@ -4606,8 +4656,6 @@ def scan_github_leads(
                     added_count += 1
                 else:
                     updated_count += 1
-                time.sleep(0.15)
-        time.sleep(0.5)
 
     return {"added": added_count, "updated": updated_count, "total_scanned_users": len(seen_users)}
 
@@ -9137,18 +9185,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 104,
-  "updated_at": "2026-12-18 13:44:16",
+  "pid": 11544,
+  "updated_at": "2026-12-18 13:47:25",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 6,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Починить все API и RSS URL в lead_radar/multi_radar.py через безопасную склейку строк \"/\".join([...]) чтобы веб-интерфейс не обрезал пути (https://algolia.com, https://remotive.com, https://arbeitnow.com, https://googleapis.com)"
+        "next_task": "Проект: lead_radar | В github_radar.py убрать искусственные time.sleep, реализовать надёжную загрузку GITHUB_TOKEN (из os.environ, lead_radar/.env и C:\\Projects\\.env), добавить заголовки Accept/Authorization/X-GitHub-Api-Version, логирование X-RateLimit-Remaining при ошибках, функцию проверки текущего лимита через GET /rate_limit и исправить битые URL (https://https://x.com и https://https://github.com без слэша)"
       },
       "verify": {
         "checked_py": 65,
