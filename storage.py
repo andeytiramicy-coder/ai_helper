@@ -29,9 +29,9 @@ def init_db() -> None:
                 twitter TEXT NOT NULL DEFAULT '',
                 website TEXT NOT NULL DEFAULT '',
                 github TEXT NOT NULL DEFAULT '',
+                summary TEXT NOT NULL DEFAULT '',
                 status TEXT NOT NULL DEFAULT 'NEW',
                 pitch_text TEXT NOT NULL DEFAULT '',
-                summary TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL,
                 sent_at TEXT NOT NULL DEFAULT ''
             )
@@ -70,8 +70,8 @@ def upsert_lead(data: dict[str, Any]) -> tuple[int, bool]:
                     email = COALESCE(NULLIF(?, ''), email),
                     twitter = COALESCE(NULLIF(?, ''), twitter),
                     website = COALESCE(NULLIF(?, ''), website),
-                    pitch_text = COALESCE(NULLIF(?, ''), pitch_text),
-                    summary = COALESCE(NULLIF(?, ''), summary)
+                    summary = COALESCE(NULLIF(?, ''), summary),
+                    pitch_text = COALESCE(NULLIF(?, ''), pitch_text)
                 WHERE id = ?
                 """,
                 (
@@ -82,8 +82,8 @@ def upsert_lead(data: dict[str, Any]) -> tuple[int, bool]:
                     email,
                     (data.get("twitter") or "").strip(),
                     (data.get("website") or "").strip(),
-                    (data.get("pitch_text") or "").strip(),
                     (data.get("summary") or "").strip(),
+                    (data.get("pitch_text") or "").strip(),
                     lead_id,
                 ),
             )
@@ -93,7 +93,7 @@ def upsert_lead(data: dict[str, Any]) -> tuple[int, bool]:
             """
             INSERT INTO leads (
                 company, repo, topic, lead_name, email,
-                twitter, website, github, status, pitch_text, summary, created_at
+                twitter, website, github, summary, status, pitch_text, created_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
@@ -105,9 +105,9 @@ def upsert_lead(data: dict[str, Any]) -> tuple[int, bool]:
                 (data.get("twitter") or "").strip(),
                 (data.get("website") or "").strip(),
                 github,
+                (data.get("summary") or "").strip(),
                 (data.get("status") or "NEW").strip(),
                 (data.get("pitch_text") or "").strip(),
-                (data.get("summary") or "").strip(),
                 now,
             ),
         )
@@ -135,7 +135,10 @@ def update_lead_status(lead_id: int, status: str) -> bool:
     init_db()
     with get_conn() as conn:
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S") if status.strip().upper() == "SENT" else ""
-        cur = conn.execute("UPDATE leads SET status = ?, sent_at = CASE WHEN ? != '' THEN ? ELSE sent_at END WHERE id = ?", (status.strip().upper(), now, now, lead_id))
+        cur = conn.execute(
+            "UPDATE leads SET status = ?, sent_at = CASE WHEN ? != '' THEN ? ELSE sent_at END WHERE id = ?",
+            (status.strip().upper(), now, now, lead_id),
+        )
         return cur.rowcount > 0
 
 
@@ -150,5 +153,8 @@ def get_daily_sent_count() -> int:
     init_db()
     today = datetime.now().strftime("%Y-%m-%d")
     with get_conn() as conn:
-        row = conn.execute("SELECT COUNT(*) AS cnt FROM leads WHERE status = 'SENT' AND sent_at LIKE ?", (today + "%",)).fetchone()
+        row = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM leads WHERE status = 'SENT' AND sent_at LIKE ?",
+            (today + "%",),
+        ).fetchone()
     return int(row["cnt"]) if row else 0

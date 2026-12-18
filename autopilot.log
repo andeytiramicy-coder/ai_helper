@@ -21050,3 +21050,23 @@ error: failed to push some refs
 [13:47:18] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [13:47:18] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [13:47:19] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | В github_radar.py убрать искусственные time.sleep, реализовать надёжную загрузку GITHUB_TOKEN (из os.environ, lead_radar/.env и C:\Projects\.env), добавить заголовки Accept/Authorization/X-GitHub-Api-Version, логирование X-RateLimit-Remaining при ошибках, функцию проверки текущего лимита через GET /rate_limit и исправить битые URL (https://https://x.com и https://https://github.com без слэша)
+[13:47:31] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: github_radar.py
+[13:47:31] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | В github_radar.py убрать искусственные time.sleep, реализовать надёжную загрузку GITHUB_TOKEN (из os.environ, lead_radar/.env и C:\Projects\.env), добавить заголовки Accept/Authorization/X-GitHub-Api-Version, логирование X-RateLimit-Remaining при ошибках, функцию проверки текущего лимита через GET /rate_limit и исправить битые URL (https://https://x.com и https://https://github.com без слэша)
+[13:47:31] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | В storage.py добавить колонку summary (с миграцией ALTER TABLE для существующей БД) и сохранять поле summary в upsert_lead
+[13:47:31] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:47:33] ⚠️ [ai_helper] В очереди: 5, Готово: 148, Провалено: 4 | Проверено .py: 65
+[13:47:33] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[13:47:33] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[13:47:33] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[13:47:33] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:47:33] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[13:47:33] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:47:33] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[13:47:33] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:47:33] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:47:33] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:47:33] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[13:47:33] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:47:33] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:47:33] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[13:47:33] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
