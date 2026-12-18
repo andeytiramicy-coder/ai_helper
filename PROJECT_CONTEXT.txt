@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 12:02:15
+ОБНОВЛЕНО: 2026-12-18 12:02:26
 ФАЙЛЫ (72):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -8473,18 +8473,18 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 1312,
-  "updated_at": "2026-12-18 12:02:08",
+  "pid": 6904,
+  "updated_at": "2026-12-18 12:02:23",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
-        "done": 146,
+        "pending": 1,
+        "done": 147,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Добавь \"lead_radar\": \"main.py\" в словарь ENTRY_SCRIPTS в desktop_hub.py"
+        "next_task": "Проект: lead_radar | Создай requirements.txt со строками fastapi и uvicorn, чтобы при запуске через AI Control Center все зависимости были установлены"
       },
       "verify": {
         "checked_py": 65,
