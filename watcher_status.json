@@ -1,19 +1,19 @@
 {
-  "pid": 1332,
-  "updated_at": "2026-12-18 13:18:24",
+  "pid": 11244,
+  "updated_at": "2026-12-18 13:31:28",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Переделай ui_html.py в двухпанельный интерфейс (всё в одном окне, как в Hunterjob): слева таблица западных стартапов с фильтрами (Все / С почтой / Отправлено), справа карточка выбранного стартапа с редактируемым текстом письма, кнопками \"Скопировать письмо\", \"Отправлено\", \"Пропустить\" и открытием всех внешних ссылок в одной вкладке target=\"lead_ext\""
+        "next_task": "Проект: lead_radar | Перепиши multi_radar.py: парси коммерческие стартапы с удалённым наймом (без US-only) из Hacker News Who is Hiring (Algolia API) и Remotive API по стеку python, fastapi, ai, llm, agent, backend, automation, сохраняя суть стартапа с автопереводом на русский язык в поле summary"
       },
       "verify": {
-        "checked_py": 61,
+        "checked_py": 62,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

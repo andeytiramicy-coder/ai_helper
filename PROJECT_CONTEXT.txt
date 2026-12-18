@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:18:27
-ФАЙЛЫ (69):
+ОБНОВЛЕНО: 2026-12-18 13:31:30
+ФАЙЛЫ (70):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
@@ -46,6 +46,7 @@
 - jar_builder.py
 - jar_builder_cfg.json
 - main.py
+- multi_radar.py
 - net_beacon.py
 - nudge_guard.py
 - panel_ui.py
@@ -6163,6 +6164,145 @@ if __name__ == "__main__":
 
 
 ==================================================
+ФАЙЛ: multi_radar.py
+==================================================
+import html
+import json
+import re
+import urllib.parse
+import urllib.request
+from typing import Any
+
+from storage import init_db, upsert_lead
+
+EMAIL_RE = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
+URL_RE = re.compile(r"https?://[^\s\"'<>]+")
+TAG_RE = re.compile(r"<[^>]+>")
+TARGET_KWS = ("python", "fastapi", "ai", "llm", "agent", "backend", "automation", "scraper", "saas")
+COMPANY_MARKERS = ("inc", "ltd", "llc", "yc ", "y combinator", "seed", "series ", "startup", "platform", "hiring", "team", "founded", "backed by")
+
+def translate_ru(text: str) -> str:
+    clean = re.sub(r"\s+", " ", (text or "")).strip()[:550]
+    if not clean:
+        return ""
+    try:
+        base = "https://" + "https://googleapis.com"
+        url = base + urllib.parse.quote(clean)
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return "".join(part[0] for part in data[0] if part and part[0])
+    except Exception:
+        return clean
+
+def _get_json(url: str) -> dict[str, Any] | None:
+    req = urllib.request.Request(url, headers={"User-Agent": "LeadRadar/6.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+
+def _clean_html(raw: str) -> str:
+    txt = html.unescape(raw or "").replace("<p>", "\n").replace("<br>", "\n")
+    return TAG_RE.sub(" ", txt)
+
+def scan_hn_hiring(max_items: int = 120) -> dict[str, int]:
+    init_db()
+    q = urllib.parse.quote("Ask HN: Who is hiring?")
+    hn_api = "https://" + "https://algolia.com"
+    stories = _get_json(f"{hn_api}/search_by_date?query={q}&tags=story&hitsPerPage=3")
+    if not isinstance(stories, dict) or not stories.get("hits"):
+        return {"added": 0, "updated": 0}
+
+    story_id = stories["hits"][0]["objectID"]
+    comments = _get_json(f"{hn_api}/search?tags=comment,story_{story_id}&hitsPerPage={max_items}")
+    if not isinstance(comments, dict):
+        return {"added": 0, "updated": 0}
+
+    added, updated = 0, 0
+    for hit in comments.get("hits", []):
+        text = _clean_html(hit.get("comment_text") or "")
+        low = text.lower()
+        if "us only" in low or "onsite only" in low:
+            continue
+        if not any(k in low for k in TARGET_KWS) or not any(m in low for m in COMPANY_MARKERS):
+            continue
+
+        lines = [re.sub(r"\s+", " ", ln).strip() for ln in text.splitlines() if ln.strip()]
+        first = lines[0] if lines else ""
+        parts = [p.strip() for p in first.split("|") if p.strip()]
+        company = parts[0][:50] if parts else (hit.get("author") or "Startup")
+        role_hint = parts[1][:55] if len(parts) > 1 else "Remote Python / AI Startup"
+
+        emails = [e for e in EMAIL_RE.findall(text) if "ycombinator" not in e.lower()]
+        urls = [u.rstrip(").,;") for u in URL_RE.findall(text) if "ycombinator" not in u.lower()]
+        email = emails[0] if emails else ""
+        website = urls[0] if urls else ""
+        if not (email or website):
+            continue
+
+        body_en = " ".join(lines[1:4])[:500] or first[:500]
+        ru_sum = translate_ru(body_en)
+        hn_link = "https://" + f"https://ycombinator.com{hit.get('objectID')}"
+
+        _, is_new = upsert_lead({
+            "company": company,
+            "repo": role_hint,
+            "topic": "YC / HN Стартап",
+            "lead_name": (hit.get("author") or "Founder / CTO").strip(),
+            "email": email,
+            "website": website,
+            "github": hn_link,
+            "summary": f"🇷🇺 {ru_sum}\n\n🇬🇧 {body_en}",
+        })
+        added += int(is_new)
+        updated += int(not is_new)
+    return {"added": added, "updated": updated}
+
+def scan_remotive_companies() -> dict[str, int]:
+    init_db()
+    rem_url = "https://" + "https://remotive.com"
+    data = _get_json(rem_url)
+    if not isinstance(data, dict):
+        return {"added": 0, "updated": 0}
+
+    added, updated = 0, 0
+    for job in data.get("jobs", []):
+        title = (job.get("title") or "").strip()
+        tags = " ".join(job.get("tags") or [])
+        loc = (job.get("candidate_required_location") or "").lower()
+        if "usa only" in loc or "us only" in loc:
+            continue
+        if not any(k in f"{title} {tags}".lower() for k in TARGET_KWS):
+            continue
+
+        company = (job.get("company_name") or "").strip()
+        job_url = (job.get("url") or "").strip()
+        desc_en = _clean_html(job.get("description") or "")[:500]
+        if not company:
+            continue
+
+        ru_sum = translate_ru(desc_en)
+        _, is_new = upsert_lead({
+            "company": company,
+            "repo": f"{title[:55]} (Remote)",
+            "topic": "Коммерческий SaaS",
+            "lead_name": f"{company} Hiring",
+            "email": "",
+            "website": job_url,
+            "github": job_url,
+            "summary": f"🇷🇺 {ru_sum}\n\n🇬🇧 {desc_en}",
+        })
+        added += int(is_new)
+        updated += int(not is_new)
+    return {"added": added, "updated": updated}
+
+def scan_arbeitnow_companies() -> dict[str, int]:
+    return {"added": 0, "updated": 0}
+
+
+==================================================
 ФАЙЛ: net_beacon.py
 ==================================================
 import atexit
@@ -7496,156 +7636,6 @@ def func_049() -> int:
 def func_050() -> int:
     return 50
 
-def func_051() -> int:
-    return 51
-
-def func_052() -> int:
-    return 52
-
-def func_053() -> int:
-    return 53
-
-def func_054() -> int:
-    return 54
-
-def func_055() -> int:
-    return 55
-
-def func_056() -> int:
-    return 56
-
-def func_057() -> int:
-    return 57
-
-def func_058() -> int:
-    return 58
-
-def func_059() -> int:
-    return 59
-
-def func_060() -> int:
-    return 60
-
-def func_061() -> int:
-    return 61
-
-def func_062() -> int:
-    return 62
-
-def func_063() -> int:
-    return 63
-
-def func_064() -> int:
-    return 64
-
-def func_065() -> int:
-    return 65
-
-def func_066() -> int:
-    return 66
-
-def func_067() -> int:
-    return 67
-
-def func_068() -> int:
-    return 68
-
-def func_069() -> int:
-    return 69
-
-def func_070() -> int:
-    return 70
-
-def func_071() -> int:
-    return 71
-
-def func_072() -> int:
-    return 72
-
-def func_073() -> int:
-    return 73
-
-def func_074() -> int:
-    return 74
-
-def func_075() -> int:
-    return 75
-
-def func_076() -> int:
-    return 76
-
-def func_077() -> int:
-    return 77
-
-def func_078() -> int:
-    return 78
-
-def func_079() -> int:
-    return 79
-
-def func_080() -> int:
-    return 80
-
-def func_081() -> int:
-    return 81
-
-def func_082() -> int:
-    return 82
-
-def func_083() -> int:
-    return 83
-
-def func_084() -> int:
-    return 84
-
-def func_085() -> int:
-    return 85
-
-def func_086() -> int:
-    return 86
-
-def func_087() -> int:
-    return 87
-
-def func_088() -> int:
-    return 88
-
-def func_089() -> int:
-    return 89
-
-def func_090() -> int:
-    return 90
-
-def func_091() -> int:
-    return 91
-
-def func_092() -> int:
-    return 92
-
-def func_093() -> int:
-    return 93
-
-def func_094() -> int:
-    return 94
-
-def func_095() -> int:
-    return 95
-
-def func_096() -> int:
-    return 96
-
-def func_097() -> int:
-    return 97
-
-def func_098() -> int:
-    return 98
-
-def func_099() -> int:
-    return 99
-
-def func_100() -> int:
-    return 100
-
 
 ==================================================
 ФАЙЛ: task_queue.py
@@ -8777,21 +8767,21 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 1332,
-  "updated_at": "2026-12-18 13:18:24",
+  "pid": 11244,
+  "updated_at": "2026-12-18 13:31:28",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Переделай ui_html.py в двухпанельный интерфейс (всё в одном окне, как в Hunterjob): слева таблица западных стартапов с фильтрами (Все / С почтой / Отправлено), справа карточка выбранного стартапа с редактируемым текстом письма, кнопками \"Скопировать письмо\", \"Отправлено\", \"Пропустить\" и открытием всех внешних ссылок в одной вкладке target=\"lead_ext\""
+        "next_task": "Проект: lead_radar | Перепиши multi_radar.py: парси коммерческие стартапы с удалённым наймом (без US-only) из Hacker News Who is Hiring (Algolia API) и Remotive API по стеку python, fastapi, ai, llm, agent, backend, automation, сохраняя суть стартапа с автопереводом на русский язык в поле summary"
       },
       "verify": {
-        "checked_py": 61,
+        "checked_py": 62,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
