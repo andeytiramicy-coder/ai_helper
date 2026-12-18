@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 14:14:58
-ФАЙЛЫ (67):
+ОБНОВЛЕНО: 2026-12-18 15:30:04
+ФАЙЛЫ (69):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
@@ -34,6 +34,7 @@
 - gen_hunterjob_rm.py
 - gen_swordtest_rm.py
 - git_export.py
+- github_radar.py
 - github_whitelist.json
 - github_whitelist.py
 - hub_actions.py
@@ -45,6 +46,7 @@
 - hub_views.py
 - jar_builder.py
 - jar_builder_cfg.json
+- multi_radar.py
 - net_beacon.py
 - nudge_guard.py
 - panel_ui.py
@@ -4701,6 +4703,153 @@ def build_project_zip(proj: Path) -> bytes:
 
 
 ==================================================
+ФАЙЛ: github_radar.py
+==================================================
+import os
+import re
+import json
+import time
+import logging
+import urllib.request
+import urllib.parse
+from datetime import datetime, timezone
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+
+EXCLUDE_RE = re.compile(
+    r"\b(phd|ph\.d|research|researcher|lab|laboratory|university|professor|postdoc|academic|student|institute)\b",
+    re.IGNORECASE,
+)
+QUERIES = [
+    "topic:ai stars:5..400",
+    "topic:llm stars:5..400",
+    "topic:agent stars:5..400",
+    "language:rust stars:5..400",
+    "language:python stars:5..400",
+    "topic:godot stars:5..400",
+]
+
+
+def gh_request(url: str) -> dict | list:
+    headers = {
+        "User-Agent": "LeadRadar/1.0",
+        "Accept": "application/vnd.github+json",
+    }
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+
+def normalize_url(raw: str, prefix: str) -> str:
+    val = (raw or "").strip()
+    if not val:
+        return ""
+    if val.startswith(("http://", "https://")):
+        return val
+    return f"{prefix.rstrip('/')}/{val.lstrip('/')}"
+
+
+def is_commercial_or_social(user: dict) -> tuple[bool, str]:
+    blog = (user.get("blog") or "").strip()
+    twitter = (user.get("twitter_username") or "").strip()
+
+    if twitter:
+        return True, f"https://x.com{twitter.lstrip('@')}"
+
+    if blog:
+        url = blog if blog.startswith(("http://", "https://")) else f"https://{blog}"
+        lower = url.lower()
+        non_commercial = ("github.io", "gitlab.io", "edu", "ac.uk", "arxiv.org", "scholar.google", "orcid.org")
+        if not any(bad in lower for bad in non_commercial):
+            return True, url
+    return False, ""
+
+
+def has_enough_commits(owner: str, repo: str, default_branch: str) -> bool:
+    try:
+        url = f"https://github.com{owner}/{repo}/commits?sha={urllib.parse.quote(default_branch)}&per_page=15"
+        commits = gh_request(url)
+        return isinstance(commits, list) and len(commits) > 10
+    except Exception:
+        return False
+
+
+def scan_github() -> list[dict]:
+    leads = []
+    seen_owners = set()
+
+    for q in QUERIES:
+        encoded_q = urllib.parse.quote(q)
+        search_url = f"https://github.com{encoded_q}&sort=updated&order=desc&per_page=25"
+        try:
+            data = gh_request(search_url)
+        except Exception as e:
+            logging.error(f"Search failed for '{q}': {e}")
+            continue
+
+        for item in data.get("items", []):
+            stars = item.get("stargazers_count", 0)
+            if not (5 <= stars <= 400):
+                continue
+
+            owner_info = item.get("owner") or {}
+            login = owner_info.get("login", "")
+            repo_name = item.get("name", "")
+            if not login or login in seen_owners:
+                continue
+            seen_owners.add(login)
+
+            try:
+                user = gh_request(f"https://github.com{login}")
+            except Exception:
+                continue
+
+            bio_company = f"{user.get('bio') or ''} {user.get('company') or ''}"
+            if EXCLUDE_RE.search(bio_company):
+                continue
+
+            ok_contact, contact_url = is_commercial_or_social(user)
+            if not ok_contact:
+                continue
+
+            default_branch = item.get("default_branch") or "main"
+            if not has_enough_commits(login, repo_name, default_branch):
+                continue
+
+            repo_url = f"https://github.com/{login}/{repo_name}"
+            profile_url = f"https://github.com/{login}"
+            desc = (item.get("description") or "").strip()
+            leads.append({
+                "source": "GitHub",
+                "topic": f"[GitHub] {login}/{repo_name} ({stars}★)",
+                "summary": f"{desc} | Bio: {(user.get('bio') or '').strip()} | Contact: {contact_url} | Profile: {profile_url}",
+                "url": repo_url,
+                "contact_url": contact_url,
+                "profile_url": profile_url,
+                "stars": stars,
+                "created_at": item.get("pushed_at") or datetime.now(timezone.utc).isoformat(),
+            })
+            time.sleep(0.2)
+
+    return leads
+
+
+def main():
+    results = scan_github()
+    out_file = os.getenv("GITHUB_LEADS_OUTPUT", "github_leads.json")
+    with open(out_file, "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=2)
+    logging.info(f"Saved {len(results)} filtered GitHub leads to {out_file}")
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================================================
 ФАЙЛ: github_whitelist.json
 ==================================================
 {
@@ -6271,6 +6420,132 @@ if __name__ == "__main__":
     "TwilightShop"
   ]
 }
+
+
+==================================================
+ФАЙЛ: multi_radar.py
+==================================================
+import os
+import re
+import json
+import html
+import logging
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+
+KEYWORDS = ["rust", "python", "ai", "llm", "agent", "godot"]
+KEYWORD_PATTERN = re.compile(r"\b(" + "|".join(re.escape(k) for k in KEYWORDS) + r")\b", re.IGNORECASE)
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; LeadRadar/1.0)"}
+
+
+def clean_text(text: str) -> str:
+    if not text:
+        return ""
+    if isinstance(text, bytes):
+        text = text.decode("utf-8", errors="replace")
+    try:
+        text = text.encode("latin1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        pass
+    text = html.unescape(text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = text.encode("utf-8", errors="ignore").decode("utf-8")
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def matches_keywords(*texts: str) -> list[str]:
+    combined = " ".join(t for t in texts if t)
+    return sorted({m.group(0).lower() for m in KEYWORD_PATTERN.finditer(combined)})
+
+
+def fetch_url(url: str, timeout: int = 20) -> str:
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+        charset = resp.headers.get_content_charset() or "utf-8"
+        try:
+            return raw.decode(charset, errors="replace")
+        except LookupError:
+            return raw.decode("utf-8", errors="replace")
+
+
+def fetch_hn_who_is_hiring() -> list[dict]:
+    results = []
+    try:
+        search_url = "https://algolia.com"
+        data = json.loads(fetch_url(search_url))
+        hits = data.get("hits", [])
+        if not hits:
+            return results
+        story_id = hits[0].get("objectID")
+        if not story_id:
+            return results
+
+        story_data = json.loads(fetch_url(f"https://algolia.com{story_id}"))
+        for comment in story_data.get("children", []):
+            cleaned = clean_text(comment.get("text") or "")
+            matched = matches_keywords(cleaned)
+            if not cleaned or not matched:
+                continue
+            first_line = cleaned.split("|")[0][:120].strip()
+            cid = comment.get("id")
+            results.append({
+                "source": "Hacker News Who is hiring",
+                "topic": clean_text(f"[HN Hiring] {first_line}"),
+                "summary": clean_text(cleaned[:600]),
+                "url": f"https://ycombinator.com{cid}" if cid else f"https://ycombinator.com{story_id}",
+                "tags": matched,
+                "created_at": comment.get("created_at") or datetime.now(timezone.utc).isoformat(),
+            })
+    except Exception as e:
+        logging.error(f"HN Who is hiring error: {e}")
+    return results
+
+
+def fetch_work_with_indies() -> list[dict]:
+    results = []
+    fetched_xml = None
+    for rss_url in ("https://workwithindies.com", "https://workwithindies.com"):
+        try:
+            content = fetch_url(rss_url)
+            if "<rss" in content or "<feed" in content:
+                fetched_xml = content
+                break
+        except Exception:
+            continue
+
+    if fetched_xml:
+        try:
+            root = ET.fromstring(fetched_xml)
+            ns = "{http://w3.org}"
+            items = root.findall(".//item") or root.findall(f".//{ns}entry")
+            for item in items:
+                title_el = item.find("title") if item.find("title") is not None else item.find(f"{ns}title")
+                desc_el = item.find("description") if item.find("description") is not None else item.find(f"{ns}summary")
+                link_el = item.find("link") if item.find("link") is not None else item.find(f"{ns}link")
+                pub_el = item.find("pubDate") if item.find("pubDate") is not None else item.find(f"{ns}updated")
+
+                title = clean_text(title_el.text if title_el is not None and title_el.text else "")
+                desc = clean_text(desc_el.text if desc_el is not None and desc_el.text else "")
+                link = link_el.attrib.get("href") or (link_el.text or "").strip() if link_el is not None else ""
+                matched = matches_keywords(title, desc)
+                if not matched:
+                    continue
+                results.append({
+                    "source": "Work With Indies",
+                    "topic": clean_text(f"[Work With Indies] {title}"),
+                    "summary": clean_text(desc[:600] or title),
+                    "url": link or "https://workwithindies.com",
+                    "tags": matched,
+                    "created_at": clean_text(pub_el.text) if pub_el is not None and pub_el.text else datetime.now(timezone.utc).isoformat(),
+                })
+            return results
+        except Exception as e:
+            logging.warning(f"Work With Indies RSS parse failed, fallback to HTML: {e}")
 
 
 ==================================================
@@ -8611,21 +8886,21 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 10284,
-  "updated_at": "2026-12-18 14:14:56",
+  "pid": 2652,
+  "updated_at": "2026-12-18 15:30:02",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 148,
-        "failed": 4,
+        "failed": 5,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В tracker_excel.py в sync_all_history() переводить старые записи со статусом \"В ОЧЕРЕДИ\" в \"ГОТОВО\", если этой задачи больше нет среди активных (незавершённых) строк в tasks.txt, чтобы таблица и кнопка \"🔃 Обновить\" сразу показывали актуальный статус"
+        "next_task": "Проект: lead_radar | Обновить github_radar.py: исправить сломанные ссылки без слэша (https://x.com и https://github.com/), сузить фильтр звезд до stars:5..400, добавить фильтр по био/компании (исключать учёных, PhD, lab, research, university, неактивных с 0-10 коммитами) и требовать наличие коммерческого сайта или X/Twitter"
       },
       "verify": {
-        "checked_py": 60,
+        "checked_py": 61,
         "syntax_ok": false,
         "syntax_errors": [
           "file_ops.py: строка 1 (invalid non-printable character U+FEFF)"

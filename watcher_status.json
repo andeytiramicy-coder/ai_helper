@@ -1,19 +1,19 @@
 {
-  "pid": 10284,
-  "updated_at": "2026-12-18 14:14:56",
+  "pid": 2652,
+  "updated_at": "2026-12-18 15:30:02",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 148,
-        "failed": 4,
+        "failed": 5,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | В tracker_excel.py в sync_all_history() переводить старые записи со статусом \"В ОЧЕРЕДИ\" в \"ГОТОВО\", если этой задачи больше нет среди активных (незавершённых) строк в tasks.txt, чтобы таблица и кнопка \"🔃 Обновить\" сразу показывали актуальный статус"
+        "next_task": "Проект: lead_radar | Обновить github_radar.py: исправить сломанные ссылки без слэша (https://x.com и https://github.com/), сузить фильтр звезд до stars:5..400, добавить фильтр по био/компании (исключать учёных, PhD, lab, research, university, неактивных с 0-10 коммитами) и требовать наличие коммерческого сайта или X/Twitter"
       },
       "verify": {
-        "checked_py": 60,
+        "checked_py": 61,
         "syntax_ok": false,
         "syntax_errors": [
           "file_ops.py: строка 1 (invalid non-printable character U+FEFF)"
