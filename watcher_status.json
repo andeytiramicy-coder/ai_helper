@@ -1,16 +1,16 @@
 {
   "pid": 8024,
-  "updated_at": "2026-12-18 13:37:24",
+  "updated_at": "2026-12-18 13:38:01",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
+        "pending": 3,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Заменить устаревший @app.on_event(\"startup\") на lifespan в lead_radar/main.py, добавить фильтрацию pid > 0 в _free_port_8090 и подключить scan_github_leads в _bg_scan_worker"
+        "next_task": "Проект: lead_radar | Исправить дублирующийся протокол https://https:// в lead_radar/github_radar.py и восстановить кодировку кириллицы в lead_radar/multi_radar.py"
       },
       "verify": {
         "checked_py": 64,

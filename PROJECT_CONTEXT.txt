@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:37:30
+ОБНОВЛЕНО: 2026-12-18 13:38:06
 ФАЙЛЫ (71):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -4494,7 +4494,6 @@ from typing import Any
 
 from storage import init_db, upsert_lead
 
-
 def _load_env_token() -> str:
     env_f = Path(__file__).resolve().parent / ".env"
     if env_f.exists():
@@ -4503,10 +4502,8 @@ def _load_env_token() -> str:
                 return ln.split("=", 1)[1].strip().strip('"').strip("'")
     return ""
 
-
 DEFAULT_TOPICS = ["fastapi", "llm-agent", "ai-automation", "python-backend"]
 GH_API_BASE = "https://github.com"
-
 
 def _gh_request(endpoint: str, token: str = "") -> dict[str, Any] | list[Any] | None:
     url = f"{GH_API_BASE}{endpoint}"
@@ -4524,7 +4521,6 @@ def _gh_request(endpoint: str, token: str = "") -> dict[str, Any] | list[Any] | 
         print(f"[WARN] GitHub API {url}: {exc}", flush=True)
         return None
 
-
 def _find_commit_email(owner: str, repo: str, login: str, token: str) -> str:
     commits = _gh_request(f"/repos/{owner}/{repo}/commits?author={login}&per_page=3", token)
     if not isinstance(commits, list):
@@ -4535,7 +4531,6 @@ def _find_commit_email(owner: str, repo: str, login: str, token: str) -> str:
         if mail and "https://github.com" not in mail.lower():
             return mail
     return ""
-
 
 def scan_github_leads(
     topics: list[str] | None = None,
@@ -6391,7 +6386,6 @@ HN_ITEM = "https://ycombinator.com"
 REM_URL = "https://remotive.com"
 TR_URL = "https://googleapis.com"
 
-
 def translate_ru(text: str) -> str:
     clean = re.sub(r"\s+", " ", (text or "")).strip()[:500]
     if not clean:
@@ -6406,7 +6400,6 @@ def translate_ru(text: str) -> str:
         return "".join(part[0] for part in data[0] if part and part[0])
     except Exception:
         return clean
-
 
 def _get_json(url: str, referer: str = "") -> dict[str, Any] | None:
     headers = {
@@ -6426,11 +6419,9 @@ def _get_json(url: str, referer: str = "") -> dict[str, Any] | None:
         print(f"[WARN] {url}: {exc}", flush=True)
         return None
 
-
 def _clean_html(raw: str) -> str:
     txt = html.unescape(raw or "").replace("<p>", "\n").replace("<br>", "\n")
     return TAG_RE.sub(" ", txt)
-
 
 def _extract_email(text: str, ignore_domains: tuple[str, ...] = ()) -> str:
     for m in EMAIL_RE.findall(text or ""):
@@ -6439,7 +6430,6 @@ def _extract_email(text: str, ignore_domains: tuple[str, ...] = ()) -> str:
             continue
         return low
     return ""
-
 
 def scan_hn_hiring(max_items: int = 120) -> dict[str, int]:
     init_db()
@@ -6488,7 +6478,6 @@ def scan_hn_hiring(max_items: int = 120) -> dict[str, int]:
         updated += int(not is_new)
     return {"added": added, "updated": updated}
 
-
 def scan_remotive_companies() -> dict[str, int]:
     init_db()
     data = _get_json(REM_URL, referer="https://remotive.com")
@@ -6525,7 +6514,6 @@ def scan_remotive_companies() -> dict[str, int]:
         added += int(is_new)
         updated += int(not is_new)
     return {"added": added, "updated": updated}
-
 
 def scan_arbeitnow_companies() -> dict[str, int]:
     return {"added": 0, "updated": 0}
@@ -8972,17 +8960,17 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 8024,
-  "updated_at": "2026-12-18 13:37:24",
+  "updated_at": "2026-12-18 13:38:01",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 4,
+        "pending": 3,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Заменить устаревший @app.on_event(\"startup\") на lifespan в lead_radar/main.py, добавить фильтрацию pid > 0 в _free_port_8090 и подключить scan_github_leads в _bg_scan_worker"
+        "next_task": "Проект: lead_radar | Исправить дублирующийся протокол https://https:// в lead_radar/github_radar.py и восстановить кодировку кириллицы в lead_radar/multi_radar.py"
       },
       "verify": {
         "checked_py": 64,

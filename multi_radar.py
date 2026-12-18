@@ -30,7 +30,6 @@ HN_ITEM = "https://ycombinator.com"
 REM_URL = "https://remotive.com"
 TR_URL = "https://googleapis.com"
 
-
 def translate_ru(text: str) -> str:
     clean = re.sub(r"\s+", " ", (text or "")).strip()[:500]
     if not clean:
@@ -45,7 +44,6 @@ def translate_ru(text: str) -> str:
         return "".join(part[0] for part in data[0] if part and part[0])
     except Exception:
         return clean
-
 
 def _get_json(url: str, referer: str = "") -> dict[str, Any] | None:
     headers = {
@@ -65,11 +63,9 @@ def _get_json(url: str, referer: str = "") -> dict[str, Any] | None:
         print(f"[WARN] {url}: {exc}", flush=True)
         return None
 
-
 def _clean_html(raw: str) -> str:
     txt = html.unescape(raw or "").replace("<p>", "\n").replace("<br>", "\n")
     return TAG_RE.sub(" ", txt)
-
 
 def _extract_email(text: str, ignore_domains: tuple[str, ...] = ()) -> str:
     for m in EMAIL_RE.findall(text or ""):
@@ -78,7 +74,6 @@ def _extract_email(text: str, ignore_domains: tuple[str, ...] = ()) -> str:
             continue
         return low
     return ""
-
 
 def scan_hn_hiring(max_items: int = 120) -> dict[str, int]:
     init_db()
@@ -127,7 +122,6 @@ def scan_hn_hiring(max_items: int = 120) -> dict[str, int]:
         updated += int(not is_new)
     return {"added": added, "updated": updated}
 
-
 def scan_remotive_companies() -> dict[str, int]:
     init_db()
     data = _get_json(REM_URL, referer="https://remotive.com")
@@ -164,7 +158,6 @@ def scan_remotive_companies() -> dict[str, int]:
         added += int(is_new)
         updated += int(not is_new)
     return {"added": added, "updated": updated}
-
 
 def scan_arbeitnow_companies() -> dict[str, int]:
     return {"added": 0, "updated": 0}

@@ -8,7 +8,6 @@ from typing import Any
 
 from storage import init_db, upsert_lead
 
-
 def _load_env_token() -> str:
     env_f = Path(__file__).resolve().parent / ".env"
     if env_f.exists():
@@ -17,10 +16,8 @@ def _load_env_token() -> str:
                 return ln.split("=", 1)[1].strip().strip('"').strip("'")
     return ""
 
-
 DEFAULT_TOPICS = ["fastapi", "llm-agent", "ai-automation", "python-backend"]
 GH_API_BASE = "https://github.com"
-
 
 def _gh_request(endpoint: str, token: str = "") -> dict[str, Any] | list[Any] | None:
     url = f"{GH_API_BASE}{endpoint}"
@@ -38,7 +35,6 @@ def _gh_request(endpoint: str, token: str = "") -> dict[str, Any] | list[Any] | 
         print(f"[WARN] GitHub API {url}: {exc}", flush=True)
         return None
 
-
 def _find_commit_email(owner: str, repo: str, login: str, token: str) -> str:
     commits = _gh_request(f"/repos/{owner}/{repo}/commits?author={login}&per_page=3", token)
     if not isinstance(commits, list):
@@ -49,7 +45,6 @@ def _find_commit_email(owner: str, repo: str, login: str, token: str) -> str:
         if mail and "https://github.com" not in mail.lower():
             return mail
     return ""
-
 
 def scan_github_leads(
     topics: list[str] | None = None,
