@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:38:29
+ОБНОВЛЕНО: 2026-12-18 13:40:30
 ФАЙЛЫ (72):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -6347,7 +6347,7 @@ def _free_port_8090() -> None:
 if __name__ == "__main__":
     _free_port_8090()
     init_db()
-    if "--open" in sys.argv:
+    if "--no-open" not in sys.argv:
         threading.Thread(target=lambda: (time.sleep(1.0), webbrowser.open("http://127.0.0.1:8090")), daemon=True).start()
     uvicorn.run(app, host="127.0.0.1", port=8090)
 
@@ -9119,8 +9119,8 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 8024,
-  "updated_at": "2026-12-18 13:38:24",
+  "pid": 104,
+  "updated_at": "2026-12-18 13:40:24",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -9130,7 +9130,7 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Обновить UI в lead_radar/ui_html.py для поллинга /api/scan_status и отображения сводки summary у лидов"
+        "next_task": "Проект: lead_radar | Сделать автоматическое открытие вкладки браузера http://127.0.0.1:8090 при каждом запуске lead_radar/main.py по умолчанию (без обязательного флага --open, с возможностью отключить через --no-open)"
       },
       "verify": {
         "checked_py": 65,

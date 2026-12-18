@@ -1,6 +1,6 @@
 {
-  "pid": 8024,
-  "updated_at": "2026-12-18 13:38:24",
+  "pid": 104,
+  "updated_at": "2026-12-18 13:40:24",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -10,7 +10,7 @@
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Обновить UI в lead_radar/ui_html.py для поллинга /api/scan_status и отображения сводки summary у лидов"
+        "next_task": "Проект: lead_radar | Сделать автоматическое открытие вкладки браузера http://127.0.0.1:8090 при каждом запуске lead_radar/main.py по умолчанию (без обязательного флага --open, с возможностью отключить через --no-open)"
       },
       "verify": {
         "checked_py": 65,

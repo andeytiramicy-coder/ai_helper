@@ -162,6 +162,6 @@ def _free_port_8090() -> None:
 if __name__ == "__main__":
     _free_port_8090()
     init_db()
-    if "--open" in sys.argv:
+    if "--no-open" not in sys.argv:
         threading.Thread(target=lambda: (time.sleep(1.0), webbrowser.open("http://127.0.0.1:8090")), daemon=True).start()
     uvicorn.run(app, host="127.0.0.1", port=8090)
