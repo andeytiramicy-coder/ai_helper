@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 13:48:11
+ОБНОВЛЕНО: 2026-12-18 13:48:23
 ФАЙЛЫ (73):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
@@ -9042,22 +9042,25 @@ h1{margin:0;font-size:22px;color:#38bdf8}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input,button{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 12px;font-size:13.5px}
 button{cursor:pointer;font-weight:600}
-button:disabled{opacity:0.6;cursor:not-allowed}
+button:disabled{opacity:.6;cursor:not-allowed}
 .btn-go{background:#16a34a;border-color:#22c55e}.btn-blue{background:#2563eb;border-color:#3b82f6}.btn-warn{background:#d97706;border-color:#f59e0b}
 .btn-flt.active{background:#2563eb;border-color:#60a5fa}
+.rate-pill{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:7px 11px;font-size:12.5px;color:#cbd5e1}
+.rate-ok{border-color:#22c55e;color:#86efac}.rate-low{border-color:#ef4444;color:#fca5a5}
 table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:10px;overflow:hidden;font-size:13.5px}
 th,td{padding:10px 12px;border-bottom:1px solid #334155;text-align:left;vertical-align:top}
 th{background:#020617;color:#94a3b8;font-weight:700}
 a{color:#38bdf8;text-decoration:none}
+.sum-box{margin-top:6px;padding:6px 8px;background:#0f172a;border-left:3px solid #38bdf8;border-radius:4px;font-size:12px;color:#cbd5e1;white-space:pre-line;max-width:420px}
 .badge{padding:3px 8px;border-radius:12px;font-size:11.5px;font-weight:700}
 .st-NEW{background:#1e3a8a;color:#bfdbfe}.st-SENT{background:#14532d;color:#bbf7d0}.st-SKIP{background:#334155;color:#cbd5e1}
-.summary-box{margin-top:6px;font-size:12px;color:#cbd5e1;white-space:pre-line;max-width:440px;line-height:1.4;background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #334155}
 #toast{position:fixed;right:18px;bottom:18px;background:#16a34a;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;display:none}
 </style></head><body>
 <div class="top">
   <h1>📡 Lead Radar — Прямой выход на тимлидов</h1>
   <div class="bar">
-    <input id="topics" value="fastapi, llm-agent, ai-automation, python-backend" style="width:290px" placeholder="Темы через запятую">
+    <span id="rateBadge" class="rate-pill" title="Нажмите для обновления лимита" onclick="loadRateLimit()" style="cursor:pointer">⏳ GitHub API...</span>
+    <input id="topics" value="fastapi, llm-agent, ai-automation, python-backend" style="width:280px" placeholder="Темы через запятую">
     <button id="scanBtn" class="btn-go" onclick="runScan()">🚀 Запустить поиск лидов</button>
   </div>
 </div>
@@ -9068,61 +9071,67 @@ a{color:#38bdf8;text-decoration:none}
   <span id="scanInfo" style="color:#38bdf8;font-size:13px;margin-left:8px;font-weight:600"></span>
 </div>
 <table><thead><tr>
-  <th>Компания / Репо / Сводка</th><th>Тимлид</th><th>Контакты</th><th>Статус</th><th>Действия</th>
+  <th>Компания / Репо / Описание</th><th>Тимлид</th><th>Контакты</th><th>Статус</th><th>Действия (вручную)</th>
 </tr></thead><tbody id="tbody"></tbody></table>
 <div id="toast">Скопировано в буфер!</div>
 <script>
-let curFilter = 'ALL', leadsCache = {}, pollTimer = null;
-function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2200); }
+let curFilter = 'ALL', pollTimer = null;
+function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2400); }
 function setFilter(f, btn){ curFilter=f; document.querySelectorAll('.btn-flt').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadLeads(); }
-function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-async function checkStatus(){
+async function loadRateLimit(){
+  const el=document.getElementById('rateBadge');
   try{
-    const r=await fetch('/api/scan_status');
-    const st=await r.json();
-    const btn=document.getElementById('scanBtn');
-    const info=document.getElementById('scanInfo');
-    info.textContent=st.stage||'';
-    if(st.running){
-      btn.disabled=true;
-      btn.textContent='⏳ Сканирование...';
-      if(!pollTimer) pollTimer=setInterval(checkStatus,1500);
-    }else{
-      btn.disabled=false;
-      btn.textContent='🚀 Запустить поиск лидов';
-      if(pollTimer){ clearInterval(pollTimer); pollTimer=null; loadLeads(); }
-    }
-  }catch(e){}
+    const r=await fetch('/api/rate_limit'); const d=await r.json();
+    const ok=d.has_token && d.limit>=5000;
+    el.className='rate-pill '+(ok?'rate-ok':'rate-low');
+    el.textContent=`🔑 GitHub API: ${d.remaining}/${d.limit} (Search: ${d.search_remaining||0}/${d.search_limit||0})`;
+  }catch(e){ el.className='rate-pill rate-low'; el.textContent='⚠️ Ошибка проверки GitHub API'; }
+}
+function startPolling(){
+  if(pollTimer) return;
+  pollTimer=setInterval(async ()=>{
+    try{
+      const r=await fetch('/api/scan_status'); const st=await r.json();
+      document.getElementById('scanInfo').textContent=st.stage||'';
+      const btn=document.getElementById('scanBtn');
+      if(st.running){
+        btn.disabled=true; btn.textContent='⏳ Сканирую...';
+      }else{
+        clearInterval(pollTimer); pollTimer=null;
+        btn.disabled=false; btn.textContent='🚀 Запустить поиск лидов';
+        loadLeads(); loadRateLimit();
+      }
+    }catch(e){}
+  }, 1500);
 }
 async function runScan(){
   const btn=document.getElementById('scanBtn'); btn.disabled=true; btn.textContent='⏳ Запуск...';
   const topics=document.getElementById('topics').value;
   await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topics})});
-  checkStatus();
+  startPolling();
 }
 async function loadLeads(){
   const r=await fetch('/api/leads?filter='+curFilter);
   const rows=await r.json();
   document.getElementById('cAll').textContent=rows.length;
-  leadsCache={};
   const tb=document.getElementById('tbody');
   tb.innerHTML=rows.map(x=>{
-    leadsCache[x.id]=x;
     const links=[
-      x.email?`<div>✉️ <b>${escHtml(x.email)}</b></div>`:'',
-      x.twitter?`<a href="${escHtml(x.twitter)}" target="_blank">X/Twitter</a>`:'',
-      x.website?`<a href="${escHtml(x.website)}" target="_blank">Сайт</a>`:'',
-      x.github?`<a href="${escHtml(x.github)}" target="_blank">GitHub</a>`:''
+      x.email?`<div>✉️ <b>${esc(x.email)}</b></div>`:'',
+      x.twitter?`<a href="${esc(x.twitter)}" target="_blank">X/Twitter</a>`:'',
+      x.website?`<a href="${esc(x.website)}" target="_blank">Сайт</a>`:'',
+      x.github?`<a href="${esc(x.github)}" target="_blank">GitHub</a>`:''
     ].filter(Boolean).join(' · ');
-    const sumHtml = x.summary ? `<div class="summary-box">${escHtml(x.summary)}</div>` : '';
+    const sumHtml=x.summary?`<div class="sum-box">${esc(x.summary)}</div>`:'';
     return `<tr>
-      <td><b>${escHtml(x.company)}</b><br><span style="color:#94a3b8">${escHtml(x.repo)} · #${escHtml(x.topic)}</span>${sumHtml}</td>
-      <td>${escHtml(x.lead_name)}</td>
+      <td><b>${esc(x.company)}</b><br><span style="color:#94a3b8">${esc(x.repo)} · #${esc(x.topic)}</span>${sumHtml}</td>
+      <td>${esc(x.lead_name)}</td>
       <td>${links||'—'}</td>
-      <td><span class="badge st-${escHtml(x.status)}">${escHtml(x.status)}</span></td>
+      <td><span class="badge st-${esc(x.status)}">${esc(x.status)}</span></td>
       <td>
         <button class="btn-blue" onclick="copyPitch(${x.id})">📋 Скопировать письмо</button>
-        <button class="btn-go" onclick="setStatus(${x.id},'SENT')">✅ Отправлено</button>
+        <button class="btn-go" onclick="setStatus(${x.id},'SENT')">✅ Отправил</button>
         <button onclick="setStatus(${x.id},'SKIP')">⏭</button>
       </td></tr>`;
   }).join('');
@@ -9130,14 +9139,15 @@ async function loadLeads(){
 async function copyPitch(id){
   const r=await fetch('/api/pitch/'+id); const d=await r.json();
   await navigator.clipboard.writeText(d.pitch);
-  toast('Письмо скопировано! Вставь в почту и отправь.');
+  toast('Письмо скопировано! Вставь в почту и отправь вручную.');
 }
 async function setStatus(id, status){
   await fetch('/api/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,status})});
   loadLeads();
 }
+loadRateLimit();
 loadLeads();
-checkStatus();
+startPolling();
 </script></body></html>"""
 
 
@@ -9250,20 +9260,20 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ==================================================
 {
   "pid": 2240,
-  "updated_at": "2026-12-18 13:48:10",
+  "updated_at": "2026-12-18 13:48:17",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | В site_enricher.py сохранять найденную ссылку LinkedIn без перезаписи оригинального поля website компании"
+        "next_task": "Проект: lead_radar | В ui_html.py привязать кнопку поиска к фоновому сканированию с опросом GET /api/scan_status, добавить индикатор лимита запросов GitHub API (из /api/rate_limit) и отображение описания/summary лида для удобного ручного копирования письма"
       },
       "verify": {
-        "checked_py": 65,
+        "checked_py": 66,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

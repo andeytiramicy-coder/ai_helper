@@ -1,19 +1,19 @@
 {
   "pid": 2240,
-  "updated_at": "2026-12-18 13:48:10",
+  "updated_at": "2026-12-18 13:48:17",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | В site_enricher.py сохранять найденную ссылку LinkedIn без перезаписи оригинального поля website компании"
+        "next_task": "Проект: lead_radar | В ui_html.py привязать кнопку поиска к фоновому сканированию с опросом GET /api/scan_status, добавить индикатор лимита запросов GitHub API (из /api/rate_limit) и отображение описания/summary лида для удобного ручного копирования письма"
       },
       "verify": {
-        "checked_py": 65,
+        "checked_py": 66,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
