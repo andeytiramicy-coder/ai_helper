@@ -6957,3 +6957,6 @@ error: failed to push some refs
 [13:37:56] ⏰ Авто-пинок при простое (1/3)
 [13:38:06] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: multi_radar.py
 [13:38:06] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Исправить дублирующийся протокол https://https:// в lead_radar/github_radar.py и восстановить кодировку кириллицы в lead_radar/multi_radar.py
+[13:38:07] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Добавить колонку summary в таблицу leads в lead_radar/storage.py (с миграцией ALTER TABLE) и обновить upsert_lead для сохранения summary
+[13:38:17] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: storage.py
+[13:38:17] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Добавить колонку summary в таблицу leads в lead_radar/storage.py (с миграцией ALTER TABLE) и обновить upsert_lead для сохранения summary

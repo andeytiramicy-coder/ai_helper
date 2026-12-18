@@ -1,16 +1,16 @@
 {
   "pid": 8024,
-  "updated_at": "2026-12-18 13:38:01",
+  "updated_at": "2026-12-18 13:38:16",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Исправить дублирующийся протокол https://https:// в lead_radar/github_radar.py и восстановить кодировку кириллицы в lead_radar/multi_radar.py"
+        "next_task": "Проект: lead_radar | Добавить колонку summary в таблицу leads в lead_radar/storage.py (с миграцией ALTER TABLE) и обновить upsert_lead для сохранения summary"
       },
       "verify": {
         "checked_py": 64,
