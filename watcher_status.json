@@ -1,6 +1,6 @@
 {
   "pid": 104,
-  "updated_at": "2026-12-18 13:40:24",
+  "updated_at": "2026-12-18 13:41:27",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -10,7 +10,7 @@
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Сделать автоматическое открытие вкладки браузера http://127.0.0.1:8090 при каждом запуске lead_radar/main.py по умолчанию (без обязательного флага --open, с возможностью отключить через --no-open)"
+        "next_task": "Проект: lead_radar | Починить обход Cloudflare 403 на Remotive в lead_radar/multi_radar.py (использовать RSS https://remotive.com или curl/cloudscraper вместо urllib для API) и реализовать рабочий парсер EU-вакансий scan_arbeitnow_companies через https://arbeitnow.com"
       },
       "verify": {
         "checked_py": 65,
