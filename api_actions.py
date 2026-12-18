@@ -1,22 +1,25 @@
 import os
 import re
 import subprocess
+import sys
+import threading
+import time
 import traceback
 from pathlib import Path
 from engine import (
     ACTIVE_FILE,
     PROJECTS_ROOT,
     STATE,
-    _find_global_next_task,
     get_project_dir,
     handle_step,
     log,
-    start_task_prompt,
+    normalize_task_key,
 )
 from file_ops import export_context_doc
 from git_export import git_push_all_projects, git_push_repo
 from remote_bridge import DEVICE_FILE, is_local_req
 from remote_screen import handle_input
+from task_queue import mark_task_in_files
 
 STOP_FLAG = Path(__file__).parent / "STOP.flag"
 
@@ -28,7 +31,6 @@ def _clear_stop_and_wake(proj: Path) -> None:
         except Exception:
             pass
     STATE["paused"] = False
-    pass
 
 
 def dispatch_post(path: str, data: dict, handler) -> dict:
@@ -46,12 +48,16 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         log("▶️ Запуск")
         return {"ok": True}
     if path == "/api/reset_task":
-        STATE["current_task"], STATE["retries"] = None, 0
-        log("🔄 Сброс шага")
+        cur_t = STATE.get("current_task")
+        if cur_t:
+            mark_task_in_files(proj, STATE, cur_t, "SKIPPED", "снято вручную")
+            log(f"⏭ Снята текущая задача: {cur_t}")
+        else:
+            STATE["current_task"], STATE["retries"] = None, 0
+            log("🔄 Сброс шага (очередь свободна)")
         return {"ok": True}
     if path == "/api/restart":
         log("🔄 Рестарт ядра...")
-        import sys, threading, time
         def _do_restart():
             time.sleep(0.25)
             bat = Path(__file__).parent / "run_factory.bat"
@@ -82,7 +88,6 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
     if path == "/api/save_tasks":
         if proj.name != "ai_helper":
             return {"ok": False, "error": "Добавление задач разрешено только в проект ai_helper"}
-        from engine import normalize_task_key
         seen, unique_lines = set(), []
         for raw in data.get("tasks", "").splitlines():
             s = raw.strip()

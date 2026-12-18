@@ -7136,3 +7136,10 @@ error: failed to push some refs
 [14:09:53] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Допиши в engine.py функцию handle_step через APPEND (с определением proj через _resolve_target_project(base_proj, STATE.get("current_task") or "") и записью APPEND через write_with_backup), чтобы восстановить полный рабочий код engine.py
 [14:10:11] вћ• Р”РѕРїРёСЃР°РЅ: engine.py
 [14:10:11] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Допиши в engine.py функцию handle_step через APPEND (с определением proj через _resolve_target_project(base_proj, STATE.get("current_task") or "") и записью APPEND через write_with_backup), чтобы восстановить полный рабочий код engine.py
+[14:10:12] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[14:10:12] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[14:11:16] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[14:11:16] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[14:13:55] РІвЂ“В¶РїС‘РЏ [ai_helper] Р РЋРЎвЂљР В°РЎР‚РЎвЂљ: Проект: ai_helper | В api_actions.py в обработчике /api/reset_task при наличии STATE["current_task"] помечать её как SKIPPED через mark_task_in_files, чтобы маленькая кнопка 🔄 реально снимала зависшую задачу, а не перезапускала её заново
+[14:14:13] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: api_actions.py
+[14:14:13] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | В api_actions.py в обработчике /api/reset_task при наличии STATE["current_task"] помечать её как SKIPPED через mark_task_in_files, чтобы маленькая кнопка 🔄 реально снимала зависшую задачу, а не перезапускала её заново

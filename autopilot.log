@@ -21741,3 +21741,55 @@ error: failed to push some refs
 [14:09:51] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [14:09:51] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [14:09:53] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: ai_helper | Допиши в engine.py функцию handle_step через APPEND (с определением proj через _resolve_target_project(base_proj, STATE.get("current_task") or "") и записью APPEND через write_with_backup), чтобы восстановить полный рабочий код engine.py
+[14:10:11] вћ• Р”РѕРїРёСЃР°РЅ: engine.py
+[14:10:11] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: ai_helper | Допиши в engine.py функцию handle_step через APPEND (с определением proj через _resolve_target_project(base_proj, STATE.get("current_task") or "") и записью APPEND через write_with_backup), чтобы восстановить полный рабочий код engine.py
+[14:10:12] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[14:10:12] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+C:\Projects\ai_helper\engine.py:502: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  .replace("\(\r\\)n", "\n")
+[14:10:14] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 4 | Проверено .py: 70
+[14:10:14] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[14:10:14] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[14:10:14] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[14:10:14] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:10:14] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:10:14] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:14] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[14:10:14] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:14] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:14] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:14] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[14:10:14] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:14] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:14] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:14] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+C:\Projects\ai_helper\engine.py:502: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  .replace("\(\r\\)n", "\n")
+[14:10:29] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 4 | Проверено .py: 60 | ОШИБКИ СИНТАКСИСА: ['engine.py: строка 1 (invalid non-printable character U+FEFF)']
+[14:10:29] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[14:10:29] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[14:10:29] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[14:10:29] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:10:29] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:10:29] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:29] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[14:10:29] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:29] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:29] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:29] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[14:10:29] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:29] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:29] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:10:29] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 6, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\engine.py", line 8, in <module>
+    from file_ops import (
+    ...<7 lines>...
+    )
+ImportError: cannot import name 'apply_patch' from 'file_ops' (C:\Projects\ai_helper\file_ops.py)

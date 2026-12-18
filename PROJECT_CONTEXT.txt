@@ -1,17 +1,13 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-18 14:10:11
-ФАЙЛЫ (77):
-- _cleanup_helper_junk.py
+ОБНОВЛЕНО: 2026-12-18 14:14:13
+ФАЙЛЫ (67):
 - _fix_hunterjob_db.py
 - _fix_hunterjob_parsers.py
 - _inspect_hunterjob.py
-- _read_engine_mid.py
-- _read_engine_tail.py
 - _readme_p1.py
 - _readme_p2.py
 - _readme_profile.py
 - _sync_gh_descriptions.py
-- _sync_lead_radar.py
 - _translate_readmes.py
 - _write_builders_readme.py
 - _write_chaosvale_readme.py
@@ -38,7 +34,6 @@
 - gen_hunterjob_rm.py
 - gen_swordtest_rm.py
 - git_export.py
-- github_radar.py
 - github_whitelist.json
 - github_whitelist.py
 - hub_actions.py
@@ -50,8 +45,6 @@
 - hub_views.py
 - jar_builder.py
 - jar_builder_cfg.json
-- main.py
-- multi_radar.py
 - net_beacon.py
 - nudge_guard.py
 - panel_ui.py
@@ -66,47 +59,15 @@
 - run_twilight_build.py
 - safe_boot.py
 - setup_twilight_bundle.py
-- site_enricher.py
-- storage.py
 - stress_test/big_module.py
 - task_queue.py
 - task_watcher.py
 - text_codec.py
 - tracker_excel.py
 - twilight_templates.py
-- ui_html.py
 - validator.py
 - watcher_config.json
 - watcher_status.json
-
-==================================================
-ФАЙЛ: _cleanup_helper_junk.py
-==================================================
-from pathlib import Path
-
-ROOT = Path(r"C:\Projects\ai_helper")
-JUNK = (
-    "_read_engine_mid.py",
-    "_read_engine_tail.py",
-    "_sync_lead_radar.py",
-    "github_radar.py",
-    "main.py",
-    "multi_radar.py",
-    "site_enricher.py",
-    "storage.py",
-    "ui_html.py",
-)
-
-def main() -> None:
-    for name in JUNK:
-        p = ROOT / name
-        if p.exists():
-            p.unlink()
-            print(f"REMOVED: {p}")
-
-if __name__ == "__main__":
-    main()
-
 
 ==================================================
 ФАЙЛ: _fix_hunterjob_db.py
@@ -180,30 +141,6 @@ for rel in ("app.py", "static/index.html", "static/mini.js"):
         out.append(f"=== {rel} ===\n" + f.read_text("utf-8", errors="ignore"))
 Path(r"C:\Projects\ai_helper\hunterjob_dump.txt").write_text("\n\n".join(out), encoding="utf-8")
 print("DUMP_OK")
-
-
-==================================================
-ФАЙЛ: _read_engine_mid.py
-==================================================
-from pathlib import Path
-
-p = Path(r"C:\Projects\ai_helper\engine.py")
-lines = p.read_text("utf-8", errors="ignore").splitlines()
-for idx, ln in enumerate(lines, start=1):
-    if 160 <= idx <= 220 or 260 <= idx <= 420:
-        print(f"{idx}: {ln}")
-
-
-==================================================
-ФАЙЛ: _read_engine_tail.py
-==================================================
-from pathlib import Path
-
-p = Path(r"C:\Projects\ai_helper\engine.py")
-lines = p.read_text("utf-8", errors="ignore").splitlines()
-print(f"TOTAL_LINES={len(lines)}")
-for idx, ln in enumerate(lines[140:], start=141):
-    print(f"{idx}: {ln}")
 
 
 ==================================================
@@ -392,32 +329,6 @@ for repo, desc in REPOS.items():
         text=True,
     )
     print(repo, "OK" if res.returncode == 0 else res.stderr.strip())
-
-
-==================================================
-ФАЙЛ: _sync_lead_radar.py
-==================================================
-from pathlib import Path
-import py_compile
-import shutil
-
-SRC = Path(r"C:\Projects\ai_helper")
-DST = Path(r"C:\Projects\lead_radar")
-FILES = ("github_radar.py", "main.py", "storage.py", "ui_html.py")
-
-def main() -> None:
-    DST.mkdir(parents=True, exist_ok=True)
-    for name in FILES:
-        s = SRC / name
-        d = DST / name
-        if not s.exists():
-            raise FileNotFoundError(f"Missing source file: {s}")
-        shutil.copy2(s, d)
-        py_compile.compile(str(d), doraise=True)
-        print(f"OK: {d}")
-
-if __name__ == "__main__":
-    main()
 
 
 ==================================================
@@ -1993,22 +1904,25 @@ print(f"Written {len(lines)} lines to {target}")
 import os
 import re
 import subprocess
+import sys
+import threading
+import time
 import traceback
 from pathlib import Path
 from engine import (
     ACTIVE_FILE,
     PROJECTS_ROOT,
     STATE,
-    _find_global_next_task,
     get_project_dir,
     handle_step,
     log,
-    start_task_prompt,
+    normalize_task_key,
 )
 from file_ops import export_context_doc
 from git_export import git_push_all_projects, git_push_repo
 from remote_bridge import DEVICE_FILE, is_local_req
 from remote_screen import handle_input
+from task_queue import mark_task_in_files
 
 STOP_FLAG = Path(__file__).parent / "STOP.flag"
 
@@ -2020,7 +1934,6 @@ def _clear_stop_and_wake(proj: Path) -> None:
         except Exception:
             pass
     STATE["paused"] = False
-    pass
 
 
 def dispatch_post(path: str, data: dict, handler) -> dict:
@@ -2038,12 +1951,16 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         log("▶️ Запуск")
         return {"ok": True}
     if path == "/api/reset_task":
-        STATE["current_task"], STATE["retries"] = None, 0
-        log("🔄 Сброс шага")
+        cur_t = STATE.get("current_task")
+        if cur_t:
+            mark_task_in_files(proj, STATE, cur_t, "SKIPPED", "снято вручную")
+            log(f"⏭ Снята текущая задача: {cur_t}")
+        else:
+            STATE["current_task"], STATE["retries"] = None, 0
+            log("🔄 Сброс шага (очередь свободна)")
         return {"ok": True}
     if path == "/api/restart":
         log("🔄 Рестарт ядра...")
-        import sys, threading, time
         def _do_restart():
             time.sleep(0.25)
             bat = Path(__file__).parent / "run_factory.bat"
@@ -2074,7 +1991,6 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
     if path == "/api/save_tasks":
         if proj.name != "ai_helper":
             return {"ok": False, "error": "Добавление задач разрешено только в проект ai_helper"}
-        from engine import normalize_task_key
         seen, unique_lines = set(), []
         for raw in data.get("tasks", "").splitlines():
             s = raw.strip()
@@ -3190,7 +3106,7 @@ def get_project_dir() -> Path:
         STATE["last_proj"] = str(p)
         STATE["current_task"], STATE["retries"] = None, 0
         if init_git_repo(p):
-            log(f"рџ“¦ Git РёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅ РІ {p.name}")
+            log(f"СЂСџвЂњВ¦ Git Р С‘Р Р…Р С‘РЎвЂ Р С‘Р В°Р В»Р С‘Р В·Р С‘РЎР‚Р С•Р Р†Р В°Р Р… Р Р† {p.name}")
         export_context_doc(p)
     return p
 
@@ -3201,7 +3117,7 @@ def normalize_task_key(line: str) -> str:
     return re.sub(r"\s+", " ", s).lower()
 
 def append_unique_tasks(tf: Path, raw_lines: list[str], max_batch: int = 8) -> int:
-    existing_text = tf.read_text("utf-8") if tf.exists() else "# РћС‡РµСЂРµРґСЊ Р·Р°РґР°С‡\n"
+    existing_text = tf.read_text("utf-8") if tf.exists() else "# Р С›РЎвЂЎР ВµРЎР‚Р ВµР Т‘РЎРЉ Р В·Р В°Р Т‘Р В°РЎвЂЎ\n"
     seen = {
         normalize_task_key(l)
         for l in existing_text.splitlines()
@@ -3227,7 +3143,7 @@ def append_unique_tasks(tf: Path, raw_lines: list[str], max_batch: int = 8) -> i
 def get_next_task(proj: Path) -> str | None:
     tf = proj / "tasks.txt"
     if not tf.exists():
-        tf.write_text("# РћС‡РµСЂРµРґСЊ Р·Р°РґР°С‡\n", encoding="utf-8")
+        tf.write_text("# Р С›РЎвЂЎР ВµРЎР‚Р ВµР Т‘РЎРЉ Р В·Р В°Р Т‘Р В°РЎвЂЎ\n", encoding="utf-8")
         return None
     for line in tf.read_text("utf-8").splitlines():
         s = line.strip()
@@ -3266,12 +3182,12 @@ def _list_project_files(proj: Path) -> str:
         and f.suffix in CODE_EXTS
         and f.name != "PROJECT_CONTEXT.txt"
     ]
-    return ", ".join(files[:40]) or "РїРѕРєР° РїСѓСЃС‚Рѕ"
+    return ", ".join(files[:40]) or "Р С—Р С•Р С”Р В° Р С—РЎС“РЎРѓРЎвЂљР С•"
 
 
 def _get_projects_tree() -> str:
     if not PROJECTS_ROOT.exists():
-        return "РїСѓСЃС‚Рѕ"
+        return "Р С—РЎС“РЎРѓРЎвЂљР С•"
     skip = {".git", ".venv", "venv", ".idea", "__pycache__", ".godot", ".backups"}
     lines: list[str] = []
     for d in sorted(PROJECTS_ROOT.iterdir()):
@@ -3282,8 +3198,8 @@ def _get_projects_tree() -> str:
                 if f.is_file() and not any(part in skip for part in f.parts)
             ]
             preview = ", ".join(files[:12]) + (" ..." if len(files) > 12 else "")
-            lines.append(f"- {d.name}/ ({len(files)} С„Р°Р№Р»РѕРІ): {preview}")
-    return "\n".join(lines) or "РїСѓСЃС‚Рѕ"
+            lines.append(f"- {d.name}/ ({len(files)} РЎвЂћР В°Р в„–Р В»Р С•Р Р†): {preview}")
+    return "\n".join(lines) or "Р С—РЎС“РЎРѓРЎвЂљР С•"
 
 
 def _find_global_next_task(current_proj: Path) -> tuple[Path, str] | None:
@@ -3299,19 +3215,19 @@ def _find_global_next_task(current_proj: Path) -> tuple[Path, str] | None:
         t = get_next_task(d)
         if t:
             ACTIVE_FILE.write_text(str(d), encoding="utf-8")
-            log(f"рџЊђ РђРІС‚РѕРїРµСЂРµРєР»СЋС‡РµРЅРёРµ РЅР° РѕС‡РµСЂРµРґСЊ РїСЂРѕРµРєС‚Р°: {d.name}")
+            log(f"СЂСџРЉС’ Р С’Р Р†РЎвЂљР С•Р С—Р ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘Р Вµ Р Р…Р В° Р С•РЎвЂЎР ВµРЎР‚Р ВµР Т‘РЎРЉ Р С—РЎР‚Р С•Р ВµР С”РЎвЂљР В°: {d.name}")
             return d, t
     return None
 
 
 def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
-    m_named = re.match(r"^\s*РџСЂРѕРµРєС‚\s*:\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
+    m_named = re.match(r"^\s*Р СџРЎР‚Р С•Р ВµР С”РЎвЂљ\s*:\s*([a-zA-Z0-9_.-]+)", task, re.IGNORECASE)
     if m_named:
         wanted = m_named.group(1)
         target = PROJECTS_ROOT / wanted
         target.mkdir(parents=True, exist_ok=True)
         if wanted != default_proj.name:
-            log(f"рџ”Ђ РџРµСЂРµРєР»СЋС‡РµРЅРёРµ РЅР° СѓРєР°Р·Р°РЅРЅС‹Р№ РїСЂРѕРµРєС‚: {wanted}")
+            log(f"СЂСџвЂќР‚ Р СџР ВµРЎР‚Р ВµР С”Р В»РЎР‹РЎвЂЎР ВµР Р…Р С‘Р Вµ Р Р…Р В° РЎС“Р С”Р В°Р В·Р В°Р Р…Р Р…РЎвЂ№Р в„– Р С—РЎР‚Р С•Р ВµР С”РЎвЂљ: {wanted}")
         ACTIVE_FILE.write_text(str(target), encoding="utf-8")
         STATE["last_proj"] = str(target)
         return target
@@ -3321,32 +3237,32 @@ def _resolve_target_project(default_proj: Path, task: str) -> Path | None:
 def start_task_prompt(base_proj: Path, task: str) -> dict:
     proj = _resolve_target_project(base_proj, task)
     if proj is None:
-        log(f"вЏ­пёЏ РџСЂРѕРїСѓСЃРє Р·Р°РґР°С‡Рё (РїР°РїРєР° РїСЂРѕРµРєС‚Р° РЅРµ РЅР°Р№РґРµРЅР° РІ C:\\Projects): {task}")
-        mark_task_in_files(base_proj, STATE, task, "SKIPPED", "РїР°РїРєР° РЅРµ РЅР°Р№РґРµРЅР°")
+        log(f"РІРЏВ­РїС‘РЏ Р СџРЎР‚Р С•Р С—РЎС“РЎРѓР С” Р В·Р В°Р Т‘Р В°РЎвЂЎР С‘ (Р С—Р В°Р С—Р С”Р В° Р С—РЎР‚Р С•Р ВµР С”РЎвЂљР В° Р Р…Р Вµ Р Р…Р В°Р в„–Р Т‘Р ВµР Р…Р В° Р Р† C:\\Projects): {task}")
+        mark_task_in_files(base_proj, STATE, task, "SKIPPED", "Р С—Р В°Р С—Р С”Р В° Р Р…Р Вµ Р Р…Р В°Р в„–Р Т‘Р ВµР Р…Р В°")
         found = _find_global_next_task(base_proj)
         return start_task_prompt(*found) if found else {"action": "idle"}
     STATE["current_task"], STATE["retries"], STATE["task_proj"], STATE["queue_proj"] = task, 0, str(proj), str(base_proj)
-    log(f"в–¶пёЏ [{proj.name}] РЎС‚Р°СЂС‚: {task}")
+    log(f"РІвЂ“В¶РїС‘РЏ [{proj.name}] Р РЋРЎвЂљР В°РЎР‚РЎвЂљ: {task}")
     prompt = (
-        f"РџР РћР•РљРў: {proj.name} | РЎРўР•Рљ: {detect_stack(proj)}\n"
-        f"Р¤РђР™Р›Р« Р’ РџР РћР•РљРўР•: {_list_project_files(proj)}\n"
-        f"Р—РђР”РђР§Рђ: {task}\n"
-        "РџР РђР’РР›Рђ: РћС‚РІРµС‡Р°Р№ СЃС‚СЂРѕРіРѕ 1 РєРѕРјР°РЅРґРѕР№ РІ Р±Р»РѕРєРµ ```python ... ``` (РїСѓС‚Рё РїРёС€Рё РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ РєРѕСЂРЅСЏ РїСЂРѕРµРєС‚Р°, Р±РµР· РёРјРµРЅРё РїР°РїРєРё РїСЂРѕРµРєС‚Р° РІ РЅР°С‡Р°Р»Рµ!):\n"
-        "=== READ: С„Р°Р№Р».ext ===\nРїСѓСЃС‚Рѕ\n=== END ===\n"
-        "=== CREATE: С„Р°Р№Р».ext ===\nРєРѕРґ\n=== END ===\n"
-        "=== REPLACE_ALL: С„Р°Р№Р».ext ===\nРїРѕР»РЅС‹Р№ РЅРѕРІС‹Р№ РєРѕРґ С„Р°Р№Р»Р°\n=== END ===\n"
-        "=== APPEND: С„Р°Р№Р».ext ===\nРїСЂРѕРґРѕР»Р¶РµРЅРёРµ\n=== END ===\n"
-        "=== PATCH: С„Р°Р№Р».ext ===\n<<< FIND\nСЃС‚Р°СЂРѕРµ\n=== REPLACE\nРЅРѕРІРѕРµ\n>>> END\n=== END ===\n"
-        "РћР“Р РђРќРР§Р•РќРР• Р”Р›РРќР«: РњР°РєСЃРёРјСѓРј 380 СЃС‚СЂРѕРє Р·Р° РѕРґРёРЅ РѕС‚РІРµС‚! Р•СЃР»Рё С„Р°Р№Р» РґР»РёРЅРЅРµРµ 320 СЃС‚СЂРѕРє вЂ” СЂР°Р·Р±РµР№ РµРіРѕ РЅР° 2 РјРѕРґСѓР»СЏ РёР»Рё Р·Р°РїРёС€Рё РїРµСЂРІС‹Рµ 180-220 СЃС‚СЂРѕРє С‡РµСЂРµР· CREATE СЃ === NEXT: РґР°Р»СЊС€Рµ === РІ РєРѕРЅС†Рµ, Р° РѕСЃС‚Р°С‚РѕРє РґРѕРїРёС€Рё С‡РµСЂРµР· APPEND. РќРРљРћР“Р”Рђ РЅРµ РёСЃРїРѕР»СЊР·СѓР№ С‚СЂРѕР№РЅС‹Рµ РѕР±СЂР°С‚РЅС‹Рµ РєР°РІС‹С‡РєРё РІРЅСѓС‚СЂРё СЃР°РјРѕРіРѕ РєРѕРґР°!\n"
-        "РЎРѕРІРµС‚: РґР»СЏ РїСЂР°РІРєРё СЃСѓС‰РµСЃС‚РІСѓСЋС‰РµРіРѕ С„Р°Р№Р»Р° РЅР°РґС‘Р¶РЅРµРµ СЃРЅР°С‡Р°Р»Р° СЃРґРµР»Р°С‚СЊ READ, Р° Р·Р°С‚РµРј REPLACE_ALL.\n"
-        "Р’ РєРѕРЅС†Рµ РѕС‚РІРµС‚Р° Р’РќРЈРўР Р Р±Р»РѕРєР° ```python ... ``` РїРѕСЃР»Рµ === END === РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ СЃС‚Р°РІСЊ === NEXT: РґР°Р»СЊС€Рµ === РёР»Рё === DONE ===."
+        f"Р СџР В Р С›Р вЂўР С™Р Сћ: {proj.name} | Р РЋР СћР вЂўР С™: {detect_stack(proj)}\n"
+        f"Р В¤Р С’Р в„ўР вЂєР В« Р вЂ™ Р СџР В Р С›Р вЂўР С™Р СћР вЂў: {_list_project_files(proj)}\n"
+        f"Р вЂ”Р С’Р вЂќР С’Р В§Р С’: {task}\n"
+        "Р СџР В Р С’Р вЂ™Р ВР вЂєР С’: Р С›РЎвЂљР Р†Р ВµРЎвЂЎР В°Р в„– РЎРѓРЎвЂљРЎР‚Р С•Р С–Р С• 1 Р С”Р С•Р СР В°Р Р…Р Т‘Р С•Р в„– Р Р† Р В±Р В»Р С•Р С”Р Вµ ```python ... ``` (Р С—РЎС“РЎвЂљР С‘ Р С—Р С‘РЎв‚¬Р С‘ Р С•РЎвЂљР Р…Р С•РЎРѓР С‘РЎвЂљР ВµР В»РЎРЉР Р…Р С• Р С”Р С•РЎР‚Р Р…РЎРЏ Р С—РЎР‚Р С•Р ВµР С”РЎвЂљР В°, Р В±Р ВµР В· Р С‘Р СР ВµР Р…Р С‘ Р С—Р В°Р С—Р С”Р С‘ Р С—РЎР‚Р С•Р ВµР С”РЎвЂљР В° Р Р† Р Р…Р В°РЎвЂЎР В°Р В»Р Вµ!):\n"
+        "=== READ: РЎвЂћР В°Р в„–Р В».ext ===\nР С—РЎС“РЎРѓРЎвЂљР С•\n=== END ===\n"
+        "=== CREATE: РЎвЂћР В°Р в„–Р В».ext ===\nР С”Р С•Р Т‘\n=== END ===\n"
+        "=== REPLACE_ALL: РЎвЂћР В°Р в„–Р В».ext ===\nР С—Р С•Р В»Р Р…РЎвЂ№Р в„– Р Р…Р С•Р Р†РЎвЂ№Р в„– Р С”Р С•Р Т‘ РЎвЂћР В°Р в„–Р В»Р В°\n=== END ===\n"
+        "=== APPEND: РЎвЂћР В°Р в„–Р В».ext ===\nР С—РЎР‚Р С•Р Т‘Р С•Р В»Р В¶Р ВµР Р…Р С‘Р Вµ\n=== END ===\n"
+        "=== PATCH: РЎвЂћР В°Р в„–Р В».ext ===\n<<< FIND\nРЎРѓРЎвЂљР В°РЎР‚Р С•Р Вµ\n=== REPLACE\nР Р…Р С•Р Р†Р С•Р Вµ\n>>> END\n=== END ===\n"
+        "Р С›Р вЂњР В Р С’Р СњР ВР В§Р вЂўР СњР ВР вЂў Р вЂќР вЂєР ВР СњР В«: Р СљР В°Р С”РЎРѓР С‘Р СРЎС“Р С 380 РЎРѓРЎвЂљРЎР‚Р С•Р С” Р В·Р В° Р С•Р Т‘Р С‘Р Р… Р С•РЎвЂљР Р†Р ВµРЎвЂљ! Р вЂўРЎРѓР В»Р С‘ РЎвЂћР В°Р в„–Р В» Р Т‘Р В»Р С‘Р Р…Р Р…Р ВµР Вµ 320 РЎРѓРЎвЂљРЎР‚Р С•Р С” РІР‚вЂќ РЎР‚Р В°Р В·Р В±Р ВµР в„– Р ВµР С–Р С• Р Р…Р В° 2 Р СР С•Р Т‘РЎС“Р В»РЎРЏ Р С‘Р В»Р С‘ Р В·Р В°Р С—Р С‘РЎв‚¬Р С‘ Р С—Р ВµРЎР‚Р Р†РЎвЂ№Р Вµ 180-220 РЎРѓРЎвЂљРЎР‚Р С•Р С” РЎвЂЎР ВµРЎР‚Р ВµР В· CREATE РЎРѓ === NEXT: Р Т‘Р В°Р В»РЎРЉРЎв‚¬Р Вµ === Р Р† Р С”Р С•Р Р…РЎвЂ Р Вµ, Р В° Р С•РЎРѓРЎвЂљР В°РЎвЂљР С•Р С” Р Т‘Р С•Р С—Р С‘РЎв‚¬Р С‘ РЎвЂЎР ВµРЎР‚Р ВµР В· APPEND. Р СњР ВР С™Р С›Р вЂњР вЂќР С’ Р Р…Р Вµ Р С‘РЎРѓР С—Р С•Р В»РЎРЉР В·РЎС“Р в„– РЎвЂљРЎР‚Р С•Р в„–Р Р…РЎвЂ№Р Вµ Р С•Р В±РЎР‚Р В°РЎвЂљР Р…РЎвЂ№Р Вµ Р С”Р В°Р Р†РЎвЂ№РЎвЂЎР С”Р С‘ Р Р†Р Р…РЎС“РЎвЂљРЎР‚Р С‘ РЎРѓР В°Р СР С•Р С–Р С• Р С”Р С•Р Т‘Р В°!\n"
+        "Р РЋР С•Р Р†Р ВµРЎвЂљ: Р Т‘Р В»РЎРЏ Р С—РЎР‚Р В°Р Р†Р С”Р С‘ РЎРѓРЎС“РЎвЂ°Р ВµРЎРѓРЎвЂљР Р†РЎС“РЎР‹РЎвЂ°Р ВµР С–Р С• РЎвЂћР В°Р в„–Р В»Р В° Р Р…Р В°Р Т‘РЎвЂР В¶Р Р…Р ВµР Вµ РЎРѓР Р…Р В°РЎвЂЎР В°Р В»Р В° РЎРѓР Т‘Р ВµР В»Р В°РЎвЂљРЎРЉ READ, Р В° Р В·Р В°РЎвЂљР ВµР С REPLACE_ALL.\n"
+        "Р вЂ™ Р С”Р С•Р Р…РЎвЂ Р Вµ Р С•РЎвЂљР Р†Р ВµРЎвЂљР В° Р вЂ™Р СњР Р€Р СћР В Р В Р В±Р В»Р С•Р С”Р В° ```python ... ``` Р С—Р С•РЎРѓР В»Р Вµ === END === Р С•Р В±РЎРЏР В·Р В°РЎвЂљР ВµР В»РЎРЉР Р…Р С• РЎРѓРЎвЂљР В°Р Р†РЎРЉ === NEXT: Р Т‘Р В°Р В»РЎРЉРЎв‚¬Р Вµ === Р С‘Р В»Р С‘ === DONE ===."
     )
     return note_sent({"action": "reply", "text": prompt}, task)
 
 
 def _fail_and_next(base_proj: Path, reason: str) -> dict:
     bad_t = STATE["current_task"]
-    log(f"вќЊ Р—Р°РґР°С‡Р° РїСЂРѕРІР°Р»РµРЅР° ({reason}): {bad_t}")
+    log(f"РІСњРЉ Р вЂ”Р В°Р Т‘Р В°РЎвЂЎР В° Р С—РЎР‚Р С•Р Р†Р В°Р В»Р ВµР Р…Р В° ({reason}): {bad_t}")
     mark_task_in_files(base_proj, STATE, bad_t, "FAILED", reason)
     nxt = get_next_task(base_proj)
     return start_task_prompt(base_proj, nxt) if nxt else {"action": "idle"}
@@ -3376,20 +3292,20 @@ def handle_step(payload: dict) -> dict:
         if m:
             STATE["manager_ans"] = m.group(1).strip()
             STATE["manager_req"] = None
-            log("рџ’¬ РР-РњРµРЅРµРґР¶РµСЂ РїРѕРґРіРѕС‚РѕРІРёР» РѕС‚РІРµС‚ РєР»РёРµРЅС‚Сѓ!")
+            log("СЂСџвЂ™В¬ Р ВР В-Р СљР ВµР Р…Р ВµР Т‘Р В¶Р ВµРЎР‚ Р С—Р С•Р Т‘Р С–Р С•РЎвЂљР С•Р Р†Р С‘Р В» Р С•РЎвЂљР Р†Р ВµРЎвЂљ Р С”Р В»Р С‘Р ВµР Р…РЎвЂљРЎС“!")
             return {"action": "wait"}
 
     if STATE["manager_req"]:
         req = STATE["manager_req"]
         STATE["manager_req"] = None
-        log("рџ“Ё Р—Р°РїСЂР°С€РёРІР°СЋ РѕС‚РІРµС‚ Сѓ РР-РњРµРЅРµРґР¶РµСЂР°...")
+        log("СЂСџвЂњРЃ Р вЂ”Р В°Р С—РЎР‚Р В°РЎв‚¬Р С‘Р Р†Р В°РЎР‹ Р С•РЎвЂљР Р†Р ВµРЎвЂљ РЎС“ Р ВР В-Р СљР ВµР Р…Р ВµР Т‘Р В¶Р ВµРЎР‚Р В°...")
         prompt = (
-            f"РўС‹ РР-РјРµРЅРµРґР¶РµСЂ IT-СЃС‚СѓРґРёРё. РЎРѕРѕР±С‰РµРЅРёРµ/РўР— РєР»РёРµРЅС‚Р°:\n{req}\n\n"
-            "Р’С‹РґР°Р№ СЃС‚СЂРѕРіРѕ РІ РµРґРёРЅРѕРј Р±Р»РѕРєРµ ```python ... ```:\n"
+            f"Р СћРЎвЂ№ Р ВР В-Р СР ВµР Р…Р ВµР Т‘Р В¶Р ВµРЎР‚ IT-РЎРѓРЎвЂљРЎС“Р Т‘Р С‘Р С‘. Р РЋР С•Р С•Р В±РЎвЂ°Р ВµР Р…Р С‘Р Вµ/Р СћР вЂ” Р С”Р В»Р С‘Р ВµР Р…РЎвЂљР В°:\n{req}\n\n"
+            "Р вЂ™РЎвЂ№Р Т‘Р В°Р в„– РЎРѓРЎвЂљРЎР‚Р С•Р С–Р С• Р Р† Р ВµР Т‘Р С‘Р Р…Р С•Р С Р В±Р В»Р С•Р С”Р Вµ ```python ... ```:\n"
             "=== MANAGER_REPLY ===\n"
-            "1) РћРўР’Р•Рў РљР›РР•РќРўРЈ:\n(РІРµР¶Р»РёРІС‹Р№, СѓРІРµСЂРµРЅРЅС‹Р№ С‚РµРєСЃС‚ РѕС‚РєР»РёРєР° Р±РµР· РІРѕРґС‹)\n\n"
-            "2) 3 РЈРўРћР§РќРЇР®Р©РРҐ Р’РћРџР РћРЎРђ:\n...\n\n"
-            "3) Р—РђР”РђР§Р Р”Р›РЇ РћР§Р•Р Р•Р”Р:\n(СЃРїРёСЃРѕРє РєРѕСЂРѕС‚РєРёС… Р·Р°РґР°С‡ РїРѕ 1 РЅР° СЃС‚СЂРѕРєСѓ)\n"
+            "1) Р С›Р СћР вЂ™Р вЂўР Сћ Р С™Р вЂєР ВР вЂўР СњР СћР Р€:\n(Р Р†Р ВµР В¶Р В»Р С‘Р Р†РЎвЂ№Р в„–, РЎС“Р Р†Р ВµРЎР‚Р ВµР Р…Р Р…РЎвЂ№Р в„– РЎвЂљР ВµР С”РЎРѓРЎвЂљ Р С•РЎвЂљР С”Р В»Р С‘Р С”Р В° Р В±Р ВµР В· Р Р†Р С•Р Т‘РЎвЂ№)\n\n"
+            "2) 3 Р Р€Р СћР С›Р В§Р СњР Р‡Р В®Р В©Р ВР Тђ Р вЂ™Р С›Р СџР В Р С›Р РЋР С’:\n...\n\n"
+            "3) Р вЂ”Р С’Р вЂќР С’Р В§Р В Р вЂќР вЂєР Р‡ Р С›Р В§Р вЂўР В Р вЂўР вЂќР В:\n(РЎРѓР С—Р С‘РЎРѓР С•Р С” Р С”Р С•РЎР‚Р С•РЎвЂљР С”Р С‘РЎвЂ¦ Р В·Р В°Р Т‘Р В°РЎвЂЎ Р С—Р С• 1 Р Р…Р В° РЎРѓРЎвЂљРЎР‚Р С•Р С”РЎС“)\n"
             "=== END ==="
         )
         return {"action": "reply", "text": prompt}
@@ -3415,7 +3331,7 @@ def handle_step(payload: dict) -> dict:
                     export_context_doc(t_proj)
                     added_total += added_cnt
                     last_target = t_proj
-                    log(f"рџ“Ґ РђРІС‚Рѕ-РґРѕР±Р°РІР»РµРЅРѕ Р·Р°РґР°С‡ РІ {t_proj.name}: {added_cnt}")
+                    log(f"СЂСџвЂњТђ Р С’Р Р†РЎвЂљР С•-Р Т‘Р С•Р В±Р В°Р Р†Р В»Р ВµР Р…Р С• Р В·Р В°Р Т‘Р В°РЎвЂЎ Р Р† {t_proj.name}: {added_cnt}")
             if added_total > 0:
                 ACTIVE_FILE.write_text(str(last_target), encoding="utf-8")
                 nxt = get_next_task(last_target)
@@ -3428,13 +3344,254 @@ def handle_step(payload: dict) -> dict:
                 PROCESSED.add(sig_tasks)
                 STATE["paused"] = False
                 tf = base_proj / "tasks.txt"
-                prev = tf.read_text("utf-8").rstrip("\n") if tf.exists() else "# РћС‡РµСЂРµРґСЊ Р·Р°РґР°С‡"
+                prev = tf.read_text("utf-8").rstrip("\n") if tf.exists() else "# Р С›РЎвЂЎР ВµРЎР‚Р ВµР Т‘РЎРЉ Р В·Р В°Р Т‘Р В°РЎвЂЎ"
                 tf.write_text(prev + "\n" + "\n".join(raw_lines) + "\n", encoding="utf-8")
-                log(f"рџ“Ґ Р”РѕР±Р°РІР»РµРЅРѕ Р·Р°РґР°С‡ РёР· С‡Р°С‚Р° (РїР°СѓР·Р° СЃРЅСЏС‚Р°): {len(raw_lines)}")
+                log(f"СЂСџвЂњТђ Р вЂќР С•Р В±Р В°Р Р†Р В»Р ВµР Р…Р С• Р В·Р В°Р Т‘Р В°РЎвЂЎ Р С‘Р В· РЎвЂЎР В°РЎвЂљР В° (Р С—Р В°РЎС“Р В·Р В° РЎРѓР Р…РЎРЏРЎвЂљР В°): {len(raw_lines)}")
                 if not STATE["current_task"]:
                     nxt = get_next_task(base_proj)
                     if nxt:
                         return start_task_prompt(base_proj, nxt)
+
+    if STATE["paused"]:
+        return {"action": "idle"}
+
+    if not STATE["current_task"]:
+        found = _find_global_next_task(base_proj)
+        if found:
+            return start_task_prompt(*found)
+        if STATE.get("task_proj"):
+            finished_proj = Path(STATE["task_proj"])
+            STATE["task_proj"] = None
+            git_push_repo_async(finished_proj, log)
+            log("СЂСџР‹вЂ° Р вЂ™Р РЋР вЂў Р вЂ”Р С’Р вЂќР С’Р В§Р В Р вЂ™Р В«Р СџР С›Р вЂєР СњР вЂўР СњР В«! Р вЂњР С•РЎвЂљР С•Р Р†Р С•.")
+            try:
+                winsound.MessageBeep()
+            except Exception:
+                pass
+            return {
+                "action": "reply",
+                "text": "РІСљвЂ¦ Р вЂ™РЎРѓР Вµ Р В·Р В°Р Т‘Р В°РЎвЂЎР С‘ Р Р†РЎвЂ№Р С—Р С•Р В»Р Р…Р ВµР Р…РЎвЂ№! (Р СњР Вµ Р В·Р В°Р В±РЎС“Р Т‘РЎРЉ Р С—РЎР‚Р С•Р Р†Р ВµРЎР‚Р С‘РЎвЂљРЎРЉ README.md Р С‘ РЎРѓР Т‘Р В°РЎвЂЎРЎС“ Р С—РЎР‚Р С•Р ВµР С”РЎвЂљР В°).",
+            }
+        return {"action": "idle"}
+
+    unclosed_err = check_unclosed_tags(source, STATE["current_task"])
+    if unclosed_err:
+        bad_sig = hash(("UNCLOSED", STATE["current_task"], len(source)))
+        if bad_sig not in PROCESSED:
+            PROCESSED.add(bad_sig)
+            STATE["retries"] += 1
+            log(f"?? ????? ???? ??????? ({STATE['retries']}/{MAX_RETRIES}) ? ?????????? ???????????/?????????")
+            if STATE["retries"] >= MAX_RETRIES:
+                return _fail_and_next(base_proj, "????? ????????? ?? === END ===")
+            return note_sent({"action": "reply", "text": unclosed_err}, STATE["current_task"])
+
+    matches = BLOCK_RE.findall(source)
+    if not matches:
+        if "=== DONE ===" in source:
+            done_t = STATE["current_task"]
+            log(f"СЂСџРЏРѓ Р вЂњР С•РЎвЂљР С•Р Р†Р С•: {done_t}")
+            mark_task_in_files(base_proj, STATE, done_t, "DONE")
+            git_commit(proj, f"feat: {done_t}")
+            found = _find_global_next_task(base_proj)
+            if found:
+                return start_task_prompt(*found)
+            STATE["task_proj"] = None
+            git_push_repo_async(proj, log)
+            log("СЂСџР‹вЂ° Р вЂ™Р РЋР вЂў Р вЂ”Р С’Р вЂќР С’Р В§Р В Р вЂ™Р В«Р СџР С›Р вЂєР СњР вЂўР СњР В«! Р вЂњР С•РЎвЂљР С•Р Р†Р С•.")
+            try:
+                winsound.MessageBeep()
+            except Exception:
+                pass
+            return {
+                "action": "reply",
+                "text": "РІСљвЂ¦ Р вЂ™РЎРѓР Вµ Р В·Р В°Р Т‘Р В°РЎвЂЎР С‘ Р Р†РЎвЂ№Р С—Р С•Р В»Р Р…Р ВµР Р…РЎвЂ№! (Р СњР Вµ Р В·Р В°Р В±РЎС“Р Т‘РЎРЉ Р С—РЎР‚Р С•Р Р†Р ВµРЎР‚Р С‘РЎвЂљРЎРЉ README.md Р С‘ РЎРѓР Т‘Р В°РЎвЂЎРЎС“ Р С—РЎР‚Р С•Р ВµР С”РЎвЂљР В°).",
+            }
+        rec = check_stalled_or_broken(
+            source, STATE, PROCESSED, MAX_RETRIES, log,
+            lambda r: _fail_and_next(base_proj, r), is_duplicate=False,
+        )
+        return rec if rec else {"action": "wait"}
+
+    act, rel, code = matches[-1]
+    rel_clean = rel.strip()
+    if rel_clean.startswith(f"{proj.name}/"):
+        rel_clean = rel_clean[len(proj.name) + 1 :]
+
+    sig = hash((str(proj), STATE["current_task"], act, rel_clean, code.strip()))
+    if sig in PROCESSED:
+        rec = check_stalled_or_broken(
+            source, STATE, PROCESSED, MAX_RETRIES, log,
+            lambda r: _fail_and_next(base_proj, r), is_duplicate=True,
+        )
+        return rec if rec else {"action": "wait"}
+    PROCESSED.add(sig)
+
+    tgt = proj / rel_clean
+    if act == "READ":
+        if not tgt.exists():
+            return {
+                "action": "reply",
+                "text": (
+                    f"Р В¤Р В°Р в„–Р В» {rel_clean} Р Р…Р Вµ Р Р…Р В°Р в„–Р Т‘Р ВµР Р…. Р вЂќР С•РЎРѓРЎвЂљРЎС“Р С—Р Р…РЎвЂ№Р Вµ РЎвЂћР В°Р в„–Р В»РЎвЂ№:"
+                    f" {_list_project_files(proj)}"
+                ),
+            }
+        log(f"СЂСџвЂњвЂ“ Р В§Р С‘РЎвЂљР В°РЎР‹ {rel_clean}...")
+        return {
+            "action": "reply",
+            "text": (
+                f"Р РЋР С•Р Т‘Р ВµРЎР‚Р В¶Р С‘Р СР С•Р Вµ {rel_clean}:\n```text\n{tgt.read_text('utf-8')}\n```\n"
+                f"Р СћР ВµР С—Р ВµРЎР‚РЎРЉ Р Р†РЎвЂ№Р С—Р С•Р В»Р Р…Р С‘ Р В·Р В°Р Т‘Р В°РЎвЂЎРЎС“ Р С‘ Р С•Р В±Р Р…Р С•Р Р†Р С‘ {rel_clean} РЎвЂЎР ВµРЎР‚Р ВµР В· REPLACE_ALL Р С‘Р В»Р С‘ PATCH, Р Р† Р С”Р С•Р Р…РЎвЂ Р Вµ Р С—Р С•РЎРѓРЎвЂљР В°Р Р†РЎРЉ === DONE ===."
+            ),
+        }
+
+    if act == "DELETE" and tgt.exists():
+        tgt.unlink()
+        export_context_doc(proj)
+        log(f"СЂСџвЂ”вЂРїС‘РЏ Р Р€Р Т‘Р В°Р В»Р ВµР Р…: {rel_clean}")
+    elif act == "APPEND":
+        tgt.parent.mkdir(parents=True, exist_ok=True)
+        prev = tgt.read_text("utf-8") if tgt.exists() else ""
+        tgt.write_text(
+            prev.rstrip("\n") + "\n\n" + clean_markdown(code) + "\n",
+            encoding="utf-8",
+        )
+        export_context_doc(proj)
+        log(f"РІС›вЂў Р вЂќР С•Р С—Р С‘РЎРѓР В°Р Р…: {rel_clean}")
+    else:
+        if act == "PATCH":
+            ok_p, res_p = apply_patch(tgt, code)
+            if not ok_p:
+                STATE["retries"] += 1
+                if STATE["retries"] >= MAX_RETRIES:
+                    mark_task_in_files(proj, STATE, STATE["current_task"], "FAILED", "Р С•РЎв‚¬Р С‘Р В±Р С”Р В° PATCH"
+                    )
+                    return handle_step(payload)
+                return {"action": "reply", "text": res_p}
+            clean = res_p.strip()
+        else:
+            clean = clean_markdown(code)
+
+        if "=== NEXT: Р Т‘Р В°Р В»РЎРЉРЎв‚¬Р Вµ ===" not in source[source.rfind(code) :]:
+            ok, err = validate_code(rel_clean, clean, MAX_LINES)
+            if not ok:
+                STATE["retries"] += 1
+                log(
+                    f"РІС™В РїС‘РЏ Р вЂ™Р В°Р В»Р С‘Р Т‘Р В°РЎвЂ Р С‘РЎРЏ ({STATE['retries']}/{MAX_RETRIES}): {err}"
+                )
+                if STATE["retries"] >= MAX_RETRIES:
+                    mark_task_in_files(base_proj, STATE,
+                        STATE["current_task"],
+                        "FAILED",
+                        "Р С•РЎв‚¬Р С‘Р В±Р С”Р В° Р Р†Р В°Р В»Р С‘Р Т‘Р В°РЎвЂ Р С‘Р С‘",
+                    )
+                    STATE["task_proj"] = None
+                    return handle_step(payload)
+                return {"action": "reply", "text": err}
+
+        write_with_backup(proj, tgt, clean)
+        log(
+            f"{'РІв„ўВ»РїС‘РЏ Р СџР ВµРЎР‚Р ВµР С—Р С‘РЎРѓР В°Р Р…' if act in ('REPLACE_ALL', 'OVERWRITE') else 'РІСљвЂ¦ Р РЋР С•РЎвЂ¦РЎР‚Р В°Р Р…Р ВµР Р…'}:"
+            f" {rel_clean}"
+        )
+
+    tail = source[source.rfind(code) :] if code else source
+    if "=== NEXT: Р Т‘Р В°Р В»РЎРЉРЎв‚¬Р Вµ ===" in tail:
+        return {
+            "action": "reply",
+            "text": (
+                "Р Т‘Р В°Р В»РЎРЉРЎв‚¬Р Вµ (Р С—РЎР‚Р С•Р Т‘Р С•Р В»Р В¶Р В°Р в„– РЎвЂЎР ВµРЎР‚Р ВµР В· APPEND! Р вЂ™ Р С”Р С•Р Р…РЎвЂ Р Вµ === NEXT: Р Т‘Р В°Р В»РЎРЉРЎв‚¬Р Вµ ==="
+                " Р С‘Р В»Р С‘ === DONE ===)"
+            ),
+        }
+    if "=== DONE ===" in tail:
+        done_t = STATE["current_task"]
+        log(f"СЂСџРЏРѓ Р вЂњР С•РЎвЂљР С•Р Р†Р С•: {done_t}")
+        mark_task_in_files(base_proj, STATE, done_t, "DONE")
+        git_commit(proj, f"feat: {done_t}")
+        git_push_repo_async(proj, log)
+        found = _find_global_next_task(base_proj)
+        if found:
+            return start_task_prompt(*found)
+        STATE["task_proj"] = None
+        log("СЂСџР‹вЂ° Р вЂ™Р РЋР вЂў Р вЂ”Р С’Р вЂќР С’Р В§Р В Р вЂ™Р В«Р СџР С›Р вЂєР СњР вЂўР СњР В«! Р вЂњР С•РЎвЂљР С•Р Р†Р С•.")
+        try:
+            winsound.MessageBeep()
+        except Exception:
+            pass
+        return {
+            "action": "reply",
+            "text": "РІСљвЂ¦ Р вЂ™РЎРѓР Вµ Р В·Р В°Р Т‘Р В°РЎвЂЎР С‘ Р Р†РЎвЂ№Р С—Р С•Р В»Р Р…Р ВµР Р…РЎвЂ№!",
+        }
+    return {"action": "wait"}
+
+def handle_step(payload: dict) -> dict:
+    try:
+        importlib.reload(file_ops)
+        importlib.reload(git_export)
+    except Exception:
+        pass
+    base_proj = get_project_dir()
+    cur_t = STATE.get("current_task") or ""
+    proj = _resolve_target_project(base_proj, cur_t) if cur_t else (Path(STATE["task_proj"]) if STATE.get("task_proj") else base_proj)
+    if cur_t:
+        STATE["task_proj"] = str(proj)
+
+    source = (
+        (payload.get("codeBlock") or "")
+        .replace("\xa0", " ")
+        .replace("\r\n", "\n")
+    )
+
+    if "=== MANAGER_REPLY ===" in source and "=== END ===" in source:
+        m = re.search(r"===\s*MANAGER_REPLY\s*===\s*\n(.*?)\n===\s*END\s*===", source, re.DOTALL)
+        if m:
+            STATE["manager_ans"] = m.group(1).strip()
+            STATE["manager_req"] = None
+            log("рџ’¬ РР-РњРµРЅРµРґР¶РµСЂ РїРѕРґРіРѕС‚РѕРІРёР» РѕС‚РІРµС‚ РєР»РёРµРЅС‚Сѓ!")
+            return {"action": "wait"}
+
+    if STATE["manager_req"]:
+        req = STATE["manager_req"]
+        STATE["manager_req"] = None
+        log("рџ“Ё Р—Р°РїСЂР°С€РёРІР°СЋ РѕС‚РІРµС‚ Сѓ РР-РњРµРЅРµРґР¶РµСЂР°...")
+        prompt = (
+            f"РўС‹ РР-РјРµРЅРµРґР¶РµСЂ IT-СЃС‚СѓРґРёРё. РЎРѕРѕР±С‰РµРЅРёРµ/РўР— РєР»РёРµРЅС‚Р°:\n{req}\n\n"
+            "Р’С‹РґР°Р№ СЃС‚СЂРѕРіРѕ РІ РµРґРёРЅРѕРј Р±Р»РѕРєРµ ```python ... ```:\n"
+            "=== MANAGER_REPLY ===\n"
+            "1) РћРўР’Р•Рў РљР›РР•РќРўРЈ:\n(РІРµР¶Р»РёРІС‹Р№, СѓРІРµСЂРµРЅРЅС‹Р№ С‚РµРєСЃС‚ РѕС‚РєР»РёРєР° Р±РµР· РІРѕРґС‹)\n\n"
+            "2) 3 РЈРўРћР§РќРЇР®Р©РРҐ Р’РћРџР РћРЎРђ:\n...\n\n"
+            "3) Р—РђР”РђР§Р Р”Р›РЇ РћР§Р•Р Р•Р”Р:\n(СЃРїРёСЃРѕРє РєРѕСЂРѕС‚РєРёС… Р·Р°РґР°С‡ РїРѕ 1 РЅР° СЃС‚СЂРѕРєСѓ)\n"
+            "=== END ==="
+        )
+        return {"action": "reply", "text": prompt}
+
+    if "ADD_TASKS:" in source and "END" in source:
+        matches = list(re.finditer(
+            r"={2,3}\s*ADD_TASKS:\s*([^\n=]+?)\s*={2,3}\s*(.*?)\s*={2,3}\s*END\s*={2,3}",
+            source,
+            re.DOTALL,
+        ))
+        if matches:
+            added_total = 0
+            last_target = base_proj
+            for m_tasks in matches:
+                target_name = re.sub(r"[^a-zA-Z0-9_.-]", "", m_tasks.group(1).strip())
+                t_proj = (PROJECTS_ROOT / target_name) if target_name else base_proj
+                t_proj.mkdir(parents=True, exist_ok=True)
+                tf = t_proj / "tasks.txt"
+                raw_lines = [l.strip() for l in m_tasks.group(2).splitlines() if l.strip()]
+                added_cnt = append_unique_tasks(tf, raw_lines, max_batch=6)
+                if added_cnt > 0:
+                    export_context_doc(t_proj)
+                    added_total += added_cnt
+                    last_target = t_proj
+                    log(f"рџ“Ґ РђРІС‚Рѕ-РґРѕР±Р°РІР»РµРЅРѕ Р·Р°РґР°С‡ РІ {t_proj.name}: {added_cnt}")
+            if added_total > 0:
+                ACTIVE_FILE.write_text(str(last_target), encoding="utf-8")
+                nxt = get_next_task(last_target)
+                return start_task_prompt(last_target, nxt) if nxt else {"action": "wait"}
+            return {"action": "wait"}
 
     if STATE["paused"]:
         return {"action": "idle"}
@@ -3464,9 +3621,9 @@ def handle_step(payload: dict) -> dict:
         if bad_sig not in PROCESSED:
             PROCESSED.add(bad_sig)
             STATE["retries"] += 1
-            log(f"?? ????? ???? ??????? ({STATE['retries']}/{MAX_RETRIES}) ? ?????????? ???????????/?????????")
+            log(f"вљ пёЏ РћР±СЂС‹РІ С‚РµРіР° РєРѕРјР°РЅРґС‹ ({STATE['retries']}/{MAX_RETRIES}) вЂ” Р·Р°РїСЂР°С€РёРІР°СЋ РїСЂРѕРґРѕР»Р¶РµРЅРёРµ/СЂР°Р·Р±РёРµРЅРёРµ")
             if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(base_proj, "????? ????????? ?? === END ===")
+                return _fail_and_next(base_proj, "РѕС‚РІРµС‚ РѕР±СЂРµР·Р°Р»СЃСЏ РґРѕ === END ===")
             return note_sent({"action": "reply", "text": unclosed_err}, STATE["current_task"])
 
     matches = BLOCK_RE.findall(source)
@@ -3513,13 +3670,7 @@ def handle_step(payload: dict) -> dict:
     tgt = proj / rel_clean
     if act == "READ":
         if not tgt.exists():
-            return {
-                "action": "reply",
-                "text": (
-                    f"Р¤Р°Р№Р» {rel_clean} РЅРµ РЅР°Р№РґРµРЅ. Р”РѕСЃС‚СѓРїРЅС‹Рµ С„Р°Р№Р»С‹:"
-                    f" {_list_project_files(proj)}"
-                ),
-            }
+            return {"action": "reply", "text": f"Р¤Р°Р№Р» {rel_clean} РЅРµ РЅР°Р№РґРµРЅ. Р”РѕСЃС‚СѓРїРЅС‹Рµ С„Р°Р№Р»С‹: {_list_project_files(proj)}"}
         log(f"рџ“– Р§РёС‚Р°СЋ {rel_clean}...")
         return {
             "action": "reply",
@@ -3532,15 +3683,11 @@ def handle_step(payload: dict) -> dict:
     if act == "DELETE" and tgt.exists():
         tgt.unlink()
         export_context_doc(proj)
-        log(f"рџ—‘пёЏ РЈРґР°Р»РµРЅ: {rel_clean}")
+        log(f"рџ—‘пёЏ РЈРґР°Р»С‘РЅ: {rel_clean}")
     elif act == "APPEND":
-        tgt.parent.mkdir(parents=True, exist_ok=True)
         prev = tgt.read_text("utf-8") if tgt.exists() else ""
-        tgt.write_text(
-            prev.rstrip("\n") + "\n\n" + clean_markdown(code) + "\n",
-            encoding="utf-8",
-        )
-        export_context_doc(proj)
+        merged = (prev.rstrip("\n") + "\n\n" + clean_markdown(code)).strip()
+        write_with_backup(proj, tgt, merged)
         log(f"вћ• Р”РѕРїРёСЃР°РЅ: {rel_clean}")
     else:
         if act == "PATCH":
@@ -3548,8 +3695,7 @@ def handle_step(payload: dict) -> dict:
             if not ok_p:
                 STATE["retries"] += 1
                 if STATE["retries"] >= MAX_RETRIES:
-                    mark_task_in_files(proj, STATE, STATE["current_task"], "FAILED", "РѕС€РёР±РєР° PATCH"
-                    )
+                    mark_task_in_files(proj, STATE, STATE["current_task"], "FAILED", "РѕС€РёР±РєР° PATCH")
                     return handle_step(payload)
                 return {"action": "reply", "text": res_p}
             clean = res_p.strip()
@@ -3560,34 +3706,19 @@ def handle_step(payload: dict) -> dict:
             ok, err = validate_code(rel_clean, clean, MAX_LINES)
             if not ok:
                 STATE["retries"] += 1
-                log(
-                    f"вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ ({STATE['retries']}/{MAX_RETRIES}): {err}"
-                )
+                log(f"вљ пёЏ Р’Р°Р»РёРґР°С†РёСЏ ({STATE['retries']}/{MAX_RETRIES}): {err}")
                 if STATE["retries"] >= MAX_RETRIES:
-                    mark_task_in_files(base_proj, STATE,
-                        STATE["current_task"],
-                        "FAILED",
-                        "РѕС€РёР±РєР° РІР°Р»РёРґР°С†РёРё",
-                    )
+                    mark_task_in_files(base_proj, STATE, STATE["current_task"], "FAILED", "РѕС€РёР±РєР° РІР°Р»РёРґР°С†РёРё")
                     STATE["task_proj"] = None
                     return handle_step(payload)
                 return {"action": "reply", "text": err}
 
         write_with_backup(proj, tgt, clean)
-        log(
-            f"{'в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ' if act in ('REPLACE_ALL', 'OVERWRITE') else 'вњ… РЎРѕС…СЂР°РЅРµРЅ'}:"
-            f" {rel_clean}"
-        )
+        log(f"{'в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ' if act in ('REPLACE_ALL', 'OVERWRITE') else 'вњ… РЎРѕС…СЂР°РЅС‘РЅ'}: {rel_clean}")
 
     tail = source[source.rfind(code) :] if code else source
     if "=== NEXT: РґР°Р»СЊС€Рµ ===" in tail:
-        return {
-            "action": "reply",
-            "text": (
-                "РґР°Р»СЊС€Рµ (РїСЂРѕРґРѕР»Р¶Р°Р№ С‡РµСЂРµР· APPEND! Р’ РєРѕРЅС†Рµ === NEXT: РґР°Р»СЊС€Рµ ==="
-                " РёР»Рё === DONE ===)"
-            ),
-        }
+        return {"action": "reply", "text": "РґР°Р»СЊС€Рµ (РїСЂРѕРґРѕР»Р¶Р°Р№ С‡РµСЂРµР· APPEND! Р’ РєРѕРЅС†Рµ === NEXT: РґР°Р»СЊС€Рµ === РёР»Рё === DONE ===)"}
     if "=== DONE ===" in tail:
         done_t = STATE["current_task"]
         log(f"рџЏЃ Р“РѕС‚РѕРІРѕ: {done_t}")
@@ -3603,223 +3734,9 @@ def handle_step(payload: dict) -> dict:
             winsound.MessageBeep()
         except Exception:
             pass
-        return {
-            "action": "reply",
-            "text": "вњ… Р’СЃРµ Р·Р°РґР°С‡Рё РІС‹РїРѕР»РЅРµРЅС‹!",
-        }
+        return {"action": "reply", "text": "вњ… Р’СЃРµ Р·Р°РґР°С‡Рё РІС‹РїРѕР»РЅРµРЅС‹!"}
     return {"action": "wait"}
 
-def handle_step(payload: dict) -> dict:
-    try:
-        importlib.reload(file_ops)
-        importlib.reload(git_export)
-    except Exception:
-        pass
-    base_proj = get_project_dir()
-    cur_t = STATE.get("current_task") or ""
-    proj = _resolve_target_project(base_proj, cur_t) if cur_t else (Path(STATE["task_proj"]) if STATE.get("task_proj") else base_proj)
-    if cur_t:
-        STATE["task_proj"] = str(proj)
-
-    source = (
-        (payload.get("codeBlock") or "")
-        .replace("\xa0", " ")
-        .replace("\(\r\\)n", "\n")
-    )
-
-    if "=== MANAGER_REPLY ===" in source and "=== END ===" in source:
-        m = re.search(r"===\s*MANAGER_REPLY\s*===\s*\n(.*?)\n===\s*END\s*===", source, re.DOTALL)
-        if m:
-            STATE["manager_ans"] = m.group(1).strip()
-            STATE["manager_req"] = None
-            log("💬 ИИ-Менеджер подготовил ответ клиенту!")
-            return {"action": "wait"}
-
-    if STATE["manager_req"]:
-        req = STATE["manager_req"]
-        STATE["manager_req"] = None
-        log("📨 Запрашиваю ответ у ИИ-Менеджера...")
-        prompt = (
-            f"Ты ИИ-менеджер IT-студии. Сообщение/ТЗ клиента:\n{req}\n\n"
-            "Выдай строго в едином блоке ```python ... ```:\n"
-            "=== MANAGER_REPLY ===\n"
-            "1) ОТВЕТ КЛИЕНТУ:\n(вежливый, уверенный текст отклика без воды)\n\n"
-            "2) 3 УТОЧНЯЮЩИХ ВОПРОСА:\n...\n\n"
-            "3) ЗАДАЧИ ДЛЯ ОЧЕРЕДИ:\n(список коротких задач по 1 на строку)\n"
-            "=== END ==="
-        )
-        return {"action": "reply", "text": prompt}
-
-    if "ADD_TASKS:" in source and "END" in source:
-        matches = list(re.finditer(
-            r"={2,3}\s*ADD_TASKS:\s*([^\n=]+?)\s*={2,3}\s*(.*?)\s*={2,3}\s*END\s*={2,3}",
-            source,
-            re.DOTALL,
-        ))
-        if matches:
-            added_total = 0
-            last_target = base_proj
-            for m_tasks in matches:
-                target_name = re.sub(r"[^a-zA-Z0-9_.-]", "", m_tasks.group(1).strip())
-                t_proj = (PROJECTS_ROOT / target_name) if target_name else base_proj
-                t_proj.mkdir(parents=True, exist_ok=True)
-                tf = t_proj / "tasks.txt"
-                raw_lines = [l.strip() for l in m_tasks.group(2).splitlines() if l.strip()]
-                added_cnt = append_unique_tasks(tf, raw_lines, max_batch=6)
-                if added_cnt > 0:
-                    export_context_doc(t_proj)
-                    added_total += added_cnt
-                    last_target = t_proj
-                    log(f"📥 Авто-добавлено задач в {t_proj.name}: {added_cnt}")
-            if added_total > 0:
-                ACTIVE_FILE.write_text(str(last_target), encoding="utf-8")
-                nxt = get_next_task(last_target)
-                return start_task_prompt(last_target, nxt) if nxt else {"action": "wait"}
-            return {"action": "wait"}
-
-    if STATE["paused"]:
-        return {"action": "idle"}
-
-    if not STATE["current_task"]:
-        found = _find_global_next_task(base_proj)
-        if found:
-            return start_task_prompt(*found)
-        if STATE.get("task_proj"):
-            finished_proj = Path(STATE["task_proj"])
-            STATE["task_proj"] = None
-            git_push_repo_async(finished_proj, log)
-            log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
-            try:
-                winsound.MessageBeep()
-            except Exception:
-                pass
-            return {
-                "action": "reply",
-                "text": "✅ Все задачи выполнены! (Не забудь проверить README.md и сдачу проекта).",
-            }
-        return {"action": "idle"}
-
-    unclosed_err = check_unclosed_tags(source, STATE["current_task"])
-    if unclosed_err:
-        bad_sig = hash(("UNCLOSED", STATE["current_task"], len(source)))
-        if bad_sig not in PROCESSED:
-            PROCESSED.add(bad_sig)
-            STATE["retries"] += 1
-            log(f"⚠️ Обрыв тега команды ({STATE['retries']}/{MAX_RETRIES}) — запрашиваю продолжение/разбиение")
-            if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(base_proj, "ответ обрезался до === END ===")
-            return note_sent({"action": "reply", "text": unclosed_err}, STATE["current_task"])
-
-    matches = BLOCK_RE.findall(source)
-    if not matches:
-        if "=== DONE ===" in source:
-            done_t = STATE["current_task"]
-            log(f"🏁 Готово: {done_t}")
-            mark_task_in_files(base_proj, STATE, done_t, "DONE")
-            git_commit(proj, f"feat: {done_t}")
-            found = _find_global_next_task(base_proj)
-            if found:
-                return start_task_prompt(*found)
-            STATE["task_proj"] = None
-            git_push_repo_async(proj, log)
-            log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
-            try:
-                winsound.MessageBeep()
-            except Exception:
-                pass
-            return {
-                "action": "reply",
-                "text": "✅ Все задачи выполнены! (Не забудь проверить README.md и сдачу проекта).",
-            }
-        rec = check_stalled_or_broken(
-            source, STATE, PROCESSED, MAX_RETRIES, log,
-            lambda r: _fail_and_next(base_proj, r), is_duplicate=False,
-        )
-        return rec if rec else {"action": "wait"}
-
-    act, rel, code = matches[-1]
-    rel_clean = rel.strip()
-    if rel_clean.startswith(f"{proj.name}/"):
-        rel_clean = rel_clean[len(proj.name) + 1 :]
-
-    sig = hash((str(proj), STATE["current_task"], act, rel_clean, code.strip()))
-    if sig in PROCESSED:
-        rec = check_stalled_or_broken(
-            source, STATE, PROCESSED, MAX_RETRIES, log,
-            lambda r: _fail_and_next(base_proj, r), is_duplicate=True,
-        )
-        return rec if rec else {"action": "wait"}
-    PROCESSED.add(sig)
-
-    tgt = proj / rel_clean
-    if act == "READ":
-        if not tgt.exists():
-            return {"action": "reply", "text": f"Файл {rel_clean} не найден. Доступные файлы: {_list_project_files(proj)}"}
-        log(f"📖 Читаю {rel_clean}...")
-        return {
-            "action": "reply",
-            "text": (
-                f"Содержимое {rel_clean}:\n```text\n{tgt.read_text('utf-8')}\n```\n"
-                f"Теперь выполни задачу и обнови {rel_clean} через REPLACE_ALL или PATCH, в конце поставь === DONE ===."
-            ),
-        }
-
-    if act == "DELETE" and tgt.exists():
-        tgt.unlink()
-        export_context_doc(proj)
-        log(f"🗑️ Удалён: {rel_clean}")
-    elif act == "APPEND":
-        prev = tgt.read_text("utf-8") if tgt.exists() else ""
-        merged = (prev.rstrip("\n") + "\n\n" + clean_markdown(code)).strip()
-        write_with_backup(proj, tgt, merged)
-        log(f"➕ Дописан: {rel_clean}")
-    else:
-        if act == "PATCH":
-            ok_p, res_p = apply_patch(tgt, code)
-            if not ok_p:
-                STATE["retries"] += 1
-                if STATE["retries"] >= MAX_RETRIES:
-                    mark_task_in_files(proj, STATE, STATE["current_task"], "FAILED", "ошибка PATCH")
-                    return handle_step(payload)
-                return {"action": "reply", "text": res_p}
-            clean = res_p.strip()
-        else:
-            clean = clean_markdown(code)
-
-        if "=== NEXT: дальше ===" not in source[source.rfind(code) :]:
-            ok, err = validate_code(rel_clean, clean, MAX_LINES)
-            if not ok:
-                STATE["retries"] += 1
-                log(f"⚠️ Валидация ({STATE['retries']}/{MAX_RETRIES}): {err}")
-                if STATE["retries"] >= MAX_RETRIES:
-                    mark_task_in_files(base_proj, STATE, STATE["current_task"], "FAILED", "ошибка валидации")
-                    STATE["task_proj"] = None
-                    return handle_step(payload)
-                return {"action": "reply", "text": err}
-
-        write_with_backup(proj, tgt, clean)
-        log(f"{'♻️ Переписан' if act in ('REPLACE_ALL', 'OVERWRITE') else '✅ Сохранён'}: {rel_clean}")
-
-    tail = source[source.rfind(code) :] if code else source
-    if "=== NEXT: дальше ===" in tail:
-        return {"action": "reply", "text": "дальше (продолжай через APPEND! В конце === NEXT: дальше === или === DONE ===)"}
-    if "=== DONE ===" in tail:
-        done_t = STATE["current_task"]
-        log(f"🏁 Готово: {done_t}")
-        mark_task_in_files(base_proj, STATE, done_t, "DONE")
-        git_commit(proj, f"feat: {done_t}")
-        git_push_repo_async(proj, log)
-        found = _find_global_next_task(base_proj)
-        if found:
-            return start_task_prompt(*found)
-        STATE["task_proj"] = None
-        log("🎉 ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! Готово.")
-        try:
-            winsound.MessageBeep()
-        except Exception:
-            pass
-        return {"action": "reply", "text": "✅ Все задачи выполнены!"}
-    return {"action": "wait"}
 
 
 ==================================================
@@ -3888,6 +3805,7 @@ KERNEL = FactoryKernel()
 ==================================================
 ФАЙЛ: file_ops.py
 ==================================================
+﻿import ast
 import re
 import shutil
 import subprocess
@@ -3907,7 +3825,6 @@ SKIP_DIRS = {
     "target", "out", "__pycache__", ".git", ".venv", "venv", ".idea", ".gradle",
 }
 
-
 def _silent_startupinfo():
     import os
     if os.name != "nt":
@@ -3916,7 +3833,6 @@ def _silent_startupinfo():
     si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     si.wShowWindow = 0
     return si
-
 
 def init_git_repo(proj: Path) -> bool:
     if (proj / ".git").exists():
@@ -3932,7 +3848,6 @@ def init_git_repo(proj: Path) -> bool:
     except Exception:
         return False
 
-
 def git_commit(proj: Path, msg: str) -> None:
     no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     si = _silent_startupinfo()
@@ -3941,7 +3856,6 @@ def git_commit(proj: Path, msg: str) -> None:
         subprocess.run(["git", "commit", "-m", msg[:72]], cwd=proj, capture_output=True, creationflags=no_win, startupinfo=si)
     except Exception:
         pass
-
 
 def detect_stack(proj: Path) -> str:
     if (proj / "Assets").exists():
@@ -3956,7 +3870,6 @@ def detect_stack(proj: Path) -> str:
         return "Web (HTML / CSS / JS / Python)"
     return "Python (чистый модульный код)"
 
-
 def _detect_run_hint(proj: Path) -> str:
     if (proj / "gradlew.bat").exists():
         return "gradlew.bat build"
@@ -3970,7 +3883,6 @@ def _detect_run_hint(proj: Path) -> str:
         if (proj / entry).exists():
             return f"python {entry}"
     return "См. структуру файлов проекта"
-
 
 def _build_tree_lines(root: Path, prefix: str = "") -> list[str]:
     entries = sorted(
@@ -3993,7 +3905,6 @@ def _build_tree_lines(root: Path, prefix: str = "") -> list[str]:
             lines.extend(_build_tree_lines(entry, prefix + ext))
     return lines
 
-
 def ensure_project_readme(proj: Path) -> None:
     rm = proj / "README.md"
     if rm.exists() and rm.stat().st_size > 20:
@@ -4008,6 +3919,111 @@ def ensure_project_readme(proj: Path) -> None:
         f"```text\n{tree}\n```\n"
     )
     rm.write_text(content, encoding="utf-8")
+
+def export_context_doc(proj: Path) -> None:
+    if not proj.exists() or not proj.is_dir():
+        return
+    ensure_project_readme(proj)
+    files_list, blocks = [], []
+    for f in sorted(proj.rglob("*")):
+        if not f.is_file() or any(part in SKIP_DIRS for part in f.parts):
+            continue
+        if f.suffix in CODE_EXTS and f.name not in {"PROJECT_CONTEXT.txt", "study_code.txt", "ALL_CODE.txt"}:
+            rel = f.relative_to(proj).as_posix()
+            files_list.append(f"- {rel}")
+            blocks.append(f"{'='*50}\nФАЙЛ: {rel}\n{'='*50}\n{f.read_text('utf-8', errors='ignore')}")
+    header = (
+        f"ПРОЕКТ: {proj} | СТЕК: {detect_stack(proj)}\n"
+        f"ОБНОВЛЕНО: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+        f"ФАЙЛЫ ({len(files_list)}):\n" + "\n".join(files_list) + "\n\n"
+    )
+    out_file = proj / "PROJECT_CONTEXT.txt"
+    new_text = header + "\n\n".join(blocks)
+    if out_file.exists():
+        old_lines = out_file.read_text("utf-8", errors="ignore").splitlines()
+        new_lines = new_text.splitlines()
+        if len(old_lines) == len(new_lines) and old_lines[2:] == new_lines[2:]:
+            return
+    out_file.write_text(new_text, encoding="utf-8")
+
+def ensure_all_projects_readme(root_dir: Path) -> None:
+    if not root_dir.exists():
+        return
+    for d in sorted(root_dir.iterdir()):
+        if d.is_dir() and d.name not in IGNORE_PROJECTS and not d.name.startswith("."):
+            ensure_project_readme(d)
+
+def ensure_all_projects_context(root_dir: Path) -> None:
+    if not root_dir.exists():
+        return
+    for d in sorted(root_dir.iterdir()):
+        if not d.is_dir() or d.name in IGNORE_PROJECTS or d.name.startswith("."):
+            continue
+        ctx_file = d / "PROJECT_CONTEXT.txt"
+        src_files = [
+            f for f in d.rglob("*")
+            if f.is_file()
+            and not any(part in SKIP_DIRS for part in f.parts)
+            and f.suffix in CODE_EXTS
+            and f.name not in {"PROJECT_CONTEXT.txt", "study_code.txt", "ALL_CODE.txt"}
+        ]
+        if not src_files:
+            continue
+        if not ctx_file.exists():
+            export_context_doc(d)
+            continue
+        ctx_mtime = ctx_file.stat().st_mtime
+        if any(f.stat().st_mtime > ctx_mtime for f in src_files):
+            export_context_doc(d)
+
+def apply_patch(tgt: Path, raw_patch: str) -> tuple[bool, str]:
+    if not tgt.exists():
+        return False, f"Файл {tgt.name} не найден. Создай его через === CREATE: {tgt.as_posix()} ===."
+    content = tgt.read_text("utf-8").replace("\r\n", "\n").replace("\t", "    ")
+    parts = PATCH_PART_RE.findall(raw_patch.replace("\xa0", " ").replace("\r\n", "\n").replace("\t", "    "))
+    if not parts:
+        return False, "Неверный формат PATCH. Используй <<< FIND ... === REPLACE ... >>> END."
+    for old_chunk, new_chunk in parts:
+        if old_chunk not in content:
+            return False, f"Фрагмент не найден в {tgt.name}. Актуальный текст:\n```text\n{content}\n```\nПовтори PATCH."
+        content = content.replace(old_chunk, new_chunk, 1)
+    return True, content
+
+def append_audit_report(proj: Path, action: str, tgt: Path, lines_before: int, lines_after: int, status: str = "OK", note: str = "") -> None:
+    try:
+        log_dir = Path(r"C:\Projects\ai_helper\logs")
+        log_dir.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        entry = (
+            f"[{ts}] [{status}] Проект: {proj.name} | {action} -> {tgt.resolve()} | "
+            f"строк: {lines_before} -> {lines_after}" + (f" | {note}" if note else "")
+        )
+        with (log_dir / "tasks_report.log").open("a", encoding="utf-8") as f:
+            f.write(entry + "\n")
+    except Exception:
+        pass
+
+def write_with_backup(proj: Path, tgt: Path, clean_code: str) -> None:
+    tgt.parent.mkdir(parents=True, exist_ok=True)
+    bak_file: Path | None = None
+    lines_before = len(tgt.read_text("utf-8", errors="ignore").splitlines()) if tgt.exists() else 0
+    if tgt.exists():
+        bak_dir = proj / ".backups"
+        bak_dir.mkdir(exist_ok=True)
+        bak_file = bak_dir / f"{tgt.name}.{datetime.now().strftime('%H%M%S')}.bak"
+        shutil.copy2(tgt, bak_file)
+    tgt.write_text(clean_code + "\n", encoding="utf-8")
+    lines_after = len(tgt.read_text("utf-8", errors="ignore").splitlines())
+    if tgt.suffix == ".py":
+        try:
+            ast.parse(tgt.read_text("utf-8"), filename=str(tgt))
+        except SyntaxError as e:
+            if bak_file and bak_file.exists():
+                shutil.copy2(bak_file, tgt)
+            append_audit_report(proj, "WRITE_FAIL", tgt, lines_before, lines_after, "SYNTAX_ERROR", f"line {e.lineno}: {e.msg}")
+            raise ValueError(f"Синтаксическая ошибка в {tgt.name} (строка {e.lineno}): {e.msg}") from e
+    append_audit_report(proj, "WRITE", tgt, lines_before, lines_after, "OK")
+    export_context_doc(proj)
 
 
 ==================================================
@@ -4682,267 +4698,6 @@ def build_project_zip(proj: Path) -> bytes:
                 continue
             zf.write(f, f.relative_to(proj).as_posix())
     return buf.getvalue()
-
-
-==================================================
-ФАЙЛ: github_radar.py
-==================================================
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
-from pathlib import Path
-import json
-import os
-import threading
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
-from typing import Any
-
-from storage import init_db, upsert_lead
-
-DEFAULT_TOPICS = ["fastapi", "llm-agent", "ai-automation", "python-backend"]
-GH_API_BASE = "https://" + "api" + ".github" + ".com"
-TOKEN_KEYS = ("GITHUB_TOKEN", "GH_TOKEN")
-LOG_FILE = Path(r"C:\Projects\lead_radar\logs\scan_debug.log")
-
-STOP_ORGS = (
-    "university", "college", "student", "school", "institute", "academy",
-    "google", "microsoft", "oracle", "meta", "facebook", "amazon", "aws",
-    "netflix", "databricks", "alibaba", "tongyi", "tencent", "baidu",
-    "bytedance", "openai", "anthropic", "telecom", "solarwinds", "ibm",
-    "intel", "nvidia", "cisco", "apple", "huawei", "xiaomi", "deepseek",
-)
-BOT_LOGINS = {"claude", "codex", "actions-user", "dependabot", "renovate", "github-actions"}
-BAD_EMAIL_PARTS = ("noreply", "actions@github.com", "example.com")
-EDU_DOMAINS = (".edu", ".ac.")
-
-def log_debug(msg: str) -> None:
-    line = f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] {msg}"
-    print(line, flush=True)
-    try:
-        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with LOG_FILE.open("a", encoding="utf-8") as f:
-            f.write(line + "\n")
-    except Exception:
-        pass
-
-def _load_env_token() -> str:
-    here = Path(__file__).resolve().parent
-    candidates = [
-        here / ".env",
-        Path(r"C:\Projects\lead_radar\.env"),
-        Path(r"C:\Projects\.env"),
-        Path(r"C:\Projects\ai_helper\.env"),
-        here.parent / ".env",
-        Path.cwd() / ".env",
-    ]
-    seen: set[Path] = set()
-    for env_f in candidates:
-        if env_f in seen or not env_f.exists():
-            continue
-        seen.add(env_f)
-        for ln in env_f.read_text("utf-8", errors="ignore").splitlines():
-            s = ln.strip()
-            if not s or s.startswith("#"):
-                continue
-            for key in TOKEN_KEYS:
-                if s.startswith(f"{key}="):
-                    val = s.split("=", 1)[1].strip().strip('"').strip("'")
-                    if val:
-                        return val
-    return ""
-
-def get_github_token(explicit_token: str | None = None) -> str:
-    if explicit_token is not None and explicit_token.strip():
-        return explicit_token.strip()
-    for key in TOKEN_KEYS:
-        val = (os.getenv(key) or "").strip()
-        if val:
-            return val
-    return _load_env_token().strip()
-
-def _gh_request(endpoint: str, token: str = "") -> tuple[dict[str, Any] | list[Any] | None, str]:
-    url = f"{GH_API_BASE}{endpoint}"
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "LeadRadar-Scanner/3.0",
-    }
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            return json.loads(resp.read().decode("utf-8")), ""
-    except urllib.error.HTTPError as exc:
-        if token and exc.code in (401, 403, 404):
-            return _gh_request(endpoint, "")
-        rem = exc.headers.get("X-RateLimit-Remaining", "?")
-        lim = exc.headers.get("X-RateLimit-Limit", "?")
-        return None, f"HTTP {exc.code} ({exc.reason}), remaining={rem}/{lim}"
-    except Exception as exc:
-        return None, f"{type(exc).__name__}: {exc}"
-
-def get_rate_limit(token: str | None = None) -> dict[str, Any]:
-    gh_token = get_github_token(token)
-    data, err = _gh_request("/rate_limit", gh_token)
-    if not isinstance(data, dict):
-        return {"ok": False, "has_token": bool(gh_token), "limit": 0, "remaining": 0, "error": err}
-    resources = data.get("resources") or {}
-    core = resources.get("core") or data.get("rate") or {}
-    search = resources.get("search") or {}
-    return {
-        "ok": True,
-        "has_token": bool(gh_token),
-        "limit": int(core.get("limit", 0)),
-        "remaining": int(core.get("remaining", 0)),
-        "search_limit": int(search.get("limit", 0)),
-        "search_remaining": int(search.get("remaining", 0)),
-    }
-
-def _is_valid_email(mail: str) -> bool:
-    low = mail.strip().lower()
-    if not low or "@" not in low:
-        return False
-    if any(bad in low for bad in BAD_EMAIL_PARTS):
-        return False
-    domain = low.split("@", 1)[1]
-    return not any(domain.endswith(ext) or ext in domain for ext in EDU_DOMAINS)
-
-def _find_commit_email(owner: str, repo: str, login: str, token: str) -> str:
-    commits, _ = _gh_request(f"/repos/{owner}/{repo}/commits?author={login}&per_page=3", token)
-    if not isinstance(commits, list):
-        return ""
-    for cm in commits:
-        author = ((cm.get("commit") or {}).get("author") or {})
-        mail = (author.get("email") or "").strip()
-        if _is_valid_email(mail):
-            return mail
-    return ""
-
-def _is_blocked_org_or_bot(login: str, name: str, company: str, bio: str) -> bool:
-    low_login = login.lower()
-    if low_login in BOT_LOGINS or low_login.endswith("[bot]") or low_login.endswith("-bot"):
-        return True
-    if name.strip().lower() in BOT_LOGINS:
-        return True
-    blob = f"{company} {bio} {login}".lower()
-    return any(stop in blob for stop in STOP_ORGS)
-
-def scan_github_leads(
-    topics: list[str] | None = None,
-    pushed_after: str = "2026-01-01",
-    per_topic: int = 20,
-    token: str | None = None,
-) -> dict[str, Any]:
-    init_db()
-    active_topics = [t.strip() for t in (topics or DEFAULT_TOPICS) if t.strip()]
-    gh_token = get_github_token(token)
-    log_debug(f"=== FAST SCAN START === topics={active_topics} stars=5..2500 workers=10")
-
-    repo_tasks: list[tuple[str, str, str]] = []
-    seen_repos: set[str] = set()
-    scanned_repos = 0
-    last_error = ""
-
-    for idx, topic in enumerate(active_topics):
-        if idx > 0:
-            time.sleep(2.1)
-        q = urllib.parse.quote(f"{topic} language:Python stars:5..2500 pushed:>{pushed_after}")
-        search_res, err = _gh_request(f"/search/repositories?q={q}&sort=updated&per_page={per_topic}", gh_token)
-        if err:
-            last_error = err
-            if any(code in err for code in ("HTTP 401", "HTTP 403", "HTTP 429")):
-                break
-            continue
-        if not isinstance(search_res, dict):
-            continue
-        for repo in search_res.get("items") or []:
-            owner_login = ((repo.get("owner") or {}).get("login") or "").strip()
-            repo_name = (repo.get("name") or "").strip()
-            full = f"{owner_login}/{repo_name}".lower()
-            if owner_login and repo_name and full not in seen_repos:
-                seen_repos.add(full)
-                repo_tasks.append((topic, owner_login, repo_name))
-
-    scanned_repos = len(repo_tasks)
-    lock = threading.Lock()
-    seen_users: set[str] = set()
-    added_count = 0
-    updated_count = 0
-
-    def _process_repo(task: tuple[str, str, str]) -> None:
-        nonlocal added_count, updated_count
-        topic, owner_login, repo_name = task
-        contribs, _ = _gh_request(f"/repos/{owner_login}/{repo_name}/contributors?per_page=2", gh_token)
-        if not isinstance(contribs, list):
-            return
-        for item in contribs[:2]:
-            login = (item.get("login") or "").strip()
-            if not login or item.get("type") != "User":
-                continue
-            with lock:
-                if login in seen_users:
-                    continue
-                seen_users.add(login)
-
-            profile, _ = _gh_request(f"/users/{login}", gh_token)
-            if not isinstance(profile, dict):
-                continue
-
-            name = (profile.get("name") or login).strip()
-            company = (profile.get("company") or owner_login).strip().lstrip("@")
-            bio = (profile.get("bio") or "").strip()
-            if _is_blocked_org_or_bot(login, name, company, bio):
-                continue
-
-            raw_email = (profile.get("email") or "").strip()
-            email = raw_email if _is_valid_email(raw_email) else ""
-            if not email:
-                email = _find_commit_email(owner_login, repo_name, login, gh_token)
-
-            twitter_user = (profile.get("twitter_username") or "").strip().lstrip("@")
-            twitter_url = f"https://x.com{twitter_user}" if twitter_user else ""
-            blog = (profile.get("blog") or "").strip()
-            github_url = (profile.get("html_url") or f"https://github.com{login}").strip()
-
-            if not (email or twitter_url or blog):
-                continue
-
-            with lock:
-                _, is_new = upsert_lead({
-                    "company": company,
-                    "repo": repo_name,
-                    "topic": topic,
-                    "lead_name": name,
-                    "email": email,
-                    "twitter": twitter_url,
-                    "website": blog,
-                    "github": github_url,
-                })
-                if is_new:
-                    added_count += 1
-                else:
-                    updated_count += 1
-
-    if repo_tasks:
-        with ThreadPoolExecutor(max_workers=10) as pool:
-            futures = [pool.submit(_process_repo, t) for t in repo_tasks]
-            for fut in as_completed(futures):
-                try:
-                    fut.result()
-                except Exception as exc:
-                    log_debug(f"Worker repo error: {exc}")
-
-    log_debug(f"=== FAST SCAN DONE === repos={scanned_repos} users={len(seen_users)} added={added_count}")
-    return {
-        "added": added_count,
-        "updated": updated_count,
-        "scanned_repos": scanned_repos,
-        "total_scanned_users": len(seen_users),
-        "error": last_error,
-    }
 
 
 ==================================================
@@ -6519,320 +6274,6 @@ if __name__ == "__main__":
 
 
 ==================================================
-ФАЙЛ: main.py
-==================================================
-from pathlib import Path
-import sys
-import threading
-import time
-import traceback
-import webbrowser
-import uvicorn
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, PlainTextResponse
-from pydantic import BaseModel
-
-from github_radar import DEFAULT_TOPICS, LOG_FILE, get_rate_limit, log_debug, scan_github_leads
-from multi_radar import scan_hn_hiring
-from pitch_gen import generate_pitch
-from site_enricher import enrich_all_websites
-from storage import get_daily_sent_count, init_db, list_leads, update_lead_pitch, update_lead_status
-from ui_html import DASHBOARD_HTML
-
-app = FastAPI(title="Lead Radar")
-SCAN_STATE = {"running": False, "stage": "Готов к запуску", "added": 0, "enriched": 0}
-
-class ScanRequest(BaseModel):
-    topics: str = ""
-    pushed_after: str = "2026-01-01"
-    only_github: bool = False
-
-class StatusRequest(BaseModel):
-    id: int
-    status: str
-
-@app.on_event("startup")
-def on_startup() -> None:
-    init_db()
-
-@app.get("/", response_class=HTMLResponse)
-def index() -> str:
-    return DASHBOARD_HTML
-
-@app.get("/api/leads")
-def api_leads(filter: str = "ALL") -> list[dict]:
-    flt = filter.strip().upper()
-    if flt == "EMAIL":
-        return list_leads(only_with_email=True)
-    if flt == "SENT":
-        return list_leads(status="SENT")
-    return list_leads()
-
-@app.get("/api/scan_status")
-def api_scan_status() -> dict:
-    return SCAN_STATE
-
-@app.get("/api/rate_limit")
-def api_rate_limit() -> dict:
-    return get_rate_limit()
-
-@app.get("/api/logs", response_class=PlainTextResponse)
-def api_logs(lines: int = 120) -> str:
-    p = Path(LOG_FILE)
-    if not p.exists():
-        return "Лог пока пуст (файл logs/scan_debug.log ещё не создан)."
-    all_lines = p.read_text("utf-8", errors="ignore").splitlines()
-    return "\n".join(all_lines[-max(1, min(lines, 500)):])
-
-def _bg_scan_worker(topics_raw: str = "", pushed_after: str = "2026-01-01", only_github: bool = False) -> None:
-    topic_list = [t.strip() for t in topics_raw.split(",") if t.strip()] or list(DEFAULT_TOPICS)
-    SCAN_STATE.update(
-        {
-            "running": True,
-            "added": 0,
-            "enriched": 0,
-            "stage": "GitHub: поиск репозиториев...",
-        }
-    )
-    log_debug(f"Worker started | only_github={only_github} | topics={topic_list}")
-    try:
-        r0 = scan_github_leads(topics=topic_list, pushed_after=pushed_after)
-        SCAN_STATE["added"] += int(r0.get("added", 0))
-        repos_cnt = int(r0.get("scanned_repos", 0))
-        gh_err = (r0.get("error") or "").strip()
-
-        if gh_err:
-            gh_info = f"GitHub ошибка: {gh_err} (репо: {repos_cnt}, +{r0.get('added', 0)})"
-        else:
-            gh_info = f"GitHub: проверено {repos_cnt} репо, добавлено +{r0.get('added', 0)}"
-
-        if only_github:
-            SCAN_STATE["stage"] = f"Готово! {gh_info}"
-            return
-
-        SCAN_STATE["stage"] = f"{gh_info} | 2/3 Hacker News..."
-        r1 = scan_hn_hiring(max_items=120)
-        SCAN_STATE["added"] += r1["added"]
-        log_debug(f"HN hiring done: added={r1['added']}")
-        SCAN_STATE["stage"] = f"{gh_info} | 3/3 Проверка сайтов (всего +{SCAN_STATE['added']})..."
-        r4 = enrich_all_websites(limit=35)
-        SCAN_STATE["enriched"] = r4["enriched"]
-        log_debug(f"Site enricher done: enriched={r4['enriched']}")
-        SCAN_STATE["stage"] = (
-            f"Готово! {gh_info} | Всего: +{SCAN_STATE['added']}, сайтов: +{SCAN_STATE['enriched']}"
-        )
-    except Exception as exc:
-        tb = traceback.format_exc()
-        log_debug(f"WORKER EXCEPTION: {exc}\n{tb}")
-        SCAN_STATE["stage"] = f"Ошибка: {exc}"
-    finally:
-        SCAN_STATE["running"] = False
-
-@app.post("/api/scan")
-@app.post("/api/scan_all")
-def api_scan_all(req: ScanRequest) -> dict:
-    if not SCAN_STATE["running"]:
-        threading.Thread(
-            target=_bg_scan_worker,
-            args=(req.topics, req.pushed_after, req.only_github),
-            daemon=True,
-        ).start()
-    return {"ok": True, "running": True}
-
-@app.post("/api/enrich")
-def api_enrich() -> dict[str, int]:
-    return enrich_all_websites(limit=35)
-
-@app.get("/api/pitch/{lead_id}")
-def api_pitch(lead_id: int) -> dict[str, str]:
-    rows = list_leads()
-    lead = next((r for r in rows if int(r["id"]) == lead_id), None)
-    if not lead:
-        raise HTTPException(status_code=404, detail="Лид не найден")
-    pitch = (lead.get("pitch_text") or "").strip()
-    if not pitch:
-        pitch = generate_pitch(lead)
-        update_lead_pitch(lead_id, pitch)
-    return {"pitch": pitch}
-
-@app.get("/api/quota")
-def api_quota() -> dict[str, int]:
-    return {"sent_today": get_daily_sent_count(), "daily_limit": 12}
-
-@app.post("/api/status")
-def api_status(req: StatusRequest) -> dict[str, bool]:
-    return {"ok": update_lead_status(req.id, req.status)}
-
-def _free_port_8090() -> None:
-    import os
-    import subprocess
-
-    ps = "Get-NetTCPConnection -LocalPort 8090 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess"
-    res = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True)
-    for ln in (res.stdout or "").splitlines():
-        if ln.strip().isdigit() and int(ln.strip()) != os.getpid():
-            subprocess.run(["taskkill", "/F", "/PID", ln.strip()], capture_output=True)
-
-if __name__ == "__main__":
-    _free_port_8090()
-    init_db()
-    if "--open" in sys.argv:
-        threading.Thread(
-            target=lambda: (time.sleep(1.0), webbrowser.open("http://127.0.0.1:8090")),
-            daemon=True,
-        ).start()
-    uvicorn.run(app, host="127.0.0.1", port=8090)
-
-
-==================================================
-ФАЙЛ: multi_radar.py
-==================================================
-import html
-import json
-import re
-import urllib.parse
-import urllib.request
-from typing import Any
-from storage import init_db, upsert_lead
-
-EMAIL_RE = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
-URL_RE = re.compile(r"https?://[^\s\"'<>]+")
-TAG_RE = re.compile(r"<[^>]+>")
-TARGET_KWS = (
-    "python",
-    "fastapi",
-    "ai",
-    "llm",
-    "agent",
-    "backend",
-    "automation",
-    "scraper",
-    "saas",
-    "software",
-    "engineer",
-    "developer",
-)
-
-HN_API = "https://algolia.com"
-HN_ITEM = "https://ycombinator.com"
-REM_URL = "https://remotive.com"
-TR_URL = "https://googleapis.com"
-
-
-def translate_ru(text: str) -> str:
-    clean = re.sub(r"\s+", " ", (text or "")).strip()[:500]
-    if not clean:
-        return ""
-    try:
-        req = urllib.request.Request(TR_URL + urllib.parse.quote(clean), headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return "".join(part[0] for part in data[0] if part and part[0])
-    except Exception:
-        return clean
-
-
-def _get_json(url: str) -> dict[str, Any] | None:
-    req = urllib.request.Request(url, headers={"User-Agent": "LeadRadar/7.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except Exception as exc:
-        print(f"[WARN] {url}: {exc}", flush=True)
-        return None
-
-
-def _clean_html(raw: str) -> str:
-    txt = html.unescape(raw or "").replace("<p>", "\n").replace("<br>", "\n")
-    return TAG_RE.sub(" ", txt)
-
-
-def scan_hn_hiring(max_items: int = 120) -> dict[str, int]:
-    init_db()
-    q = urllib.parse.quote("Ask HN: Who is hiring?")
-    stories = _get_json(f"{HN_API}/search_by_date?query={q}&tags=story&hitsPerPage=3")
-    if not isinstance(stories, dict) or not stories.get("hits"):
-        return {"added": 0, "updated": 0}
-    story_id = stories["hits"][0]["objectID"]
-    comments = _get_json(f"{HN_API}/search?tags=comment,story_{story_id}&hitsPerPage={max_items}")
-    if not isinstance(comments, dict):
-        return {"added": 0, "updated": 0}
-    added, updated = 0, 0
-    for hit in comments.get("hits", []):
-        text = _clean_html(hit.get("comment_text") or "")
-        low = text.lower()
-        if "us only" in low or "onsite only" in low:
-            continue
-        if not any(k in low for k in TARGET_KWS):
-            continue
-        lines = [re.sub(r"\s+", " ", ln).strip() for ln in text.splitlines() if ln.strip()]
-        first = lines[0] if lines else ""
-        parts = [p.strip() for p in first.split("|") if p.strip()]
-        company = parts[0][:50] if parts else (hit.get("author") or "Startup")
-        role_hint = parts[1][:55] if len(parts) > 1 else "Remote Python / AI Startup"
-        emails = [e for e in EMAIL_RE.findall(text) if "ycombinator" not in e.lower()]
-        urls = [u.rstrip(").,;") for u in URL_RE.findall(text) if "ycombinator" not in u.lower()]
-        email = emails[0] if emails else ""
-        website = urls[0] if urls else ""
-        if not (email or website):
-            continue
-        body_en = " ".join(lines[1:4])[:480] or first[:480]
-        ru_sum = translate_ru(body_en)
-        _, is_new = upsert_lead({
-            "company": company,
-            "repo": role_hint,
-            "topic": "YC / HN Вакансии",
-            "lead_name": (hit.get("author") or "Founder / CTO").strip(),
-            "email": email,
-            "website": website,
-            "github": f"{HN_ITEM}{hit.get('objectID')}",
-            "summary": f"RU: {ru_sum}\n\nEN: {body_en}",
-        })
-        added += int(is_new)
-        updated += int(not is_new)
-    return {"added": added, "updated": updated}
-
-
-def scan_remotive_companies() -> dict[str, int]:
-    init_db()
-    data = _get_json(REM_URL)
-    if not isinstance(data, dict):
-        return {"added": 0, "updated": 0}
-    added, updated = 0, 0
-    for job in data.get("jobs", []):
-        title = (job.get("title") or "").strip()
-        tags = " ".join(job.get("tags") or [])
-        loc = (job.get("candidate_required_location") or "").lower()
-        if "usa only" in loc or "us only" in loc:
-            continue
-        if not any(k in f"{title} {tags}".lower() for k in TARGET_KWS):
-            continue
-        company = (job.get("company_name") or "").strip()
-        job_url = (job.get("url") or "").strip()
-        desc_en = _clean_html(job.get("description") or "")[:480]
-        if not company:
-            continue
-        ru_sum = translate_ru(desc_en)
-        _, is_new = upsert_lead({
-            "company": company,
-            "repo": f"{title[:55]} (Remote)",
-            "topic": "Международные SaaS",
-            "lead_name": f"{company} Hiring",
-            "email": "",
-            "website": job_url,
-            "github": job_url,
-            "summary": f"RU: {ru_sum}\n\nEN: {desc_en}",
-        })
-        added += int(is_new)
-        updated += int(not is_new)
-    return {"added": added, "updated": updated}
-
-
-def scan_arbeitnow_companies() -> dict[str, int]:
-    return {"added": 0, "updated": 0}
-
-
-==================================================
 ФАЙЛ: net_beacon.py
 ==================================================
 import atexit
@@ -8014,251 +7455,6 @@ if __name__ == "__main__":
 
 
 ==================================================
-ФАЙЛ: site_enricher.py
-==================================================
-import re
-import ssl
-import urllib.request
-from storage import get_conn, init_db
-
-EMAIL_RE = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
-LINKEDIN_RE = re.compile(r"https?://(?:www\.)?linkedin\.com/(?:company|in)/[a-zA-Z0-9_-]+", re.I)
-BAD_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".css", ".js", ".woff")
-SUBPAGES = ("", "/contact", "/contacts", "/about", "/team", "/careers")
-
-
-def _fetch_html(url: str) -> str:
-    ctx = ssl._create_unverified_context()
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) LeadRadar/1.0"},
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=8, context=ctx) as resp:
-            ctype = (resp.headers.get("Content-Type") or "").lower()
-            if "text/html" not in ctype and "text/plain" not in ctype:
-                return ""
-            return resp.read(250_000).decode("utf-8", errors="ignore")
-    except Exception:
-        return ""
-
-
-def _normalize_url(raw: str) -> str:
-    s = raw.strip()
-    if not s:
-        return ""
-    if not s.startswith(("http://", "https://")):
-        s = "https://" + s
-    return s.rstrip("/")
-
-
-def enrich_all_websites(limit: int = 30) -> dict[str, int]:
-    init_db()
-    with get_conn() as conn:
-        rows = conn.execute(
-            "SELECT id, website, email, summary FROM leads WHERE website != '' AND email = '' ORDER BY id DESC LIMIT ?",
-            (limit,),
-        ).fetchall()
-
-    enriched = 0
-    for r in rows:
-        lead_id = int(r["id"])
-        base_url = _normalize_url(r["website"])
-        if not base_url or "github.com" in base_url or "twitter.com" in base_url or "x.com" in base_url:
-            continue
-
-        found_email = ""
-        found_li = ""
-        for sub in SUBPAGES:
-            html = _fetch_html(base_url + sub)
-            if not html:
-                continue
-            if not found_email:
-                for m in EMAIL_RE.findall(html):
-                    low = m.lower()
-                    if not any(low.endswith(ext) for ext in BAD_EXT) and "example.com" not in low and "sentry" not in low:
-                        found_email = low
-                        break
-            if not found_li:
-                li_m = LINKEDIN_RE.search(html)
-                if li_m:
-                    found_li = li_m.group(0)
-            if found_email and found_li:
-                break
-
-        if found_email or found_li:
-            with get_conn() as conn:
-                if found_email:
-                    conn.execute("UPDATE leads SET email = ? WHERE id = ?", (found_email, lead_id))
-                if found_li:
-                    cur_sum = (r["summary"] or "").strip()
-                    if found_li not in cur_sum:
-                        new_sum = f"{cur_sum}\nLinkedIn: {found_li}".strip()
-                        conn.execute("UPDATE leads SET summary = ? WHERE id = ?", (new_sum, lead_id))
-            enriched += 1
-
-    return {"checked": len(rows), "enriched": enriched}
-
-
-==================================================
-ФАЙЛ: storage.py
-==================================================
-import sqlite3
-from datetime import datetime
-from pathlib import Path
-from typing import Any
-
-DB_PATH = Path(__file__).resolve().parent / "data" / "lead_radar.db"
-
-def get_conn() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, timeout=30)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=DELETE;")
-    conn.execute("PRAGMA synchronous=NORMAL;")
-    return conn
-
-def init_db() -> None:
-    with get_conn() as conn:
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS leads (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                company TEXT NOT NULL DEFAULT '',
-                repo TEXT NOT NULL DEFAULT '',
-                topic TEXT NOT NULL DEFAULT '',
-                lead_name TEXT NOT NULL DEFAULT '',
-                email TEXT NOT NULL DEFAULT '',
-                twitter TEXT NOT NULL DEFAULT '',
-                website TEXT NOT NULL DEFAULT '',
-                github TEXT NOT NULL DEFAULT '',
-                summary TEXT NOT NULL DEFAULT '',
-                status TEXT NOT NULL DEFAULT 'NEW',
-                pitch_text TEXT NOT NULL DEFAULT '',
-                created_at TEXT NOT NULL,
-                sent_at TEXT NOT NULL DEFAULT ''
-            )
-            """
-        )
-        cols = {row["name"] for row in conn.execute("PRAGMA table_info(leads);").fetchall()}
-        if "summary" not in cols:
-            conn.execute("ALTER TABLE leads ADD COLUMN summary TEXT NOT NULL DEFAULT '';")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_github ON leads(github);")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_email ON leads(email);")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_leads_status ON leads(status);")
-
-def upsert_lead(data: dict[str, Any]) -> tuple[int, bool]:
-    init_db()
-    github = (data.get("github") or "").strip()
-    email = (data.get("email") or "").strip().lower()
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    with get_conn() as conn:
-        existing = None
-        if github:
-            existing = conn.execute("SELECT id FROM leads WHERE github = ?", (github,)).fetchone()
-        if not existing and email:
-            existing = conn.execute("SELECT id FROM leads WHERE lower(email) = ?", (email,)).fetchone()
-
-        if existing:
-            lead_id = int(existing["id"])
-            conn.execute(
-                """
-                UPDATE leads
-                SET company = COALESCE(NULLIF(?, ''), company),
-                    repo = COALESCE(NULLIF(?, ''), repo),
-                    topic = COALESCE(NULLIF(?, ''), topic),
-                    lead_name = COALESCE(NULLIF(?, ''), lead_name),
-                    email = COALESCE(NULLIF(?, ''), email),
-                    twitter = COALESCE(NULLIF(?, ''), twitter),
-                    website = COALESCE(NULLIF(?, ''), website),
-                    summary = COALESCE(NULLIF(?, ''), summary),
-                    pitch_text = COALESCE(NULLIF(?, ''), pitch_text)
-                WHERE id = ?
-                """,
-                (
-                    (data.get("company") or "").strip(),
-                    (data.get("repo") or "").strip(),
-                    (data.get("topic") or "").strip(),
-                    (data.get("lead_name") or "").strip(),
-                    email,
-                    (data.get("twitter") or "").strip(),
-                    (data.get("website") or "").strip(),
-                    (data.get("summary") or "").strip(),
-                    (data.get("pitch_text") or "").strip(),
-                    lead_id,
-                ),
-            )
-            return lead_id, False
-
-        cur = conn.execute(
-            """
-            INSERT INTO leads (
-                company, repo, topic, lead_name, email,
-                twitter, website, github, summary, status, pitch_text, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                (data.get("company") or "").strip(),
-                (data.get("repo") or "").strip(),
-                (data.get("topic") or "").strip(),
-                (data.get("lead_name") or "").strip(),
-                email,
-                (data.get("twitter") or "").strip(),
-                (data.get("website") or "").strip(),
-                github,
-                (data.get("summary") or "").strip(),
-                (data.get("status") or "NEW").strip(),
-                (data.get("pitch_text") or "").strip(),
-                now,
-            ),
-        )
-        return int(cur.lastrowid), True
-
-def list_leads(only_with_email: bool = False, status: str = "") -> list[dict[str, Any]]:
-    init_db()
-    clauses: list[str] = []
-    params: list[Any] = []
-    if only_with_email:
-        clauses.append("email != ''")
-    if status and status.upper() != "ALL":
-        clauses.append("status = ?")
-        params.append(status.upper())
-
-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-    sql = f"SELECT * FROM leads {where} ORDER BY id DESC"
-    with get_conn() as conn:
-        rows = conn.execute(sql, params).fetchall()
-    return [dict(r) for r in rows]
-
-def update_lead_status(lead_id: int, status: str) -> bool:
-    init_db()
-    with get_conn() as conn:
-        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S") if status.strip().upper() == "SENT" else ""
-        cur = conn.execute(
-            "UPDATE leads SET status = ?, sent_at = CASE WHEN ? != '' THEN ? ELSE sent_at END WHERE id = ?",
-            (status.strip().upper(), now, now, lead_id),
-        )
-        return cur.rowcount > 0
-
-def update_lead_pitch(lead_id: int, pitch_text: str) -> bool:
-    init_db()
-    with get_conn() as conn:
-        cur = conn.execute("UPDATE leads SET pitch_text = ? WHERE id = ?", (pitch_text.strip(), lead_id))
-        return cur.rowcount > 0
-
-def get_daily_sent_count() -> int:
-    init_db()
-    today = datetime.now().strftime("%Y-%m-%d")
-    with get_conn() as conn:
-        row = conn.execute(
-            "SELECT COUNT(*) AS cnt FROM leads WHERE status = 'SENT' AND sent_at LIKE ?",
-            (today + "%",),
-        ).fetchone()
-    return int(row["cnt"]) if row else 0
-
-
-==================================================
 ФАЙЛ: stress_test/big_module.py
 ==================================================
 def func_001() -> int:
@@ -9298,143 +8494,6 @@ def render_readme(plugins_meta: list) -> str:
 
 
 ==================================================
-ФАЙЛ: ui_html.py
-==================================================
-DASHBOARD_HTML = """<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lead Radar — Поиск тимлидов</title>
-<style>
-body{background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0;padding:18px;max-width:1280px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-h1{margin:0;font-size:22px;color:#38bdf8}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input,button{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 12px;font-size:13.5px}
-button{cursor:pointer;font-weight:600}
-button:disabled{opacity:.6;cursor:not-allowed}
-.btn-go{background:#16a34a;border-color:#22c55e}.btn-blue{background:#2563eb;border-color:#3b82f6}.btn-warn{background:#d97706;border-color:#f59e0b}
-.btn-flt.active{background:#2563eb;border-color:#60a5fa}
-.rate-pill{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:7px 11px;font-size:12.5px;color:#cbd5e1}
-.rate-ok{border-color:#22c55e;color:#86efac}.rate-low{border-color:#ef4444;color:#fca5a5}
-table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:10px;overflow:hidden;font-size:13.5px}
-th,td{padding:10px 12px;border-bottom:1px solid #334155;text-align:left;vertical-align:top}
-th{background:#020617;color:#94a3b8;font-weight:700}
-a{color:#38bdf8;text-decoration:none}
-.sum-box{margin-top:6px;padding:6px 8px;background:#0f172a;border-left:3px solid #38bdf8;border-radius:4px;font-size:12px;color:#cbd5e1;white-space:pre-line;max-width:420px}
-.badge{padding:3px 8px;border-radius:12px;font-size:11.5px;font-weight:700}
-.st-NEW{background:#1e3a8a;color:#bfdbfe}.st-SENT{background:#14532d;color:#bbf7d0}.st-SKIP{background:#334155;color:#cbd5e1}
-#toast{position:fixed;right:18px;bottom:18px;background:#16a34a;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;display:none}
-</style></head><body>
-<div class="top">
-  <h1>📡 Lead Radar — Прямой выход на тимлидов</h1>
-  <div class="bar">
-    <span id="rateBadge" class="rate-pill" title="Нажмите для обновления лимита" onclick="loadRateLimit()" style="cursor:pointer">⏳ GitHub API...</span>
-    <input id="topics" value="fastapi, llm-agent, ai-automation, python-backend" style="width:240px" placeholder="Темы через запятую">
-    <button id="scanGhBtn" class="btn-blue" onclick="runScan(true)">🐙 Только GitHub</button>
-    <button id="scanBtn" class="btn-go" onclick="runScan(false)">🚀 Полный поиск</button>
-    <button class="btn-warn" onclick="copyLogs()">📄 Лог сканера</button>
-  </div>
-</div>
-<div class="bar" style="margin-bottom:12px">
-  <button class="btn-flt active" data-f="ALL" onclick="setFilter('ALL',this)">Все (<span id="cAll">0</span>)</button>
-  <button class="btn-flt" data-f="EMAIL" onclick="setFilter('EMAIL',this)">✉️ С почтой</button>
-  <button class="btn-flt" data-f="SENT" onclick="setFilter('SENT',this)">✅ Отправлено</button>
-  <span id="scanInfo" style="color:#38bdf8;font-size:13px;margin-left:8px;font-weight:600"></span>
-</div>
-<table><thead><tr>
-  <th>Компания / Репо / Описание</th><th>Тимлид</th><th>Контакты</th><th>Статус</th><th>Действия (вручную)</th>
-</tr></thead><tbody id="tbody"></tbody></table>
-<div id="toast">Скопировано в буфер!</div>
-<script>
-let curFilter = 'ALL', pollTimer = null;
-function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2400); }
-function setFilter(f, btn){ curFilter=f; document.querySelectorAll('.btn-flt').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadLeads(); }
-function setBtnsDisabled(v){
-  document.getElementById('scanBtn').disabled=v;
-  document.getElementById('scanGhBtn').disabled=v;
-  document.getElementById('scanGhBtn').textContent=v?'⏳ GitHub...':'🐙 Только GitHub';
-  document.getElementById('scanBtn').textContent=v?'⏳ Сканирую...':'🚀 Полный поиск';
-}
-async function copyLogs(){
-  const r=await fetch('/api/logs?lines=150');
-  const txt=await r.text();
-  await navigator.clipboard.writeText(txt);
-  toast('Лог сканера скопирован в буфер!');
-}
-async function loadRateLimit(){
-  const el=document.getElementById('rateBadge');
-  try{
-    const r=await fetch('/api/rate_limit'); const d=await r.json();
-    const ok=d.has_token && d.limit>=5000;
-    el.className='rate-pill '+(ok?'rate-ok':'rate-low');
-    el.textContent=`🔑 GitHub: ${d.remaining}/${d.limit} (Search: ${d.search_remaining||0}/${d.search_limit||0})`;
-  }catch(e){ el.className='rate-pill rate-low'; el.textContent='⚠️ Ошибка проверки GitHub API'; }
-}
-function startPolling(){
-  if(pollTimer) return;
-  pollTimer=setInterval(async ()=>{
-    try{
-      const r=await fetch('/api/scan_status'); const st=await r.json();
-      const info=document.getElementById('scanInfo');
-      info.textContent=st.stage||'';
-      info.style.color=(st.stage||'').includes('ошибка')||(st.stage||'').includes('Ошибка')?'#f87171':'#38bdf8';
-      if(st.running){
-        setBtnsDisabled(true);
-      }else{
-        clearInterval(pollTimer); pollTimer=null;
-        setBtnsDisabled(false);
-        loadLeads(); loadRateLimit();
-      }
-    }catch(e){}
-  }, 1200);
-}
-async function runScan(onlyGithub){
-  setBtnsDisabled(true);
-  const topics=document.getElementById('topics').value;
-  await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topics,only_github:onlyGithub})});
-  startPolling();
-}
-async function loadLeads(){
-  const r=await fetch('/api/leads?filter='+curFilter);
-  const rows=await r.json();
-  document.getElementById('cAll').textContent=rows.length;
-  const tb=document.getElementById('tbody');
-  tb.innerHTML=rows.map(x=>{
-    const links=[
-      x.email?`<div>✉️ <b>${esc(x.email)}</b></div>`:'',
-      x.twitter?`<a href="${esc(x.twitter)}" target="_blank">X/Twitter</a>`:'',
-      x.website?`<a href="${esc(x.website)}" target="_blank">Сайт</a>`:'',
-      x.github?`<a href="${esc(x.github)}" target="_blank">GitHub</a>`:''
-    ].filter(Boolean).join(' · ');
-    const sumHtml=x.summary?`<div class="sum-box">${esc(x.summary)}</div>`:'';
-    return `<tr>
-      <td><b>${esc(x.company)}</b><br><span style="color:#94a3b8">${esc(x.repo)} · #${esc(x.topic)}</span>${sumHtml}</td>
-      <td>${esc(x.lead_name)}</td>
-      <td>${links||'—'}</td>
-      <td><span class="badge st-${esc(x.status)}">${esc(x.status)}</span></td>
-      <td>
-        <button class="btn-blue" onclick="copyPitch(${x.id})">📋 Скопировать письмо</button>
-        <button class="btn-go" onclick="setStatus(${x.id},'SENT')">✅ Отправил</button>
-        <button onclick="setStatus(${x.id},'SKIP')">⏭</button>
-      </td></tr>`;
-  }).join('');
-}
-async function copyPitch(id){
-  const r=await fetch('/api/pitch/'+id); const d=await r.json();
-  await navigator.clipboard.writeText(d.pitch);
-  toast('Письмо скопировано! Вставь в почту и отправь вручную.');
-}
-async function setStatus(id, status){
-  await fetch('/api/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,status})});
-  loadLeads();
-}
-loadRateLimit();
-loadLeads();
-startPolling();
-</script></body></html>"""
-
-
-==================================================
 ФАЙЛ: validator.py
 ==================================================
 import ast
@@ -9542,23 +8601,25 @@ def validate_code(filename: str, code: str, max_lines: int = 180) -> tuple[bool,
 ФАЙЛ: watcher_status.json
 ==================================================
 {
-  "pid": 11544,
-  "updated_at": "2026-12-18 14:10:06",
+  "pid": 10284,
+  "updated_at": "2026-12-18 14:14:07",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 2,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Допиши в engine.py функцию handle_step через APPEND (с определением proj через _resolve_target_project(base_proj, STATE.get(\"current_task\") or \"\") и записью APPEND через write_with_backup), чтобы восстановить полный рабочий код engine.py"
+        "next_task": "Проект: ai_helper | В api_actions.py в обработчике /api/reset_task при наличии STATE[\"current_task\"] помечать её как SKIPPED через mark_task_in_files, чтобы маленькая кнопка 🔄 реально снимала зависшую задачу, а не перезапускала её заново"
       },
       "verify": {
-        "checked_py": 70,
-        "syntax_ok": true,
-        "syntax_errors": [],
+        "checked_py": 60,
+        "syntax_ok": false,
+        "syntax_errors": [
+          "file_ops.py: строка 1 (invalid non-printable character U+FEFF)"
+        ],
         "smoke": []
       }
     },
