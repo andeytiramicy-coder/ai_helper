@@ -6940,3 +6940,9 @@ error: failed to push some refs
 [13:35:22] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
 [13:35:32] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: ui_html.py
 [13:35:32] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Обновить UI в lead_radar/ui_html.py для отображения прогресса фонового сканирования через /api/scan_status и вывода сводки (summary) лида
+[13:35:32] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:35:32] рџЋ‰ Р’РЎР• Р—РђР”РђР§Р Р’Р«РџРћР›РќР•РќР«! Р“РѕС‚РѕРІРѕ.
+[13:36:35] рџ“Ґ РђРІС‚Рѕ-РґРѕР±Р°РІР»РµРЅРѕ Р·Р°РґР°С‡ РІ ai_helper: 1
+[13:36:35] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Починить API эндпоинты в lead_radar/multi_radar.py (вернуть полные пути https://algolia.com, https://ycombinator.com, remotive.com/api/remote-jobs?limit=80, https://googleapis.com), добавить заголовки Referer/Accept для обхода 403 на Remotive и парсинг email из описания вакансий
+[13:36:50] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: multi_radar.py
+[13:36:50] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Починить API эндпоинты в lead_radar/multi_radar.py (вернуть полные пути https://algolia.com, https://ycombinator.com, remotive.com/api/remote-jobs?limit=80, https://googleapis.com), добавить заголовки Referer/Accept для обхода 403 на Remotive и парсинг email из описания вакансий

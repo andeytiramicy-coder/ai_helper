@@ -1,6 +1,6 @@
 {
-  "pid": 8024,
-  "updated_at": "2026-12-18 13:35:31",
+  "pid": 11244,
+  "updated_at": "2026-12-18 13:36:47",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -10,7 +10,7 @@
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Обновить UI в lead_radar/ui_html.py для отображения прогресса фонового сканирования через /api/scan_status и вывода сводки (summary) лида"
+        "next_task": "Проект: lead_radar | Починить API эндпоинты в lead_radar/multi_radar.py (вернуть полные пути https://algolia.com, https://ycombinator.com, remotive.com/api/remote-jobs?limit=80, https://googleapis.com), добавить заголовки Referer/Accept для обхода 403 на Remotive и парсинг email из описания вакансий"
       },
       "verify": {
         "checked_py": 64,
