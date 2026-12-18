@@ -1,16 +1,16 @@
 {
   "pid": 2240,
-  "updated_at": "2026-12-18 13:47:40",
+  "updated_at": "2026-12-18 13:47:47",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 5,
+        "pending": 4,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | В storage.py добавить колонку summary (с миграцией ALTER TABLE для существующей БД) и сохранять поле summary в upsert_lead"
+        "next_task": "Проект: lead_radar | В main.py подключить вызов scan_github_leads с переданными topics в _bg_scan_worker, удалить заглушку POST /api/send_email/{lead_id} (отправка писем только вручную через копирование), добавить GET /api/rate_limit для проверки лимита GitHub API и исправить битую кодировку русских строк (?????)"
       },
       "verify": {
         "checked_py": 65,

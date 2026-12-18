@@ -7010,3 +7010,7 @@ error: failed to push some refs
 [13:47:31] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
 [13:47:41] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: storage.py
 [13:47:41] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | В storage.py добавить колонку summary (с миграцией ALTER TABLE для существующей БД) и сохранять поле summary в upsert_lead
+[13:47:42] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | В main.py подключить вызов scan_github_leads с переданными topics в _bg_scan_worker, удалить заглушку POST /api/send_email/{lead_id} (отправка писем только вручную через копирование), добавить GET /api/rate_limit для проверки лимита GitHub API и исправить битую кодировку русских строк (?????)
+[13:47:42] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:47:52] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: main.py
+[13:47:52] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | В main.py подключить вызов scan_github_leads с переданными topics в _bg_scan_worker, удалить заглушку POST /api/send_email/{lead_id} (отправка писем только вручную через копирование), добавить GET /api/rate_limit для проверки лимита GitHub API и исправить битую кодировку русских строк (?????)
