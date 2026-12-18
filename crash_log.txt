@@ -6960,3 +6960,7 @@ error: failed to push some refs
 [13:38:07] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Добавить колонку summary в таблицу leads в lead_radar/storage.py (с миграцией ALTER TABLE) и обновить upsert_lead для сохранения summary
 [13:38:17] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: storage.py
 [13:38:17] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Добавить колонку summary в таблицу leads в lead_radar/storage.py (с миграцией ALTER TABLE) и обновить upsert_lead для сохранения summary
+[13:38:17] в–¶пёЏ [ai_helper] РЎС‚Р°СЂС‚: Проект: lead_radar | Обновить UI в lead_radar/ui_html.py для поллинга /api/scan_status и отображения сводки summary у лидов
+[13:38:17] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[13:38:29] в™»пёЏ РџРµСЂРµРїРёСЃР°РЅ: ui_html.py
+[13:38:29] рџЏЃ Р“РѕС‚РѕРІРѕ: Проект: lead_radar | Обновить UI в lead_radar/ui_html.py для поллинга /api/scan_status и отображения сводки summary у лидов

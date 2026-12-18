@@ -17,7 +17,7 @@ th{background:#020617;color:#94a3b8;font-weight:700}
 a{color:#38bdf8;text-decoration:none}
 .badge{padding:3px 8px;border-radius:12px;font-size:11.5px;font-weight:700}
 .st-NEW{background:#1e3a8a;color:#bfdbfe}.st-SENT{background:#14532d;color:#bbf7d0}.st-SKIP{background:#334155;color:#cbd5e1}
-.summary-box{margin-top:6px;font-size:12px;color:#cbd5e1;white-space:pre-line;max-width:420px;line-height:1.4}
+.summary-box{margin-top:6px;font-size:12px;color:#cbd5e1;white-space:pre-line;max-width:440px;line-height:1.4;background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #334155}
 #toast{position:fixed;right:18px;bottom:18px;background:#16a34a;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;display:none}
 </style></head><body>
 <div class="top">

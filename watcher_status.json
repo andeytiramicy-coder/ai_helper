@@ -1,19 +1,19 @@
 {
   "pid": 8024,
-  "updated_at": "2026-12-18 13:38:16",
+  "updated_at": "2026-12-18 13:38:24",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 4,
         "skipped": 0,
-        "next_task": "Проект: lead_radar | Добавить колонку summary в таблицу leads в lead_radar/storage.py (с миграцией ALTER TABLE) и обновить upsert_lead для сохранения summary"
+        "next_task": "Проект: lead_radar | Обновить UI в lead_radar/ui_html.py для поллинга /api/scan_status и отображения сводки summary у лидов"
       },
       "verify": {
-        "checked_py": 64,
+        "checked_py": 65,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []
