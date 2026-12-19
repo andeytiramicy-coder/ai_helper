@@ -38,6 +38,7 @@ button{cursor:pointer;font-weight:600}
     <a id="zipLink" href="/api/zip" style="text-decoration:none"><button type="button" class="btn-go">📦 ZIP клиенту</button></a>
   </div>
   <div id="curTask" style="font-size:12.5px;color:#ffa657;margin-top:4px"></div>
+  <div id="workersBar" class="row" style="margin-top:8px;font-size:12px"></div>
 </div>
 
 <div class="card">
