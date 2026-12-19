@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlparse
 import threading
 import time
 from api_actions import dispatch_post
-from engine import LOGS, PROJECTS_ROOT, STATE, _find_global_next_task, _get_projects_tree, get_project_dir, log, start_task_prompt
+from engine import LOGS, PROJECTS_ROOT, STATE, _find_global_next_task, _get_projects_tree, get_active_workers, get_project_dir, log, start_task_prompt
 from text_codec import fix_mojibake
 from file_ops import CODE_EXTS
 from git_export import build_project_zip

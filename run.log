@@ -4080,3 +4080,4 @@ IndentationError: unexpected indent
 [10:36:01] 📖 Прочитан [ai_helper]: engine.py (344 строк)
 [10:36:20] 🩹 Патч применён [ai_helper]: engine.py
 [10:36:41] 🩹 Патч применён [ai_helper]: engine.py
+[10:37:02] 🩹 Патч применён [ai_helper]: autopilot.py
