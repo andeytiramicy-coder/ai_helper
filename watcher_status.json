@@ -1,6 +1,6 @@
 {
-  "pid": 12364,
-  "updated_at": "2026-12-19 10:40:41",
+  "pid": 9424,
+  "updated_at": "2026-12-19 10:54:08",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -10,7 +10,7 @@
         "done": 148,
         "failed": 6,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Исправь ссылки в README.md на актуальный репозиторий andeytiramicy-coder/ai_helper (установка userscript/ai_helper_bridge.user.js в 1 клик и git clone) и обнови описание единого ядра (Autopilot + Watcher + Mobile Bridge)"
+        "next_task": "Проект: ai_helper | Актуализируй документацию в README.md: пропиши рабочие ссылки на репозиторий andeytiramicy-coder/ai_helper (включая клонирование и быструю установку userscript/ai_helper_bridge.user.js) и приведи описание архитектуры единого ядра (Autopilot, Watcher, Mobile Bridge) в соответствие с текущей версией кода."
       },
       "verify": {
         "checked_py": 65,

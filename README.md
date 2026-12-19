@@ -18,23 +18,34 @@ An autonomous multi-project code generation orchestrator featuring **AST syntax 
 
 ---
 
-## System Architecture
+## Unified Core Architecture
+
+`ai_helper` runs as a single coordinated runtime combining three tightly coupled subsystems inside `autopilot.py`:
+
+1. **Autopilot (`autopilot.py` + `engine.py` + `factory_kernel.py`):** Multi-threaded HTTP server (`ThreadingHTTPServer` on `:8765`) exposing `/step` for LLM workers, `/api/state`, `/api/tree`, and `/api/zip`, paired with an auto-queue loop (`STOP.flag` aware) and AST-gated file writer.
+2. **Background Watcher (`task_watcher.py` + `watcher_config.json`):** Continuous background daemon (`watch_loop`) auditing all repositories under `C:\Projects`, auto-initializing Git/environments, checking Python syntax across files, and running smoke tests (`check_api.py`, `test.py`, `verify.py`) with live status persisted to `watcher_status.json`.
+3. **Mobile Bridge & Remote Screen (`remote_bridge.py` + `remote_screen.py` + `net_beacon.py`):** PIN-protected device binding (`Set-Cookie` / `X-Dev-Token`), PWA mobile control panel (`/panel`, `/manifest.json`), live JPEG desktop streaming (`/screen`, `/api/shot`), and automated tunnel publishing.
 
 ```text
 +-------------------------------------------------------------------+
 
-|                  AI Control Center (Desktop / Mobile)             |
-|            desktop_hub.py  <--->  autopilot.py (:8765)            |
+|              Remote & Local Control Layer                         |
+|   desktop_hub.py (GUI)  <--->  Mobile PWA (/panel & /screen)      |
+|   remote_bridge.py (PIN/Device Auth)  |  net_beacon.py (Tunnel)   |
 +---------------------------------+---------------------------------+
                                   |
                                   v
 +-------------------------------------------------------------------+
 
-|                 Orchestrator & Queue Engine                       |
-|       engine.py  |  factory_kernel.py  |  task_queue.py           |
+|               Unified Core Runtime (autopilot.py :8765)           |
+|  +-----------------------------+-------------------------------+  |
+|  |   Autopilot & Queue Engine  |      Background Watcher       |  |
+|  | engine.py | factory_kernel  | task_watcher.py (watch_loop)  |  |
+|  | task_queue.py | api_actions | watcher_status.json / Smoke   |  |
+|  +-----------------------------+-------------------------------+  |
 +---------------------------------+---------------------------------+
                                   |
-                  HTTP /step Poll & Result Bridge
+                  HTTP POST /step (Poll & Result)
                                   |
           +-----------------------+-----------------------+
           v                       v                       v
@@ -60,20 +71,20 @@ An autonomous multi-project code generation orchestrator featuring **AST syntax 
 
 ### 1. Install the Browser Bridge (1-Click Tampermonkey Setup)
 1. Install the [Tampermonkey](https://tampermonkey.net) browser extension (Chrome, Edge, or Firefox).
-2. Click the raw userscript link to install in one click:
+2. Click the direct raw userscript link to install in one click:
    **[Install `ai_helper_bridge.user.js`](https://githubusercontent.com)**
-3. Open an active tab in **Gemini**, **ChatGPT**, or **Qwen Chat** — the worker registers automatically with the local server.
+3. Open an active tab in **Gemini**, **ChatGPT**, or **Qwen Chat** — the worker registers automatically with `http://localhost:8765/step`.
 
-### 2. Launch the Local Factory (Windows 1-Click)
-Clone the repository and run the automated setup script:
+### 2. Launch the Local Factory
+Clone the repository and start the unified server:
 
 ```bash
 git clone https://github.com
 cd ai_helper
-install_and_run.bat
+python autopilot.py
 ```
 
-The script automatically creates a `.venv`, installs dependencies, generates `.env` from `.env.example`, and launches both `autopilot.py` (port `8765`) and `desktop_hub.py`.
+The unified runtime starts on `http://localhost:8765/panel` (with Remote Screen at `/screen`), launches `watch_loop` in the background, and publishes the remote tunnel via `net_beacon.py`.
 
 ---
 
@@ -81,16 +92,18 @@ The script automatically creates a `.venv`, installs dependencies, generates `.e
 
 | Module | Responsibility |
 | :--- | :--- |
-| `autopilot.py` | Local HTTP server (`:8765`), `/step` worker bridge endpoint, and mobile web panel |
-| `engine.py` | Task queue execution, protocol command parser, and multi-project switching |
-| `factory_kernel.py` | Core autonomous build loop and multi-project scheduling |
+| `autopilot.py` | Unified HTTP server (`:8765`), `/step` bridge, `/api/*` endpoints, and auto-queue daemon |
+| `engine.py` | Task queue execution, protocol parser (`READ`, `CREATE`, `PATCH`, `APPEND`), and worker tracking |
+| `factory_kernel.py` | Core autonomous build loop and multi-project context management |
+| `task_watcher.py` | Background multi-repo auditor (`watch_loop`), syntax checker, and smoke test runner |
+| `remote_bridge.py` | PIN authentication, device binding, and access control for remote mobile clients |
+| `remote_screen.py` | Live desktop JPEG capture (`/api/shot`) and browser viewer (`/screen`) |
+| `net_beacon.py` | Public tunnel launcher and endpoint publisher for off-network mobile access |
 | `validator.py` | Markdown stripping, protocol tag verification, line-count guard, and Python `ast` gate |
-| `file_ops.py` | Safe file creation, `SEARCH / REPLACE` patching, and `.backups/` versioning |
+| `file_ops.py` | Atomic file writes, `SEARCH / REPLACE` patching, and `.backups/` snapshots |
 | `desktop_hub.py` | Native desktop GUI hub for prompt dispatch, folder selection, and live build logs |
-| `remote_bridge.py` | Device binding and PIN authentication for remote mobile access |
 | `tracker_excel.py` | SQLite and Excel (`PROJECT_TRACKER.xlsx`) task synchronization |
 | `userscript/ai_helper_bridge.user.js` | Tampermonkey multi-backend client (`Gemini`, `ChatGPT`, `Qwen Chat`) |
-| `tests/test_validator.py` | `pytest` suite covering AST syntax checks and protocol validation |
 
 ---
 

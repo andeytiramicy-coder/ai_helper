@@ -7860,3 +7860,30 @@ ValueError: Синтаксическая ошибка в multi_radar.py (стр�
 [10:39:36] ▶️ [ai_helper] Старт: Проект: ai_helper | Исправь ссылки в README.md на актуальный репозиторий andeytiramicy-coder/ai_helper (установка userscript/ai_helper_bridge.user.js в 1 клик и git clone) и обнови описание единого ядра (Autopilot + Watcher + Mobile Bridge)
 [10:40:14] 📖 Прочитан [ai_helper]: README.md (107 строк)
 [10:40:41] 🩹 Патч применён [ai_helper]: README.md
+[10:41:50] 🔄 Перезапуск текущей задачи с нуля: Проект: ai_helper | Исправь ссылки в README.md на актуальный репозиторий andeytiramicy-coder/ai_helper (установка userscript/ai_helper_bridge.user.js в 1 клик и git clone) и обнови описание единого ядра (Autopilot + Watcher + Mobile Bridge)
+[10:41:50] ▶️ Запуск
+[10:41:55] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:41:55] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:42:08] 🔄 Сброс шага — запускаю задачу из очереди
+[10:42:08] ▶️ Запуск
+[10:42:18] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:42:18] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:42:46] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:42:46] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:42:56] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:42:56] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:44:15] 🔄 Сброс шага — запускаю задачу из очереди
+[10:44:15] ▶️ Запуск
+[10:44:17] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:44:17] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:46:21] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:46:21] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:46:30] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:46:30] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:46:53] 🔄 Сброс шага — запускаю задачу из очереди
+[10:46:53] ▶️ Запуск
+[10:53:34] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:53:34] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:53:36] ▶️ [ai_helper] Старт: Проект: ai_helper | Актуализируй документацию в README.md: пропиши рабочие ссылки на репозиторий andeytiramicy-coder/ai_helper (включая клонирование и быструю установку userscript/ai_helper_bridge.user.js) и приведи описание архитектуры единого ядра (Autopilot, Watcher, Mobile Bridge) в соответствие с текущей версией кода.
+[10:53:42] 📖 Прочитан [ai_helper]: README.md (107 строк)
+[10:54:12] 🩹 Патч применён [ai_helper]: README.md
