@@ -89,7 +89,7 @@ class Handler(BaseHTTPRequestHandler):
             if proj.name not in projs: projs.append(proj.name)
             files = [f.relative_to(proj).as_posix() for f in sorted(proj.rglob("*")) if f.is_file() and f.suffix in CODE_EXTS and ".backups" not in f.parts and f.name != "PROJECT_CONTEXT.txt"]
             tf = proj / "tasks.txt"
-            self._json({"active": proj.name, "projects": projs, "files": files, "tasks": tf.read_text("utf-8") if tf.exists() else "", "paused": STATE["paused"], "current_task": STATE["current_task"], "manager_ans": STATE.get("manager_ans", ""), "logs": LOGS[-40:]})
+            self._json({"active": proj.name, "projects": projs, "files": files, "tasks": tf.read_text("utf-8") if tf.exists() else "", "paused": STATE["paused"], "current_task": STATE["current_task"], "manager_ans": STATE.get("manager_ans", ""), "workers": get_active_workers(), "watcher": scan_once(), "logs": LOGS[-40:]})
         else:
             self.send_response(404); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers()
 
