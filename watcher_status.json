@@ -1,16 +1,16 @@
 {
   "pid": 16312,
-  "updated_at": "2026-12-19 10:26:35",
+  "updated_at": "2026-12-19 10:26:57",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 6,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Создай единый скрипт запуска install_and_run.bat и пример конфигурации .env.example для быстрого старта проекта в один клик"
+        "next_task": "Проект: ai_helper | Обнови README.md на профессиональном английском: добавь блок Quickstart (запуск в 1 клик и установка Tampermonkey-скрипта), схему архитектуры Multi-Backend Worker Pool (Gemini + ChatGPT + Qwen) + AST Validation, место под скриншот/GIF интерфейса и описание модулей"
       },
       "verify": {
         "checked_py": 65,
