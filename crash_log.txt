@@ -7849,3 +7849,8 @@ ValueError: Синтаксическая ошибка в multi_radar.py (стр�
 [10:37:44] 📖 Прочитан [ai_helper]: panel_ui.py (136 строк)
 [10:38:05] 🩹 Патч применён [ai_helper]: panel_ui.py
 [10:38:26] 🩹 Патч применён [ai_helper]: panel_ui.py
+[10:38:27] 🎉 Выполнено [ai_helper]: Проект: ai_helper | Объедини autopilot.py, task_watcher.py и remote_bridge.py: добавь в единый HTTP-сервер реестр активных браузерных воркеров (Gemini, ChatGPT, Qwen Chat) по worker_id с отслеживанием статусов (online/busy/cooldown) и отображением их состояния в /api/state и мобильной панели
+[10:38:27] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[10:38:27] ▶️ [ai_helper] Старт: Проект: ai_helper | Свяжи task_watcher.py и engine.py с автопилотом: при обнаружении синтаксических ошибок или зависаний наблюдатель автоматически ставит задачу на автопочинку в очередь и репортит статус через мобильный мост
+[10:38:48] 📖 Прочитан [ai_helper]: task_watcher.py (304 строк)
+[10:39:13] 🩹 Патч применён [ai_helper]: task_watcher.py

@@ -219,6 +219,25 @@ def scan_once() -> dict:
     return report
 
 
+def _enqueue_autofix_tasks(proj_name: str, verify_info: dict) -> None:
+    errs = verify_info.get("syntax_errors") or []
+    if not errs:
+        return
+    try:
+        from engine import STATE, log
+        from task_queue import append_unique_tasks
+        tasks_to_add = [
+            f"Проект: {proj_name} | Исправь синтаксическую ошибку в файле ({err})"
+            for err in errs[:3]
+        ]
+        added = append_unique_tasks(BASE_DIR, tasks_to_add)
+        if added > 0:
+            STATE["paused"] = False
+            log(f"🛠️ Watcher поставил {added} задач(и) автопочинки для {proj_name}")
+    except Exception:
+        pass
+
+
 def _wake_autopilot_bg() -> None:
     import threading
     import urllib.request
@@ -227,7 +246,7 @@ def _wake_autopilot_bg() -> None:
         try:
             req = urllib.request.Request(
                 "http://127.0.0",
-                data=b"{}",
+                data=b'{"action":"watcher_ping"}',
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
