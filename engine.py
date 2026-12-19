@@ -42,6 +42,7 @@ BLOCK_RE = re.compile(
 
 PROCESSED = set()
 LOGS: list[str] = []
+WORKERS: dict[str, dict] = {}
 STATE = {
     "current_task": None,
     "task_proj": None,
@@ -52,7 +53,41 @@ STATE = {
     "paused": False,
     "manager_req": None,
     "manager_ans": "",
+    "workers": WORKERS,
 }
+
+
+def update_worker_status(data: dict, status: str = "online", cooldown_sec: int = 0) -> dict:
+    wid = str(data.get("worker_id") or "default_worker").strip()
+    provider = str(data.get("provider") or "unknown").strip()
+    now_ts = datetime.now().timestamp()
+    prev = WORKERS.get(wid, {})
+    cd_until = (now_ts + cooldown_sec) if cooldown_sec > 0 else prev.get("cooldown_until", 0)
+    if cd_until > now_ts and status != "busy":
+        status = "cooldown"
+    WORKERS[wid] = {
+        "worker_id": wid,
+        "provider": provider,
+        "status": status,
+        "last_seen": datetime.now().strftime("%H:%M:%S"),
+        "last_ts": now_ts,
+        "cooldown_until": cd_until,
+    }
+    return WORKERS[wid]
+
+
+def get_active_workers() -> list[dict]:
+    now_ts = datetime.now().timestamp()
+    active: list[dict] = []
+    for wid, info in list(WORKERS.items()):
+        age = now_ts - float(info.get("last_ts", 0))
+        if age > 120:
+            WORKERS.pop(wid, None)
+            continue
+        if info.get("cooldown_until", 0) <= now_ts and info.get("status") == "cooldown":
+            info["status"] = "online"
+        active.append({k: v for k, v in info.items() if k not in ("last_ts", "cooldown_until")})
+    return active
 
 
 def log(msg: str) -> None:

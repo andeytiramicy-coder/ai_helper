@@ -7834,3 +7834,12 @@ ValueError: Синтаксическая ошибка в multi_radar.py (стр�
 [10:26:58] 🎉 Выполнено [ai_helper]: Проект: ai_helper | Обнови README.md на профессиональном английском: добавь блок Quickstart (запуск в 1 клик и установка Tampermonkey-скрипта), схему архитектуры Multi-Backend Worker Pool (Gemini + ChatGPT + Qwen) + AST Validation, место под скриншот/GIF интерфейса и описание модулей
 [10:26:58] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
 [10:26:58] 🏁 Очередь пуста — все задачи выполнены!
+[10:34:56] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:34:56] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:35:30] 🔄 Сброс шага — запускаю задачу из очереди
+[10:35:30] ▶️ Запуск
+[10:35:36] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:35:36] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[10:35:41] ▶️ [ai_helper] Старт: Проект: ai_helper | Объедини autopilot.py, task_watcher.py и remote_bridge.py: добавь в единый HTTP-сервер реестр активных браузерных воркеров (Gemini, ChatGPT, Qwen Chat) по worker_id с отслеживанием статусов (online/busy/cooldown) и отображением их состояния в /api/state и мобильной панели
+[10:36:01] 📖 Прочитан [ai_helper]: engine.py (344 строк)
+[10:36:20] 🩹 Патч применён [ai_helper]: engine.py

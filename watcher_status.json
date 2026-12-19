@@ -1,16 +1,16 @@
 {
-  "pid": 16312,
-  "updated_at": "2026-12-19 10:27:19",
+  "pid": 14068,
+  "updated_at": "2026-12-19 10:36:20",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 0,
+        "pending": 3,
         "done": 148,
         "failed": 6,
         "skipped": 0,
-        "next_task": null
+        "next_task": "Проект: ai_helper | Объедини autopilot.py, task_watcher.py и remote_bridge.py: добавь в единый HTTP-сервер реестр активных браузерных воркеров (Gemini, ChatGPT, Qwen Chat) по worker_id с отслеживанием статусов (online/busy/cooldown) и отображением их состояния в /api/state и мобильной панели"
       },
       "verify": {
         "checked_py": 65,
