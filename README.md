@@ -13,8 +13,8 @@ An autonomous multi-project code generation orchestrator featuring **AST syntax 
 * **AST Syntax Gate (`validator.py`):** Parses every generated Python file through Python's `ast` module before disk writes, preventing broken syntax or truncated outputs from corrupting your codebase.
 * **Atomic File Operations & Backups (`file_ops.py`):** Supports full file creation, appending, and targeted `SEARCH / REPLACE` patching with automatic snapshots in `.backups/`.
 * **Self-Healing Runtime (`nudge_guard.py`, `recovery_guard.py`):** Detects stalled generations, unclosed protocol tags, or line-limit overflows and automatically instructs the LLM worker to retry or split large modules.
-* **Desktop Control Center & Mobile Bridge (`desktop_hub.py`, `autopilot.py`, `remote_bridge.py`):** Manage task queues, inspect live logs, and monitor builds from both a native desktop hub and a PIN-protected mobile web panel (`/panel`, `/screen`).
-* **Task & Project Tracking (`tracker_excel.py`, `task_watcher.py`):** Syncs task states to SQLite (`tracker.db`) and Excel (`PROJECT_TRACKER.xlsx`) while running background project audits.
+* **Unified Core (Autopilot + Watcher + Mobile Bridge):** `autopilot.py`, `task_watcher.py`, and `remote_bridge.py` operate as a single coordinated runtime—tracking active browser workers (`online`/`busy`/`cooldown`), auto-queuing syntax fixes on background audit failures, and streaming live state to `/panel` and `/screen`.
+* **Task & Project Tracking (`tracker_excel.py`):** Syncs task states to SQLite (`tracker.db`) and Excel (`PROJECT_TRACKER.xlsx`) across multiple projects.
 
 ---
 

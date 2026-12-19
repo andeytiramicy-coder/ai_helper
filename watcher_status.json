@@ -1,16 +1,16 @@
 {
   "pid": 12364,
-  "updated_at": "2026-12-19 10:39:35",
+  "updated_at": "2026-12-19 10:40:41",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 6,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Свяжи task_watcher.py и engine.py с автопилотом: при обнаружении синтаксических ошибок или зависаний наблюдатель автоматически ставит задачу на автопочинку в очередь и репортит статус через мобильный мост"
+        "next_task": "Проект: ai_helper | Исправь ссылки в README.md на актуальный репозиторий andeytiramicy-coder/ai_helper (установка userscript/ai_helper_bridge.user.js в 1 клик и git clone) и обнови описание единого ядра (Autopilot + Watcher + Mobile Bridge)"
       },
       "verify": {
         "checked_py": 65,
