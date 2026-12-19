@@ -208,6 +208,9 @@ def scan_once() -> dict:
         tasks_info = parse_tasks_summary(proj)
         verify_info = verify_project_files(proj, cfg)
 
+        if not verify_info.get("syntax_ok", True):
+            _enqueue_autofix_tasks(name, verify_info)
+
         report["projects"][name] = {
             "exists": True,
             "autoconfigure": ac_actions,
