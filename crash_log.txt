@@ -7791,3 +7791,31 @@ ValueError: Синтаксическая ошибка в multi_radar.py (стр�
 [17:43:26] 📖 Прочитан [ai_helper]: hub_runners.py (169 строк)
 [17:43:35] 📖 Прочитан [ai_helper]: desktop_hub.py (706 строк)
 [17:43:47] 🩹 Патч применён [ai_helper]: desktop_hub.py
+[17:43:47] 🎉 Выполнено [ai_helper]: Проект: ai_helper | Прочитай hub_runners.py и desktop_hub.py через READ и сделай так, чтобы reset_factory_step при нажатии 🔄 всегда удалял STOP.flag, принудительно перезапускал autopilot.py (если порт 8765 не отвечает) и сбрасывал текущую задачу на старт с нуля
+[17:43:47] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[17:43:47] 🏁 Очередь пуста — все задачи выполнены!
+[17:44:40] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[17:44:40] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: lead_radar
+[17:44:51] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.15:8765/panel | PIN: 143875
+[17:44:51] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: lead_radar
+[17:44:52] 🔄 Сброс шага — запускаю задачу из очереди
+[17:44:52] ▶️ Запуск
+[17:44:56] ▶️ [lead_radar] Старт: Проект: lead_radar | Открыть multi_radar.py через READ, найти все адреса API и RSS и переписать их через конкатенацию строк ("https://" + ...), сохранив полный путь без обрезки, используя точечный PATCH
+[17:45:06] 📖 Прочитан [lead_radar]: multi_radar.py (247 строк)
+[17:45:28] 🔄 Перезапуск текущей задачи с нуля: Проект: lead_radar | Открыть multi_radar.py через READ, найти все адреса API и RSS и переписать их через конкатенацию строк ("https://" + ...), сохранив полный путь без обрезки, используя точечный PATCH
+[17:45:28] ▶️ Запуск
+[17:45:31] ▶️ [lead_radar] Старт: Проект: lead_radar | Открыть multi_radar.py через READ, найти все адреса API и RSS и переписать их через конкатенацию строк ("https://" + ...), сохранив полный путь без обрезки, используя точечный PATCH
+[17:45:39] 📖 Прочитан [lead_radar]: multi_radar.py (247 строк)
+[17:46:03] 🩹 Патч применён [lead_radar]: multi_radar.py
+[17:46:03] 🎉 Выполнено [lead_radar]: Проект: lead_radar | Открыть multi_radar.py через READ, найти все адреса API и RSS и переписать их через конкатенацию строк ("https://" + ...), сохранив полный путь без обрезки, используя точечный PATCH
+[17:46:03] 🏁 Очередь пуста — все задачи выполнены!
+[17:46:04] ⚠️ [lead_radar] репозиторий не создан на GitHub (создай его вручную перед автопушем)
+[10:24:28] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[10:24:28] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: lead_radar
+[10:24:30] 🔄 Переключение на указанный проект: ai_helper
+[10:24:30] 🌐 Автопереключение на очередь проекта: ai_helper
+[10:24:30] ▶️ [ai_helper] Старт: Проект: ai_helper | Обнови .gitignore: добавь исключения для _archive_trash/, .backups/, __pycache__/, *.log, *.pid, *.exe, tracker.db, PROJECT_TRACKER.xlsx, watcher_status.json и локальных конфигов, оставив чистую структуру репозитория
+[10:24:49] 🎉 Выполнено без правки файлов [ai_helper]: Проект: ai_helper | Обнови .gitignore: добавь исключения для _archive_trash/, .backups/, __pycache__/, *.log, *.pid, *.exe, tracker.db, PROJECT_TRACKER.xlsx, watcher_status.json и локальных конфигов, оставив чистую структуру репозитория
+[10:24:49] ▶️ [ai_helper] Старт: Проект: ai_helper | Создай директорию userscript/ и вынеси туда актуальный Tampermonkey userscript (ai_helper_bridge.user.js) с поддержкой Gemini, ChatGPT и Qwen Chat для установки в 1 клик
+[10:25:05] 📖 Прочитан [ai_helper]: autopilot.py (138 строк)
+[10:25:25] ✅ Сохранён [ai_helper]: userscript/ai_helper_bridge.user.js
