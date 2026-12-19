@@ -1,16 +1,16 @@
 {
   "pid": 16312,
-  "updated_at": "2026-12-19 10:26:57",
+  "updated_at": "2026-12-19 10:27:19",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 0,
         "done": 148,
         "failed": 6,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Обнови README.md на профессиональном английском: добавь блок Quickstart (запуск в 1 клик и установка Tampermonkey-скрипта), схему архитектуры Multi-Backend Worker Pool (Gemini + ChatGPT + Qwen) + AST Validation, место под скриншот/GIF интерфейса и описание модулей"
+        "next_task": null
       },
       "verify": {
         "checked_py": 65,
