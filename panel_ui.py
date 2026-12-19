@@ -113,6 +113,14 @@ async function loadState() {
   sb.textContent = d.paused ? '⏸ ПАУЗА' : (d.current_task ? '⚡ РАБОТАЕТ' : '🟢 ГОТОВ');
   sb.style.background = d.paused ? '#da3633' : (d.current_task ? '#1f6feb' : '#238636');
   document.getElementById('curTask').textContent = d.current_task ? 'В работе: ' + d.current_task : 'Очередь свободна';
+  const wb = document.getElementById('workersBar');
+  const ws = d.workers || [];
+  wb.innerHTML = ws.length
+    ? ws.map(w => {
+        const ico = w.status === 'busy' ? '⚡' : (w.status === 'cooldown' ? '⏳' : '🟢');
+        return `<span class="badge" style="background:#21262d;border:1px solid #30363d">${ico} ${w.provider} (${w.status})</span>`;
+      }).join('')
+    : '<span style="color:#8b949e">Браузерные воркеры не подключены</span>';
   const lb = document.getElementById('logsBox');
   lb.textContent = d.logs.join('\\n'); lb.scrollTop = lb.scrollHeight;
 }
