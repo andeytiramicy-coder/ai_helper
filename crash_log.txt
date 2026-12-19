@@ -7843,3 +7843,4 @@ ValueError: Синтаксическая ошибка в multi_radar.py (стр�
 [10:35:41] ▶️ [ai_helper] Старт: Проект: ai_helper | Объедини autopilot.py, task_watcher.py и remote_bridge.py: добавь в единый HTTP-сервер реестр активных браузерных воркеров (Gemini, ChatGPT, Qwen Chat) по worker_id с отслеживанием статусов (online/busy/cooldown) и отображением их состояния в /api/state и мобильной панели
 [10:36:01] 📖 Прочитан [ai_helper]: engine.py (344 строк)
 [10:36:20] 🩹 Патч применён [ai_helper]: engine.py
+[10:36:41] 🩹 Патч применён [ai_helper]: engine.py

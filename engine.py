@@ -233,10 +233,16 @@ def _fail_and_next(proj: Path, reason: str) -> dict:
 
 def handle_step(data: dict) -> dict:
     base_proj = get_project_dir()
-    if STATE.get("paused"):
+    raw_text = fix_mojibake(str(data.get("codeBlock") or data.get("text") or data.get("response") or data.get("answer") or ""))
+    req_status = str(data.get("status") or ("busy" if raw_text.strip() else "online")).lower()
+    cd_sec = int(data.get("cooldown_sec") or (60 if req_status == "cooldown" else 0))
+    w_info = update_worker_status(data, status=req_status, cooldown_sec=cd_sec)
+    if w_info.get("status") == "cooldown":
         return {"action": "wait"}
 
-    raw_text = fix_mojibake(str(data.get("codeBlock") or data.get("text") or data.get("response") or ""))
+    if STATE.get("paused"):
+        update_worker_status(data, status="online")
+        return {"action": "wait"}
 
     if not STATE.get("current_task"):
         nxt = _find_global_next_task(base_proj, switch_now=True)
