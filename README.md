@@ -1,6 +1,11 @@
 # AI Code Factory (`ai_helper`)
 
-An autonomous multi-project code generation orchestrator featuring **AST syntax validation**, **self-healing execution guards**, **remote mobile control**, and a **Multi-Backend Browser Bridge** supporting **Gemini**, **ChatGPT**, and **Qwen Chat** with zero API lock-in.
+# AI Code Factory — Deterministic AI Coding That Never Breaks Your Working Files
+
+Build multi-project software step-by-step, function by function, using free browser sessions (Gemini, ChatGPT, Qwen) or APIs—with strict AST checks, automatic backups, step logs, `.jar` packaging, and remote mobile control.
+
+👉 **[Interactive Visual Guide & Walkthrough](ССЫЛКА_НА_ТВОЙ_САЙТ_С_ГАЙДОМ)**
+
 
 <!-- TODO: Replace with actual 15-20s demo GIF or screenshot of Desktop Hub + Browser Bridge -->
 ![AI Code Factory Demo](docs/demo_preview.gif)
