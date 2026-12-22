@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 15:51:22
+ОБНОВЛЕНО: 2026-12-22 16:19:50
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
@@ -15,6 +15,7 @@
     def do_POST() [97..111]
     def log_message() [113..113]
   def _auto_queue_loop() [118..129]
+📄 boot_check.py (76 стр.) — Ошибка синтаксиса: invalid non-printable character U+FEFF (boot_check.py, line 1)
 📄 code_indexer.py (200 стр.)
   def _parse_py_outline() [9..38]
   def build_project_outline() [41..58]
@@ -113,14 +114,12 @@
   def build_twilight_jar() [27..89]
   def build_project_archive() [92..127]
 📄 hub_core.py (150 стр.)
-  def create_desktop_shortcut() [31..42]
-  class BaseControlCenter [44..150]
-    def __init__() [45..68]
-    def _sy
+  def 
 ... (оглавление сокращено по лимиту)
-ФАЙЛЫ (47):
+ФАЙЛЫ (48):
 - api_actions.py
 - autopilot.py
+- boot_check.py
 - code_indexer.py
 - crash_guard.py
 - departments.json
