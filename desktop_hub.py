@@ -287,7 +287,7 @@ class AIControlCenter(tk.Tk):
             sp,
             f"{key}.log",
             lambda l: self.after(0, lambda x=l: self._log(x)),
-            lambda rc, k=key, lb=lbl: self.after(0, lambda: self._on_service_exit(k, lb, rc)),
+            lambda rc, cr=None, k=key, lb=lbl: self.after(0, lambda: self._on_service_exit(k, lb, rc, cr)),
         )
 
     def _stop_single_service(self, key: str) -> None:
