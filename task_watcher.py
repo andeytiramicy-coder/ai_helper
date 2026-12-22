@@ -1,3 +1,4 @@
+import crash_guard  # noqa: F401
 import ast
 import json
 import os

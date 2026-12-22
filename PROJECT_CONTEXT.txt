@@ -1,20 +1,20 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 15:13:41
+ОБНОВЛЕНО: 2026-12-22 15:35:57
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
   def _clear_stop_and_wake() [28..36]
   def dispatch_post() [39..157]
-📄 autopilot.py (138 стр.)
-  class Handler [23..112]
-    def _cors() [26..30]
-    def _send_raw() [32..41]
-    def _json() [43..45]
-    def do_OPTIONS() [47..48]
-    def do_GET() [50..94]
-    def do_POST() [96..110]
-    def log_message() [112..112]
-  def _auto_queue_loop() [117..128]
+📄 autopilot.py (139 стр.)
+  class Handler [24..113]
+    def _cors() [27..31]
+    def _send_raw() [33..42]
+    def _json() [44..46]
+    def do_OPTIONS() [48..49]
+    def do_GET() [51..95]
+    def do_POST() [97..111]
+    def log_message() [113..113]
+  def _auto_queue_loop() [118..129]
 📄 code_indexer.py (200 стр.)
   def _parse_py_outline() [9..38]
   def build_project_outline() [41..58]
@@ -22,25 +22,27 @@
   def _extract_ast_map() [67..104]
   def build_project_guide() [107..155]
   def read_file_slice() [158..200]
-📄 desktop_hub.py (707 стр.)
-  def create_desktop_shortcut() [37..48]
-  class AIControlCenter [51..704]
-    def __init__() [52..71]
-    def _close_legacy_mini_window() [73..83]
-    def _log() [85..87]
-    def clear_log() [89..90]
-    def on_term_ctrl_key() [92..108]
-    def term_history_nav() [110..117]
-    def stop_terminal_command() [119..129]
-    def copy_ai_system_prompt() [130..154]
-    def copy_log_to_clipboard() [156..164]
-    def run_terminal_command() [166..216]
-    def _is_service_alive() [218..222]
-    def _is_autopilot_running() [224..225]
-    def _is_factory_mode_project() [227..228]
-    def _start_single_service() [230..244]
-    def _stop_single_service() [246..255]
-    def set_factory_running() [257..264]
+📄 crash_guard.py (13 стр.)
+  def _log_crash() [5..11]
+📄 desktop_hub.py (708 стр.)
+  def create_desktop_shortcut() [38..49]
+  class AIControlCenter [52..705]
+    def __init__() [53..72]
+    def _close_legacy_mini_window() [74..84]
+    def _log() [86..88]
+    def clear_log() [90..91]
+    def on_term_ctrl_key() [93..109]
+    def term_history_nav() [111..118]
+    def stop_terminal_command() [120..130]
+    def copy_ai_system_prompt() [131..155]
+    def copy_log_to_clipboard() [157..165]
+    def run_terminal_command() [167..217]
+    def _is_service_alive() [219..223]
+    def _is_autopilot_running() [225..226]
+    def _is_factory_mode_project() [228..229]
+    def _start_single_service() [231..245]
+    def _stop_single_service() [247..256]
+    def set_factory_running() [258..265]
   ... ещё 33 элементов
 📄 engine.py (443 стр.)
   def update_worker_status() [65..81]
@@ -114,13 +116,14 @@
   def create_desktop_shortcut() [31..42]
   class BaseControlCenter [44..150]
     def __init__() [45..68]
-    def _sync_add_task_btn_visibility() [70..80]
-    def _close_lega
+    def _sync_
 ... (оглавление сокращено по лимиту)
-ФАЙЛЫ (45):
+ФАЙЛЫ (47):
 - api_actions.py
 - autopilot.py
 - code_indexer.py
+- crash_guard.py
+- departments.json
 - desktop_hub.py
 - engine.py
 - factory_kernel.py

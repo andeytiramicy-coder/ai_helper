@@ -1,19 +1,19 @@
 {
-  "pid": 15756,
-  "updated_at": "2026-12-22 15:13:37",
+  "pid": 18404,
+  "updated_at": "2026-12-22 15:35:54",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 4,
         "done": 148,
         "failed": 9,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Шаг 3: Прочитай desktop_hub.py и hub_ui.py вокруг списка проектов (left / proj_list), добавь кнопку \"+\" рядом с заголовком Проекты / Плагины для добавления существующей папки проекта или создания нового проекта в текущем отделе."
+        "next_task": "Проект: ai_helper | Шаг 1: Прочитай hub_ui.py вокруг dept_hbar и dscroll_wrap, удали горизонтальный ttk.Scrollbar (dept_hbar), оставив прокрутку отделов колёсиком мыши и компактные тёмные кнопки-стрелки ◀ и ▶ по краям панели отделов."
       },
       "verify": {
-        "checked_py": 67,
+        "checked_py": 68,
         "syntax_ok": true,
         "syntax_errors": [],
         "smoke": []

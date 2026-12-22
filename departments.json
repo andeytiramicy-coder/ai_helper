@@ -1,0 +1,52 @@
+{
+  "departments": {
+    "Minecraft TwilightFox": {
+      "root_dir": "C:\\Projects",
+      "projects": [
+        "TwilightCoreEngine",
+        "mc_server_launcher",
+        "TwilightFox-Plugins",
+        "TwilightBreweryAddon",
+        "TwilightProfessions",
+        "TwilightArtifacts",
+        "TwilightRaces",
+        "TwilightShop",
+        "TwilightResourceWorld",
+        "TwilightCrafts",
+        "TwilightFurniture",
+        "TwilightEvents",
+        "TwilightHub"
+      ]
+    },
+    "Бизнес-отдел": {
+      "root_dir": "C:\\Projects",
+      "projects": [
+        "lead_radar",
+        "builders_parser",
+        "wb_stocks_service",
+        "Hunterjob",
+        "my_bot",
+        "сайт",
+        "verblume-v2"
+      ]
+    },
+    "Хелпер и Инфра": {
+      "root_dir": "C:\\Projects",
+      "projects": [
+        "ai_helper",
+        "Exchange"
+      ]
+    },
+    "Игровой отдел": {
+      "root_dir": "C:\\Projects",
+      "projects": [
+        "chaosvale",
+        "chaosvale-3-ddddd",
+        "chaosvaletest",
+        "godot_souls",
+        "Swordtest"
+      ]
+    }
+  },
+  "project_paths": {}
+}
