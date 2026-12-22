@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 16:40:50
+ОБНОВЛЕНО: 2026-12-22 16:41:26
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
@@ -118,7 +118,7 @@
   class BaseControlCenter [44..150]
  
 ... (оглавление сокращено по лимиту)
-ФАЙЛЫ (47):
+ФАЙЛЫ (48):
 - api_actions.py
 - autopilot.py
 - code_indexer.py
@@ -159,6 +159,7 @@
 - stress_test/big_module.py
 - task_queue.py
 - task_watcher.py
+- tests/test_integrity.py
 - text_codec.py
 - tracker_excel.py
 - twilight_templates.py
