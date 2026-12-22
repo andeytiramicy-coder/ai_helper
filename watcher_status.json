@@ -1,16 +1,16 @@
 {
   "pid": 4192,
-  "updated_at": "2026-12-22 14:24:07",
+  "updated_at": "2026-12-22 14:24:41",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 5,
+        "pending": 4,
         "done": 148,
         "failed": 8,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Шаг 2: В code_indexer.py добавь функцию build_project_guide(), которая через ast собирает карту строк (блоки импортов, классы, функции + первую строку docstring) и объединяет её с описаниями модулей из PROJECT_GUIDE.json."
+        "next_task": "Проект: ai_helper | Шаг 3: В engine.py подключи автообновление карты из code_indexer.py после каждого изменения файла и подставляй в start_task_prompt() только краткий паспорт модулей + карту строк файлов, упомянутых в задаче."
       },
       "verify": {
         "checked_py": 67,

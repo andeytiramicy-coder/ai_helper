@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 import re
 import sys
+from code_indexer import build_project_guide
 from factory_kernel import KERNEL
 import file_ops
 from file_ops import (
