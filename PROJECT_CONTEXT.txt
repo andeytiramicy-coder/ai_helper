@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 16:30:11
+ОБНОВЛЕНО: 2026-12-22 16:31:08
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
@@ -99,15 +99,15 @@
   def is_project_allowed() [39..40]
   def toggle_project_allowed() [42..51]
   def clean_and_prepare_repo() [53..75]
-📄 hub_actions.py (242 стр.)
-  def wake_autopilot_after_add() [41..56]
-  def open_add_task_dialog() [59..129]
-  def is_proj_running() [131..135]
-  def stop_proj_process() [138..148]
-  def start_proj_process() [151..166]
-  def build_all_twilight_jars_action() [169..218]
-  def run_stress_test_action() [221..235]
-  def open_excel_action() [238..242]
+📄 hub_actions.py (243 стр.)
+  def wake_autopilot_after_add() [42..57]
+  def open_add_task_dialog() [60..130]
+  def is_proj_running() [132..136]
+  def stop_proj_process() [139..149]
+  def start_proj_process() [152..167]
+  def build_all_twilight_jars_action() [170..219]
+  def run_stress_test_action() [222..236]
+  def open_excel_action() [239..243]
 📄 hub_builders.py (127 стр.)
   def find_archiver() [17..24]
   def build_twilight_jar() [27..89]

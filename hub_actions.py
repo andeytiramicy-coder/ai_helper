@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from tkinter import messagebox
 
+from i18n import t
 from hub_runners import (
     HELPER_DIR,
     build_project_archive,
@@ -59,7 +60,7 @@ def wake_autopilot_after_add() -> None:
 def open_add_task_dialog(app) -> None:
     app.update_idletasks()
     dlg = tk.Toplevel(app)
-    dlg.title(f"Новые задачи -> {app.current_project}")
+    dlg.title(t("dlg.add_tasks_title", "New tasks -> {proj}", proj=app.current_project))
     w, h = 540, 290
     x = app.winfo_rootx() + (app.winfo_width() - w) // 2
     y = app.winfo_rooty() + (app.winfo_height() - h) // 2
@@ -70,7 +71,7 @@ def open_add_task_dialog(app) -> None:
 
     tk.Label(
         dlg,
-        text=f"Вставь задачу для {app.current_project} (каждая строка — отдельная задача):",
+        text=t("dlg.add_tasks_hint", "Enter task for {proj} (each line is a separate task):", proj=app.current_project),
         bg="#0f172a",
         fg="#38bdf8",
         font=("Segoe UI", 10, "bold"),
@@ -125,8 +126,8 @@ def open_add_task_dialog(app) -> None:
 
     bar = tk.Frame(dlg, bg="#0f172a")
     bar.pack(fill=tk.X, padx=12, pady=10)
-    tk.Button(bar, text="📋 Вставить из буфера", bg="#334155", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=_paste).pack(side=tk.LEFT)
-    tk.Button(bar, text="✅ Добавить в очередь", bg="#16a34a", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=5, cursor="hand2", command=_save).pack(side=tk.RIGHT)
+    tk.Button(bar, text=f"📋 {t('dlg.paste_clipboard', 'Paste from clipboard')}", bg="#334155", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=_paste).pack(side=tk.LEFT)
+    tk.Button(bar, text=f"✅ {t('dlg.add_to_queue', 'Add to queue')}", bg="#16a34a", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=5, cursor="hand2", command=_save).pack(side=tk.RIGHT)
 
 def is_proj_running(app, proj: str) -> bool:
     p = app.procs.get(proj)
@@ -150,18 +151,18 @@ def stop_proj_process(app, proj: str) -> None:
 
 def start_proj_process(app, proj: str) -> None:
     on_line = lambda l: app.after(0, lambda x=l: app._log(x)) if app.current_project == proj else None
-    on_exit = lambda rc: app.after(0, lambda: (app._log(f"⏹ [{proj}] завершён ({rc})."), app.select_project(app.current_project, force=True)))
-    if app.current_dept == "Игровой отдел":
-        app._log(f"🎮 Запуск Godot для {proj}...")
+    on_exit = lambda rc: app.after(0, lambda: (app._log(f"⏹ {t('proc.exited', '[{proj}] exited ({rc}).', proj=proj, rc=rc)}"), app.select_project(app.current_project, force=True)))
+    if app.current_dept in ("Игровой отдел", "Game Dept"):
+        app._log(f"🎮 {t('proc.godot_start', 'Starting Godot for {proj}...', proj=proj)}")
         proc = launch_godot_project(proj, on_line, on_exit)
         if proc:
             app.procs[proj] = proc
         return
     sp = PROJECTS_ROOT / proj / ENTRY_SCRIPTS.get(proj, "main.py")
     if not sp.exists():
-        messagebox.showwarning("Нет скрипта", f"Не найден: {sp}")
+        messagebox.showwarning(t("dlg.no_script_title", "Missing script"), t("dlg.no_script_msg", "Not found: {sp}", sp=sp))
         return
-    app._log(f"🚀 Запуск {sp.name} (лог: {proj}/run.log)...")
+    app._log(f"🚀 {t('proc.starting', 'Starting {name} (log: {proj}/run.log)...', name=sp.name, proj=proj)}")
     from hub_runners import spawn_logged_process
     app.procs[proj] = spawn_logged_process(proj, sp, "run.log", on_line, on_exit)
 
@@ -169,7 +170,7 @@ def start_proj_process(app, proj: str) -> None:
 def build_all_twilight_jars_action(app) -> None:
     builder = HELPER_DIR / "jar_builder.py"
     if not builder.exists():
-        app._log("❌ Файл jar_builder.py не найден.")
+        app._log(f"❌ {t('jar.builder_missing', 'File jar_builder.py not found.')}")
         return
     plugins = list(DEPARTMENTS.get("Minecraft TwilightFox", []))
 
@@ -177,14 +178,14 @@ def build_all_twilight_jars_action(app) -> None:
         batch_id = f"JAR-{datetime.now().strftime('%H%M%S')}"
         stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         fin_stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-        app.after(0, lambda: app._log(f"\n🚀 [{batch_id}] Пакетная сборка {len(plugins)} плагинов TwilightFox..."))
+        app.after(0, lambda: app._log(f"\n🚀 {t('jar.batch_start', '[{batch_id}] Batch building {count} TwilightFox plugins...', batch_id=batch_id, count=len(plugins))}"))
         ok_list, err_list = [], []
         for idx, p in enumerate(plugins, 1):
             p_dir = PROJECTS_ROOT / p
             if not p_dir.exists():
                 continue
             item_id = f"{batch_id}-{idx:02d}"
-            app.after(0, lambda name=p, bid=item_id: app._log(f"🔨 [{bid}] Сборка {name}..."))
+            app.after(0, lambda name=p, bid=item_id: app._log(f"🔨 {t('jar.building_item', '[{bid}] Building {name}...', bid=bid, name=name)}"))
             res = subprocess.run(
                 [sys.executable, str(builder), p],
                 cwd=str(HELPER_DIR),
@@ -204,13 +205,13 @@ def build_all_twilight_jars_action(app) -> None:
                 pass
             if ok:
                 ok_list.append(p)
-                record_task_event(p, f"[{item_id}] Сборка JAR ({p})", "ГОТОВО", finished_at=fin_stamp)
+                record_task_event(p, f"[{item_id}] Build JAR ({p})", "ГОТОВО", finished_at=fin_stamp)
             else:
                 err_list.append(p)
-                record_task_event(p, f"[{item_id}] Сборка JAR ({p})", "ОШИБКА", finished_at=fin_stamp, error_log=out[-2500:])
-                app.after(0, lambda name=p, bid=item_id, msg=out[-500:]: app._log(f"❌ [{bid}] Ошибка в {name}:\n{msg}"))
+                record_task_event(p, f"[{item_id}] Build JAR ({p})", "ОШИБКА", finished_at=fin_stamp, error_log=out[-2500:])
+                app.after(0, lambda name=p, bid=item_id, msg=out[-500:]: app._log(f"❌ {t('jar.item_error', '[{bid}] Error in {name}:', bid=bid, name=name)}\n{msg}"))
         sync_all_history()
-        summary = f"\n📊 [{batch_id}] Итог сборки JAR: ✅ Успешно: {len(ok_list)} | ❌ С ошибками: {len(err_list)}"
+        summary = f"\n📊 {t('jar.batch_summary', '[{batch_id}] JAR build summary: ✅ Success: {ok} | ❌ Failed: {err}', batch_id=batch_id, ok=len(ok_list), err=len(err_list))}"
         if err_list:
             summary += f" ({', '.join(err_list)})"
         app.after(0, lambda: (app._log(summary), app.select_project(app.current_project, force=True)))
@@ -231,7 +232,7 @@ def run_stress_test_action(app) -> None:
     tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + stress_task + "\n", encoding="utf-8")
     record_task_event("ai_helper", stress_task, "В ОЧЕРЕДИ")
     app.set_factory_running(True)
-    app._log("🧪 Запущен стресс-тест фабрики на 540+ строк (stress_test/big_module.py)!")
+    app._log(f"🧪 {t('stress.started', 'Started 540+ line factory stress test (stress_test/big_module.py)!')}")
     app.select_project("ai_helper", force=True)
 
 
