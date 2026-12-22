@@ -1,8 +1,8 @@
 import os
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, simpledialog, ttk
 from i18n import SUPPORTED_LANGS, get_lang, set_lang, t as tr
-from tracker_excel import DEPARTMENTS, PROJECTS_ROOT
+from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, add_department
 
 def make_btn(p, t: str, bg: str, cmd) -> tk.Button:
     return tk.Button(p, text=t, bg=bg, fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=cmd)
@@ -54,9 +54,59 @@ def build_hub_widgets(app, core_services: dict) -> None:
 
     dbar = ttk.Frame(app, padding=(10, 0, 10, 8))
     dbar.pack(fill=tk.X)
-    app.dept_btns = {d: tk.Button(dbar, text=d, font=("Segoe UI", 10, "bold"), bg="#1e293b", fg="#e2e8f0", relief=tk.FLAT, padx=14, pady=6, cursor="hand2", command=lambda x=d: app.select_department(x)) for d in DEPARTMENTS}
-    for b in app.dept_btns.values():
-        b.pack(side=tk.LEFT, padx=4)
+    dscroll_wrap = tk.Frame(dbar, bg="#0f172a")
+    dscroll_wrap.pack(side=tk.LEFT, fill=tk.X, expand=True)
+    app.dept_canvas = tk.Canvas(dscroll_wrap, height=34, bg="#0f172a", highlightthickness=0, bd=0)
+    app.dept_canvas.pack(side=tk.TOP, fill=tk.X, expand=True)
+    app.dept_hbar = ttk.Scrollbar(dscroll_wrap, orient=tk.HORIZONTAL, command=app.dept_canvas.xview)
+    app.dept_hbar.pack(side=tk.TOP, fill=tk.X, pady=(2, 0))
+    app.dept_canvas.configure(xscrollcommand=app.dept_hbar.set)
+    app.dept_inner = tk.Frame(app.dept_canvas, bg="#0f172a")
+    app.dept_canvas.create_window((0, 0), window=app.dept_inner, anchor="nw")
+    app.dept_inner.bind("<Configure>", lambda _e: app.dept_canvas.configure(scrollregion=app.dept_canvas.bbox("all")))
+    app.dept_canvas.bind("<MouseWheel>", lambda e: app.dept_canvas.xview_scroll(int(-1 * (e.delta / 120)), "units"))
+
+    def _rebuild_dept_buttons() -> None:
+        for w in app.dept_inner.winfo_children():
+            w.destroy()
+        app.dept_btns = {}
+        cur_d = getattr(app, "current_dept", None)
+        for d in DEPARTMENTS:
+            btn = tk.Button(
+                app.dept_inner,
+                text=d,
+                font=("Segoe UI", 10, "bold"),
+                bg="#2563eb" if d == cur_d else "#1e293b",
+                fg="#e2e8f0",
+                relief=tk.FLAT,
+                padx=14,
+                pady=6,
+                cursor="hand2",
+                command=lambda x=d: app.select_department(x),
+            )
+            btn.pack(side=tk.LEFT, padx=4)
+            btn.bind("<MouseWheel>", lambda e: app.dept_canvas.xview_scroll(int(-1 * (e.delta / 120)), "units"))
+            app.dept_btns[d] = btn
+        app.dept_inner.update_idletasks()
+        app.dept_canvas.configure(scrollregion=app.dept_canvas.bbox("all"))
+
+    def _on_add_department() -> None:
+        dept_name = simpledialog.askstring("Новый отдел", "Введите название нового отдела:", parent=app)
+        if not dept_name or not dept_name.strip():
+            return
+        clean_name = dept_name.strip()
+        chosen_dir = filedialog.askdirectory(title=f"Корневая директория для «{clean_name}»", initialdir=str(PROJECTS_ROOT), parent=app)
+        if not chosen_dir:
+            return
+        if add_department(clean_name, chosen_dir):
+            _rebuild_dept_buttons()
+            app.select_department(clean_name)
+
+    app.rebuild_dept_buttons = _rebuild_dept_buttons
+    _rebuild_dept_buttons()
+    app.btn_add_dept = make_btn(dbar, "+", "#16a34a", _on_add_department)
+    app.btn_add_dept.configure(font=("Segoe UI", 11, "bold"), padx=12, pady=4)
+    app.btn_add_dept.pack(side=tk.RIGHT, padx=(8, 0), anchor="n")
 
     body = ttk.Frame(app, padding=(10, 4, 10, 10))
     body.pack(fill=tk.BOTH, expand=True)
