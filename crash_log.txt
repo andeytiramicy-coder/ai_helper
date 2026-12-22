@@ -8068,3 +8068,4 @@ ValueError: Синтаксическая ошибка в multi_radar.py (стр�
 [14:25:48] ✅ Сохранён [ai_helper]: locales/ru.json
 [14:25:57] ✅ Сохранён [ai_helper]: locales/en.json
 [14:26:06] ✅ Сохранён [ai_helper]: locales/es.json
+[14:26:15] ✅ Сохранён [ai_helper]: locales/pt.json
