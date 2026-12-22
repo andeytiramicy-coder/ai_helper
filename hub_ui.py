@@ -2,7 +2,7 @@ import os
 import tkinter as tk
 from tkinter import filedialog, simpledialog, ttk
 from i18n import SUPPORTED_LANGS, get_lang, set_lang, t as tr
-from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, add_department
+from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, add_department, add_project_to_department, get_department_dir
 
 def make_btn(p, t: str, bg: str, cmd) -> tk.Button:
     return tk.Button(p, text=t, bg=bg, fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=cmd)
@@ -113,8 +113,62 @@ def build_hub_widgets(app, core_services: dict) -> None:
     left = ttk.Frame(body, width=250, style="Card.TFrame", padding=8)
     left.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 8))
     left.pack_propagate(False)
-    app.lbl_projects_hdr = ttk.Label(left, text=tr("projects_plugins"), background="#1e293b", foreground="#38bdf8", font=("Segoe UI", 10, "bold"))
-    app.lbl_projects_hdr.pack(anchor=tk.W, pady=(0, 6))
+    phead = tk.Frame(left, bg="#1e293b")
+    phead.pack(fill=tk.X, pady=(0, 6))
+    app.lbl_projects_hdr = ttk.Label(phead, text=tr("projects_plugins"), background="#1e293b", foreground="#38bdf8", font=("Segoe UI", 10, "bold"))
+    app.lbl_projects_hdr.pack(side=tk.LEFT)
+
+    def _on_add_project() -> None:
+        cur_dept = getattr(app, "current_dept", None) or next(iter(DEPARTMENTS), "Прочее")
+        base_dir = get_department_dir(cur_dept)
+        dlg = tk.Toplevel(app)
+        dlg.title(f"Добавить проект в «{cur_dept}»")
+        dlg.configure(bg="#1e293b")
+        dlg.resizable(False, False)
+        dlg.transient(app)
+        dlg.grab_set()
+        tk.Label(dlg, text=f"Отдел: {cur_dept}", bg="#1e293b", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, padx=12, pady=(10, 4))
+        tk.Label(dlg, text="Имя нового проекта (создастся в папке отдела):", bg="#1e293b", fg="#cbd5e1", font=("Segoe UI", 9)).pack(anchor=tk.W, padx=12)
+        name_var = tk.StringVar()
+        ent = tk.Entry(dlg, textvariable=name_var, bg="#0f172a", fg="#f8fafc", insertbackground="#38bdf8", font=("Segoe UI", 10), relief=tk.FLAT, width=34)
+        ent.pack(padx=12, pady=(4, 10), ipady=4)
+        ent.focus_set()
+
+        def _create_new(_e=None) -> None:
+            raw = name_var.get().strip()
+            if not raw:
+                return
+            proj_name = add_project_to_department(cur_dept, raw, create_if_missing=True)
+            dlg.destroy()
+            app.select_department(cur_dept)
+            if proj_name in DEPARTMENTS.get(cur_dept, []):
+                idx = DEPARTMENTS[cur_dept].index(proj_name)
+                app.proj_list.selection_clear(0, tk.END)
+                app.proj_list.selection_set(idx)
+                app.select_project(proj_name, force=True)
+
+        def _pick_existing() -> None:
+            chosen = filedialog.askdirectory(title=f"Выберите папку проекта для «{cur_dept}»", initialdir=str(base_dir), parent=dlg)
+            if not chosen:
+                return
+            proj_name = add_project_to_department(cur_dept, chosen, create_if_missing=True)
+            dlg.destroy()
+            app.select_department(cur_dept)
+            if proj_name in DEPARTMENTS.get(cur_dept, []):
+                idx = DEPARTMENTS[cur_dept].index(proj_name)
+                app.proj_list.selection_clear(0, tk.END)
+                app.proj_list.selection_set(idx)
+                app.select_project(proj_name, force=True)
+
+        ent.bind("<Return>", _create_new)
+        brow = tk.Frame(dlg, bg="#1e293b")
+        brow.pack(fill=tk.X, padx=12, pady=(0, 12))
+        make_btn(brow, "✨ Создать новый", "#16a34a", _create_new).pack(side=tk.LEFT, padx=(0, 6))
+        make_btn(brow, "📂 Выбрать папку...", "#2563eb", _pick_existing).pack(side=tk.LEFT)
+
+    app.btn_add_project = make_btn(phead, "+", "#16a34a", _on_add_project)
+    app.btn_add_project.configure(font=("Segoe UI", 10, "bold"), padx=8, pady=1)
+    app.btn_add_project.pack(side=tk.RIGHT)
     app.proj_list = tk.Listbox(left, bg="#0f172a", fg="#f8fafc", selectbackground="#2563eb", font=("Segoe UI", 10), relief=tk.FLAT, highlightthickness=0)
     app.proj_list.pack(fill=tk.BOTH, expand=True)
     app.proj_list.bind("<<ListboxSelect>>", lambda _e: app.select_project(app.proj_list.get(app.proj_list.curselection()[0]), force=True) if app.proj_list.curselection() else None)

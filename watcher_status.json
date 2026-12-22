@@ -1,16 +1,16 @@
 {
   "pid": 15756,
-  "updated_at": "2026-12-22 15:13:09",
+  "updated_at": "2026-12-22 15:13:37",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 9,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Шаг 2: Прочитай hub_ui.py и hub_views.py вокруг dbar и dept_btns, сделай панель отделов с горизонтальным скроллом (бегунком) и кнопкой \"+\" для создания нового отдела с выбором корневой директории через filedialog."
+        "next_task": "Проект: ai_helper | Шаг 3: Прочитай desktop_hub.py и hub_ui.py вокруг списка проектов (left / proj_list), добавь кнопку \"+\" рядом с заголовком Проекты / Плагины для добавления существующей папки проекта или создания нового проекта в текущем отделе."
       },
       "verify": {
         "checked_py": 67,
