@@ -1,5 +1,6 @@
-import ctypes, io, time
+import ctypes, io, json, time
 from PIL import Image, ImageGrab
+from i18n import get_lang, t
 
 user32 = ctypes.windll.user32
 user32.SetProcessDPIAware()
@@ -10,9 +11,9 @@ VK_MAP = {
     "W": 0x57, "A": 0x41, "S": 0x53, "D": 0x44, "E": 0x45, "F": 0x46, "R": 0x52,
 }
 
-SCREEN_HTML = """<!doctype html><html lang="ru"><head><meta charset="utf-8">
+_SCREEN_TEMPLATE = """<!doctype html><html lang="__LANG__"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Экран ПК — AI Factory</title><style>
+<title>__SCREEN_TITLE__</title><style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}
 body{background:#0d1117;color:#e6edf3;font-family:system-ui;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .top{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:8px 10px;background:#161b22;border-bottom:1px solid #30363d;z-index:10}
@@ -36,7 +37,7 @@ input{flex:1;background:#0d1117;border:1px solid #30363d;color:#fff;padding:8px;
   </div>
   <div class="zoom-grp">
     <button class="btn on" id="hdBtn" onclick="toggleHd()">HD</button>
-    <button class="btn" id="rmb" onclick="toggleRmb()">ЛКМ</button>
+    <button class="btn" id="rmb" onclick="toggleRmb()">__LMB_BTN__</button>
   </div>
 </div>
 <div class="view" id="view"><img id="scr" src="/api/shot?hd=1" alt="screen"></div>
@@ -52,11 +53,12 @@ input{flex:1;background:#0d1117;border:1px solid #30363d;color:#fff;padding:8px;
     <button class="btn" onclick="act({type:'key',k:'ESC'})">Esc</button>
   </div>
   <div class="row">
-    <input id="txt" placeholder="Ввести текст на ПК..." onkeydown="if(event.key==='Enter')sendTxt()">
-    <button class="btn" onclick="sendTxt()">Отправить</button>
+    <input id="txt" placeholder="__INPUT_PH__" onkeydown="if(event.key==='Enter')sendTxt()">
+    <button class="btn" onclick="sendTxt()">__SEND_BTN__</button>
   </div>
 </div>
 <script>
+const SCR_I18N = {lmb: __JS_LMB__, rmb: __JS_RMB__, eco: __JS_ECO__};
 let rightMode=false, hdMode=true, scale=1, tx=0, ty=0;
 const DEV = new URLSearchParams(location.search).get('dev') || (document.cookie.match(/dev_id=([^;]+)/)?.[1] || '');
 const img=document.getElementById('scr'), view=document.getElementById('view'), zlbl=document.getElementById('zlbl');
@@ -73,8 +75,8 @@ function applyTransform(){
 }
 function stepZoom(d){scale=Math.max(1,Math.min(5,scale+d));applyTransform();}
 function resetZoom(){scale=1;tx=0;ty=0;applyTransform();}
-function toggleRmb(){rightMode=!rightMode;const b=document.getElementById('rmb');b.textContent=rightMode?'ПКМ':'ЛКМ';b.classList.toggle('on',rightMode);}
-function toggleHd(){hdMode=!hdMode;const b=document.getElementById('hdBtn');b.textContent=hdMode?'HD':'Эконом';b.classList.toggle('on',hdMode);}
+function toggleRmb(){rightMode=!rightMode;const b=document.getElementById('rmb');b.textContent=rightMode?SCR_I18N.rmb:SCR_I18N.lmb;b.classList.toggle('on',rightMode);}
+function toggleHd(){hdMode=!hdMode;const b=document.getElementById('hdBtn');b.textContent=hdMode?'HD':SCR_I18N.eco;b.classList.toggle('on',hdMode);}
 
 function nextFrame(){
   const n=new Image();
@@ -131,6 +133,31 @@ view.addEventListener('touchend',e=>{
 function act(payload){fetch('/api/input',{method:'POST',headers:{'Content-Type':'application/json','X-Dev-Token':DEV},body:JSON.stringify(payload)})}
 function sendTxt(){const i=document.getElementById('txt');if(!i.value)return;act({type:'text',text:i.value});i.value=''}
 </script></body></html>"""
+
+def render_screen_html() -> str:
+    html = _SCREEN_TEMPLATE
+    repl = {
+        "__LANG__": get_lang(),
+        "__SCREEN_TITLE__": t("screen.title", "PC Screen — AI Factory"),
+        "__LMB_BTN__": t("screen.lmb", "LMB"),
+        "__INPUT_PH__": t("screen.input_ph", "Type text on PC..."),
+        "__SEND_BTN__": t("screen.send_btn", "Send"),
+        "__JS_LMB__": json.dumps(t("screen.lmb", "LMB"), ensure_ascii=False),
+        "__JS_RMB__": json.dumps(t("screen.rmb", "RMB"), ensure_ascii=False),
+        "__JS_ECO__": json.dumps(t("screen.eco", "Eco"), ensure_ascii=False),
+    }
+    for k, v in repl.items():
+        html = html.replace(k, v)
+    return html
+
+class _DynamicScreenHTML(str):
+    def __new__(cls):
+        return super().__new__(cls, render_screen_html())
+
+    def encode(self, encoding: str = "utf-8", errors: str = "strict") -> bytes:
+        return render_screen_html().encode(encoding, errors)
+
+SCREEN_HTML = _DynamicScreenHTML()
 
 
 def capture_jpeg(hd: bool = True) -> bytes:
