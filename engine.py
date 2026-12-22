@@ -1,3 +1,4 @@
+import ast
 from datetime import datetime
 from pathlib import Path
 import re
@@ -50,6 +51,7 @@ STATE = {
     "retries": 0,
     "last_proj": None,
     "last_file": None,
+    "modified_py_files": [],
     "paused": False,
     "manager_req": None,
     "manager_ans": "",
@@ -198,6 +200,7 @@ def start_task_prompt(proj: Path, task: str) -> str:
     STATE["current_task"] = task
     STATE["task_proj"] = str(target_proj)
     STATE["retries"] = 0
+    STATE["modified_py_files"] = []
     log(f"▶️ [{target_proj.name}] Старт: {task}")
     return (
         f"Проект: {target_proj.name} ({target_proj})\n"
@@ -335,6 +338,8 @@ def handle_step(data: dict) -> dict:
             if STATE["retries"] >= MAX_RETRIES:
                 return _fail_and_next(target_proj, err)
             return note_sent({"action": "reply", "text": f"⚠️ Ошибка PATCH: {err}. Прочитай файл через READ и повтори точный PATCH."}, task)
+        if rel_path.endswith(".py") and rel_path not in STATE.setdefault("modified_py_files", []):
+            STATE["modified_py_files"].append(rel_path)
         log(f"🩹 Патч применён [{target_proj.name}]: {rel_path}")
     elif cmd in ("CREATE", "REPLACE_ALL", "OVERWRITE", "UPDATE", "APPEND"):
         code = clean_markdown(body)
@@ -356,6 +361,8 @@ def handle_step(data: dict) -> dict:
 
         write_with_backup(target_proj, rel_path, code, append=append)
         STATE["last_file"] = rel_path
+        if rel_path.endswith(".py") and rel_path not in STATE.setdefault("modified_py_files", []):
+            STATE["modified_py_files"].append(rel_path)
 
         if was_truncated:
             tail_preview = "\n".join(code.splitlines()[-3:])
@@ -383,6 +390,28 @@ def handle_step(data: dict) -> dict:
     git_commit(target_proj, f"ai: {cmd} {rel_path}")
 
     if "=== DONE ===" in source and not was_truncated:
+        py_files = list(dict.fromkeys(STATE.get("modified_py_files", [])))
+        if rel_path.endswith(".py") and cmd != "DELETE" and rel_path not in py_files:
+            py_files.append(rel_path)
+        for py_rel in py_files:
+            py_path = (target_proj / py_rel).resolve()
+            if not py_path.is_file():
+                continue
+            try:
+                ast.parse(py_path.read_text("utf-8", errors="ignore"), filename=py_rel)
+            except SyntaxError as exc:
+                err_hint = f"{py_rel}:{exc.lineno or '?'}:{exc.offset or '?'} — {exc.msg}"
+                STATE["retries"] += 1
+                if STATE["retries"] >= MAX_RETRIES:
+                    return _fail_and_next(target_proj, f"SyntaxError в {err_hint}")
+                return note_sent(
+                    {
+                        "action": "reply",
+                        "text": f"⚠️ DONE отклонён: синтаксическая ошибка в {err_hint}. Исправь файл через PATCH или REPLACE_ALL и повтори === DONE ===.",
+                    },
+                    task,
+                )
+        STATE["modified_py_files"] = []
         _mark_done_everywhere(target_proj, task, "DONE")
         STATE["current_task"] = None
         log(f"🎉 Выполнено [{target_proj.name}]: {task}")

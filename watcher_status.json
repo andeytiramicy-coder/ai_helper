@@ -1,16 +1,16 @@
 {
-  "pid": 7876,
-  "updated_at": "2026-12-22 14:07:25",
+  "pid": 15384,
+  "updated_at": "2026-12-22 14:13:20",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 3,
         "done": 148,
         "failed": 8,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Провести аудит синтаксиса и работоспособности обновлённых модулей (i18n.py, hub_ui.py, hub_views.py, hub_actions.py), убедиться в корректном переключении RU/EN и обновить описание функции в README.md и README.ru.md."
+        "next_task": "Проект: ai_helper | Шаг 1: Прочитай engine.py вокруг обработки === DONE ===, подключи проверку через ast.parse() для всех изменённых .py файлов перед принятием DONE и отклоняй DONE с подсказкой ошибки, если в коде есть синтаксическая ошибка."
       },
       "verify": {
         "checked_py": 67,
