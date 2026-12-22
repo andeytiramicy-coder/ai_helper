@@ -1,6 +1,6 @@
 {
   "pid": 4192,
-  "updated_at": "2026-12-22 14:27:37",
+  "updated_at": "2026-12-22 14:28:04",
   "projects": {
     "ai_helper": {
       "exists": true,
@@ -14,8 +14,10 @@
       },
       "verify": {
         "checked_py": 67,
-        "syntax_ok": true,
-        "syntax_errors": [],
+        "syntax_ok": false,
+        "syntax_errors": [
+          "hub_ui.py: строка 8 (expected an indented block after function definition on line 7)"
+        ],
         "smoke": []
       }
     },

@@ -8078,3 +8078,6 @@ ValueError: Синтаксическая ошибка в multi_radar.py (стр�
 [14:27:18] 📖 Прочитан [ai_helper]: hub_views.py
 [14:27:27] 📖 Прочитан [ai_helper]: hub_views.py [36, 138]
 [14:27:38] 🩹 Патч применён [ai_helper]: hub_ui.py
+[14:27:47] 📖 Прочитан [ai_helper]: hub_views.py [75, 138]
+[14:27:56] 📖 Прочитан [ai_helper]: hub_views.py [105, 138]
+[14:28:05] 🩹 Патч применён [ai_helper]: hub_views.py

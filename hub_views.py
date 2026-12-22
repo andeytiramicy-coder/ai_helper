@@ -2,9 +2,65 @@ import threading
 import tkinter as tk
 from pathlib import Path
 from git_export import git_push_all_projects, git_push_repo
+from i18n import get_lang, t as tr
 from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, get_project_records
 
 ACTIVE_FILE = Path(__file__).resolve().parent / "active_project.txt"
+
+def apply_language_view(app, core_services: dict | None = None) -> None:
+    cur_lang = get_lang()
+    for code, btn in getattr(app, "lang_btns", {}).items():
+        btn.configure(bg="#2563eb" if code == cur_lang else "#334155")
+    if hasattr(app, "lbl_app_title"):
+        app.lbl_app_title.configure(text=tr("app_title"))
+    if hasattr(app, "btn_push_all"):
+        app.btn_push_all.configure(text=tr("push_all"))
+    if hasattr(app, "btn_excel"):
+        app.btn_excel.configure(text=tr("excel_tracker"))
+    if hasattr(app, "btn_ai_prompt"):
+        app.btn_ai_prompt.configure(text=tr("ai_prompt"))
+    if hasattr(app, "lbl_projects_hdr"):
+        app.lbl_projects_hdr.configure(text=tr("projects_plugins"))
+    if hasattr(app, "btn_add_task"):
+        app.btn_add_task.configure(text=tr("btn_add_task"))
+    if hasattr(app, "btn_push_git"):
+        app.btn_push_git.configure(text=tr("btn_push_git"))
+    if hasattr(app, "btn_stress"):
+        app.btn_stress.configure(text=tr("btn_stress_test"))
+    if hasattr(app, "btn_restart_proc"):
+        app.btn_restart_proc.configure(text=tr("btn_restart"))
+    if hasattr(app, "btn_build_all_jars"):
+        app.btn_build_all_jars.configure(text=tr("btn_build_all_jars"))
+    if hasattr(app, "btn_jar_log"):
+        app.btn_jar_log.configure(text=tr("btn_jar_log"))
+    if hasattr(app, "btn_folder"):
+        app.btn_folder.configure(text=tr("btn_folder"))
+    if hasattr(app, "scope_btns"):
+        if "ALL" in app.scope_btns:
+            app.scope_btns["ALL"].configure(text=tr("scope_all"))
+        if "ONLY" in app.scope_btns:
+            app.scope_btns["ONLY"].configure(text=tr("scope_only"))
+    if hasattr(app, "status_btns"):
+        for st_key, tr_key in [("ALL", "filter_all"), ("В ОЧЕРЕДИ", "filter_queued"), ("ГОТОВО", "filter_done"), ("ОШИБКА", "filter_error")]:
+            if st_key in app.status_btns:
+                app.status_btns[st_key].configure(text=tr(tr_key))
+    if hasattr(app, "btn_refresh"):
+        app.btn_refresh.configure(text=tr("btn_refresh"))
+    if hasattr(app, "tree"):
+        for col, tr_key in [("id", "col_id"), ("status", "col_status"), ("task", "col_task"), ("fin", "col_time"), ("err", "col_err")]:
+            app.tree.heading(col, text=tr(tr_key))
+    if hasattr(app, "lbl_term_hint"):
+        app.lbl_term_hint.configure(text=tr("terminal_hint"))
+    if hasattr(app, "btn_clear_log"):
+        app.btn_clear_log.configure(text=tr("btn_clear"))
+    if hasattr(app, "btn_copy_log"):
+        app.btn_copy_log.configure(text=tr("btn_copy_log"))
+    if hasattr(app, "btn_term_stop"):
+        app.btn_term_stop.configure(text=tr("btn_stop"))
+    if core_services is not None:
+        update_svc_btns_view(app, core_services)
+    if getattr(app, "current_project", None):
+        select_project_view(app, app.current_project, force=True)
 
 def update_svc_btns_view(app, core_services: dict) -> None:
     ap_alive = app._is_autopilot_running()
@@ -24,22 +80,22 @@ def update_svc_btns_view(app, core_services: dict) -> None:
                         1 for ln in tf.read_text("utf-8", errors="ignore").splitlines()
                         if ln.strip() and not ln.strip().startswith(("[DONE]", "[FAILED]", "[SKIPPED]", "#"))
                     )
-        app.lbl_factory_proj.configure(text=f"Проект: {cur_p} | Задач: {active_cnt}")
+        app.lbl_factory_proj.configure(text=f"{tr('project_prefix')}: {cur_p} | {tr('tasks_prefix')}: {active_cnt}")
         if hasattr(app, "lbl_factory_task"):
             short_t = (cur_t[:68] + "...") if len(cur_t) > 68 else cur_t
-            app.lbl_factory_task.configure(text=f"⚡ {short_t}" if short_t else "Очередь свободна")
+            app.lbl_factory_task.configure(text=f"⚡ {short_t}" if short_t else tr("queue_free"))
         if not ap_alive:
-            st_txt, st_fg = "⚪ ОСТАНОВЛЕН", "#94a3b8"
+            st_txt, st_fg = tr("state_stopped"), "#94a3b8"
         elif paused:
-            st_txt, st_fg = "⏸ ПАУЗА", "#f87171"
+            st_txt, st_fg = tr("state_paused"), "#f87171"
         elif cur_t:
-            st_txt, st_fg = "⚡ РАБОТАЕТ", "#38bdf8"
+            st_txt, st_fg = tr("state_working"), "#38bdf8"
         else:
-            st_txt, st_fg = "🟢 ГОТОВ", "#4ade80"
+            st_txt, st_fg = tr("state_ready"), "#4ade80"
         app.lbl_factory_state.configure(text=st_txt, fg=st_fg)
-        app.btn_factory_toggle.configure(text="⏹ Стоп" if ap_alive else "▶ Запустить", bg="#dc2626" if ap_alive else "#16a34a")
+        app.btn_factory_toggle.configure(text=tr("btn_stop") if ap_alive else tr("btn_start"), bg="#dc2626" if ap_alive else "#16a34a")
     if hasattr(app, "btn_proc") and app._is_factory_mode_project(app.current_project):
-        app.btn_proc.configure(text="⏹ Стоп" if ap_alive else "🚀 Запустить", bg="#dc2626" if ap_alive else "#0d9488")
+        app.btn_proc.configure(text=tr("btn_stop") if ap_alive else tr("btn_launch"), bg="#dc2626" if ap_alive else "#0d9488")
 
 def select_department_view(app, dept: str) -> None:
     app.current_dept = dept
@@ -60,7 +116,7 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
         from github_whitelist import is_project_allowed
         ok = is_project_allowed(proj)
         app.btn_gh_allow.configure(
-            text="✅ В GitHub" if ok else "🚫 Не в GitHub",
+            text=tr("btn_gh_allowed") if ok else tr("btn_gh_denied"),
             bg="#15803d" if ok else "#475569",
         )
     if hasattr(app, "scope_frame"):
@@ -72,7 +128,7 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
     if hasattr(app, "lbl_term_cwd"):
         app.lbl_term_cwd.configure(text=f"PS {proj}>")
     is_java = (app.current_dept == "Minecraft TwilightFox" or proj.startswith("Twilight")) and proj != "mc_server_launcher"
-    app.btn_build.configure(text="🔨 Собрать JAR" if is_java else "🗜 Собрать архив", bg="#d97706" if is_java else "#0284c7")
+    app.btn_build.configure(text=tr("btn_build_jar") if is_java else tr("btn_build_zip"), bg="#d97706" if is_java else "#0284c7")
     for attr, ref, side in (("btn_build_all_jars", app.btn_build, "after"), ("btn_jar_log", getattr(app, "btn_build_all_jars", app.btn_build), "after")):
         w = getattr(app, attr, None)
         if w:
@@ -88,16 +144,16 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
         if not app.btn_proc.winfo_ismapped(): app.btn_proc.pack(side=tk.LEFT, padx=5)
         if not app.btn_restart_proc.winfo_ismapped(): app.btn_restart_proc.pack(side=tk.LEFT, padx=5)
         run = app._is_autopilot_running() if (app._is_factory_mode_project(proj) and proj != "mc_server_launcher") else app._is_proj_running(proj)
-        app.btn_proc.configure(text="⏹ Стоп" if run else "🚀 Запустить", bg="#dc2626" if run else "#0d9488")
+        app.btn_proc.configure(text=tr("btn_stop") if run else tr("btn_launch"), bg="#dc2626" if run else "#0d9488")
     include_all = (proj == "ai_helper" and app.scope_filter == "ALL")
     cur_t = ((getattr(app, "_ap_state", None) or {}).get("current_task") or "").strip()
     all_recs = get_project_records(proj, include_all=include_all)
     recs = all_recs if app.status_filter == "ALL" else [r for r in all_recs if r[1] == app.status_filter]
-    snap = (proj, app.scope_filter, app.status_filter, cur_t, tuple((r[0], r[1], r[4], r[6]) for r in recs))
+    snap = (proj, app.scope_filter, app.status_filter, get_lang(), cur_t, tuple((r[0], r[1], r[4], r[6]) for r in recs))
     if not force and snap == app._last_snapshot:
         return
     app._last_snapshot = snap
-    app.lbl_stat.configure(text=f"✅ Готово: {sum(r[1]=='ГОТОВО' for r in all_recs)} | ⏳ В очереди: {sum(r[1]=='В ОЧЕРЕДИ' for r in all_recs)} | ❌ Ошибок: {sum(r[1]=='ОШИБКА' for r in all_recs)}")
+    app.lbl_stat.configure(text=f"{tr('stat_done')}: {sum(r[1]=='ГОТОВО' for r in all_recs)} | {tr('stat_queued')}: {sum(r[1]=='В ОЧЕРЕДИ' for r in all_recs)} | {tr('stat_errors')}: {sum(r[1]=='ОШИБКА' for r in all_recs)}")
     sel_tid = str(app.tree.item(app.tree.selection()[0], "values")[0]) if app.tree.selection() else None
     yview = app.tree.yview()
     app.tree.delete(*app.tree.get_children())
@@ -119,7 +175,7 @@ def toggle_gh_whitelist_view(app) -> None:
     p = app.current_project
     allowed = toggle_project_allowed(p)
     if hasattr(app, "btn_gh_allow"):
-        app.btn_gh_allow.configure(text="✅ В GitHub" if allowed else "🚫 Не в GitHub", bg="#15803d" if allowed else "#475569")
+        app.btn_gh_allow.configure(text=tr("btn_gh_allowed") if allowed else tr("btn_gh_denied"), bg="#15803d" if allowed else "#475569")
     app._log(f"{'✅ Разрешена отправка на GitHub' if allowed else '🚫 Исключён из GitHub'}: {p}")
 
 def push_git_view(app, push_all: bool = False) -> None:
