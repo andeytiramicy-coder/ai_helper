@@ -1,21 +1,23 @@
 {
   "pid": 15384,
-  "updated_at": "2026-12-22 14:13:53",
+  "updated_at": "2026-12-22 14:14:54",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 8,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Шаг 2: Добавь в engine.py при обработке === DONE === сверку упомянутых в тексте задачи имён файлов с реально изменёнными за текущую задачу файлами — если не все файлы обновлены, отклоняй DONE и проси доделать оставшиеся."
+        "next_task": "Проект: ai_helper | Шаг 3: Расширь README.ru.md через APPEND до полноценного подробного руководства (архитектура системы, описание всех модулей, формат команд READ/PATCH/CREATE/DELETE с примерами и правила работы), используя 2-3 шага через NEXT и закрывая DONE только в самом конце."
       },
       "verify": {
         "checked_py": 67,
-        "syntax_ok": true,
-        "syntax_errors": [],
+        "syntax_ok": false,
+        "syntax_errors": [
+          "engine.py: строка 57 (invalid syntax)"
+        ],
         "smoke": []
       }
     },
