@@ -36,7 +36,7 @@ CRASH_LOG = HELPER_DIR / "crash_log.txt"
 MAX_LINES, MAX_RETRIES = 180, 3
 
 BLOCK_RE = re.compile(
-    r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):\s*([a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+)\s*===\s*\n((?:(?!===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):).)*?)\s*===\s*END\s*===",
+    r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):\s*([a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+(?:\s*\[[^\]]+\])?)\s*===\s*\n((?:(?!===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):).)*?)\s*===\s*END\s*===",
     re.DOTALL,
 )
 
@@ -299,15 +299,28 @@ def handle_step(data: dict) -> dict:
     was_truncated = "=== END ===" not in raw_text
 
     if cmd == "READ":
-        f = (target_proj / rel_path).resolve()
+        import re
+        from code_indexer import read_file_slice
+
+        clean_rel = re.sub(r"\s*[\[\(:]\s*\d+.*$", "", rel_path).strip()
+        f = (target_proj / clean_rel).resolve()
         if not f.is_relative_to(target_proj.resolve()) or not f.exists():
-            return note_sent({"action": "reply", "text": f"Файл {rel_path} не найден в {target_proj.name}. Доступные: {_list_project_files(target_proj)}"}, task)
-        lines = f.read_text("utf-8", errors="ignore").splitlines()
-        total_lines = len(lines)
-        chunk = "\n".join(lines[:260])
-        hint = f" (показаны строки 1–260 из {total_lines}; для правки большого файла используй === PATCH: {rel_path} ===)" if total_lines > 260 else ""
-        log(f"📖 Прочитан [{target_proj.name}]: {rel_path} ({total_lines} строк)")
-        return note_sent({"action": "reply", "text": f"Содержимое {rel_path}{hint}:\n```\n{chunk[:9500]}\n```\nВыполни задачу ({task}). Для существующего файла предпочтительнее точечный === PATCH: {rel_path} ===."}, task)
+            return note_sent({"action": "reply", "text": f"Файл {clean_rel} не найден в {target_proj.name}. Доступные: {_list_project_files(target_proj)}"}, task)
+
+        slice_out = read_file_slice(f, rel_path, default_window=55, max_chars=2300)
+        log(f"📖 Прочитан [{target_proj.name}]: {rel_path}")
+        return note_sent(
+            {
+                "action": "reply",
+                "text": (
+                    f"{slice_out}\n\n"
+                    f"Задача: {task}\n"
+                    f"• Чтобы прочитать нужный диапазон строк, пиши: === READ: {clean_rel} [start, end] ===\n"
+                    f"• Когда нужный кусок прочитан, вноси точечную правку через: === PATCH: {clean_rel} ==="
+                ),
+            },
+            task,
+        )
 
     if cmd == "DELETE":
         f = (target_proj / rel_path).resolve()
@@ -330,7 +343,7 @@ def handle_step(data: dict) -> dict:
         code_lines = code.splitlines()
 
         if len(code_lines) > MAX_LINES:
-            code = "\n".join(code_lines[:450])
+            code = "\n".join(code_lines[:250])
             was_truncated = True
             is_done = False
 

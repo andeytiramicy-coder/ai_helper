@@ -15,6 +15,7 @@ An autonomous multi-project code generation orchestrator featuring **AST syntax 
 * **Self-Healing Runtime (`nudge_guard.py`, `recovery_guard.py`):** Detects stalled generations, unclosed protocol tags, or line-limit overflows and automatically instructs the LLM worker to retry or split large modules.
 * **Unified Core (Autopilot + Watcher + Mobile Bridge):** `autopilot.py`, `task_watcher.py`, and `remote_bridge.py` operate as a single coordinated runtime—tracking active browser workers (`online`/`busy`/`cooldown`), auto-queuing syntax fixes on background audit failures, and streaming live state to `/panel` and `/screen`.
 * **Task & Project Tracking (`tracker_excel.py`):** Syncs task states to SQLite (`tracker.db`) and Excel (`PROJECT_TRACKER.xlsx`) across multiple projects.
+* **Bilingual Desktop Hub (`i18n.py` + `hub_ui.py` + `hub_views.py`):** Instant **RU / EN** interface localization inside **AI Control Center** with persistent language settings stored in `watcher_config.json` and dynamic UI updates.
 
 ---
 

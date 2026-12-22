@@ -1,0 +1,1 @@
+start "" "C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="C:\Projects\ai_helper\.worker_chrome" --disable-background-timer-throttling --disable-backgrounding-occluded-windows --new-window "https://google.com"

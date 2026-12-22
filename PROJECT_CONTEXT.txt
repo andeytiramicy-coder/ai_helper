@@ -1,43 +1,126 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 13:35:50
-ФАЙЛЫ (74):
-- _archive_trash/_fix_hunterjob_db.py
-- _archive_trash/_fix_hunterjob_parsers.py
-- _archive_trash/_inspect_hunterjob.py
-- _archive_trash/_readme_p1.py
-- _archive_trash/_readme_p2.py
-- _archive_trash/_readme_profile.py
-- _archive_trash/_sync_gh_descriptions.py
-- _archive_trash/_translate_readmes.py
-- _archive_trash/_write_builders_readme.py
-- _archive_trash/_write_chaosvale_readme.py
-- _archive_trash/_write_exchange_readme.py
-- _archive_trash/_write_godot_souls_readme.py
-- _archive_trash/_write_my_bot_readme.py
-- _archive_trash/_write_swordtest_readme.py
-- _archive_trash/_write_twilightfox_readme.py
-- _archive_trash/_write_verblume_readme.py
-- _archive_trash/_write_verblume_v1_readme.py
-- _archive_trash/_write_wb_stocks_readme.py
-- _archive_trash/browser_driver.py
-- _archive_trash/check_games.py
-- _archive_trash/fix_and_push_all.py
-- _archive_trash/fix_hub.py
-- _archive_trash/fix_twilight_java_version.py
-- _archive_trash/games_and_plugins_report.json
-- _archive_trash/gen_hunterjob_rm.py
-- _archive_trash/gen_swordtest_rm.py
-- _archive_trash/github_radar.py
-- _archive_trash/main.py
-- _archive_trash/multi_radar.py
-- _archive_trash/pitch_gen.py
-- _archive_trash/push_all_readmes.py
-- _archive_trash/push_big_readmes.py
-- _archive_trash/run_twilight_build.py
-- _archive_trash/setup_twilight_bundle.py
-- _archive_trash/ui_html.py
+ОБНОВЛЕНО: 2026-12-22 14:07:07
+
+=== КАРТА МОДУЛЕЙ (ai_helper) ===
+📄 api_actions.py (153 стр.)
+  def _clear_stop_and_wake() [28..34]
+  def dispatch_post() [37..153]
+📄 autopilot.py (138 стр.)
+  class Handler [23..112]
+    def _cors() [26..30]
+    def _send_raw() [32..41]
+    def _json() [43..45]
+    def do_OPTIONS() [47..48]
+    def do_GET() [50..94]
+    def do_POST() [96..110]
+    def log_message() [112..112]
+  def _auto_queue_loop() [117..128]
+📄 code_indexer.py (102 стр.)
+  def _parse_py_outline() [8..37]
+  def build_project_outline() [40..57]
+  def read_file_slice() [60..102]
+📄 desktop_hub.py (707 стр.)
+  def create_desktop_shortcut() [37..48]
+  class AIControlCenter [51..704]
+    def __init__() [52..71]
+    def _close_legacy_mini_window() [73..83]
+    def _log() [85..87]
+    def clear_log() [89..90]
+    def on_term_ctrl_key() [92..108]
+    def term_history_nav() [110..117]
+    def stop_terminal_command() [119..129]
+    def copy_ai_system_prompt() [130..154]
+    def copy_log_to_clipboard() [156..164]
+    def run_terminal_command() [166..216]
+    def _is_service_alive() [218..222]
+    def _is_autopilot_running() [224..225]
+    def _is_factory_mode_project() [227..228]
+    def _start_single_service() [230..244]
+    def _stop_single_service() [246..255]
+    def set_factory_running() [257..264]
+  ... ещё 33 элементов
+📄 engine.py (398 стр.)
+  def update_worker_status() [60..76]
+  def get_active_workers() [79..90]
+  def log() [93..101]
+  def get_project_dir() [104..118]
+  def _list_project_files() [121..131]
+  def _get_projects_tree() [134..148]
+  def _switch_active_project() [149..161]
+  def _resolve_target_project() [164..167]
+  def _find_global_next_task() [170..192]
+  def start_task_prompt() [195..209]
+  def _mark_done_everywhere() [212..218]
+  def _fail_and_next() [221..231]
+  def handle_step() [234..398]
+📄 factory_kernel.py (88 стр.)
+  class FactoryKernel [17..85]
+    def __init__() [20..24]
+    def _log_error() [26..30]
+    def resolve_project_from_task() [32..39]
+    def switch_project() [41..54]
+    def on() [56..57]
+    def emit() [59..66]
+    def load_plugins() [68..85]
+📄 file_ops.py (280 стр.)
+  def parse_project_task() [34..44]
+  def ensure_project_cwd() [47..54]
+  def auto_close_unclosed_blocks() [57..69]
+  def _safe_target() [72..78]
+  def _backup_file() [81..86]
+  def write_with_backup() [89..99]
+  def smart_delete() [102..146]
+  def apply_patch() [149..198]
+  def _silent_startupinfo() [201..207]
+  def init_git_repo() [210..222]
+  def git_commit() [225..232]
+  def detect_stack() [235..246]
+  def export_context_doc() [249..271]
+  def ensure_all_projects_context() [274..280]
+📄 git_export.py (168 стр.)
+  def _run_silent() [16..22]
+  def _ensure_gitignore() [41..55]
+  def _ensure_git_identity() [57..63]
+  def _build_ascii_tree() [65..80]
+  def _update_readme_architecture() [82..93]
+  def _ensure_github_remote() [95..106]
+  def git_push_repo() [107..134]
+  def git_push_all_projects() [137..146]
+  def git_push_repo_async() [149..156]
+  def build_project_zip() [159..168]
+📄 github_whitelist.py (75 стр.)
+  def load_whitelist() [26..34]
+  def save_whitelist() [36..37]
+  def is_project_allowed() [39..40]
+  def toggle_project_allowed() [42..51]
+  def clean_and_prepare_repo() [53..75]
+📄 hub_actions.py (242 стр.)
+  def wake_autopilot_after_add() [41..56]
+  def open_add_task_dialog() [59..129]
+  def is_proj_running() [131..135]
+  def stop_proj_process() [138..148]
+  def start_proj_process() [151..166]
+  def build_all_twilight_jars_action() [169..218]
+  def run_stress_test_action() [221..235]
+  def open_excel_action() [238..242]
+📄 hub_builders.py (127 стр.)
+  def find_archiver() [17..24]
+  def build_twilight_jar() [27..89]
+  def build_project_archive() [92..127]
+📄 hub_core.py (150 стр.)
+  def create_desktop_shortcut() [31..42]
+  class BaseControlCenter [44..150]
+    def __init__() [45..68]
+    def _sync_add_task_btn_visibility() [70..80]
+    def _close_legacy_mini_window() [82..87]
+    def _log() [89..91]
+    def clear_log() [93..94]
+    def _is_service_alive() [
+... (оглавление сокращено по лимиту)
+ФАЙЛЫ (40):
 - api_actions.py
 - autopilot.py
+- code_indexer.py
 - desktop_hub.py
 - engine.py
 - factory_kernel.py
