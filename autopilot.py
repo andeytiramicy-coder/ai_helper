@@ -105,7 +105,15 @@ class Handler(BaseHTTPRequestHandler):
             raw_in = fix_mojibake(self.rfile.read(length).decode("utf-8", errors="replace")) if length else ""
             data = json.loads(raw_in) if raw_in else {}
             from engine import handle_step
-            self._json(handle_step(data))
+            for attempt in range(3):
+                try:
+                    self._json(handle_step(data))
+                    return
+                except Exception as exc:
+                    if attempt == 2:
+                        self._json({"ok": False, "error": str(exc)})
+                        return
+                    time.sleep(0.25 * (attempt + 1))
             return
         if not is_allowed_req(self):
             self.send_response(403); self.send_header("Content-Length", "0"); self.send_header("Connection", "close"); self.end_headers(); return
