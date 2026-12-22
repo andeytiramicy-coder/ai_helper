@@ -5160,3 +5160,4 @@ SyntaxError: invalid syntax
 [14:25:39] 📖 Прочитан [ai_helper]: i18n.py [80, 105]
 [14:25:48] ✅ Сохранён [ai_helper]: locales/ru.json
 [14:25:57] ✅ Сохранён [ai_helper]: locales/en.json
+[14:26:06] ✅ Сохранён [ai_helper]: locales/es.json
