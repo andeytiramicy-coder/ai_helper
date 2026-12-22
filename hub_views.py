@@ -35,15 +35,17 @@ def apply_language_view(app, core_services: dict | None = None) -> None:
         app.btn_jar_log.configure(text=tr("btn_jar_log"))
     if hasattr(app, "btn_folder"):
         app.btn_folder.configure(text=tr("btn_folder"))
-    if hasattr(app, "scope_btns"):
-        if "ALL" in app.scope_btns:
-            app.scope_btns["ALL"].configure(text=tr("scope_all"))
-        if "ONLY" in app.scope_btns:
-            app.scope_btns["ONLY"].configure(text=tr("scope_only"))
-    if hasattr(app, "status_btns"):
-        for st_key, tr_key in [("ALL", "filter_all"), ("В ОЧЕРЕДИ", "filter_queued"), ("ГОТОВО", "filter_done"), ("ОШИБКА", "filter_error")]:
-            if st_key in app.status_btns:
-                app.status_btns[st_key].configure(text=tr(tr_key))
+    if hasattr(app, "scope_combo"):
+        s_vals = [tr("scope_all"), tr("scope_only")]
+        app.scope_combo.configure(values=s_vals)
+        cur_s = getattr(app, "scope_filter", "ALL")
+        app.scope_var.set(s_vals[1] if cur_s == "ONLY" else s_vals[0])
+    if hasattr(app, "status_combo"):
+        st_map = {"ALL": "filter_all", "В ОЧЕРЕДИ": "filter_queued", "ГОТОВО": "filter_done", "ОШИБКА": "filter_error"}
+        st_vals = [tr(st_map[k]) for k in ("ALL", "В ОЧЕРЕДИ", "ГОТОВО", "ОШИБКА")]
+        app.status_combo.configure(values=st_vals)
+        cur_st = getattr(app, "status_filter", "ALL")
+        app.status_var.set(tr(st_map.get(cur_st, "filter_all")))
     if hasattr(app, "btn_refresh"):
         app.btn_refresh.configure(text=tr("btn_refresh"))
     if hasattr(app, "tree"):
@@ -131,7 +133,11 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
     if hasattr(app, "scope_frame"):
         if proj == "ai_helper":
             if not app.scope_frame.winfo_ismapped():
-                app.scope_frame.pack(side=tk.LEFT, padx=(0, 8), before=app.status_btns["ALL"])
+                before_w = getattr(app, "status_combo", None)
+                if before_w:
+                    app.scope_frame.pack(side=tk.LEFT, padx=(0, 6), before=before_w)
+                else:
+                    app.scope_frame.pack(side=tk.LEFT, padx=(0, 6))
         else:
             app.scope_frame.pack_forget()
     if hasattr(app, "lbl_term_cwd"):
