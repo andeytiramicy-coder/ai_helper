@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 15:50:45
+ОБНОВЛЕНО: 2026-12-22 15:50:54
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
@@ -24,26 +24,26 @@
   def read_file_slice() [158..200]
 📄 crash_guard.py (13 стр.)
   def _log_crash() [5..11]
-📄 desktop_hub.py (759 стр.)
+📄 desktop_hub.py (805 стр.)
   def create_desktop_shortcut() [38..49]
-  class AIControlCenter [52..756]
+  class AIControlCenter [52..802]
     def __init__() [53..72]
     def _close_legacy_mini_window() [74..84]
     def _log() [86..88]
-    def clear_log() [90..91]
-    def on_term_ctrl_key() [93..109]
-    def term_history_nav() [111..118]
-    def stop_terminal_command() [120..130]
-    def copy_ai_system_prompt() [131..155]
-    def copy_log_to_clipboard() [157..165]
-    def run_terminal_command() [167..217]
-    def _is_service_alive() [219..223]
-    def _is_autopilot_running() [225..226]
-    def _is_factory_mode_project() [228..229]
-    def _start_single_service() [231..245]
-    def _stop_single_service() [247..256]
-    def _schedule_stall_watchdog() [258..265]
-  ... ещё 36 элементов
+    def _ensure_log_visible() [90..107]
+    def _log_crash_diagnostic() [109..134]
+    def clear_log() [136..137]
+    def on_term_ctrl_key() [139..155]
+    def term_history_nav() [157..164]
+    def stop_terminal_command() [166..176]
+    def copy_ai_system_prompt() [177..201]
+    def copy_log_to_clipboard() [203..211]
+    def run_terminal_command() [213..263]
+    def _is_service_alive() [265..269]
+    def _is_autopilot_running() [271..272]
+    def _is_factory_mode_project() [274..275]
+    def _start_single_service() [277..291]
+  ... ещё 38 элементов
 📄 engine.py (443 стр.)
   def update_worker_status() [65..81]
   def get_active_workers() [84..95]
@@ -116,7 +116,7 @@
   def create_desktop_shortcut() [31..42]
   class BaseControlCenter [44..150]
     def __init__() [45..68]
-    def _
+    def _sy
 ... (оглавление сокращено по лимиту)
 ФАЙЛЫ (47):
 - api_actions.py

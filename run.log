@@ -5830,3 +5830,4 @@ SyntaxError: invalid syntax
 [15:50:27] 📖 Прочитан [ai_helper]: hub_ui.py [343, 382]
 [15:50:36] 📖 Прочитан [ai_helper]: desktop_hub.py [70, 95]
 [15:50:45] 🩹 Патч применён [ai_helper]: hub_ui.py
+[15:50:54] 🩹 Патч применён [ai_helper]: desktop_hub.py

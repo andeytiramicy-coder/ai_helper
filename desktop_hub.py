@@ -87,6 +87,52 @@ class AIControlCenter(tk.Tk):
         self.log_box.insert(tk.END, text if text.endswith("\n") else text + "\n")
         self.log_box.see(tk.END)
 
+    def _ensure_log_visible(self) -> None:
+        try:
+            if self.state() == "iconic":
+                self.deiconify()
+            self.lift()
+        except Exception:
+            pass
+        paned = getattr(self, "right_paned", None)
+        if paned is not None:
+            try:
+                self.update_idletasks()
+                if self.log_box.winfo_height() < 120:
+                    total_h = paned.winfo_height()
+                    if total_h > 260:
+                        paned.sash_place(0, 0, max(160, total_h - 240))
+            except Exception:
+                pass
+        self.log_box.see(tk.END)
+
+    def _log_crash_diagnostic(self, title: str, proj_dir: Path, rc: int | None, crash_report: str | None) -> None:
+        self._ensure_log_visible()
+        file_val = "неизвестно"
+        line_val = "?"
+        reason_val = f"Процесс завершился с кодом {rc}"
+        if crash_report:
+            for raw in crash_report.splitlines():
+                if raw.startswith("Файл:"):
+                    parts = [p.strip() for p in raw.split("|")]
+                    if parts:
+                        file_val = parts[0].removeprefix("Файл:").strip()
+                    if len(parts) > 1 and parts[1].startswith("Строка:"):
+                        line_val = parts[1].removeprefix("Строка:").strip()
+                elif raw.startswith("Суть ошибки:"):
+                    reason_val = raw.removeprefix("Суть ошибки:").strip()
+        banner = (
+            f"\n{'!' * 64}\n"
+            f"🚨 АВАРИЙНОЕ ЗАВЕРШЕНИЕ: {title} (код: {rc})\n"
+            f"📁 Папка проекта: {proj_dir}\n"
+            f"📄 Сломанный файл: {file_val}\n"
+            f"📍 Строка: {line_val}\n"
+            f"💥 Причина ошибки: {reason_val}\n"
+            f"📝 Полный отчёт: {proj_dir / 'crash_log.txt'}\n"
+            f"{'!' * 64}\n"
+        )
+        self._log(banner)
+
     def clear_log(self) -> None:
         self.log_box.delete("1.0", tk.END)
 
