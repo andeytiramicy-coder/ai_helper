@@ -7,6 +7,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox, simpledialog
 
+from i18n import t
 from git_export import git_push_all_projects, git_push_repo
 from hub_runners import (
     HELPER_DIR,
@@ -32,7 +33,11 @@ from tracker_excel import (
 
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 ENTRY_SCRIPTS = {"ai_helper": "autopilot.py", "lead_radar": "main.py", "builders_parser": "main.py", "Hunterjob": "app.py", "my_bot": "main.py", "wb_stocks_service": "main.py", "сайт": "main.py"}
-CORE_SERVICES = {"autopilot": ("Автопилот", "autopilot.py"), "watcher": ("Наблюдатель", "task_watcher.py"), "bridge": ("Мобильный мост", "remote_bridge.py")}
+CORE_SERVICES = {
+    "autopilot": (t("svc.autopilot", "Autopilot"), "autopilot.py"),
+    "watcher": (t("svc.watcher", "Watcher"), "task_watcher.py"),
+    "bridge": (t("svc.bridge", "Mobile Bridge"), "remote_bridge.py"),
+}
 
 
 def create_desktop_shortcut() -> None:
@@ -108,27 +113,27 @@ class AIControlCenter(tk.Tk):
 
     def _log_crash_diagnostic(self, title: str, proj_dir: Path, rc: int | None, crash_report: str | None) -> None:
         self._ensure_log_visible()
-        file_val = "неизвестно"
+        file_val = t("crash.unknown_file", "unknown")
         line_val = "?"
-        reason_val = f"Процесс завершился с кодом {rc}"
+        reason_val = t("crash.default_reason", "Process exited with code {rc}", rc=rc)
         if crash_report:
             for raw in crash_report.splitlines():
-                if raw.startswith("Файл:"):
+                if raw.startswith("Файл:") or raw.startswith("File:"):
                     parts = [p.strip() for p in raw.split("|")]
                     if parts:
-                        file_val = parts[0].removeprefix("Файл:").strip()
-                    if len(parts) > 1 and parts[1].startswith("Строка:"):
-                        line_val = parts[1].removeprefix("Строка:").strip()
-                elif raw.startswith("Суть ошибки:"):
-                    reason_val = raw.removeprefix("Суть ошибки:").strip()
+                        file_val = parts[0].removeprefix("Файл:").removeprefix("File:").strip()
+                    if len(parts) > 1 and (parts[1].startswith("Строка:") or parts[1].startswith("Line:")):
+                        line_val = parts[1].removeprefix("Строка:").removeprefix("Line:").strip()
+                elif raw.startswith("Суть ошибки:") or raw.startswith("Error:"):
+                    reason_val = raw.removeprefix("Суть ошибки:").removeprefix("Error:").strip()
         banner = (
             f"\n{'!' * 64}\n"
-            f"🚨 АВАРИЙНОЕ ЗАВЕРШЕНИЕ: {title} (код: {rc})\n"
-            f"📁 Папка проекта: {proj_dir}\n"
-            f"📄 Сломанный файл: {file_val}\n"
-            f"📍 Строка: {line_val}\n"
-            f"💥 Причина ошибки: {reason_val}\n"
-            f"📝 Полный отчёт: {proj_dir / 'crash_log.txt'}\n"
+            f"🚨 {t('crash.header', 'CRASH EXIT: {title} (code: {rc})', title=title, rc=rc)}\n"
+            f"📁 {t('crash.folder', 'Project folder: {proj_dir}', proj_dir=proj_dir)}\n"
+            f"📄 {t('crash.file', 'Broken file: {file_val}', file_val=file_val)}\n"
+            f"📍 {t('crash.line', 'Line: {line_val}', line_val=line_val)}\n"
+            f"💥 {t('crash.reason', 'Reason: {reason_val}', reason_val=reason_val)}\n"
+            f"📝 {t('crash.full_report', 'Full report: {path}', path=proj_dir / 'crash_log.txt')}\n"
             f"{'!' * 64}\n"
         )
         self._log(banner)
@@ -173,7 +178,7 @@ class AIControlCenter(tk.Tk):
                 )
             except Exception:
                 self.term_proc.terminate()
-            self._log("⏹ Команда терминала принудительно остановлена.")
+            self._log(f"⏹ {t('term.stopped', 'Terminal command forcefully stopped.')}")
     def copy_ai_system_prompt(self) -> None:
         prompt_text = (
             "Ты ИИ-разработчик в автономной фабрике кода AI Control Center (корень проектов: C:\\Projects).\n"
@@ -198,7 +203,7 @@ class AIControlCenter(tk.Tk):
         )
         self.clipboard_clear()
         self.clipboard_append(prompt_text)
-        self._log("🧠 Системная инструкция для ИИ скопирована в буфер обмена!")
+        self._log(f"🧠 {t('ai_prompt.copied', 'AI system instructions copied to clipboard!')}")
 
     def copy_log_to_clipboard(self) -> None:
         try:
@@ -208,7 +213,7 @@ class AIControlCenter(tk.Tk):
         if sel:
             self.clipboard_clear()
             self.clipboard_append(sel)
-            self._log("📋 Текст скопирован в буфер обмена.")
+            self._log(f"📋 {t('log.copied', 'Text copied to clipboard.')}")
 
     def run_terminal_command(self) -> None:
         cmd = self.term_entry.get().strip()
@@ -254,10 +259,10 @@ class AIControlCenter(tk.Tk):
             if self.term_proc is proc:
                 self.term_proc = None
             if rc == 0:
-                extra = " (команда не вернула текста)" if not has_output else ""
-                msg = f"✅ Выполнено успешно (код 0, за {dt:.2f}с){extra}"
+                extra = f" ({t('term.no_output', 'command returned no output')})" if not has_output else ""
+                msg = f"✅ {t('term.success', 'Completed successfully (code 0, in {dt:.2f}s)', dt=dt)}{extra}"
             else:
-                msg = f"❌ Ошибка выполнения (код {rc}, за {dt:.2f}с)"
+                msg = f"❌ {t('term.error', 'Execution error (code {rc}, in {dt:.2f}s)', rc=rc, dt=dt)}"
             self.after(0, lambda m=msg: self._log(m))
 
         threading.Thread(target=_exec, daemon=True).start()
@@ -281,7 +286,7 @@ class AIControlCenter(tk.Tk):
         sp = HELPER_DIR / scr
         if not sp.exists():
             return
-        self._log(f"🚀 Запуск [{lbl}]...")
+        self._log(f"🚀 {t('svc.starting', 'Starting [{lbl}]...', lbl=lbl)}")
         self.svc_procs[key] = spawn_logged_process(
             key,
             sp,
@@ -299,7 +304,7 @@ class AIControlCenter(tk.Tk):
                 pass
         self.svc_procs.pop(key, None)
         stop_external_process(scr)
-        self._log(f"⏹ Служба [{lbl}] остановлена.")
+        self._log(f"⏹ {t('svc.stopped', 'Service [{lbl}] stopped.', lbl=lbl)}")
 
     def _schedule_stall_watchdog(self, delay_ms: int = 5000) -> None:
         if getattr(self, "_wd_job", None):
@@ -343,7 +348,7 @@ class AIControlCenter(tk.Tk):
         threading.Thread(target=_diag, daemon=True).start()
 
     def _show_watchdog_alert(self, reason: str) -> None:
-        self._log(f"\n🚨 [WATCHDOG] Конвейер не стартовал за 5 сек! Причина: {reason}")
+        self._log(f"\n🚨 {t('watchdog.alert', '[WATCHDOG] Pipeline did not start within 5s! Reason: {reason}', reason=reason)}")
         if hasattr(self, "lbl_factory_task"):
             self.lbl_factory_task.configure(text=f"🚨 {reason[:75]}", fg="#f87171")
 
@@ -372,7 +377,7 @@ class AIControlCenter(tk.Tk):
             return json.loads(resp.read().decode("utf-8"))
 
     def reset_factory_step(self) -> None:
-        self._log("🔄 Сброс шага и перезапуск текущей задачи с нуля...")
+        self._log(f"🔄 {t('factory.resetting', 'Resetting step and restarting current task from scratch...')}")
         stop_f = HELPER_DIR / "STOP.flag"
         if stop_f.exists():
             try:
@@ -387,23 +392,23 @@ class AIControlCenter(tk.Tk):
                     try:
                         self._call_autopilot_api("/api/reset_task")
                         self._call_autopilot_api("/api/resume")
-                        self.after(0, lambda: (self._update_svc_btns(), self._log("✅ Задача сброшена и перезапущена с нуля!")))
+                        self.after(0, lambda: (self._update_svc_btns(), self._log(f"✅ {t('factory.reset_done', 'Task reset and restarted from scratch!')}")))
                         return
                     except Exception as e:
                         last_err = e
                         time.sleep(0.5)
                 if attempt == 0:
-                    self.after(0, lambda: self._log("⚠️ Порт 8765 не отвечает — принудительно перезапускаю службы AI Factory..."))
+                    self.after(0, lambda: self._log(f"⚠️ {t('factory.port_unresponsive', 'Port 8765 unresponsive — force restarting AI Factory services...')}"))
                     self.after(0, lambda: self.set_factory_running(False))
                     time.sleep(0.6)
                     self.after(0, lambda: self.set_factory_running(True))
                     time.sleep(1.8)
-            self.after(0, lambda err=last_err: self._log(f"❌ Не удалось поднять автопилот (8765): {err}"))
+            self.after(0, lambda err=last_err: self._log(f"❌ {t('factory.start_failed', 'Failed to start autopilot (8765): {err}', err=err)}"))
 
         threading.Thread(target=_do, daemon=True).start()
 
     def restart_factory(self) -> None:
-        self._log("🔄 Перезапуск AI Factory (все 3 службы)...")
+        self._log(f"🔄 {t('factory.restarting', 'Restarting AI Factory (all 3 services)...')}")
         self.set_factory_running(False)
         self.after(450, lambda: self.set_factory_running(True))
     def _update_svc_btns(self) -> None:
