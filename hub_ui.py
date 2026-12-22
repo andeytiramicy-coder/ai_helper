@@ -34,23 +34,66 @@ def build_hub_widgets(app, core_services: dict) -> None:
         from hub_views import apply_language_view
         apply_language_view(app, core_services)
 
-    cur_lang = get_lang()
     app.lang_btns = {}
-    for code in SUPPORTED_LANGS:
-        lb = make_btn(bar, code, "#2563eb" if code == cur_lang else "#334155", lambda c=code: _switch_ui_lang(c))
-        lb.configure(padx=7, pady=4)
-        lb.pack(side=tk.LEFT, padx=2)
-        app.lang_btns[code] = lb
+    app.svc_btns = {}
+    if "autopilot" in core_services:
+        lbl, _ = core_services["autopilot"]
+        b_ap = make_btn(bar, f"⚪ {lbl}", "#334155", lambda: app.toggle_core_service("autopilot"))
+        b_ap.pack(side=tk.LEFT, padx=4)
+        app.svc_btns["autopilot"] = b_ap
 
-    app.svc_btns = {k: make_btn(bar, f"⚪ {lbl}", "#334155", lambda x=k: app.toggle_core_service(x)) for k, (lbl, _) in core_services.items()}
-    for b in app.svc_btns.values():
-        b.pack(side=tk.LEFT, padx=3)
     app.btn_push_all = make_btn(bar, tr("push_all"), "#7c3aed", app.push_all_git)
     app.btn_push_all.pack(side=tk.LEFT, padx=4)
-    app.btn_excel = make_btn(bar, tr("excel_tracker"), "#0284c7", app.open_excel)
-    app.btn_excel.pack(side=tk.LEFT, padx=4)
-    app.btn_ai_prompt = make_btn(bar, tr("ai_prompt"), "#0d9488", app.copy_ai_system_prompt)
-    app.btn_ai_prompt.pack(side=tk.LEFT, padx=4)
+
+    def _open_settings_dialog() -> None:
+        win = tk.Toplevel(app)
+        win.title("⚙️ Настройки и утилиты")
+        win.configure(bg="#1e293b")
+        win.resizable(False, False)
+        win.transient(app)
+        win.grab_set()
+
+        tk.Label(win, text="Язык интерфейса:", bg="#1e293b", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, padx=14, pady=(12, 4))
+        lrow = tk.Frame(win, bg="#1e293b")
+        lrow.pack(fill=tk.X, padx=14, pady=(0, 10))
+        cur_l = get_lang()
+        dlg_lbtns: dict[str, tk.Button] = {}
+
+        def _pick_lang(c: str) -> None:
+            _switch_ui_lang(c)
+            for k, btn in dlg_lbtns.items():
+                if btn.winfo_exists():
+                    btn.configure(bg="#2563eb" if k == c else "#334155")
+
+        for code in SUPPORTED_LANGS:
+            lb = make_btn(lrow, code, "#2563eb" if code == cur_l else "#334155", lambda c=code: _pick_lang(c))
+            lb.pack(side=tk.LEFT, padx=(0, 6))
+            dlg_lbtns[code] = lb
+
+        extra_svcs = [k for k in core_services if k != "autopilot"]
+        if extra_svcs:
+            tk.Label(win, text="Фоновые службы:", bg="#1e293b", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, padx=14, pady=(2, 4))
+            srow = tk.Frame(win, bg="#1e293b")
+            srow.pack(fill=tk.X, padx=14, pady=(0, 10))
+            for k in extra_svcs:
+                lbl, _ = core_services[k]
+                sb = make_btn(srow, f"⚪ {lbl}", "#334155", lambda x=k: app.toggle_core_service(x))
+                sb.pack(side=tk.LEFT, padx=(0, 6))
+                app.svc_btns[k] = sb
+            from hub_views import update_svc_btns_view
+            update_svc_btns_view(app, core_services)
+
+        tk.Label(win, text="Инструменты:", bg="#1e293b", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, padx=14, pady=(2, 4))
+        trow = tk.Frame(win, bg="#1e293b")
+        trow.pack(fill=tk.X, padx=14, pady=(0, 14))
+        app.btn_excel = make_btn(trow, tr("excel_tracker"), "#0284c7", lambda: (win.destroy(), app.open_excel()))
+        app.btn_excel.pack(side=tk.LEFT, padx=(0, 6))
+        app.btn_ai_prompt = make_btn(trow, tr("ai_prompt"), "#0d9488", lambda: (app.copy_ai_system_prompt(), win.destroy()))
+        app.btn_ai_prompt.pack(side=tk.LEFT)
+
+    app.btn_settings = make_btn(bar, "⚙️", "#334155", _open_settings_dialog)
+    app.btn_settings.configure(padx=9)
+    app.btn_settings.pack(side=tk.LEFT, padx=(4, 0))
 
     dbar = ttk.Frame(app, padding=(10, 0, 10, 8))
     dbar.pack(fill=tk.X)
