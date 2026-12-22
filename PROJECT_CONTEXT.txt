@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 14:13:23
+ОБНОВЛЕНО: 2026-12-22 14:13:59
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (153 стр.)
@@ -39,20 +39,7 @@
     def _stop_single_service() [246..255]
     def set_factory_running() [257..264]
   ... ещё 33 элементов
-📄 engine.py (427 стр.)
-  def update_worker_status() [62..78]
-  def get_active_workers() [81..92]
-  def log() [95..103]
-  def get_project_dir() [106..120]
-  def _list_project_files() [123..133]
-  def _get_projects_tree() [136..150]
-  def _switch_active_project() [151..163]
-  def _resolve_target_project() [166..169]
-  def _find_global_next_task() [172..194]
-  def start_task_prompt() [197..212]
-  def _mark_done_everywhere() [215..221]
-  def _fail_and_next() [224..234]
-  def handle_step() [237..427]
+📄 engine.py (477 стр.) — Ошибка синтаксиса: invalid syntax (engine.py, line 57)
 📄 factory_kernel.py (88 стр.)
   class FactoryKernel [17..85]
     def __init__() [20..24]
@@ -115,7 +102,19 @@
     def _close_legacy_mini_window() [82..87]
     def _log() [89..91]
     def clear_log() [93..94]
-    def _is_service_alive() [
+    def _is_service_alive() [96..97]
+    def _update_svc_btns() [99..100]
+    def start_service() [102..104]
+    def stop_service() [106..108]
+    def _on_service_exit() [110..113]
+    def reset_factory_step() [115..116]
+    def select_department() [118..119]
+    def select_project() [121..123]
+    def refresh_all() [125..144]
+    def push_git() [146..147]
+    def restart_helper_app() [149..150]
+📄 hub_runners.py (169 стр.)
+  def find_running_pids
 ... (оглавление сокращено по лимиту)
 ФАЙЛЫ (40):
 - api_actions.py
