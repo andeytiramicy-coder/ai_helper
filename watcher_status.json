@@ -1,16 +1,16 @@
 {
   "pid": 9312,
-  "updated_at": "2026-12-22 15:37:20",
+  "updated_at": "2026-12-22 15:38:43",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
         "failed": 9,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Шаг 3: Прочитай hub_ui.py и hub_views.py вокруг fbar, scope_btns и status_btns, замени громоздкие кнопки фильтров на два компактных тёмных выпадающих списка ttk.Combobox (Область: Все задачи / Только проект и Статус: Все / В очереди / Готово / Ошибка) с обновлением при смене языка в apply_language_view()."
+        "next_task": "Проект: ai_helper | Шаг 1: Прочитай desktop_hub.py, hub_views.py и task_watcher.py; добавь 5-секундный watchdog-контроль после запуска или обновления: если в очереди есть задачи, ручной стоп выключен, но за 5 секунд не начался шаг, автоматически диагностируй причину (ошибка в crash_log.txt/run.log, нет активных вкладок браузера или cooldown воркера) и выводи в UI заметное предупреждение с конкретной причиной поломки."
       },
       "verify": {
         "checked_py": 68,

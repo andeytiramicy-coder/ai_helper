@@ -242,23 +242,51 @@ def _enqueue_autofix_tasks(proj_name: str, verify_info: dict) -> None:
         pass
 
 
+def diagnose_stall_reason() -> str:
+    import urllib.request
+
+    if (BASE_DIR / "STOP.flag").exists():
+        return "Активен файл STOP.flag (ручной стоп)."
+    for log_name in ("crash_log.txt", "boot_crash.log", "autopilot.log", "run.log"):
+        lf = BASE_DIR / log_name
+        if lf.exists():
+            tail = lf.read_text("utf-8", errors="ignore").splitlines()[-25:]
+            for line in reversed(tail):
+                if any(k in line for k in ("SyntaxError", "Traceback", "ValueError", "ImportError", "NameError", "IndentationError")):
+                    return f"Сбой в {log_name}: {line.strip()[:160]}"
+    try:
+        raw = urllib.request.urlopen("http://127.0.0", timeout=2).read().decode("utf-8")
+        st = json.loads(raw)
+        if st.get("manual_stop"):
+            return "Включён ручной стоп (manual_stop)."
+        workers = st.get("workers") or []
+        if not workers:
+            return "Нет активных вкладок браузера в workers (открой Gemini/ChatGPT/Qwen и нажми F5)."
+        cd = [w for w in workers if str(w.get("status", "")).lower() == "cooldown"]
+        if cd:
+            return f"Воркер на cooldown ({cd[0].get('provider', 'LLM')}) — ждём снятия лимита."
+        if st.get("current_task"):
+            return f"Воркер браузера ({workers[0].get('worker_id', 'tab')}) получил задачу, но не отвечает (нажми F5 во вкладке чата)."
+        return "Очередь не подхвачена автопилотом (проверь автопробуждение или нажми 🔄 Сброс шага)."
+    except Exception as exc:
+        return f"Сервер автопилота (порт 8765) не отвечает: {exc}"
+
+
 def _wake_autopilot_bg() -> None:
     import threading
     import urllib.request
 
     def _run() -> None:
-        for port in (8765, 8000, 5000):
-            try:
-                req = urllib.request.Request(
-                    f"http://127.0.0.1:{port}/api/step",
-                    data=b'{"action":"watcher_ping","status":"online"}',
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-                urllib.request.urlopen(req, timeout=2)
-                break
-            except Exception:
-                continue
+        try:
+            req = urllib.request.Request(
+                "http://127.0.0",
+                data=b'{"action":"watcher_ping","status":"online"}',
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            urllib.request.urlopen(req, timeout=2)
+        except Exception:
+            pass
 
     threading.Thread(target=_run, daemon=True).start()
 
