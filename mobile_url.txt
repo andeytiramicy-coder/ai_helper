@@ -1,3 +1,0 @@
-Public: starting...
-Local Wi-Fi: http://192.168.0.16:8765/panel
-PIN: 143875
