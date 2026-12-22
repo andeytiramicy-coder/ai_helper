@@ -1,16 +1,16 @@
 {
   "pid": 4192,
-  "updated_at": "2026-12-22 14:25:09",
+  "updated_at": "2026-12-22 14:25:47",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 3,
+        "pending": 2,
         "done": 148,
         "failed": 8,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Шаг 4: Проанализируй все активные .py файлы в корне C:\\Projects\\ai_helper и создай PROJECT_GUIDE.json с кратким (до 10 слов) описанием назначения каждого модуля и ключевых функций на английском языке."
+        "next_task": "Проект: ai_helper | Шаг 5: Вынеси словари переводов из i18n.py в папку locales/ (ru.json, en.json, es.json, pt.json) и добавь переключение на испанский (ES) и португальский (PT) в hub_ui.py и hub_views.py."
       },
       "verify": {
         "checked_py": 67,
