@@ -438,12 +438,15 @@ class AIControlCenter(tk.Tk):
                 bg="#dc2626" if ap_alive else "#0d9488",
             )
 
-    def _on_service_exit(self, key: str, lbl: str, rc: int | None) -> None:
+    def _on_service_exit(self, key: str, lbl: str, rc: int | None, crash_report: str | None = None) -> None:
         self._update_svc_btns()
-        if rc not in (None, 0, -15, 1):
-            lf = HELPER_DIR / f"{key}.log"
-            tail = "\n".join(lf.read_text("utf-8", errors="ignore").splitlines()[-10:]) if lf.exists() else ""
-            self._log(f"❌ Служба [{lbl}] упала (код {rc}):\n{tail}")
+        if crash_report or rc not in (None, 0, -15, 1):
+            self._log_crash_diagnostic(f"Служба [{lbl}]", HELPER_DIR, rc, crash_report)
+            if not crash_report:
+                lf = HELPER_DIR / f"{key}.log"
+                tail = "\n".join(lf.read_text("utf-8", errors="ignore").splitlines()[-10:]) if lf.exists() else ""
+                if tail:
+                    self._log(tail)
 
     def toggle_core_service(self, key: str) -> None:
         if key == "autopilot":

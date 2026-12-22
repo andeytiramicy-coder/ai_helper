@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 15:51:03
+ОБНОВЛЕНО: 2026-12-22 15:51:12
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
@@ -24,9 +24,9 @@
   def read_file_slice() [158..200]
 📄 crash_guard.py (13 стр.)
   def _log_crash() [5..11]
-📄 desktop_hub.py (805 стр.)
+📄 desktop_hub.py (808 стр.)
   def create_desktop_shortcut() [38..49]
-  class AIControlCenter [52..802]
+  class AIControlCenter [52..805]
     def __init__() [53..72]
     def _close_legacy_mini_window() [74..84]
     def _log() [86..88]
