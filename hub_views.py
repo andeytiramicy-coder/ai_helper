@@ -193,19 +193,20 @@ def toggle_gh_whitelist_view(app) -> None:
     allowed = toggle_project_allowed(p)
     if hasattr(app, "btn_gh_allow"):
         app.btn_gh_allow.configure(text=tr("btn_gh_allowed") if allowed else tr("btn_gh_denied"), bg="#15803d" if allowed else "#475569")
-    app._log(f"{'✅ Разрешена отправка на GitHub' if allowed else '🚫 Исключён из GitHub'}: {p}")
+    status_msg = tr("gh.allowed_log", "✅ GitHub push enabled") if allowed else tr("gh.excluded_log", "🚫 Excluded from GitHub")
+    app._log(f"{status_msg}: {p}")
 
 def push_git_view(app, push_all: bool = False) -> None:
     from github_whitelist import clean_and_prepare_repo, is_project_allowed
     if push_all:
-        threading.Thread(target=lambda: (app.after(0, lambda: app._log("🚀 Массовый Commit & Push...")), app.after(0, lambda r=git_push_all_projects(PROJECTS_ROOT): app._log(r))), daemon=True).start()
+        threading.Thread(target=lambda: (app.after(0, lambda: app._log(f"🚀 {tr('git.mass_push', 'Mass Commit & Push...')}")), app.after(0, lambda r=git_push_all_projects(PROJECTS_ROOT): app._log(r))), daemon=True).start()
     else:
         p = app.current_project
         if not is_project_allowed(p):
-            app._log(f"🚫 [{p}] Проект исключён из GitHub. Нажмите «🚫 Не в GitHub», чтобы разрешить отправку.")
+            app._log(f"🚫 [{p}] {tr('gh.excluded_warn', 'Project is excluded from GitHub. Click \"Not on GitHub\" to enable push.')}")
             return
         def _worker() -> None:
-            app.after(0, lambda: app._log(f"✨ Оформление, чистка .gitignore и Push [{p}]..."))
+            app.after(0, lambda: app._log(f"✨ {tr('gh.clean_and_push', 'Formatting, cleaning .gitignore and pushing [{proj}]...', proj=p)}"))
             app.after(0, lambda m=clean_and_prepare_repo(PROJECTS_ROOT / p): app._log(m))
             app.after(0, lambda r=git_push_repo(PROJECTS_ROOT / p): app._log(r))
         threading.Thread(target=_worker, daemon=True).start()
