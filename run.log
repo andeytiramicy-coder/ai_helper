@@ -4790,3 +4790,5 @@ ConnectionAbortedError: [WinError 10053] Программа на вашем хо
 [14:06:42] ▶️ [ai_helper] Старт: Проект: ai_helper | Провести аудит синтаксиса и работоспособности обновлённых модулей (i18n.py, hub_ui.py, hub_views.py, hub_actions.py), убедиться в корректном переключении RU/EN и обновить описание функции в README.md и README.ru.md.
 [14:06:54] 📖 Прочитан [ai_helper]: README.md [15, 22]
 [14:07:06] 🩹 Патч применён [ai_helper]: README.md
+[14:07:17] 📖 Прочитан [ai_helper]: README.ru.md [1, 30]
+[14:07:27] ✅ Сохранён [ai_helper]: README.ru.md
