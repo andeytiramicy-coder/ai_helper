@@ -21,6 +21,8 @@ def build_hub_widgets(app, core_services: dict) -> None:
             kw |= {"fieldbackground": bg, "rowheight": 26}
         s.configure(k, **kw)
     s.map("Treeview", background=[("selected", "#2563eb")])
+    s.configure("Dark.TCombobox", fieldbackground="#0f172a", background="#334155", foreground="#f8fafc", arrowcolor="#38bdf8", bordercolor="#334155", lightcolor="#334155", darkcolor="#334155", padding=4)
+    s.map("Dark.TCombobox", fieldbackground=[("readonly", "#0f172a")], selectbackground=[("readonly", "#0f172a")], selectforeground=[("readonly", "#f8fafc")], foreground=[("readonly", "#f8fafc")])
 
     top = ttk.Frame(app, padding=10)
     top.pack(fill=tk.X)
@@ -272,19 +274,22 @@ def build_hub_widgets(app, core_services: dict) -> None:
 
     fbar = ttk.Frame(right, style="Card.TFrame", padding=(8, 6))
     fbar.pack(fill=tk.X, pady=(0, 6))
-    app.scope_frame = ttk.Frame(fbar, style="Card.TFrame")
-    app.scope_btns = {
-        "ALL": make_btn(app.scope_frame, tr("scope_all"), "#2563eb", lambda: app.set_scope_filter("ALL")),
-        "ONLY": make_btn(app.scope_frame, tr("scope_only"), "#334155", lambda: app.set_scope_filter("ONLY")),
-    }
-    for b in app.scope_btns.values():
-        b.pack(side=tk.LEFT, padx=(0, 4))
-
+    app.scope_btns = {}
     app.status_btns = {}
-    for st_key, tr_key in [("ALL", "filter_all"), ("В ОЧЕРЕДИ", "filter_queued"), ("ГОТОВО", "filter_done"), ("ОШИБКА", "filter_error")]:
-        btn = make_btn(fbar, tr(tr_key), "#2563eb" if st_key == "ALL" else "#334155", lambda k=st_key: app.set_status_filter(k))
-        btn.pack(side=tk.LEFT, padx=3)
-        app.status_btns[st_key] = btn
+    app.scope_keys = ["ALL", "ONLY"]
+    app.status_keys = ["ALL", "В ОЧЕРЕДИ", "ГОТОВО", "ОШИБКА"]
+
+    app.scope_frame = ttk.Frame(fbar, style="Card.TFrame")
+    app.scope_var = tk.StringVar(value=tr("scope_all"))
+    app.scope_combo = ttk.Combobox(app.scope_frame, textvariable=app.scope_var, values=[tr("scope_all"), tr("scope_only")], state="readonly", width=18, style="Dark.TCombobox", font=("Segoe UI", 9, "bold"))
+    app.scope_combo.pack(side=tk.LEFT, padx=(0, 4))
+    app.scope_combo.bind("<<ComboboxSelected>>", lambda _e: app.set_scope_filter(app.scope_keys[app.scope_combo.current()]) if app.scope_combo.current() >= 0 else None)
+
+    app.status_var = tk.StringVar(value=tr("filter_all"))
+    app.status_combo = ttk.Combobox(fbar, textvariable=app.status_var, values=[tr("filter_all"), tr("filter_queued"), tr("filter_done"), tr("filter_error")], state="readonly", width=16, style="Dark.TCombobox", font=("Segoe UI", 9, "bold"))
+    app.status_combo.pack(side=tk.LEFT, padx=3)
+    app.status_combo.bind("<<ComboboxSelected>>", lambda _e: app.set_status_filter(app.status_keys[app.status_combo.current()]) if app.status_combo.current() >= 0 else None)
+
     app.btn_refresh = make_btn(fbar, tr("btn_refresh"), "#0284c7", app.refresh_all)
     app.btn_refresh.pack(side=tk.RIGHT, padx=3)
 
