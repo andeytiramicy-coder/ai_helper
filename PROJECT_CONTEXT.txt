@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 14:24:44
+ОБНОВЛЕНО: 2026-12-22 14:25:13
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (153 стр.)
@@ -117,7 +117,7 @@
     def _sync_add_task_btn_visibility() [70..80]
     def _close_lega
 ... (оглавление сокращено по лимиту)
-ФАЙЛЫ (40):
+ФАЙЛЫ (41):
 - api_actions.py
 - autopilot.py
 - code_indexer.py
@@ -142,6 +142,7 @@
 - nudge_guard.py
 - panel_ui.py
 - plugins/system_health.py
+- PROJECT_GUIDE.json
 - README.md
 - README.ru.md
 - recovery_guard.py

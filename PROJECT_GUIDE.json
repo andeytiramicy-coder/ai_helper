@@ -1,0 +1,105 @@
+{
+  "api_actions.py": {
+    "description": "REST API handlers for queue, projects, logs, and control",
+    "items": {
+      "dispatch_post": "Routes incoming POST requests to action handlers"
+    }
+  },
+  "autopilot.py": {
+    "description": "Autonomous loop driving task execution and background recovery",
+    "items": {}
+  },
+  "code_indexer.py": {
+    "description": "AST code indexer building line maps and module guides",
+    "items": {
+      "build_project_guide": "Generates AST line map merged with PROJECT_GUIDE.json",
+      "build_project_outline": "Builds compact AST outline of Python project files",
+      "read_file_slice": "Reads targeted line ranges or file summary"
+    }
+  },
+  "desktop_hub.py": {
+    "description": "Main HTTP server and background worker coordinator",
+    "items": {}
+  },
+  "engine.py": {
+    "description": "Core step state machine, command parser, and AST gate",
+    "items": {
+      "handle_step": "Processes worker responses, applies file edits, validates DONE",
+      "start_task_prompt": "Builds initial task prompt with module passport"
+    }
+  },
+  "factory_kernel.py": {
+    "description": "Pipeline kernel managing task cycles and subsystem hooks",
+    "items": {}
+  },
+  "file_ops.py": {
+    "description": "Atomic file operations, backups, patching, and git commits",
+    "items": {
+      "apply_patch": "Applies SEARCH/REPLACE blocks safely to target files",
+      "write_with_backup": "Writes files atomically while saving .backups snapshots"
+    }
+  },
+  "git_export.py": {
+    "description": "Asynchronous Git push and repository export helpers",
+    "items": {
+      "git_push_repo_async": "Pushes committed changes to remote repository asynchronously"
+    }
+  },
+  "hub_ui.py": {
+    "description": "Web UI layout and assets for AI Control Center",
+    "items": {}
+  },
+  "hub_views.py": {
+    "description": "HTML view templates and panels for operator dashboard",
+    "items": {}
+  },
+  "i18n.py": {
+    "description": "Bilingual UI localization engine with persistent language config",
+    "items": {}
+  },
+  "nudge_guard.py": {
+    "description": "Monitors stalled browser workers and triggers recovery nudges",
+    "items": {}
+  },
+  "recovery_guard.py": {
+    "description": "Detects duplicate, stalled, or broken LLM responses",
+    "items": {
+      "check_stalled_or_broken": "Guards against empty responses, loops, and retry limits"
+    }
+  },
+  "remote_bridge.py": {
+    "description": "Mobile remote control bridge for /panel and /screen",
+    "items": {}
+  },
+  "safe_boot.py": {
+    "description": "Safe startup wrapper with environment checks and auto-restart",
+    "items": {}
+  },
+  "task_queue.py": {
+    "description": "Task queue parser, deduplicator, and status updater",
+    "items": {
+      "get_next_task": "Fetches next pending task from project queue",
+      "mark_task_in_files": "Updates task status markers across queue files"
+    }
+  },
+  "task_watcher.py": {
+    "description": "Background watcher syncing task files and project state",
+    "items": {}
+  },
+  "text_codec.py": {
+    "description": "Encoding normalizer fixing mojibake in incoming text",
+    "items": {
+      "fix_mojibake": "Repairs corrupted UTF-8/CP1251 text artifacts"
+    }
+  },
+  "tracker_excel.py": {
+    "description": "Syncs task progress with SQLite and Excel tracker",
+    "items": {}
+  },
+  "validator.py": {
+    "description": "Validates protocol tags, line limits, and Python AST syntax",
+    "items": {
+      "validate_code": "Checks code length, markdown cleanup, and ast.parse"
+    }
+  }
+}
