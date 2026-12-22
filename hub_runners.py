@@ -137,7 +137,75 @@ def find_godot_exe(proj_dir: Path) -> str | None:
     return None
 
 
-def launch_godot_project(proj: str, on_log: Callable[[str], None], on_exit: Callable[[int | None], None]) -> subprocess.Popen | None:
+def _detect_project_dir(target_path: Path) -> Path:
+    resolved = target_path.resolve()
+    root = PROJECTS_ROOT.resolve()
+    try:
+        rel = resolved.relative_to(root)
+        if rel.parts:
+            return root / rel.parts[0]
+    except ValueError:
+        pass
+    return resolved if resolved.is_dir() else resolved.parent
+
+
+def _parse_and_save_crash(proc_name: str, target_path: Path, rc: int | None, lines: list[str]) -> str | None:
+    output = "".join(lines)
+    has_tb = "Traceback (most recent call last):" in output
+    err_lines = [
+        ln.strip() for ln in lines
+        if re.search(r"(?:Traceback|Exception|Error:|ERROR:|CRITICAL:|FATAL:|SCRIPT ERROR)", ln)
+    ]
+    if (rc is None or rc == 0) and not has_tb and not err_lines:
+        return None
+
+    proj_dir = _detect_project_dir(target_path)
+    tb_matches = re.findall(r'File\s+"([^"]+)",\s+line\s+(\d+)', output)
+    crash_file = "неизвестно"
+    crash_line = "?"
+    if tb_matches:
+        proj_matches = [m for m in tb_matches if str(proj_dir).lower() in str(Path(m[0]).resolve()).lower()]
+        crash_file, crash_line = proj_matches[-1] if proj_matches else tb_matches[-1]
+
+    summary = ""
+    for ln in reversed(lines):
+        s = ln.strip()
+        if s and not s.startswith("File ") and not s.startswith("^"):
+            summary = s
+            break
+    if not summary and err_lines:
+        summary = err_lines[-1]
+    if not summary:
+        summary = f"Процесс завершился с кодом {rc}"
+
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    tail = "".join(lines[-25:]).strip()
+    report = (
+        f"[{ts}] CRASH REPORT: {proc_name}\n"
+        f"Проект: {proj_dir.name} ({proj_dir})\n"
+        f"Код выхода: {rc}\n"
+        f"Файл: {crash_file} | Строка: {crash_line}\n"
+        f"Суть ошибки: {summary}\n"
+        f"--- Фрагмент вывода ---\n{tail}\n"
+        f"{'=' * 60}\n"
+    )
+    try:
+        crash_log = proj_dir / "crash_log.txt"
+        with open(crash_log, "a", encoding="utf-8") as cf:
+            cf.write(report)
+    except Exception:
+        pass
+    return report
+
+
+def _invoke_exit_callback(on_exit: Callable, rc: int | None, crash_report: str | None) -> None:
+    try:
+        on_exit(rc, crash_report)
+    except TypeError:
+        on_exit(rc)
+
+
+def launch_godot_project(proj: str, on_log: Callable[[str], None], on_exit: Callable) -> subprocess.Popen | None:
     p_dir = PROJECTS_ROOT / proj
     exe = find_godot_exe(p_dir)
     if not exe:
@@ -145,25 +213,35 @@ def launch_godot_project(proj: str, on_log: Callable[[str], None], on_exit: Call
         return None
     proc = subprocess.Popen([exe, "--path", str(p_dir)], cwd=str(p_dir), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     def _reader() -> None:
+        captured: list[str] = []
         if proc.stdout:
             for line in proc.stdout:
+                captured.append(line)
                 on_log(line)
-        on_exit(proc.poll())
+        proc.wait()
+        rc = proc.returncode
+        crash_report = _parse_and_save_crash(f"Godot:{proj}", p_dir, rc, captured)
+        _invoke_exit_callback(on_exit, rc, crash_report)
     threading.Thread(target=_reader, daemon=True).start()
     return proc
 
 
-def spawn_logged_process(name: str, script_path: Path, log_name: str, on_line: Callable[[str], None], on_exit: Callable[[int | None], None]) -> subprocess.Popen:
+def spawn_logged_process(name: str, script_path: Path, log_name: str, on_line: Callable[[str], None], on_exit: Callable) -> subprocess.Popen:
     log_file = script_path.parent / log_name
     env = os.environ.copy()
     env["PYTHONUNBUFFERED"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
     proc = subprocess.Popen([sys.executable, "-u", str(script_path)], cwd=str(script_path.parent), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=env)
     def _reader() -> None:
+        captured: list[str] = []
         with open(log_file, "a", encoding="utf-8") as lf:
             if proc.stdout:
                 for line in proc.stdout:
+                    captured.append(line)
                     lf.write(line); lf.flush(); on_line(line)
-        on_exit(proc.poll())
+        proc.wait()
+        rc = proc.returncode
+        crash_report = _parse_and_save_crash(name, script_path, rc, captured)
+        _invoke_exit_callback(on_exit, rc, crash_report)
     threading.Thread(target=_reader, daemon=True).start()
     return proc
