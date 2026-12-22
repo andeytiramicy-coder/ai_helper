@@ -5446,3 +5446,4 @@ SyntaxError: invalid syntax
 [15:12:47] 📖 Прочитан [ai_helper]: hub_ui.py [45, 75]
 [15:12:56] 📖 Прочитан [ai_helper]: hub_views.py [90, 125]
 [15:13:05] 🩹 Патч применён [ai_helper]: hub_ui.py
+[15:13:14] 🩹 Патч применён [ai_helper]: hub_views.py

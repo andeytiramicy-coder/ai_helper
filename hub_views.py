@@ -99,14 +99,22 @@ def update_svc_btns_view(app, core_services: dict) -> None:
 
 def select_department_view(app, dept: str) -> None:
     app.current_dept = dept
+    if dept not in app.dept_btns and hasattr(app, "rebuild_dept_buttons"):
+        app.rebuild_dept_buttons()
     for d, b in app.dept_btns.items():
         b.configure(bg="#2563eb" if d == dept else "#1e293b")
     app.proj_list.delete(0, tk.END)
-    for p in DEPARTMENTS[dept]:
+    projects = DEPARTMENTS.get(dept, [])
+    for p in projects:
         app.proj_list.insert(tk.END, p)
-    if DEPARTMENTS[dept]:
+    if projects:
         app.proj_list.selection_set(0)
-        select_project_view(app, DEPARTMENTS[dept][0], force=True)
+        select_project_view(app, projects[0], force=True)
+    else:
+        app.lbl_title.configure(text=f"📂 {dept} (0)")
+        app.lbl_stat.configure(text="")
+        if hasattr(app, "tree"):
+            app.tree.delete(*app.tree.get_children())
 
 def select_project_view(app, proj: str, force: bool = False) -> None:
     app.current_project = proj
