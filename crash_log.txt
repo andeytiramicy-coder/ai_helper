@@ -8239,3 +8239,70 @@ KeyboardInterrupt
 [15:38:36] 📖 Прочитан [ai_helper]: task_watcher.py [255, 326]
 [15:38:47] 🩹 Патч применён [ai_helper]: task_watcher.py
 [15:38:58] 🩹 Патч применён [ai_helper]: desktop_hub.py
+[15:38:59] 🎉 Выполнено [ai_helper]: Проект: ai_helper | Шаг 1: Прочитай desktop_hub.py, hub_views.py и task_watcher.py; добавь 5-секундный watchdog-контроль после запуска или обновления: если в очереди есть задачи, ручной стоп выключен, но за 5 секунд не начался шаг, автоматически диагностируй причину (ошибка в crash_log.txt/run.log, нет активных вкладок браузера или cooldown воркера) и выводи в UI заметное предупреждение с конкретной причиной поломки.
+[15:38:59] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[15:38:59] 🏁 Очередь пуста — все задачи выполнены (ожидание новых задач)!
+
+============================================================
+[2026-12-22 15:39:30] CRASH in C:\Projects\ai_helper\desktop_hub.py
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 757, in <module>
+    AIControlCenter().mainloop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 71, in __init__
+    self.refresh_all()
+    ~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 738, in refresh_all
+    self._update_svc_btns()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 367, in _update_svc_btns
+    self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
+    ~~~~~~~~~~~~~^^^
+KeyError: 'watcher'
+
+
+============================================================
+[2026-12-22 15:39:55] CRASH in C:\Projects\ai_helper\desktop_hub.py
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 757, in <module>
+    AIControlCenter().mainloop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 71, in __init__
+    self.refresh_all()
+    ~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 738, in refresh_all
+    self._update_svc_btns()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 367, in _update_svc_btns
+    self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
+    ~~~~~~~~~~~~~^^^
+KeyError: 'watcher'
+
+
+============================================================
+[2026-12-22 15:40:12] CRASH in C:\Projects\ai_helper\desktop_hub.py
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 757, in <module>
+    AIControlCenter().mainloop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 71, in __init__
+    self.refresh_all()
+    ~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 738, in refresh_all
+    self._update_svc_btns()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 367, in _update_svc_btns
+    self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
+    ~~~~~~~~~~~~~^^^
+KeyError: 'watcher'
+
+[15:43:38] ⚡ Обнаружены новые задачи — автопробуждение конвейера!
+[15:43:38] ▶️ [ai_helper] Старт: Проект: ai_helper | Шаг 1: Прочитай hub_ui.py и hub_views.py; максимально разгрузи верхнюю панель (bar), оставив там только заголовок слева и кнопку "⚙️" справа, а при клике на "⚙️" открывай встроенную выдвижную панель (drawer через place поверх окна справа, закрывается по повторному клику на ⚙️, ✕ или Esc), где сгруппированы с понятными краткими описаниями: выбор языка (RU / EN / ES / PT), фоновые службы (Автопилот, Наблюдатель, Мобильный мост) и инструменты (Запушить ВСЁ, Excel-трекер, Промпт для ИИ, Crash Log).
+[15:43:58] ⏰ Авто-пинок при простое (1/3)
+[15:43:59] 🔄 Перезапуск текущей задачи с нуля: Проект: ai_helper | Шаг 1: Прочитай hub_ui.py и hub_views.py; максимально разгрузи верхнюю панель (bar), оставив там только заголовок слева и кнопку "⚙️" справа, а при клике на "⚙️" открывай встроенную выдвижную панель (drawer через place поверх окна справа, закрывается по повторному клику на ⚙️, ✕ или Esc), где сгруппированы с понятными краткими описаниями: выбор языка (RU / EN / ES / PT), фоновые службы (Автопилот, Наблюдатель, Мобильный мост) и инструменты (Запушить ВСЁ, Excel-трекер, Промпт для ИИ, Crash Log).
+[15:43:59] ▶️ Запуск
+[15:44:00] ▶️ [ai_helper] Старт: Проект: ai_helper | Шаг 1: Прочитай hub_ui.py и hub_views.py; максимально разгрузи верхнюю панель (bar), оставив там только заголовок слева и кнопку "⚙️" справа, а при клике на "⚙️" открывай встроенную выдвижную панель (drawer через place поверх окна справа, закрывается по повторному клику на ⚙️, ✕ или Esc), где сгруппированы с понятными краткими описаниями: выбор языка (RU / EN / ES / PT), фоновые службы (Автопилот, Наблюдатель, Мобильный мост) и инструменты (Запушить ВСЁ, Excel-трекер, Промпт для ИИ, Crash Log).
+[15:44:09] 📖 Прочитан [ai_helper]: hub_ui.py [1, 130]
+[15:44:20] 📖 Прочитан [ai_helper]: hub_ui.py [38, 115]
+[15:44:31] 📖 Прочитан [ai_helper]: hub_ui.py [85, 115]
+[15:44:48] 🩹 Патч применён [ai_helper]: hub_ui.py

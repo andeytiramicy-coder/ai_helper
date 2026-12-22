@@ -45,3 +45,43 @@ Traceback (most recent call last):
     top = ttk.Frame(app, padding=10)
                     ^^^
 NameError: name 'app' is not defined
+
+============================================================
+[2026-12-22 15:39:30] Сбой запуска desktop_hub.py (код 1)
+Python: C:\Projects\.venv\Scripts\python.exe
+CWD: C:\Projects\ai_helper
+------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 757, in <module>
+    AIControlCenter().mainloop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 71, in __init__
+    self.refresh_all()
+    ~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 738, in refresh_all
+    self._update_svc_btns()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 367, in _update_svc_btns
+    self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
+    ~~~~~~~~~~~~~^^^
+KeyError: 'watcher'
+
+============================================================
+[2026-12-22 15:40:12] Сбой запуска desktop_hub.py (код 1)
+Python: C:\Projects\.venv\Scripts\python.exe
+CWD: C:\Projects\ai_helper
+------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 757, in <module>
+    AIControlCenter().mainloop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 71, in __init__
+    self.refresh_all()
+    ~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 738, in refresh_all
+    self._update_svc_btns()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 367, in _update_svc_btns
+    self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
+    ~~~~~~~~~~~~~^^^
+KeyError: 'watcher'

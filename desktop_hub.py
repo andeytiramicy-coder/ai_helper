@@ -364,7 +364,9 @@ class AIControlCenter(tk.Tk):
         ap_alive = self._is_autopilot_running()
         for k, (lbl, _) in CORE_SERVICES.items():
             alive = ap_alive if k == "autopilot" else self._is_service_alive(k)
-            self.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
+            _sb = self.svc_btns.get(k)
+            if _sb and _sb.winfo_exists():
+                _sb.configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
         if hasattr(self, "btn_factory_toggle"):
             cur_p = Path(ACTIVE_FILE.read_text("utf-8").strip()).name if ACTIVE_FILE.exists() and ACTIVE_FILE.read_text("utf-8").strip() else self.current_project
             active_cnt = 0
@@ -445,7 +447,7 @@ class AIControlCenter(tk.Tk):
         if hasattr(self, "scope_frame"):
             if proj == "ai_helper":
                 if not self.scope_frame.winfo_ismapped():
-                    self.scope_frame.pack(side=tk.LEFT, padx=(0, 8), before=self.status_btns["ALL"])
+                    self.scope_frame.pack(side=tk.LEFT, padx=(0, 8), before=self.status_combo)
             else:
                 self.scope_frame.pack_forget()
         if hasattr(self, "lbl_term_cwd"):

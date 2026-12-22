@@ -38,64 +38,100 @@ def build_hub_widgets(app, core_services: dict) -> None:
 
     app.lang_btns = {}
     app.svc_btns = {}
-    if "autopilot" in core_services:
-        lbl, _ = core_services["autopilot"]
-        b_ap = make_btn(bar, f"⚪ {lbl}", "#334155", lambda: app.toggle_core_service("autopilot"))
-        b_ap.pack(side=tk.LEFT, padx=4)
-        app.svc_btns["autopilot"] = b_ap
 
-    app.btn_push_all = make_btn(bar, tr("push_all"), "#7c3aed", app.push_all_git)
-    app.btn_push_all.pack(side=tk.LEFT, padx=4)
+    def _show_crash_log_in_terminal() -> None:
+        base = os.path.dirname(os.path.abspath(__file__))
+        found = False
+        if hasattr(app, "log_box"):
+            app.log_box.delete("1.0", tk.END)
+        for fn in ("crash_log.txt", "boot_crash.log"):
+            fp = os.path.join(base, fn)
+            if os.path.exists(fp):
+                found = True
+                try:
+                    with open(fp, "r", encoding="utf-8", errors="ignore") as f:
+                        lines = f.readlines()[-45:]
+                    txt = "".join(lines).strip()
+                    if txt and hasattr(app, "_log"):
+                        app._log(f"\n=== {fn} (последние строки) ===\n{txt}")
+                except Exception:
+                    pass
+        if not found and hasattr(app, "_log"):
+            app._log("✅ Файлы crash_log.txt и boot_crash.log пусты или отсутствуют.")
 
-    def _open_settings_dialog() -> None:
-        win = tk.Toplevel(app)
-        win.title("⚙️ Настройки и утилиты")
-        win.configure(bg="#1e293b")
-        win.resizable(False, False)
-        win.transient(app)
-        win.grab_set()
+    app.settings_drawer = tk.Frame(app, bg="#1e293b", highlightbackground="#38bdf8", highlightthickness=1)
 
-        tk.Label(win, text="Язык интерфейса:", bg="#1e293b", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, padx=14, pady=(12, 4))
-        lrow = tk.Frame(win, bg="#1e293b")
-        lrow.pack(fill=tk.X, padx=14, pady=(0, 10))
-        cur_l = get_lang()
-        dlg_lbtns: dict[str, tk.Button] = {}
+    d_hdr = tk.Frame(app.settings_drawer, bg="#0f172a", padx=12, pady=8)
+    d_hdr.pack(fill=tk.X)
+    tk.Label(d_hdr, text="⚙️ Настройки и управление", bg="#0f172a", fg="#38bdf8", font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT)
 
-        def _pick_lang(c: str) -> None:
-            _switch_ui_lang(c)
-            for k, btn in dlg_lbtns.items():
-                if btn.winfo_exists():
-                    btn.configure(bg="#2563eb" if k == c else "#334155")
+    def _close_settings_drawer(_e=None) -> None:
+        if app.settings_drawer.winfo_ismapped():
+            app.settings_drawer.place_forget()
+            app.btn_settings.configure(bg="#334155")
 
-        for code in SUPPORTED_LANGS:
-            lb = make_btn(lrow, code, "#2563eb" if code == cur_l else "#334155", lambda c=code: _pick_lang(c))
-            lb.pack(side=tk.LEFT, padx=(0, 6))
-            dlg_lbtns[code] = lb
+    def _toggle_settings_drawer() -> None:
+        if app.settings_drawer.winfo_ismapped():
+            _close_settings_drawer()
+            return
+        app.settings_drawer.place(relx=1.0, rely=0.0, x=-10, y=52, anchor="ne", width=360)
+        app.settings_drawer.lift()
+        app.btn_settings.configure(bg="#2563eb")
+        from hub_views import update_svc_btns_view
+        update_svc_btns_view(app, core_services)
 
-        extra_svcs = [k for k in core_services if k != "autopilot"]
-        if extra_svcs:
-            tk.Label(win, text="Фоновые службы:", bg="#1e293b", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, padx=14, pady=(2, 4))
-            srow = tk.Frame(win, bg="#1e293b")
-            srow.pack(fill=tk.X, padx=14, pady=(0, 10))
-            for k in extra_svcs:
-                lbl, _ = core_services[k]
-                sb = make_btn(srow, f"⚪ {lbl}", "#334155", lambda x=k: app.toggle_core_service(x))
-                sb.pack(side=tk.LEFT, padx=(0, 6))
-                app.svc_btns[k] = sb
-            from hub_views import update_svc_btns_view
-            update_svc_btns_view(app, core_services)
+    app.close_settings_drawer = _close_settings_drawer
+    make_btn(d_hdr, "✕", "#334155", _close_settings_drawer).pack(side=tk.RIGHT)
+    app.bind("<Escape>", _close_settings_drawer, add="+")
 
-        tk.Label(win, text="Инструменты:", bg="#1e293b", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, padx=14, pady=(2, 4))
-        trow = tk.Frame(win, bg="#1e293b")
-        trow.pack(fill=tk.X, padx=14, pady=(0, 14))
-        app.btn_excel = make_btn(trow, tr("excel_tracker"), "#0284c7", lambda: (win.destroy(), app.open_excel()))
-        app.btn_excel.pack(side=tk.LEFT, padx=(0, 6))
-        app.btn_ai_prompt = make_btn(trow, tr("ai_prompt"), "#0d9488", lambda: (app.copy_ai_system_prompt(), win.destroy()))
-        app.btn_ai_prompt.pack(side=tk.LEFT)
+    d_body = tk.Frame(app.settings_drawer, bg="#1e293b", padx=12, pady=10)
+    d_body.pack(fill=tk.BOTH, expand=True)
 
-    app.btn_settings = make_btn(bar, "⚙️", "#334155", _open_settings_dialog)
-    app.btn_settings.configure(padx=9)
-    app.btn_settings.pack(side=tk.LEFT, padx=(4, 0))
+    tk.Label(d_body, text="🌐 Язык интерфейса", bg="#1e293b", fg="#f8fafc", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W)
+    tk.Label(d_body, text="Переключает язык кнопок, вкладок и статусов панели", bg="#1e293b", fg="#94a3b8", font=("Segoe UI", 8)).pack(anchor=tk.W, pady=(0, 5))
+    lrow = tk.Frame(d_body, bg="#1e293b")
+    lrow.pack(fill=tk.X, pady=(0, 10))
+    cur_l = get_lang()
+    for code in SUPPORTED_LANGS:
+        lb = make_btn(lrow, code, "#2563eb" if code == cur_l else "#334155", lambda c=code: _switch_ui_lang(c))
+        lb.configure(padx=9, pady=4)
+        lb.pack(side=tk.LEFT, padx=(0, 5))
+        app.lang_btns[code] = lb
+
+    tk.Label(d_body, text="⚙️ Фоновые службы", bg="#1e293b", fg="#f8fafc", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W)
+    svc_descs = {
+        "autopilot": "Главный сервер (8765): принимает задачи и общается с ИИ",
+        "watcher": "Следит за папками, проверяет .py и будит очередь",
+        "bridge": "Доступ к панели и экрану ПК с телефона (iOS/Android)",
+    }
+    for k, (lbl, _) in core_services.items():
+        sitem = tk.Frame(d_body, bg="#0f172a", padx=8, pady=6)
+        sitem.pack(fill=tk.X, pady=3)
+        sb = make_btn(sitem, f"⚪ {lbl}", "#334155", lambda x=k: app.toggle_core_service(x))
+        sb.configure(width=15, anchor="w")
+        sb.pack(side=tk.LEFT)
+        app.svc_btns[k] = sb
+        tk.Label(sitem, text=svc_descs.get(k, "Фоновая служба системы"), bg="#0f172a", fg="#94a3b8", font=("Segoe UI", 8), wraplength=185, justify=tk.LEFT).pack(side=tk.LEFT, padx=(8, 0))
+
+    tk.Label(d_body, text="🛠 Инструменты и диагностика", bg="#1e293b", fg="#f8fafc", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, pady=(8, 2))
+    tools_cfg = [
+        ("btn_push_all", tr("push_all"), "#7c3aed", lambda: (_close_settings_drawer(), app.push_all_git()), "Пушит изменения всех разрешённых проектов в GitHub"),
+        ("btn_excel", tr("excel_tracker"), "#0284c7", lambda: (_close_settings_drawer(), app.open_excel()), "Открывает Excel-таблицу со всей историей задач"),
+        ("btn_ai_prompt", tr("ai_prompt"), "#0d9488", lambda: (app.copy_ai_system_prompt(), _close_settings_drawer()), "Копирует системный промпт для нового чата ИИ"),
+        ("btn_crash_log", "📄 Crash Log", "#b91c1c", lambda: (_close_settings_drawer(), _show_crash_log_in_terminal()), "Выводит последние ошибки запуска в нижний лог"),
+    ]
+    for attr_name, b_txt, b_col, b_cmd, b_desc in tools_cfg:
+        titem = tk.Frame(d_body, bg="#0f172a", padx=8, pady=5)
+        titem.pack(fill=tk.X, pady=3)
+        tb = make_btn(titem, b_txt, b_col, b_cmd)
+        tb.configure(width=15, anchor="w")
+        tb.pack(side=tk.LEFT)
+        setattr(app, attr_name, tb)
+        tk.Label(titem, text=b_desc, bg="#0f172a", fg="#94a3b8", font=("Segoe UI", 8), wraplength=185, justify=tk.LEFT).pack(side=tk.LEFT, padx=(8, 0))
+
+    app.btn_settings = make_btn(bar, "⚙️", "#334155", _toggle_settings_drawer)
+    app.btn_settings.configure(padx=10, pady=4, font=("Segoe UI", 11, "bold"))
+    app.btn_settings.pack(side=tk.RIGHT)
 
     dbar = ttk.Frame(app, padding=(10, 0, 10, 8))
     dbar.pack(fill=tk.X)

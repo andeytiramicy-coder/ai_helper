@@ -68,7 +68,9 @@ def update_svc_btns_view(app, core_services: dict) -> None:
     ap_alive = app._is_autopilot_running()
     for k, (lbl, _) in core_services.items():
         alive = ap_alive if k == "autopilot" else app._is_service_alive(k)
-        app.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
+        _sb = app.svc_btns.get(k)
+        if _sb and _sb.winfo_exists():
+            _sb.configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
     if hasattr(app, "btn_factory_toggle"):
         st = getattr(app, "_ap_state", None) or {}
         cur_p = st.get("active") or (Path(ACTIVE_FILE.read_text("utf-8").strip()).name if ACTIVE_FILE.exists() and ACTIVE_FILE.read_text("utf-8").strip() else app.current_project)
