@@ -1,6 +1,6 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-19 10:54:12
-ФАЙЛЫ (73):
+ОБНОВЛЕНО: 2026-12-22 13:35:50
+ФАЙЛЫ (74):
 - _archive_trash/_fix_hunterjob_db.py
 - _archive_trash/_fix_hunterjob_parsers.py
 - _archive_trash/_inspect_hunterjob.py
@@ -52,6 +52,7 @@
 - hub_services.py
 - hub_ui.py
 - hub_views.py
+- i18n.py
 - jar_builder.py
 - jar_builder_cfg.json
 - net_beacon.py
