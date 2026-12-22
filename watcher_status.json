@@ -1,16 +1,16 @@
 {
   "pid": 4192,
-  "updated_at": "2026-12-22 14:28:04",
+  "updated_at": "2026-12-22 14:30:22",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 2,
+        "pending": 1,
         "done": 148,
-        "failed": 8,
+        "failed": 9,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Шаг 5: Вынеси словари переводов из i18n.py в папку locales/ (ru.json, en.json, es.json, pt.json) и добавь переключение на испанский (ES) и португальский (PT) в hub_ui.py и hub_views.py."
+        "next_task": "Проект: ai_helper | Шаг 1: Прочитай engine.py вокруг STATE[\"paused\"] и task_watcher.py, раздели автоматическую паузу при пустой очереди (STATE[\"idle_paused\"] = True) и ручной стоп (STATE[\"manual_stop\"]), чтобы при появлении новых задач в очереди система автоматически снимала паузу и сразу запускала выполнение без нажатия кнопки Старт."
       },
       "verify": {
         "checked_py": 67,

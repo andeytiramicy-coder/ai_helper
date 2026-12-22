@@ -54,6 +54,8 @@ STATE = {
     "last_file": None,
     "modified_py_files": [],
     "paused": False,
+    "idle_paused": False,
+    "manual_stop": False,
     "manager_req": None,
     "manager_ans": "",
     "workers": WORKERS,
@@ -244,14 +246,26 @@ def handle_step(data: dict) -> dict:
     if w_info.get("status") == "cooldown":
         return {"action": "wait"}
 
-    if STATE.get("paused"):
+    if STATE.get("manual_stop"):
+        STATE["paused"] = True
+        update_worker_status(data, status="online")
+        return {"action": "wait"}
+
+    if STATE.get("paused") and not STATE.get("idle_paused"):
         update_worker_status(data, status="online")
         return {"action": "wait"}
 
     if not STATE.get("current_task"):
         nxt = _find_global_next_task(base_proj, switch_now=True)
         if not nxt:
+            STATE["idle_paused"] = True
+            STATE["paused"] = True
+            update_worker_status(data, status="online")
             return {"action": "wait"}
+        if STATE.get("idle_paused") or STATE.get("paused"):
+            STATE["idle_paused"] = False
+            STATE["paused"] = False
+            log("⚡ Обнаружены новые задачи — автопробуждение конвейера!")
         t_proj, t_txt = nxt
         if raw_text.strip():
             PROCESSED.add(hash((t_txt, auto_close_unclosed_blocks(raw_text).strip())))
@@ -421,8 +435,9 @@ def handle_step(data: dict) -> dict:
         if nxt:
             t_proj, t_txt = nxt
             return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
+        STATE["idle_paused"] = True
         STATE["paused"] = True
-        log("🏁 Очередь пуста — все задачи выполнены!")
+        log("🏁 Очередь пуста — все задачи выполнены (ожидание новых задач)!")
         return {"action": "reply", "text": "🏁 Очередь пуста (0 задач) — все задачи успешно выполнены! Добавляйте следующие и жмите Старт."}
 
     return note_sent({"action": "reply", "text": f"✅ {cmd} {rel_path} выполнен. Продолжай задачу ({task}) или завершай с === DONE ===."}, task)

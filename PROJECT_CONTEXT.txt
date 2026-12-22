@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 14:28:05
+ОБНОВЛЕНО: 2026-12-22 14:30:25
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (153 стр.)
@@ -42,20 +42,20 @@
     def _stop_single_service() [246..255]
     def set_factory_running() [257..264]
   ... ещё 33 элементов
-📄 engine.py (428 стр.)
-  def update_worker_status() [63..79]
-  def get_active_workers() [82..93]
-  def log() [96..104]
-  def get_project_dir() [107..121]
-  def _list_project_files() [124..134]
-  def _get_projects_tree() [137..151]
-  def _switch_active_project() [152..164]
-  def _resolve_target_project() [167..170]
-  def _find_global_next_task() [173..195]
-  def start_task_prompt() [198..213]
-  def _mark_done_everywhere() [216..222]
-  def _fail_and_next() [225..235]
-  def handle_step() [238..428]
+📄 engine.py (443 стр.)
+  def update_worker_status() [65..81]
+  def get_active_workers() [84..95]
+  def log() [98..106]
+  def get_project_dir() [109..123]
+  def _list_project_files() [126..136]
+  def _get_projects_tree() [139..153]
+  def _switch_active_project() [154..166]
+  def _resolve_target_project() [169..172]
+  def _find_global_next_task() [175..197]
+  def start_task_prompt() [200..215]
+  def _mark_done_everywhere() [218..224]
+  def _fail_and_next() [227..237]
+  def handle_step() [240..443]
 📄 factory_kernel.py (88 стр.)
   class FactoryKernel [17..85]
     def __init__() [20..24]
