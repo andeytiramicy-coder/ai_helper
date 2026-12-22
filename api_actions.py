@@ -31,6 +31,8 @@ def _clear_stop_and_wake(proj: Path) -> None:
             STOP_FLAG.unlink()
         except Exception:
             pass
+    STATE["manual_stop"] = False
+    STATE["idle_paused"] = False
     STATE["paused"] = False
 
 
@@ -41,8 +43,10 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         handle_input(data)
         return {"ok": True}
     if path == "/api/pause":
+        STATE["manual_stop"] = True
+        STATE["idle_paused"] = False
         STATE["paused"] = True
-        log("⏸ Пауза")
+        log("⏸ Ручной стоп")
         return {"ok": True}
     if path == "/api/resume":
         _clear_stop_and_wake(proj)

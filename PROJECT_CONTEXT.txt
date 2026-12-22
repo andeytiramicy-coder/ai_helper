@@ -1,10 +1,10 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 14:30:25
+ОБНОВЛЕНО: 2026-12-22 14:30:34
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
-📄 api_actions.py (153 стр.)
-  def _clear_stop_and_wake() [28..34]
-  def dispatch_post() [37..153]
+📄 api_actions.py (157 стр.)
+  def _clear_stop_and_wake() [28..36]
+  def dispatch_post() [39..157]
 📄 autopilot.py (138 стр.)
   class Handler [23..112]
     def _cors() [26..30]
