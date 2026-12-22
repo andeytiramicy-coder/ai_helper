@@ -246,16 +246,18 @@ def _wake_autopilot_bg() -> None:
     import urllib.request
 
     def _run() -> None:
-        try:
-            req = urllib.request.Request(
-                "http://127.0.0",
-                data=b'{"action":"watcher_ping"}',
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            urllib.request.urlopen(req, timeout=2)
-        except Exception:
-            pass
+        for port in (8765, 8000, 5000):
+            try:
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/step",
+                    data=b'{"action":"watcher_ping","status":"online"}',
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                urllib.request.urlopen(req, timeout=2)
+                break
+            except Exception:
+                continue
 
     threading.Thread(target=_run, daemon=True).start()
 
