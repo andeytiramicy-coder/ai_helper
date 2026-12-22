@@ -1,23 +1,21 @@
 {
-  "pid": 15384,
-  "updated_at": "2026-12-22 14:14:54",
+  "pid": 4192,
+  "updated_at": "2026-12-22 14:23:40",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 6,
         "done": 148,
         "failed": 8,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Шаг 3: Расширь README.ru.md через APPEND до полноценного подробного руководства (архитектура системы, описание всех модулей, формат команд READ/PATCH/CREATE/DELETE с примерами и правила работы), используя 2-3 шага через NEXT и закрывая DONE только в самом конце."
+        "next_task": "Проект: ai_helper | Шаг 1: В engine.py в функции _list_project_files() исключи папку _archive_trash, .backups, __pycache__ и .git, чтобы не тратить токены на мусорные файлы в стартовом промпте."
       },
       "verify": {
         "checked_py": 67,
-        "syntax_ok": false,
-        "syntax_errors": [
-          "engine.py: строка 57 (invalid syntax)"
-        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
         "smoke": []
       }
     },

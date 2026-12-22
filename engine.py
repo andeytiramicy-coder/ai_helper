@@ -51,21 +51,8 @@ STATE = {
     "retries": 0,
     "last_proj": None,
     "last_file": None,
-    "modified_files": [],
     "modified_py_files": [],
     "paused": False,
-=== END
-<<< FIND
-    STATE["current_task"] = task
-    STATE["task_proj"] = str(target_proj)
-    STATE["retries"] = 0
-    STATE["modified_py_files"] = []
-=== REPLACE
-    STATE["current_task"] = task
-    STATE["task_proj"] = str(target_proj)
-    STATE["retries"] = 0
-    STATE["modified_files"] = []
-    STATE["modified_py_files"] = []
     "manager_req": None,
     "manager_ans": "",
     "workers": WORKERS,
@@ -134,7 +121,7 @@ def get_project_dir() -> Path:
 
 
 def _list_project_files(proj: Path) -> str:
-    skip = {".git", ".venv", "venv", ".backups", "__pycache__", ".godot"}
+    skip = {".git", ".venv", "venv", ".backups", "__pycache__", ".godot", "_archive_trash"}
     files = [
         f.relative_to(proj).as_posix()
         for f in sorted(proj.rglob("*"))
@@ -342,8 +329,6 @@ def handle_step(data: dict) -> dict:
         f = (target_proj / rel_path).resolve()
         if f.is_relative_to(target_proj.resolve()) and f.exists():
             f.unlink()
-            if rel_path not in STATE.setdefault("modified_files", []):
-                STATE["modified_files"].append(rel_path)
             log(f"🗑 Удалён [{target_proj.name}]: {rel_path}")
     elif cmd == "PATCH":
         was_truncated = False
@@ -353,8 +338,6 @@ def handle_step(data: dict) -> dict:
             if STATE["retries"] >= MAX_RETRIES:
                 return _fail_and_next(target_proj, err)
             return note_sent({"action": "reply", "text": f"⚠️ Ошибка PATCH: {err}. Прочитай файл через READ и повтори точный PATCH."}, task)
-        if rel_path not in STATE.setdefault("modified_files", []):
-            STATE["modified_files"].append(rel_path)
         if rel_path.endswith(".py") and rel_path not in STATE.setdefault("modified_py_files", []):
             STATE["modified_py_files"].append(rel_path)
         log(f"🩹 Патч применён [{target_proj.name}]: {rel_path}")
@@ -378,8 +361,6 @@ def handle_step(data: dict) -> dict:
 
         write_with_backup(target_proj, rel_path, code, append=append)
         STATE["last_file"] = rel_path
-        if rel_path not in STATE.setdefault("modified_files", []):
-            STATE["modified_files"].append(rel_path)
         if rel_path.endswith(".py") and rel_path not in STATE.setdefault("modified_py_files", []):
             STATE["modified_py_files"].append(rel_path)
 
@@ -409,36 +390,6 @@ def handle_step(data: dict) -> dict:
     git_commit(target_proj, f"ai: {cmd} {rel_path}")
 
     if "=== DONE ===" in source and not was_truncated:
-        mentioned_files = list(dict.fromkeys(
-            m.replace("\\", "/").lstrip("./")
-            for m in re.findall(r"(?<![a-zA-Z0-9_./-])([a-zA-Z0-9_./-]+\.[a-zA-Z0-9]{1,8})(?![a-zA-Z0-9_./-])", task)
-            if not m.lower().startswith(("http", "www."))
-        ))
-        changed_files = list(dict.fromkeys(
-            p.replace("\\", "/").lstrip("./") for p in STATE.get("modified_files", [])
-        ))
-        if cmd != "READ" and rel_path:
-            norm_rel = rel_path.replace("\\", "/").lstrip("./")
-            if norm_rel not in changed_files:
-                changed_files.append(norm_rel)
-        changed_names = {Path(p).name for p in changed_files}
-        missing_files = [
-            mf for mf in mentioned_files
-            if mf not in changed_files and Path(mf).name not in changed_names
-        ]
-        if missing_files:
-            STATE["retries"] += 1
-            missing_str = ", ".join(missing_files)
-            if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(target_proj, f"Не обновлены файлы из задачи: {missing_str}")
-            return note_sent(
-                {
-                    "action": "reply",
-                    "text": f"⚠️ DONE отклонён: в задаче указаны файлы, которые ещё не изменены ({missing_str}). Обнови оставшиеся файлы и повтори === DONE ===.",
-                },
-                task,
-            )
-
         py_files = list(dict.fromkeys(STATE.get("modified_py_files", [])))
         if rel_path.endswith(".py") and cmd != "DELETE" and rel_path not in py_files:
             py_files.append(rel_path)
@@ -460,7 +411,6 @@ def handle_step(data: dict) -> dict:
                     },
                     task,
                 )
-        STATE["modified_files"] = []
         STATE["modified_py_files"] = []
         _mark_done_everywhere(target_proj, task, "DONE")
         STATE["current_task"] = None

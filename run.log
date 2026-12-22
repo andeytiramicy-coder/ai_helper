@@ -4958,3 +4958,115 @@ ConnectionAbortedError: [WinError 10053] Программа на вашем хо
 [14:14:17] 📖 Прочитан [ai_helper]: README.ru.md [25, 150]
 [14:14:36] ⏰ Авто-пинок при простое (1/3)
 [14:14:54] ✅ Сохранён [ai_helper]: README.ru.md
+[14:14:55] 🎉 Выполнено [ai_helper]: Проект: ai_helper | Шаг 3: Расширь README.ru.md через APPEND до полноценного подробного руководства (архитектура системы, описание всех модулей, формат команд READ/PATCH/CREATE/DELETE с примерами и правила работы), используя 2-3 шага через NEXT и закрывая DONE только в самом конце.
+[14:14:55] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[14:14:55] 🏁 Очередь пуста — все задачи выполнены!
+[14:15:00] ⚠️ [ai_helper] В очереди: 0, Готово: 148, Провалено: 8 | Проверено .py: 67 | ОШИБКИ СИНТАКСИСА: ['engine.py: строка 57 (invalid syntax)']
+[14:15:00] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[14:15:00] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[14:15:00] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[14:15:00] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:15:00] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:15:00] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:15:00] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[14:15:00] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:15:00] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:15:00] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:15:00] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[14:15:00] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:15:00] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:15:00] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:15:00] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:21:14] ⚠️ [ai_helper] В очереди: 5, Готово: 148, Провалено: 8 | Проверено .py: 67 | ОШИБКИ СИНТАКСИСА: ['engine.py: строка 57 (invalid syntax)']
+[14:21:14] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[14:21:14] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[14:21:14] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[14:21:14] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:21:14] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:21:14] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:21:14] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[14:21:14] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:21:14] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:21:14] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:21:14] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[14:21:14] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:21:14] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:21:14] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:21:14] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 9, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\engine.py", line 57
+    === END
+    ^^
+SyntaxError: invalid syntax
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 9, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\engine.py", line 57
+    === END
+    ^^
+SyntaxError: invalid syntax
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 9, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\engine.py", line 57
+    === END
+    ^^
+SyntaxError: invalid syntax
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 9, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\engine.py", line 57
+    === END
+    ^^
+SyntaxError: invalid syntax
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 9, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\engine.py", line 57
+    === END
+    ^^
+SyntaxError: invalid syntax
+[14:23:22] 🔍 Task Watcher запущен по конфигу watcher_config.json
+[14:23:22] 🌐 Телефон: starting... | Wi-Fi: http://192.168.0.16:8765/panel | PIN: 143875
+[14:23:22] 🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: ai_helper
+[14:23:22] ⚠️ [ai_helper] В очереди: 6, Готово: 148, Провалено: 8 | Проверено .py: 67
+[14:23:22] ✅ [Hunterjob] В очереди: 0, Готово: 6, Провалено: 0 | Проверено .py: 13
+[14:23:22] ✅ [my_bot] В очереди: 0, Готово: 5, Провалено: 0 | Проверено .py: 6
+[14:23:22] ✅ [wb_stocks_service] В очереди: 0, Готово: 2, Провалено: 0 | Проверено .py: 10
+[14:23:22] ✅ [Exchange] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:23:22] ✅ [TwilightFox-Plugins] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 1
+[14:23:22] ✅ [TwilightArtifacts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:23:22] ✅ [TwilightBreweryAddon] В очереди: 0, Готово: 13, Провалено: 0 | Проверено .py: 0
+[14:23:22] ✅ [TwilightCrafts] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:23:22] ✅ [TwilightEvents] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:23:22] ✅ [TwilightFurniture] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:23:22] ✅ [TwilightHub] В очереди: 0, Готово: 12, Провалено: 0 | Проверено .py: 0
+[14:23:22] ✅ [TwilightProfessions] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:23:22] ✅ [TwilightRaces] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:23:22] ✅ [TwilightResourceWorld] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:23:22] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
+[14:23:23] ▶️ [ai_helper] Старт: Проект: ai_helper | Шаг 1: В engine.py в функции _list_project_files() исключи папку _archive_trash, .backups, __pycache__ и .git, чтобы не тратить токены на мусорные файлы в стартовом промпте.
+[14:23:32] 📖 Прочитан [ai_helper]: engine.py [115, 145]
+[14:23:41] 🩹 Патч применён [ai_helper]: engine.py

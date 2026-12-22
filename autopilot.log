@@ -23132,3 +23132,14 @@ C:\Projects\ai_helper\file_ops.py:58: SyntaxWarning: "\(" is an invalid escape s
 [13:50:03] ✅ [TwilightShop] В очереди: 0, Готово: 0, Провалено: 0 | Проверено .py: 0
 [13:50:08] 📖 Прочитан [ai_helper]: hub_ui.py (164 строк)
 [13:50:36] ⏰ Авто-пинок при простое (2/3)
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\autopilot.py", line 9, in <module>
+    from api_actions import dispatch_post
+  File "C:\Projects\ai_helper\api_actions.py", line 9, in <module>
+    from engine import (
+    ...<8 lines>...
+    )
+  File "C:\Projects\ai_helper\engine.py", line 57
+    === END
+    ^^
+SyntaxError: invalid syntax
