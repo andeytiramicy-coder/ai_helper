@@ -675,9 +675,15 @@ class AIControlCenter(tk.Tk):
         target_pattern = ENTRY_SCRIPTS.get(proj, proj)
         stop_external_process(target_pattern)
 
+    def _on_proc_exit(self, proj: str, rc: int | None, crash_report: str | None = None) -> None:
+        self._log(f"⏹ [{proj}] завершён ({rc}).")
+        if crash_report or rc not in (None, 0, -15):
+            self._log_crash_diagnostic(f"Проект [{proj}]", PROJECTS_ROOT / proj, rc, crash_report)
+        self.select_project(self.current_project, force=True)
+
     def _start_proj_process(self, proj: str) -> None:
         on_line = lambda l: self.after(0, lambda x=l: self._log(x)) if self.current_project == proj else None
-        on_exit = lambda rc: self.after(0, lambda: (self._log(f"⏹ [{proj}] завершён ({rc})."), self.select_project(self.current_project, force=True)))
+        on_exit = lambda rc, cr=None, p=proj: self.after(0, lambda: self._on_proc_exit(p, rc, cr))
         if self.current_dept == "Игровой отдел":
             self._log(f"🎮 Запуск Godot для {proj}...")
             proc = launch_godot_project(proj, on_line, on_exit)
