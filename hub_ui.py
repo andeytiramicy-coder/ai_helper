@@ -53,17 +53,17 @@ def build_hub_widgets(app, core_services: dict) -> None:
                         lines = f.readlines()[-45:]
                     txt = "".join(lines).strip()
                     if txt and hasattr(app, "_log"):
-                        app._log(f"\n=== {fn} (последние строки) ===\n{txt}")
+                        app._log(f"\n=== {tr('crash.tail_header', '{fn} (latest lines)', fn=fn)} ===\n{txt}")
                 except Exception:
                     pass
         if not found and hasattr(app, "_log"):
-            app._log("✅ Файлы crash_log.txt и boot_crash.log пусты или отсутствуют.")
+            app._log(f"✅ {tr('crash.logs_empty', 'Files crash_log.txt and boot_crash.log are empty or missing.')}")
 
     app.settings_drawer = tk.Frame(app, bg="#1e293b", highlightbackground="#38bdf8", highlightthickness=1)
 
     d_hdr = tk.Frame(app.settings_drawer, bg="#0f172a", padx=12, pady=8)
     d_hdr.pack(fill=tk.X)
-    tk.Label(d_hdr, text="⚙️ Настройки и управление", bg="#0f172a", fg="#38bdf8", font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT)
+    tk.Label(d_hdr, text=f"⚙️ {tr('settings.header', 'Settings & Controls')}", bg="#0f172a", fg="#38bdf8", font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT)
 
     def _close_settings_drawer(_e=None) -> None:
         if app.settings_drawer.winfo_ismapped():
@@ -87,8 +87,8 @@ def build_hub_widgets(app, core_services: dict) -> None:
     d_body = tk.Frame(app.settings_drawer, bg="#1e293b", padx=12, pady=10)
     d_body.pack(fill=tk.BOTH, expand=True)
 
-    tk.Label(d_body, text="🌐 Язык интерфейса", bg="#1e293b", fg="#f8fafc", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W)
-    tk.Label(d_body, text="Переключает язык кнопок, вкладок и статусов панели", bg="#1e293b", fg="#94a3b8", font=("Segoe UI", 8)).pack(anchor=tk.W, pady=(0, 5))
+    tk.Label(d_body, text=f"🌐 {tr('settings.lang_title', 'Interface Language')}", bg="#1e293b", fg="#f8fafc", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W)
+    tk.Label(d_body, text=tr("settings.lang_hint", "Switches language of buttons, tabs, and panel statuses"), bg="#1e293b", fg="#94a3b8", font=("Segoe UI", 8)).pack(anchor=tk.W, pady=(0, 5))
     lrow = tk.Frame(d_body, bg="#1e293b")
     lrow.pack(fill=tk.X, pady=(0, 10))
     cur_l = get_lang()
@@ -98,11 +98,11 @@ def build_hub_widgets(app, core_services: dict) -> None:
         lb.pack(side=tk.LEFT, padx=(0, 5))
         app.lang_btns[code] = lb
 
-    tk.Label(d_body, text="⚙️ Фоновые службы", bg="#1e293b", fg="#f8fafc", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W)
+    tk.Label(d_body, text=f"⚙️ {tr('settings.services_title', 'Background Services')}", bg="#1e293b", fg="#f8fafc", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W)
     svc_descs = {
-        "autopilot": "Главный сервер (8765): принимает задачи и общается с ИИ",
-        "watcher": "Следит за папками, проверяет .py и будит очередь",
-        "bridge": "Доступ к панели и экрану ПК с телефона (iOS/Android)",
+        "autopilot": tr("svc.desc_autopilot", "Main server (8765): accepts tasks and communicates with AI"),
+        "watcher": tr("svc.desc_watcher", "Monitors folders, checks .py syntax, and wakes the queue"),
+        "bridge": tr("svc.desc_bridge", "Remote panel and PC screen access from mobile (iOS/Android)"),
     }
     for k, (lbl, _) in core_services.items():
         sitem = tk.Frame(d_body, bg="#0f172a", padx=8, pady=6)
@@ -111,14 +111,14 @@ def build_hub_widgets(app, core_services: dict) -> None:
         sb.configure(width=15, anchor="w")
         sb.pack(side=tk.LEFT)
         app.svc_btns[k] = sb
-        tk.Label(sitem, text=svc_descs.get(k, "Фоновая служба системы"), bg="#0f172a", fg="#94a3b8", font=("Segoe UI", 8), wraplength=185, justify=tk.LEFT).pack(side=tk.LEFT, padx=(8, 0))
+        tk.Label(sitem, text=svc_descs.get(k, tr("svc.desc_default", "Background system service")), bg="#0f172a", fg="#94a3b8", font=("Segoe UI", 8), wraplength=185, justify=tk.LEFT).pack(side=tk.LEFT, padx=(8, 0))
 
-    tk.Label(d_body, text="🛠 Инструменты и диагностика", bg="#1e293b", fg="#f8fafc", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, pady=(8, 2))
+    tk.Label(d_body, text=f"🛠 {tr('settings.tools_title', 'Tools & Diagnostics')}", bg="#1e293b", fg="#f8fafc", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, pady=(8, 2))
     tools_cfg = [
-        ("btn_push_all", tr("push_all"), "#7c3aed", lambda: (_close_settings_drawer(), app.push_all_git()), "Пушит изменения всех разрешённых проектов в GitHub"),
-        ("btn_excel", tr("excel_tracker"), "#0284c7", lambda: (_close_settings_drawer(), app.open_excel()), "Открывает Excel-таблицу со всей историей задач"),
-        ("btn_ai_prompt", tr("ai_prompt"), "#0d9488", lambda: (app.copy_ai_system_prompt(), _close_settings_drawer()), "Копирует системный промпт для нового чата ИИ"),
-        ("btn_crash_log", "📄 Crash Log", "#b91c1c", lambda: (_close_settings_drawer(), _show_crash_log_in_terminal()), "Выводит последние ошибки запуска в нижний лог"),
+        ("btn_push_all", tr("push_all"), "#7c3aed", lambda: (_close_settings_drawer(), app.push_all_git()), tr("tool.push_all_desc", "Pushes changes of all whitelisted projects to GitHub")),
+        ("btn_excel", tr("excel_tracker"), "#0284c7", lambda: (_close_settings_drawer(), app.open_excel()), tr("tool.excel_desc", "Opens the Excel spreadsheet with full task history")),
+        ("btn_ai_prompt", tr("ai_prompt"), "#0d9488", lambda: (app.copy_ai_system_prompt(), _close_settings_drawer()), tr("tool.prompt_desc", "Copies the system prompt for a new AI chat session")),
+        ("btn_crash_log", "📄 Crash Log", "#b91c1c", lambda: (_close_settings_drawer(), _show_crash_log_in_terminal()), tr("tool.crash_desc", "Prints recent startup errors into the bottom log")),
     ]
     for attr_name, b_txt, b_col, b_cmd, b_desc in tools_cfg:
         titem = tk.Frame(d_body, bg="#0f172a", padx=8, pady=5)
@@ -172,11 +172,11 @@ def build_hub_widgets(app, core_services: dict) -> None:
         app.dept_canvas.configure(scrollregion=app.dept_canvas.bbox("all"))
 
     def _on_add_department() -> None:
-        dept_name = simpledialog.askstring("Новый отдел", "Введите название нового отдела:", parent=app)
+        dept_name = simpledialog.askstring(tr("dept.new_title", "New Department"), tr("dept.new_prompt", "Enter new department name:"), parent=app)
         if not dept_name or not dept_name.strip():
             return
         clean_name = dept_name.strip()
-        chosen_dir = filedialog.askdirectory(title=f"Корневая директория для «{clean_name}»", initialdir=str(PROJECTS_ROOT), parent=app)
+        chosen_dir = filedialog.askdirectory(title=tr("dept.choose_dir", "Root directory for \"{name}\"", name=clean_name), initialdir=str(PROJECTS_ROOT), parent=app)
         if not chosen_dir:
             return
         if add_department(clean_name, chosen_dir):
@@ -203,16 +203,16 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.lbl_projects_hdr.pack(side=tk.LEFT)
 
     def _on_add_project() -> None:
-        cur_dept = getattr(app, "current_dept", None) or next(iter(DEPARTMENTS), "Прочее")
+        cur_dept = getattr(app, "current_dept", None) or next(iter(DEPARTMENTS), tr("dept.other", "Other"))
         base_dir = get_department_dir(cur_dept)
         dlg = tk.Toplevel(app)
-        dlg.title(f"Добавить проект в «{cur_dept}»")
+        dlg.title(tr("proj.add_title", "Add project to \"{dept}\"", dept=cur_dept))
         dlg.configure(bg="#1e293b")
         dlg.resizable(False, False)
         dlg.transient(app)
         dlg.grab_set()
-        tk.Label(dlg, text=f"Отдел: {cur_dept}", bg="#1e293b", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, padx=12, pady=(10, 4))
-        tk.Label(dlg, text="Имя нового проекта (создастся в папке отдела):", bg="#1e293b", fg="#cbd5e1", font=("Segoe UI", 9)).pack(anchor=tk.W, padx=12)
+        tk.Label(dlg, text=tr("proj.dept_label", "Department: {dept}", dept=cur_dept), bg="#1e293b", fg="#38bdf8", font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, padx=12, pady=(10, 4))
+        tk.Label(dlg, text=tr("proj.name_hint", "New project name (will be created in department folder):"), bg="#1e293b", fg="#cbd5e1", font=("Segoe UI", 9)).pack(anchor=tk.W, padx=12)
         name_var = tk.StringVar()
         ent = tk.Entry(dlg, textvariable=name_var, bg="#0f172a", fg="#f8fafc", insertbackground="#38bdf8", font=("Segoe UI", 10), relief=tk.FLAT, width=34)
         ent.pack(padx=12, pady=(4, 10), ipady=4)
