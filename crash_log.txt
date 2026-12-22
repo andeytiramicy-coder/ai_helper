@@ -8041,3 +8041,9 @@ ValueError: Синтаксическая ошибка в multi_radar.py (стр�
 [14:23:23] ▶️ [ai_helper] Старт: Проект: ai_helper | Шаг 1: В engine.py в функции _list_project_files() исключи папку _archive_trash, .backups, __pycache__ и .git, чтобы не тратить токены на мусорные файлы в стартовом промпте.
 [14:23:32] 📖 Прочитан [ai_helper]: engine.py [115, 145]
 [14:23:41] 🩹 Патч применён [ai_helper]: engine.py
+[14:23:41] 🎉 Выполнено [ai_helper]: Проект: ai_helper | Шаг 1: В engine.py в функции _list_project_files() исключи папку _archive_trash, .backups, __pycache__ и .git, чтобы не тратить токены на мусорные файлы в стартовом промпте.
+[14:23:41] 🚫 [ai_helper] Пропущен (не в белом списке GitHub).
+[14:23:41] ▶️ [ai_helper] Старт: Проект: ai_helper | Шаг 2: В code_indexer.py добавь функцию build_project_guide(), которая через ast собирает карту строк (блоки импортов, классы, функции + первую строку docstring) и объединяет её с описаниями модулей из PROJECT_GUIDE.json.
+[14:23:50] 📖 Прочитан [ai_helper]: code_indexer.py
+[14:23:59] 📖 Прочитан [ai_helper]: code_indexer.py [36, 102]
+[14:24:08] 🩹 Патч применён [ai_helper]: code_indexer.py

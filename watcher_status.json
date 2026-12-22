@@ -1,16 +1,16 @@
 {
   "pid": 4192,
-  "updated_at": "2026-12-22 14:23:40",
+  "updated_at": "2026-12-22 14:24:07",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 6,
+        "pending": 5,
         "done": 148,
         "failed": 8,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Шаг 1: В engine.py в функции _list_project_files() исключи папку _archive_trash, .backups, __pycache__ и .git, чтобы не тратить токены на мусорные файлы в стартовом промпте."
+        "next_task": "Проект: ai_helper | Шаг 2: В code_indexer.py добавь функцию build_project_guide(), которая через ast собирает карту строк (блоки импортов, классы, функции + первую строку docstring) и объединяет её с описаниями модулей из PROJECT_GUIDE.json."
       },
       "verify": {
         "checked_py": 67,

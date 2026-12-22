@@ -1,4 +1,5 @@
 import ast
+import json
 import re
 from pathlib import Path
 
@@ -55,6 +56,103 @@ def build_project_outline(project_dir: Path, max_chars: int = 3200) -> str:
     if len(result) > max_chars:
         result = result[:max_chars] + "\n... (оглавление сокращено по лимиту)"
     return result
+
+
+def _first_doc_line(node: ast.AST, max_len: int = 80) -> str:
+    doc = ast.get_docstring(node) or ""
+    first = doc.strip().splitlines()[0].strip() if doc.strip() else ""
+    return first[:max_len]
+
+
+def _extract_ast_map(py_path: Path) -> tuple[str, list[str]]:
+    try:
+        src = py_path.read_text(encoding="utf-8", errors="replace")
+        tree = ast.parse(src, filename=str(py_path))
+    except Exception as exc:
+        return f"SyntaxError: {exc}", []
+
+    mod_doc = _first_doc_line(tree)
+    entries: list[str] = []
+
+    imp_start, imp_end = None, None
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            if imp_start is None:
+                imp_start = node.lineno
+            imp_end = getattr(node, "end_lineno", node.lineno)
+        elif imp_start is not None:
+            entries.append(f"  imports [{imp_start}..{imp_end}]")
+            imp_start, imp_end = None, None
+
+        if isinstance(node, ast.ClassDef):
+            c_end = getattr(node, "end_lineno", node.lineno)
+            c_doc = _first_doc_line(node)
+            entries.append(f"  class {node.name} [{node.lineno}..{c_end}]" + (f" — {c_doc}" if c_doc else ""))
+            for sub in node.body:
+                if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    s_end = getattr(sub, "end_lineno", sub.lineno)
+                    s_doc = _first_doc_line(sub)
+                    entries.append(f"    def {sub.name}() [{sub.lineno}..{s_end}]" + (f" — {s_doc}" if s_doc else ""))
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            f_end = getattr(node, "end_lineno", node.lineno)
+            f_doc = _first_doc_line(node)
+            entries.append(f"  def {node.name}() [{node.lineno}..{f_end}]" + (f" — {f_doc}" if f_doc else ""))
+
+    if imp_start is not None:
+        entries.append(f"  imports [{imp_start}..{imp_end}]")
+
+    return mod_doc, entries
+
+
+def build_project_guide(project_dir: Path, target_files: list[str] | None = None, max_chars: int = 3600) -> str:
+    guide_file = project_dir / "PROJECT_GUIDE.json"
+    saved_meta: dict = {}
+    if guide_file.exists():
+        try:
+            raw = json.loads(guide_file.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                saved_meta = raw
+        except Exception:
+            saved_meta = {}
+
+    focus = {Path(p).name for p in (target_files or [])}
+    lines: list[str] = [f"=== PROJECT GUIDE ({project_dir.name}) ==="]
+
+    for f in sorted(project_dir.rglob("*.py")):
+        if any(part in SKIP_DIRS or part.startswith(".") for part in f.relative_to(project_dir).parts):
+            continue
+        rel = f.relative_to(project_dir).as_posix()
+        total_lines = len(f.read_text(encoding="utf-8", errors="ignore").splitlines())
+        mod_doc, entries = _extract_ast_map(f)
+
+        meta = saved_meta.get(rel) or saved_meta.get(f.name) or {}
+        if isinstance(meta, str):
+            desc = meta
+            func_notes = {}
+        elif isinstance(meta, dict):
+            desc = str(meta.get("description") or meta.get("summary") or "")
+            func_notes = meta.get("items") if isinstance(meta.get("items"), dict) else {}
+        else:
+            desc, func_notes = "", {}
+
+        final_desc = desc or mod_doc
+        lines.append(f"• {rel} ({total_lines}L)" + (f": {final_desc}" if final_desc else ""))
+
+        if not focus or rel in focus or f.name in focus:
+            for item in entries[:25]:
+                note = ""
+                for key, val in func_notes.items():
+                    if key in item and "—" not in item:
+                        note = f" — {val}"
+                        break
+                lines.append(item + note)
+            if len(entries) > 25:
+                lines.append(f"  ... +{len(entries) - 25} items")
+
+    out = "\n".join(lines)
+    if len(out) > max_chars:
+        out = out[:max_chars] + "\n... (guide truncated)"
+    return out
 
 
 def read_file_slice(file_path: Path, raw_target: str, default_window: int = 55, max_chars: int = 2400) -> str:
