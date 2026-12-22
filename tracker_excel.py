@@ -123,11 +123,11 @@ def add_project_to_department(dept: str, project_path_or_name: str | Path, creat
 load_departments()
 
 def get_department(project_name: str) -> str:
-    if project_name.startswith("Twilight") or project_name == "mc_server_launcher":
-        return "Minecraft TwilightFox"
     for dept, projects in DEPARTMENTS.items():
         if project_name in projects:
             return dept
+    if project_name.startswith("Twilight") or project_name == "mc_server_launcher":
+        return "Minecraft TwilightFox"
     return "Прочее"
 
 def _connect() -> sqlite3.Connection:
