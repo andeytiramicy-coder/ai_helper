@@ -1,9 +1,53 @@
 import os
 import tkinter as tk
 from tkinter import ttk
+from i18n import SUPPORTED_LANGS, get_lang, set_lang, t as tr
 from tracker_excel import DEPARTMENTS, PROJECTS_ROOT
 
 def make_btn(p, t: str, bg: str, cmd) -> tk.Button:
+=== END
+<<< FIND
+    top = ttk.Frame(app, padding=10)
+    top.pack(fill=tk.X)
+    ttk.Label(top, text="AI CONTROL CENTER", style="Header.TLabel").pack(side=tk.LEFT)
+    bar = ttk.Frame(top)
+    bar.pack(side=tk.RIGHT)
+    app.svc_btns = {k: make_btn(bar, f"⚪ {lbl}", "#334155", lambda x=k: app.toggle_core_service(x)) for k, (lbl, _) in core_services.items()}
+    for b in app.svc_btns.values():
+        b.pack(side=tk.LEFT, padx=3)
+    make_btn(bar, "🚀 Запушить ВСЁ", "#7c3aed", app.push_all_git).pack(side=tk.LEFT, padx=4)
+    make_btn(bar, "📊 Excel-трекер", "#0284c7", app.open_excel).pack(side=tk.LEFT, padx=4)
+    make_btn(bar, "🧠 Промпт для ИИ", "#0d9488", app.copy_ai_system_prompt).pack(side=tk.LEFT, padx=4)
+=== REPLACE
+    top = ttk.Frame(app, padding=10)
+    top.pack(fill=tk.X)
+    app.lbl_app_title = ttk.Label(top, text=tr("app_title"), style="Header.TLabel")
+    app.lbl_app_title.pack(side=tk.LEFT)
+    bar = ttk.Frame(top)
+    bar.pack(side=tk.RIGHT)
+
+    def _switch_ui_lang(code: str) -> None:
+        set_lang(code)
+        from hub_views import apply_language_view
+        apply_language_view(app, core_services)
+
+    cur_lang = get_lang()
+    app.lang_btns = {}
+    for code in SUPPORTED_LANGS:
+        lb = make_btn(bar, code, "#2563eb" if code == cur_lang else "#334155", lambda c=code: _switch_ui_lang(c))
+        lb.configure(padx=7, pady=4)
+        lb.pack(side=tk.LEFT, padx=2)
+        app.lang_btns[code] = lb
+
+    app.svc_btns = {k: make_btn(bar, f"⚪ {lbl}", "#334155", lambda x=k: app.toggle_core_service(x)) for k, (lbl, _) in core_services.items()}
+    for b in app.svc_btns.values():
+        b.pack(side=tk.LEFT, padx=3)
+    app.btn_push_all = make_btn(bar, tr("push_all"), "#7c3aed", app.push_all_git)
+    app.btn_push_all.pack(side=tk.LEFT, padx=4)
+    app.btn_excel = make_btn(bar, tr("excel_tracker"), "#0284c7", app.open_excel)
+    app.btn_excel.pack(side=tk.LEFT, padx=4)
+    app.btn_ai_prompt = make_btn(bar, tr("ai_prompt"), "#0d9488", app.copy_ai_system_prompt)
+    app.btn_ai_prompt.pack(side=tk.LEFT, padx=4)
     return tk.Button(p, text=t, bg=bg, fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=cmd)
 
 def build_hub_widgets(app, core_services: dict) -> None:
@@ -44,7 +88,8 @@ def build_hub_widgets(app, core_services: dict) -> None:
     left = ttk.Frame(body, width=250, style="Card.TFrame", padding=8)
     left.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 8))
     left.pack_propagate(False)
-    ttk.Label(left, text="Проекты / Плагины", background="#1e293b", foreground="#38bdf8", font=("Segoe UI", 10, "bold")).pack(anchor=tk.W, pady=(0, 6))
+    app.lbl_projects_hdr = ttk.Label(left, text=tr("projects_plugins"), background="#1e293b", foreground="#38bdf8", font=("Segoe UI", 10, "bold"))
+    app.lbl_projects_hdr.pack(anchor=tk.W, pady=(0, 6))
     app.proj_list = tk.Listbox(left, bg="#0f172a", fg="#f8fafc", selectbackground="#2563eb", font=("Segoe UI", 10), relief=tk.FLAT, highlightthickness=0)
     app.proj_list.pack(fill=tk.BOTH, expand=True)
     app.proj_list.bind("<<ListboxSelect>>", lambda _e: app.select_project(app.proj_list.get(app.proj_list.curselection()[0]), force=True) if app.proj_list.curselection() else None)
@@ -78,41 +123,45 @@ def build_hub_widgets(app, core_services: dict) -> None:
 
     act = ttk.Frame(ctrl, style="Card.TFrame")
     act.pack(fill=tk.X)
-    app.btn_add_task = make_btn(act, "➕ Задача", "#2563eb", app.add_task)
+    app.btn_add_task = make_btn(act, tr("btn_add_task"), "#2563eb", app.add_task)
     app.btn_add_task.pack(side=tk.LEFT, padx=(0, 5))
     from hub_views import toggle_gh_whitelist_view
-    app.btn_gh_allow = make_btn(act, "✅ В GitHub", "#15803d", lambda: toggle_gh_whitelist_view(app))
+    app.btn_gh_allow = make_btn(act, tr("btn_gh_allowed"), "#15803d", lambda: toggle_gh_whitelist_view(app))
     app.btn_gh_allow.pack(side=tk.LEFT, padx=4)
-    make_btn(act, "✨ Оформить и Push", "#6d28d9", app.push_current_git).pack(side=tk.LEFT, padx=4)
-    make_btn(act, "🧪 Затестить", "#059669", app.run_factory_stress_test).pack(side=tk.LEFT, padx=5)
-    app.btn_proc = make_btn(act, "🚀 Запустить", "#0d9488", app.toggle_proc)
+    app.btn_push_git = make_btn(act, tr("btn_push_git"), "#6d28d9", app.push_current_git)
+    app.btn_push_git.pack(side=tk.LEFT, padx=4)
+    app.btn_stress = make_btn(act, tr("btn_stress_test"), "#059669", app.run_factory_stress_test)
+    app.btn_stress.pack(side=tk.LEFT, padx=5)
+    app.btn_proc = make_btn(act, tr("btn_launch"), "#0d9488", app.toggle_proc)
     app.btn_proc.pack(side=tk.LEFT, padx=5)
-    app.btn_restart_proc = make_btn(act, "🔄 Рестарт", "#d97706", app.restart_proc)
+    app.btn_restart_proc = make_btn(act, tr("btn_restart"), "#d97706", app.restart_proc)
     app.btn_restart_proc.pack(side=tk.LEFT, padx=5)
-    app.btn_build = make_btn(act, "🔨 Собрать JAR", "#d97706", app.build_artifact)
+    app.btn_build = make_btn(act, tr("btn_build_jar"), "#d97706", app.build_artifact)
     app.btn_build.pack(side=tk.LEFT, padx=5)
-    app.btn_build_all_jars = make_btn(act, "📦 Собрать ВСЕ JAR", "#b45309", app.build_all_twilight_jars)
+    app.btn_build_all_jars = make_btn(act, tr("btn_build_all_jars"), "#b45309", app.build_all_twilight_jars)
     app.btn_build_all_jars.pack(side=tk.LEFT, padx=5)
-    app.btn_jar_log = make_btn(act, "📄 Лог JAR", "#0369a1", app.show_jar_build_log)
+    app.btn_jar_log = make_btn(act, tr("btn_jar_log"), "#0369a1", app.show_jar_build_log)
     app.btn_jar_log.pack(side=tk.LEFT, padx=5)
-    make_btn(act, "📂 Папка", "#475569", lambda: os.startfile(str(PROJECTS_ROOT / app.current_project)) if (PROJECTS_ROOT / app.current_project).exists() else None).pack(side=tk.LEFT, padx=5)
+    app.btn_folder = make_btn(act, tr("btn_folder"), "#475569", lambda: os.startfile(str(PROJECTS_ROOT / app.current_project)) if (PROJECTS_ROOT / app.current_project).exists() else None)
+    app.btn_folder.pack(side=tk.LEFT, padx=5)
 
     fbar = ttk.Frame(right, style="Card.TFrame", padding=(8, 6))
     fbar.pack(fill=tk.X, pady=(0, 6))
     app.scope_frame = ttk.Frame(fbar, style="Card.TFrame")
     app.scope_btns = {
-        "ALL": make_btn(app.scope_frame, "🌐 Все задачи", "#2563eb", lambda: app.set_scope_filter("ALL")),
-        "ONLY": make_btn(app.scope_frame, "📁 Только проект", "#334155", lambda: app.set_scope_filter("ONLY")),
+        "ALL": make_btn(app.scope_frame, tr("scope_all"), "#2563eb", lambda: app.set_scope_filter("ALL")),
+        "ONLY": make_btn(app.scope_frame, tr("scope_only"), "#334155", lambda: app.set_scope_filter("ONLY")),
     }
     for b in app.scope_btns.values():
         b.pack(side=tk.LEFT, padx=(0, 4))
 
     app.status_btns = {}
-    for st_key, st_lbl in [("ALL", "Все"), ("В ОЧЕРЕДИ", "⏳ В очереди"), ("ГОТОВО", "✅ Готово"), ("ОШИБКА", "❌ Ошибка")]:
-        btn = make_btn(fbar, st_lbl, "#2563eb" if st_key == "ALL" else "#334155", lambda k=st_key: app.set_status_filter(k))
+    for st_key, tr_key in [("ALL", "filter_all"), ("В ОЧЕРЕДИ", "filter_queued"), ("ГОТОВО", "filter_done"), ("ОШИБКА", "filter_error")]:
+        btn = make_btn(fbar, tr(tr_key), "#2563eb" if st_key == "ALL" else "#334155", lambda k=st_key: app.set_status_filter(k))
         btn.pack(side=tk.LEFT, padx=3)
         app.status_btns[st_key] = btn
-    make_btn(fbar, "🔃 Обновить", "#0284c7", app.refresh_all).pack(side=tk.RIGHT, padx=3)
+    app.btn_refresh = make_btn(fbar, tr("btn_refresh"), "#0284c7", app.refresh_all)
+    app.btn_refresh.pack(side=tk.RIGHT, padx=3)
 
     paned = tk.PanedWindow(right, orient=tk.VERTICAL, bg="#0f172a", sashwidth=5)
     paned.pack(fill=tk.BOTH, expand=True)
@@ -142,9 +191,12 @@ def build_hub_widgets(app, core_services: dict) -> None:
     paned.add(lf, height=220)
     lhead = ttk.Frame(lf, style="Card.TFrame")
     lhead.pack(fill=tk.X)
-    ttk.Label(lhead, text="Терминал проекта и живой лог (Ctrl+C/V, ↑/↓ история):", style="Sub.TLabel").pack(side=tk.LEFT)
-    make_btn(lhead, "🧹 Очистить", "#475569", app.clear_log).pack(side=tk.RIGHT, padx=(4, 0))
-    make_btn(lhead, "📋 Копировать лог", "#334155", app.copy_log_to_clipboard).pack(side=tk.RIGHT)
+    app.lbl_term_hint = ttk.Label(lhead, text=tr("terminal_hint"), style="Sub.TLabel")
+    app.lbl_term_hint.pack(side=tk.LEFT)
+    app.btn_clear_log = make_btn(lhead, tr("btn_clear"), "#475569", app.clear_log)
+    app.btn_clear_log.pack(side=tk.RIGHT, padx=(4, 0))
+    app.btn_copy_log = make_btn(lhead, tr("btn_copy_log"), "#334155", app.copy_log_to_clipboard)
+    app.btn_copy_log.pack(side=tk.RIGHT)
 
     tbar = ttk.Frame(lf, style="Card.TFrame")
     tbar.pack(side=tk.BOTTOM, fill=tk.X, pady=(4, 0))
