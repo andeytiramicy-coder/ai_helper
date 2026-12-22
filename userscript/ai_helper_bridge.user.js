@@ -15,7 +15,7 @@
 (function () {
     'use strict';
 
-    const SERVER_URL = 'http://127.0.0';
+    const SERVER_URLS = ['http://127.0.0', 'http://localhost:8765/step'];
     const WORKER_ID = `${location.hostname}_${Math.random().toString(36).slice(2, 7)}`;
     let isBusy = false;
     let lastSentAnswer = '';
@@ -45,23 +45,46 @@
         return ADAPTERS[location.hostname] || null;
     }
 
-    function postStep(payload) {
-        return new Promise((resolve) => {
+    function sendRequestOnce(url, body) {
+        return new Promise((resolve, reject) => {
             GM_xmlhttpRequest({
                 method: 'POST',
-                url: SERVER_URL,
+                url,
                 headers: { 'Content-Type': 'application/json' },
-                data: JSON.stringify({ worker_id: WORKER_ID, provider: location.hostname, ...payload }),
+                data: body,
+                timeout: 5000,
                 onload: (res) => {
-                    try {
-                        resolve(JSON.parse(res.responseText || '{}'));
-                    } catch {
-                        resolve({});
+                    if (res.status >= 200 && res.status < 300) {
+                        try {
+                            resolve(JSON.parse(res.responseText || '{}'));
+                        } catch {
+                            resolve({});
+                        }
+                    } else {
+                        reject(new Error(`HTTP ${res.status}`));
                     }
                 },
-                onerror: () => resolve({})
+                onerror: () => reject(new Error('Network error')),
+                ontimeout: () => reject(new Error('Request timeout'))
             });
         });
+    }
+
+    async function postStep(payload, retries = 4, delayMs = 1500) {
+        const body = JSON.stringify({ worker_id: WORKER_ID, provider: location.hostname, ...payload });
+        for (let attempt = 0; attempt <= retries; attempt++) {
+            for (const url of SERVER_URLS) {
+                try {
+                    return await sendRequestOnce(url, body);
+                } catch {
+                    // try next host or retry with backoff
+                }
+            }
+            if (attempt < retries) {
+                await new Promise((r) => setTimeout(r, delayMs * (attempt + 1)));
+            }
+        }
+        return {};
     }
 
     function setPromptText(el, text) {
@@ -91,36 +114,49 @@
         return Boolean(document.querySelector(adapter.stopBtnSelector));
     }
 
-    async function waitForCompletion(adapter, prevText) {
+    async function waitForCompletion(adapter, prevText, timeoutMs = 180000) {
         return new Promise((resolve) => {
             let stableTicks = 0;
             let lastText = '';
+            let lastMutationAt = Date.now();
+            const startedAt = Date.now();
 
             const observer = new MutationObserver(() => {
-                if (!isGenerating(adapter)) {
-                    const current = getLatestResponseText(adapter);
-                    if (current && current !== prevText) {
-                        stableTicks++;
-                    }
-                }
+                lastMutationAt = Date.now();
+                stableTicks = 0;
             });
 
             observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
+            const cleanup = (result) => {
+                clearInterval(timer);
+                observer.disconnect();
+                resolve(result);
+            };
+
             const timer = setInterval(() => {
                 const current = getLatestResponseText(adapter);
-                if (!isGenerating(adapter) && current && current !== prevText) {
+                const generating = isGenerating(adapter);
+                const idleMs = Date.now() - lastMutationAt;
+
+                if (!generating && current && current !== prevText && idleMs >= 1200) {
                     if (current === lastText) {
                         stableTicks++;
                     } else {
                         stableTicks = 0;
                         lastText = current;
                     }
-                    if (stableTicks >= 2) {
-                        clearInterval(timer);
-                        observer.disconnect();
-                        resolve(current);
+                    if (stableTicks >= 3) {
+                        cleanup(current);
+                        return;
                     }
+                } else if (generating) {
+                    stableTicks = 0;
+                    lastText = current;
+                }
+
+                if (Date.now() - startedAt >= timeoutMs) {
+                    cleanup(current && current !== prevText ? current : '');
                 }
             }, 800);
         });

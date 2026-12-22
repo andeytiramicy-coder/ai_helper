@@ -83,3 +83,14 @@ def t(key: str, default: str | None = None) -> str:
     if key in fallback and fallback[key]:
         return fallback[key]
     return default if default is not None else key
+
+# --- Auto-patch: support **kwargs formatting in t() ---
+_orig_t_wrapper = t
+def t(key, default="", **kwargs):
+    res = _orig_t_wrapper(key, default)
+    if kwargs and isinstance(res, str):
+        try:
+            return res.format(**kwargs)
+        except Exception:
+            pass
+    return res
