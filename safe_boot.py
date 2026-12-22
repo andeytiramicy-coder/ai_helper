@@ -36,11 +36,30 @@ def write_crash_report(title: str, details: str) -> None:
     open_crash_log_in_explorer(CRASH_LOG)
 
 
+def ensure_first_boot_defaults() -> str:
+    env_file = HELPER_DIR / ".env"
+    env_example = HELPER_DIR / ".env.example"
+    if not env_file.exists() and env_example.exists():
+        env_file.write_text(env_example.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
+        print("[INFO] Создан .env из .env.example", flush=True)
+
+    pin_file = HELPER_DIR / "session_pin.txt"
+    if not pin_file.exists() or not pin_file.read_text(encoding="utf-8", errors="replace").strip():
+        pin_file.write_text("1234", encoding="utf-8")
+        print("[INFO] Создан дефолтный session_pin.txt (PIN: 1234)", flush=True)
+
+    current_pin = pin_file.read_text(encoding="utf-8", errors="replace").strip()
+    print(f"[INFO] Панель управления: http://localhost:8765/panel | PIN: {current_pin}", flush=True)
+    return current_pin
+
+
 def main() -> int:
     os.chdir(HELPER_DIR)
     if VENV_PYTHON.exists() and Path(sys.executable).resolve() != VENV_PYTHON.resolve():
         res = subprocess.run([str(VENV_PYTHON), str(__file__), *sys.argv[1:]])
         return res.returncode
+
+    ensure_first_boot_defaults()
 
     if not TARGET_SCRIPT.exists():
         write_crash_report("Не найден desktop_hub.py", f"Путь: {TARGET_SCRIPT}")
