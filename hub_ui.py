@@ -331,6 +331,7 @@ def build_hub_widgets(app, core_services: dict) -> None:
 
     paned = tk.PanedWindow(right, orient=tk.VERTICAL, bg="#0f172a", sashwidth=5)
     paned.pack(fill=tk.BOTH, expand=True)
+    app.right_paned = paned
     hf = ttk.Frame(paned)
     paned.add(hf, height=340)
     app.tree = ttk.Treeview(hf, columns=("id", "status", "task", "fin", "err"), show="headings")
