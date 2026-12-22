@@ -15,10 +15,13 @@ from git_export import build_project_zip
 from net_beacon import start_tunnel_and_publish
 from panel_ui import PANEL_HTML
 from remote_bridge import DEVICE_FILE, PIN_HTML, is_allowed_req, try_bind_device
+from i18n import t
 from remote_screen import SCREEN_HTML, capture_jpeg
 from task_watcher import scan_once, watch_loop
 
-SCREEN_BTN = '<a href="/screen" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#238636;color:#fff;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.5)">🖥️ Экран ПК</a>'
+def _render_screen_btn() -> str:
+    label = t("panel.screen_btn", "PC Screen")
+    return f'<a href="/screen" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#238636;color:#fff;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.5)">🖥️ {label}</a>'
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -67,7 +70,9 @@ class Handler(BaseHTTPRequestHandler):
 
         proj = get_project_dir()
         if path in ("/", "/panel"):
-            html = PANEL_HTML.replace("</body>", SCREEN_BTN + "</body>") if "</body>" in PANEL_HTML else PANEL_HTML + SCREEN_BTN
+            html_src = str(PANEL_HTML)
+            btn_html = _render_screen_btn()
+            html = html_src.replace("</body>", btn_html + "</body>") if "</body>" in html_src else html_src + btn_html
             self._send_raw(html.encode("utf-8"), "text/html; charset=utf-8", auth_hdr)
         elif path == "/screen":
             self._send_raw(SCREEN_HTML.encode("utf-8"), "text/html; charset=utf-8")
@@ -135,5 +140,5 @@ if __name__ == "__main__":
     threading.Thread(target=watch_loop, daemon=True).start()
     threading.Thread(target=_auto_queue_loop, daemon=True).start()
     start_tunnel_and_publish(Path(__file__).parent, log)
-    log(f"🚀 AI Factory v30 (Remote Screen Ready) запущена! http://localhost:8765/panel | Проект: {p.name}")
+    log(f"🚀 {t('autopilot.started', 'AI Factory v30 (Remote Screen Ready) started! http://localhost:8765/panel | Project: {proj}', proj=p.name)}")
     ThreadingHTTPServer(("0.0.0.0", 8765), Handler).serve_forever()

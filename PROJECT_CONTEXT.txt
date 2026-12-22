@@ -1,20 +1,21 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 16:33:50
+ОБНОВЛЕНО: 2026-12-22 16:34:43
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
   def _clear_stop_and_wake() [28..36]
   def dispatch_post() [39..157]
-📄 autopilot.py (139 стр.)
-  class Handler [24..113]
-    def _cors() [27..31]
-    def _send_raw() [33..42]
-    def _json() [44..46]
-    def do_OPTIONS() [48..49]
-    def do_GET() [51..95]
-    def do_POST() [97..111]
-    def log_message() [113..113]
-  def _auto_queue_loop() [118..129]
+📄 autopilot.py (144 стр.)
+  def _render_screen_btn() [22..24]
+  class Handler [27..118]
+    def _cors() [30..34]
+    def _send_raw() [36..45]
+    def _json() [47..49]
+    def do_OPTIONS() [51..52]
+    def do_GET() [54..100]
+    def do_POST() [102..116]
+    def log_message() [118..118]
+  def _auto_queue_loop() [123..134]
 📄 code_indexer.py (200 стр.)
   def _parse_py_outline() [9..38]
   def build_project_outline() [41..58]
@@ -115,8 +116,7 @@
 📄 hub_core.py (150 стр.)
   def create_desktop_shortcut() [31..42]
   class BaseControlCenter [44..150]
-    def __init__() [45..68]
-    def _sy
+ 
 ... (оглавление сокращено по лимиту)
 ФАЙЛЫ (47):
 - api_actions.py
