@@ -255,10 +255,57 @@ class AIControlCenter(tk.Tk):
         stop_external_process(scr)
         self._log(f"⏹ Служба [{lbl}] остановлена.")
 
+    def _schedule_stall_watchdog(self, delay_ms: int = 5000) -> None:
+        if getattr(self, "_wd_job", None):
+            try:
+                self.after_cancel(self._wd_job)
+            except Exception:
+                pass
+        self._wd_start_ts = __import__("time").time()
+        self._wd_job = self.after(delay_ms, self._run_stall_watchdog)
+
+    def _run_stall_watchdog(self) -> None:
+        self._wd_job = None
+        if (HELPER_DIR / "STOP.flag").exists():
+            return
+        pending_cnt = 0
+        if PROJECTS_ROOT.exists():
+            for tf in PROJECTS_ROOT.glob("*/tasks.txt"):
+                if not tf.parent.name.startswith("."):
+                    pending_cnt += sum(
+                        1 for ln in tf.read_text("utf-8", errors="ignore").splitlines()
+                        if ln.strip() and not ln.strip().startswith(("[DONE]", "[FAILED]", "[SKIPPED]", "#"))
+                    )
+        if pending_cnt == 0:
+            return
+        def _diag() -> None:
+            import json
+            import urllib.request
+            from task_watcher import diagnose_stall_reason
+            try:
+                raw = urllib.request.urlopen("http://localhost:8765/api/state", timeout=2).read().decode("utf-8")
+                st = json.loads(raw)
+                logs = st.get("logs") or []
+                recent_step = any(any(m in ln for m in ("Прочитан", "Сохранён", "Патч применён", "Переписан", "Выполнено")) for ln in logs[-4:])
+                if recent_step and not st.get("paused"):
+                    return
+            except Exception:
+                pass
+            reason = diagnose_stall_reason()
+            self.after(0, lambda: self._show_watchdog_alert(reason))
+
+        threading.Thread(target=_diag, daemon=True).start()
+
+    def _show_watchdog_alert(self, reason: str) -> None:
+        self._log(f"\n🚨 [WATCHDOG] Конвейер не стартовал за 5 сек! Причина: {reason}")
+        if hasattr(self, "lbl_factory_task"):
+            self.lbl_factory_task.configure(text=f"🚨 {reason[:75]}", fg="#f87171")
+
     def set_factory_running(self, should_run: bool) -> None:
         if should_run:
             for k in CORE_SERVICES:
                 self._start_single_service(k)
+            self._schedule_stall_watchdog(5000)
         else:
             for k in CORE_SERVICES:
                 self._stop_single_service(k)
@@ -690,6 +737,8 @@ class AIControlCenter(tk.Tk):
         sync_all_history()
         self._update_svc_btns()
         self.select_department(self.current_dept)
+        if not (HELPER_DIR / "STOP.flag").exists():
+            self._schedule_stall_watchdog(5000)
 
     def _auto_tick(self) -> None:
         try:
