@@ -68,7 +68,7 @@ def update_svc_btns_view(app, core_services: dict) -> None:
         alive = ap_alive if k == "autopilot" else app._is_service_alive(k)
         app.svc_btns[k].configure(text=f"🟢 {lbl}" if alive else f"⚪ {lbl}", bg="#15803d" if alive else "#334155")
     if hasattr(app, "btn_factory_toggle"):
-        st = app._ap_state or {}
+        st = getattr(app, "_ap_state", None) or {}
         cur_p = st.get("active") or (Path(ACTIVE_FILE.read_text("utf-8").strip()).name if ACTIVE_FILE.exists() and ACTIVE_FILE.read_text("utf-8").strip() else app.current_project)
         cur_t = st.get("current_task") or ""
         paused = bool(st.get("paused"))
@@ -110,7 +110,8 @@ def select_department_view(app, dept: str) -> None:
 
 def select_project_view(app, proj: str, force: bool = False) -> None:
     app.current_project = proj
-    app._sync_add_task_btn_visibility()
+    if hasattr(app, "_sync_add_task_btn_visibility"):
+        app._sync_add_task_btn_visibility()
     app.lbl_title.configure(text=f"📁 {proj} ({app.current_dept})")
     if hasattr(app, "btn_gh_allow"):
         from github_whitelist import is_project_allowed

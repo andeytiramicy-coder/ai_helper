@@ -1,23 +1,21 @@
 {
-  "pid": 12768,
-  "updated_at": "2026-12-22 14:30:42",
+  "pid": 380,
+  "updated_at": "2026-12-22 15:08:34",
   "projects": {
     "ai_helper": {
       "exists": true,
       "autoconfigure": [],
       "tasks": {
-        "pending": 1,
+        "pending": 3,
         "done": 148,
         "failed": 9,
         "skipped": 0,
-        "next_task": "Проект: ai_helper | Шаг 1: Прочитай engine.py вокруг STATE[\"paused\"] и task_watcher.py, раздели автоматическую паузу при пустой очереди (STATE[\"idle_paused\"] = True) и ручной стоп (STATE[\"manual_stop\"]), чтобы при появлении новых задач в очереди система автоматически снимала паузу и сразу запускала выполнение без нажатия кнопки Старт."
+        "next_task": "Проект: ai_helper | Шаг 1: Прочитай tracker_excel.py вокруг DEPARTMENTS и переведи хранение отделов и их директорий на JSON-файл departments.json (с автоматической миграцией текущих DEPARTMENTS при первом запуске и функциями add_department и add_project_to_department)."
       },
       "verify": {
         "checked_py": 67,
-        "syntax_ok": false,
-        "syntax_errors": [
-          "hub_ui.py: строка 8 (expected an indented block after function definition on line 7)"
-        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
         "smoke": []
       }
     },
@@ -284,3 +282,4 @@
       }
     }
   }
+}

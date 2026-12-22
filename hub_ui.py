@@ -5,20 +5,23 @@ from i18n import SUPPORTED_LANGS, get_lang, set_lang, t as tr
 from tracker_excel import DEPARTMENTS, PROJECTS_ROOT
 
 def make_btn(p, t: str, bg: str, cmd) -> tk.Button:
-=== END
-<<< FIND
-    top = ttk.Frame(app, padding=10)
-    top.pack(fill=tk.X)
-    ttk.Label(top, text="AI CONTROL CENTER", style="Header.TLabel").pack(side=tk.LEFT)
-    bar = ttk.Frame(top)
-    bar.pack(side=tk.RIGHT)
-    app.svc_btns = {k: make_btn(bar, f"⚪ {lbl}", "#334155", lambda x=k: app.toggle_core_service(x)) for k, (lbl, _) in core_services.items()}
-    for b in app.svc_btns.values():
-        b.pack(side=tk.LEFT, padx=3)
-    make_btn(bar, "🚀 Запушить ВСЁ", "#7c3aed", app.push_all_git).pack(side=tk.LEFT, padx=4)
-    make_btn(bar, "📊 Excel-трекер", "#0284c7", app.open_excel).pack(side=tk.LEFT, padx=4)
-    make_btn(bar, "🧠 Промпт для ИИ", "#0d9488", app.copy_ai_system_prompt).pack(side=tk.LEFT, padx=4)
-=== REPLACE
+    return tk.Button(p, text=t, bg=bg, fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=cmd)
+
+def build_hub_widgets(app, core_services: dict) -> None:
+    s = ttk.Style(app)
+    s.theme_use("clam")
+    for k, bg, fg, f in [
+        ("TFrame", "#0f172a", None, None), ("Card.TFrame", "#1e293b", None, None),
+        ("TLabel", "#0f172a", "#f8fafc", ("Segoe UI", 10)), ("Header.TLabel", "#0f172a", "#38bdf8", ("Segoe UI", 14, "bold")),
+        ("Sub.TLabel", "#1e293b", "#94a3b8", ("Segoe UI", 9)), ("Treeview", "#1e293b", "#f1f5f9", ("Segoe UI", 9)),
+        ("Treeview.Heading", "#334155", "#f8fafc", ("Segoe UI", 9, "bold")),
+    ]:
+        kw = {"background": bg} | ({"foreground": fg} if fg else {}) | ({"font": f} if f else {})
+        if k == "Treeview":
+            kw |= {"fieldbackground": bg, "rowheight": 26}
+        s.configure(k, **kw)
+    s.map("Treeview", background=[("selected", "#2563eb")])
+
     top = ttk.Frame(app, padding=10)
     top.pack(fill=tk.X)
     app.lbl_app_title = ttk.Label(top, text=tr("app_title"), style="Header.TLabel")
@@ -48,34 +51,6 @@ def make_btn(p, t: str, bg: str, cmd) -> tk.Button:
     app.btn_excel.pack(side=tk.LEFT, padx=4)
     app.btn_ai_prompt = make_btn(bar, tr("ai_prompt"), "#0d9488", app.copy_ai_system_prompt)
     app.btn_ai_prompt.pack(side=tk.LEFT, padx=4)
-    return tk.Button(p, text=t, bg=bg, fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=5, cursor="hand2", command=cmd)
-
-def build_hub_widgets(app, core_services: dict) -> None:
-    s = ttk.Style(app)
-    s.theme_use("clam")
-    for k, bg, fg, f in [
-        ("TFrame", "#0f172a", None, None), ("Card.TFrame", "#1e293b", None, None),
-        ("TLabel", "#0f172a", "#f8fafc", ("Segoe UI", 10)), ("Header.TLabel", "#0f172a", "#38bdf8", ("Segoe UI", 14, "bold")),
-        ("Sub.TLabel", "#1e293b", "#94a3b8", ("Segoe UI", 9)), ("Treeview", "#1e293b", "#f1f5f9", ("Segoe UI", 9)),
-        ("Treeview.Heading", "#334155", "#f8fafc", ("Segoe UI", 9, "bold")),
-    ]:
-        kw = {"background": bg} | ({"foreground": fg} if fg else {}) | ({"font": f} if f else {})
-        if k == "Treeview":
-            kw |= {"fieldbackground": bg, "rowheight": 26}
-        s.configure(k, **kw)
-    s.map("Treeview", background=[("selected", "#2563eb")])
-
-    top = ttk.Frame(app, padding=10)
-    top.pack(fill=tk.X)
-    ttk.Label(top, text="AI CONTROL CENTER", style="Header.TLabel").pack(side=tk.LEFT)
-    bar = ttk.Frame(top)
-    bar.pack(side=tk.RIGHT)
-    app.svc_btns = {k: make_btn(bar, f"⚪ {lbl}", "#334155", lambda x=k: app.toggle_core_service(x)) for k, (lbl, _) in core_services.items()}
-    for b in app.svc_btns.values():
-        b.pack(side=tk.LEFT, padx=3)
-    make_btn(bar, "🚀 Запушить ВСЁ", "#7c3aed", app.push_all_git).pack(side=tk.LEFT, padx=4)
-    make_btn(bar, "📊 Excel-трекер", "#0284c7", app.open_excel).pack(side=tk.LEFT, padx=4)
-    make_btn(bar, "🧠 Промпт для ИИ", "#0d9488", app.copy_ai_system_prompt).pack(side=tk.LEFT, padx=4)
 
     dbar = ttk.Frame(app, padding=(10, 0, 10, 8))
     dbar.pack(fill=tk.X)

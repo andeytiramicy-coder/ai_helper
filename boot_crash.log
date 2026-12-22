@@ -12,3 +12,36 @@ Python: C:\Projects\.venv\Scripts\python.exe
 CWD: C:\Projects\ai_helper
 ------------------------------------------------------------
 
+
+============================================================
+[2026-12-22 14:59:49] Сбой запуска desktop_hub.py (код 1)
+Python: C:\Projects\.venv\Scripts\python.exe
+CWD: C:\Projects\ai_helper
+------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 20, in <module>
+    from hub_ui import build_hub_widgets
+  File "C:\Projects\ai_helper\hub_ui.py", line 8
+    === END
+    ^^
+IndentationError: expected an indented block after function definition on line 7
+
+============================================================
+[2026-12-22 15:01:21] Сбой запуска desktop_hub.py (код 1)
+Python: C:\Projects\.venv\Scripts\python.exe
+CWD: C:\Projects\ai_helper
+------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Projects\ai_helper\desktop_hub.py", line 707, in <module>
+    AIControlCenter().mainloop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Projects\ai_helper\desktop_hub.py", line 67, in __init__
+    build_hub_widgets(self, CORE_SERVICES)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\ai_helper\hub_ui.py", line 59, in build_hub_widgets
+    app.svc_btns = {k: make_btn(bar, f"⚪ {lbl}", "#334155", lambda x=k: app.toggle_core_service(x)) for k, (lbl, _) in core_services.items()}
+                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\ai_helper\hub_ui.py", line 8, in make_btn
+    top = ttk.Frame(app, padding=10)
+                    ^^^
+NameError: name 'app' is not defined

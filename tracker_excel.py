@@ -1,3 +1,4 @@
+import json
 import re
 import sqlite3
 from datetime import datetime
@@ -9,8 +10,9 @@ PROJECTS_ROOT = Path(r"C:\Projects")
 TRACKER_DB = PROJECTS_ROOT / "tracker.db"
 TRACKER_XLSX = PROJECTS_ROOT / "PROJECT_TRACKER.xlsx"
 CRASH_LOG = Path(__file__).resolve().parent / "crash_log.txt"
+DEPARTMENTS_FILE = Path(__file__).resolve().parent / "departments.json"
 
-DEPARTMENTS = {
+DEFAULT_DEPARTMENTS: dict[str, list[str]] = {
     "Minecraft TwilightFox": [
         "TwilightCoreEngine", "mc_server_launcher", "TwilightFox-Plugins", "TwilightBreweryAddon", "TwilightProfessions",
         "TwilightArtifacts", "TwilightRaces", "TwilightShop", "TwilightResourceWorld",
@@ -20,6 +22,105 @@ DEPARTMENTS = {
     "Хелпер и Инфра": ["ai_helper", "Exchange"],
     "Игровой отдел": ["chaosvale", "chaosvale-3-ddddd", "chaosvaletest", "godot_souls", "Swordtest"],
 }
+
+DEPARTMENTS: dict[str, list[str]] = {}
+DEPARTMENT_DIRS: dict[str, str] = {}
+PROJECT_PATHS: dict[str, str] = {}
+
+def _save_departments_store() -> None:
+    payload = {
+        "departments": {
+            dept: {
+                "root_dir": DEPARTMENT_DIRS.get(dept, str(PROJECTS_ROOT)),
+                "projects": list(dict.fromkeys(projs)),
+            }
+            for dept, projs in DEPARTMENTS.items()
+        },
+        "project_paths": dict(PROJECT_PATHS),
+    }
+    try:
+        DEPARTMENTS_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+
+def load_departments() -> dict[str, list[str]]:
+    DEPARTMENTS.clear()
+    DEPARTMENT_DIRS.clear()
+    PROJECT_PATHS.clear()
+    if not DEPARTMENTS_FILE.exists():
+        for dept, projs in DEFAULT_DEPARTMENTS.items():
+            DEPARTMENTS[dept] = list(projs)
+            DEPARTMENT_DIRS[dept] = str(PROJECTS_ROOT)
+        _save_departments_store()
+        return DEPARTMENTS
+    try:
+        raw = json.loads(DEPARTMENTS_FILE.read_text(encoding="utf-8"))
+        depts_raw = raw.get("departments", raw) if isinstance(raw, dict) else {}
+        if isinstance(depts_raw, dict):
+            for dept, info in depts_raw.items():
+                if isinstance(info, list):
+                    DEPARTMENTS[str(dept)] = [str(x) for x in info]
+                    DEPARTMENT_DIRS[str(dept)] = str(PROJECTS_ROOT)
+                elif isinstance(info, dict):
+                    DEPARTMENTS[str(dept)] = [str(x) for x in info.get("projects", [])]
+                    DEPARTMENT_DIRS[str(dept)] = str(info.get("root_dir") or PROJECTS_ROOT)
+        paths_raw = raw.get("project_paths", {}) if isinstance(raw, dict) else {}
+        if isinstance(paths_raw, dict):
+            for k, v in paths_raw.items():
+                PROJECT_PATHS[str(k)] = str(v)
+    except Exception:
+        for dept, projs in DEFAULT_DEPARTMENTS.items():
+            DEPARTMENTS[dept] = list(projs)
+            DEPARTMENT_DIRS[dept] = str(PROJECTS_ROOT)
+    return DEPARTMENTS
+
+def get_department_dir(dept: str) -> Path:
+    raw = DEPARTMENT_DIRS.get(dept)
+    return Path(raw) if raw else PROJECTS_ROOT
+
+def get_project_path(project_name: str, dept: str | None = None) -> Path:
+    if project_name in PROJECT_PATHS:
+        return Path(PROJECT_PATHS[project_name])
+    target_dept = dept or get_department(project_name)
+    base = get_department_dir(target_dept)
+    if (base / project_name).exists() or not (PROJECTS_ROOT / project_name).exists():
+        return base / project_name
+    return PROJECTS_ROOT / project_name
+
+def add_department(name: str, root_dir: str | Path | None = None) -> bool:
+    clean = str(name).strip()
+    if not clean:
+        return False
+    if clean not in DEPARTMENTS:
+        DEPARTMENTS[clean] = []
+    DEPARTMENT_DIRS[clean] = str(Path(root_dir).resolve()) if root_dir else str(PROJECTS_ROOT)
+    _save_departments_store()
+    return True
+
+def add_project_to_department(dept: str, project_path_or_name: str | Path, create_if_missing: bool = True) -> str:
+    clean_dept = str(dept).strip()
+    if clean_dept not in DEPARTMENTS:
+        add_department(clean_dept)
+    raw = str(project_path_or_name).strip()
+    p = Path(raw)
+    if p.is_absolute() or ("\\" in raw or "/" in raw):
+        proj_dir = p.resolve()
+        proj_name = proj_dir.name
+    else:
+        proj_name = p.name
+        proj_dir = (get_department_dir(clean_dept) / proj_name).resolve()
+    if create_if_missing:
+        proj_dir.mkdir(parents=True, exist_ok=True)
+        tasks_f = proj_dir / "tasks.txt"
+        if not tasks_f.exists():
+            tasks_f.write_text("", encoding="utf-8")
+    if proj_name not in DEPARTMENTS[clean_dept]:
+        DEPARTMENTS[clean_dept].append(proj_name)
+    PROJECT_PATHS[proj_name] = str(proj_dir)
+    _save_departments_store()
+    return proj_name
+
+load_departments()
 
 def get_department(project_name: str) -> str:
     if project_name.startswith("Twilight") or project_name == "mc_server_launcher":
