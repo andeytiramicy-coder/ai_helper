@@ -325,7 +325,7 @@ def handle_step(data: dict) -> dict:
         if not f.is_relative_to(target_proj.resolve()) or not f.exists():
             return note_sent({"action": "reply", "text": f"Файл {clean_rel} не найден в {target_proj.name}. Доступные: {_list_project_files(target_proj)}"}, task)
 
-        slice_out = read_file_slice(f, rel_path, default_window=55, max_chars=2300)
+        slice_out = read_file_slice(f, rel_path, default_window=350, max_chars=16000)
         log(f"📖 Прочитан [{target_proj.name}]: {rel_path}")
         return note_sent(
             {
