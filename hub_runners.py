@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Callable
 
 from hub_builders import build_project_archive, build_twilight_jar, find_archiver
+from i18n import t as tr
 from tracker_excel import PROJECTS_ROOT
 
 HELPER_DIR = Path(__file__).resolve().parent
