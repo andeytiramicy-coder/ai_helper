@@ -114,7 +114,7 @@ def _parse_py_outline(py_path: Path, project_dir: Path | None = None) -> tuple[s
     return summary, items
 
 
-def build_project_outline(project_dir: Path, max_chars: int = 3200) -> str:
+def build_project_outline(project_dir: Path, max_chars: int = 12000) -> str:
     lines: list[str] = [f"=== КАРТА МОДУЛЕЙ ({project_dir.name}) ==="]
     for f in sorted(project_dir.rglob("*.py")):
         if any(part in SKIP_DIRS or part.startswith(".") for part in f.relative_to(project_dir).parts):
@@ -174,7 +174,7 @@ def _extract_ast_map(py_path: Path, project_dir: Path | None = None) -> tuple[st
     return mod_doc, entries
 
 
-def build_project_guide(project_dir: Path, target_files: list[str] | None = None, max_chars: int = 3600) -> str:
+def build_project_guide(project_dir: Path, target_files: list[str] | None = None, max_chars: int = 14000) -> str:
     guide_file = project_dir / "PROJECT_GUIDE.json"
     saved_meta: dict = {}
     if guide_file.exists():
