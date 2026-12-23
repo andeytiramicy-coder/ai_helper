@@ -118,9 +118,11 @@ def verify_project_files(proj: Path, cfg: dict) -> dict:
                 src = f.read_text("utf-8")
                 ast.parse(src, filename=str(f))
             except SyntaxError as se:
-                py_errors.append(f"{f.relative_to(proj).as_posix()}: строка {se.lineno} ({se.msg})")
+                line_snip = (se.text or "").strip()
+                detail = f" | код: {line_snip}" if line_snip else ""
+                py_errors.append(f"{f.relative_to(proj).as_posix()}:{se.lineno}: SyntaxError: {se.msg}{detail}")
             except Exception as exc:
-                py_errors.append(f"{f.relative_to(proj).as_posix()}: {exc}")
+                py_errors.append(f"{f.relative_to(proj).as_posix()}: {type(exc).__name__}: {exc}")
 
     smoke_results = []
     if rules.get("run_smoke_scripts", True) and not py_errors:
@@ -291,12 +293,51 @@ def _wake_autopilot_bg() -> None:
     threading.Thread(target=_run, daemon=True).start()
 
 
+def _rotate_run_log(max_lines: int = 2000, keep_lines: int = 1000) -> None:
+    log_path = BASE_DIR / "run.log"
+    if not log_path.exists():
+        return
+    try:
+        lines = log_path.read_text("utf-8", errors="replace").splitlines()
+        if len(lines) > max_lines:
+            trimmed = lines[-keep_lines:]
+            header = f"[{datetime.now().strftime('%H:%M:%S')}] 🧹 Авторотация run.log: оставлено {len(trimmed)} из {len(lines)} строк"
+            log_path.write_text("\n".join([header] + trimmed) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _project_digest(pdata: dict) -> str:
+    t = pdata.get("tasks", {})
+    v = pdata.get("verify", {})
+    ac = pdata.get("autoconfigure", [])
+    smoke_errs = [s for s in (v.get("smoke") or []) if not s.get("ok")]
+    return json.dumps(
+        {
+            "p": t.get("pending", 0),
+            "d": t.get("done", 0),
+            "f": t.get("failed", 0),
+            "py": v.get("checked_py", 0),
+            "err": v.get("syntax_errors", []),
+            "smoke": smoke_errs,
+            "ac": ac,
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+    )
+
+
 def watch_loop() -> None:
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] 🔍 Task Watcher запущен по конфигу {CONFIG_FILE.name}")
-    last_snapshot = ""
+    _rotate_run_log()
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] 🔍 Task Watcher запущен по конфигу {CONFIG_FILE.name}", flush=True)
+    last_digests: dict[str, str] = {}
+    cycle_count = 0
     while True:
         cfg = load_config()
         interval = max(2, int(cfg.get("poll_interval_sec", 5)))
+        cycle_count += 1
+        if cycle_count % 30 == 0:
+            _rotate_run_log()
         try:
             rep = scan_once()
             total_pending = sum(
@@ -306,46 +347,50 @@ def watch_loop() -> None:
             )
             if total_pending > 0 and not (BASE_DIR / "STOP.flag").exists():
                 _wake_autopilot_bg()
-            compact = json.dumps(rep["projects"], ensure_ascii=False, sort_keys=True)
-            if compact != last_snapshot:
-                last_snapshot = compact
-                ts = datetime.now().strftime("%H:%M:%S")
-                for pname, pdata in rep["projects"].items():
-                    if not pdata.get("exists"):
-                        continue
-                    t = pdata["tasks"]
-                    v = pdata["verify"]
-                    ac = pdata["autoconfigure"]
-                    status_icon = "✅" if v["syntax_ok"] and t["failed"] == 0 else "⚠️"
-                    extra = f" | автонастройка: {', '.join(ac)}" if ac else ""
-                    err_txt = f" | ОШИБКИ СИНТАКСИСА: {v['syntax_errors']}" if v["syntax_errors"] else ""
+
+            ts = datetime.now().strftime("%H:%M:%S")
+            for pname, pdata in rep["projects"].items():
+                if not pdata.get("exists"):
+                    continue
+                digest = _project_digest(pdata)
+                if last_digests.get(pname) == digest:
+                    continue
+                last_digests[pname] = digest
+
+                t = pdata["tasks"]
+                v = pdata["verify"]
+                ac = pdata["autoconfigure"]
+                smoke_fails = [s for s in (v.get("smoke") or []) if not s.get("ok")]
+
+                is_empty_idle = (
+                    t["pending"] == 0
+                    and t["done"] == 0
+                    and t["failed"] == 0
+                    and v["syntax_ok"]
+                    and not smoke_fails
+                    and not ac
+                )
+                if is_empty_idle:
+                    continue
+
+                status_icon = "✅" if (v["syntax_ok"] and t["failed"] == 0 and not smoke_fails) else "⚠️"
+                extra = f" | автонастройка: {', '.join(ac)}" if ac else ""
+                print(
+                    f"[{ts}] {status_icon} [{pname}] В очереди: {t['pending']}, "
+                    f"Готово: {t['done']}, Провалено: {t['failed']} | "
+                    f"Проверено .py: {v['checked_py']}{extra}",
+                    flush=True,
+                )
+                for err in v.get("syntax_errors") or []:
+                    print(f"[{ts}] ❌ [{pname}] AST/Синтаксис -> {err}", flush=True)
+                for sf in smoke_fails:
                     print(
-                        f"[{ts}] {status_icon} [{pname}] В очереди: {t['pending']}, "
-                        f"Готово: {t['done']}, Провалено: {t['failed']} | "
-                        f"Проверено .py: {v['checked_py']}{extra}{err_txt}",
+                        f"[{ts}] ❌ [{pname}] Smoke-тест {sf.get('script')} (код {sf.get('code')}): {sf.get('tail')}",
                         flush=True,
                     )
-            total_pending = sum(
-                p.get("tasks", {}).get("pending", 0)
-                for p in rep["projects"].values()
-                if p.get("exists")
-            )
-            if total_pending > 0 and not (BASE_DIR / "STOP.flag").exists():
-                import threading, urllib.request
-                def _wake_autopilot() -> None:
-                    try:
-                        req = urllib.request.Request(
-                            "http://127.0.0",
-                            data=b"{}",
-                            headers={"Content-Type": "application/json"},
-                            method="POST",
-                        )
-                        urllib.request.urlopen(req, timeout=2)
-                    except Exception:
-                        pass
-                threading.Thread(target=_wake_autopilot, daemon=True).start()
         except Exception as e:
-            print(f"[WATCHER] Ошибка цикла проверки: {e}", flush=True)
+            import traceback
+            print(f"[WATCHER] Ошибка цикла проверки: {e}\n{traceback.format_exc()}", flush=True)
         time.sleep(interval)
 
 
