@@ -103,7 +103,11 @@ def reset_factory_step_action(app) -> None:
         r2 = call_autopilot_api("/api/resume", {})
         st = call_autopilot_api("/api/state")
         def _ui() -> None:
-            app._log("🔄 Шаг автопилота сброшен, очередь запущена!" if (r1 or r2) else "⚠️ Автопилот не отвечает (нажми «▶ Запустить»).")
+            app._log(
+                f"🔄 {tr('factory.reset_done', 'Task reset and restarted from scratch!')}"
+                if (r1 or r2)
+                else f"⚠️ {tr('factory.port_unresponsive', 'Port 8765 unresponsive — force restarting AI Factory services...')}"
+            )
             if st:
                 app._ap_state = st
                 app._svc_alive_cache["autopilot"] = True
