@@ -206,18 +206,44 @@ def _check_project_imports(proj: Path, ignored: set[str], local_modules: set[str
                     try:
                         t_tree = ast.parse(target_py.read_text("utf-8"))
                         exported = set()
-                        for tnode in t_tree.body:
-                            if isinstance(tnode, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                                exported.add(tnode.name)
-                            elif isinstance(tnode, ast.Assign):
-                                for tgt in tnode.targets:
-                                    if isinstance(tgt, ast.Name):
-                                        exported.add(tgt.id)
-                            elif isinstance(tnode, ast.AnnAssign) and isinstance(tnode.target, ast.Name):
-                                exported.add(tnode.target.id)
-                            elif isinstance(tnode, (ast.Import, ast.ImportFrom)):
-                                for al in tnode.names:
-                                    exported.add(al.asname or al.name.split(".")[0])
+
+                        def _collect_exports(stmts: list[ast.stmt]) -> None:
+                            for tnode in stmts:
+                                if isinstance(tnode, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                                    exported.add(tnode.name)
+                                elif isinstance(tnode, ast.Assign):
+                                    for tgt in tnode.targets:
+                                        if isinstance(tgt, ast.Name):
+                                            exported.add(tgt.id)
+                                            if tgt.id == "__all__" and isinstance(tnode.value, (ast.List, ast.Tuple, ast.Set)):
+                                                for elt in tnode.value.elts:
+                                                    if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                                                        exported.add(elt.value)
+                                elif isinstance(tnode, ast.AugAssign) and isinstance(tnode.target, ast.Name) and tnode.target.id == "__all__":
+                                    if isinstance(tnode.value, (ast.List, ast.Tuple, ast.Set)):
+                                        for elt in tnode.value.elts:
+                                            if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                                                exported.add(elt.value)
+                                elif isinstance(tnode, ast.AnnAssign) and isinstance(tnode.target, ast.Name):
+                                    exported.add(tnode.target.id)
+                                    if tnode.target.id == "__all__" and isinstance(tnode.value, (ast.List, ast.Tuple, ast.Set)):
+                                        for elt in tnode.value.elts:
+                                            if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                                                exported.add(elt.value)
+                                elif isinstance(tnode, (ast.Import, ast.ImportFrom)):
+                                    for al in tnode.names:
+                                        exported.add(al.asname or al.name.split(".")[0])
+                                elif isinstance(tnode, ast.If):
+                                    _collect_exports(tnode.body)
+                                    _collect_exports(tnode.orelse)
+                                elif isinstance(tnode, ast.Try):
+                                    _collect_exports(tnode.body)
+                                    for handler in tnode.handlers:
+                                        _collect_exports(handler.body)
+                                    _collect_exports(tnode.orelse)
+                                    _collect_exports(tnode.finalbody)
+
+                        _collect_exports(t_tree.body)
                         for alias in node.names:
                             if alias.name != "*" and alias.name not in exported:
                                 errs.append(
