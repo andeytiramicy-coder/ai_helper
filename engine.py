@@ -227,8 +227,15 @@ def _mark_done_everywhere(target_proj: Path, task: str, status: str = "DONE", re
 def _fail_and_next(proj: Path, reason: str) -> dict:
     cur = STATE.get("current_task")
     if cur:
+        last_f = STATE.get("last_file") or "не определён"
+        mod_files = ", ".join(STATE.get("modified_py_files") or []) or "нет"
         _mark_done_everywhere(proj, cur, "FAILED", reason)
-        log(f"❌ Задача провалена ({reason}): {cur}")
+        log(
+            f"❌ [{proj.name}] Задача провалена (попыток: {STATE.get('retries', 0)}/{MAX_RETRIES})\n"
+            f"   Задача: {cur}\n"
+            f"   Файл: {last_f} | Изменённые .py: {mod_files}\n"
+            f"   Причина: {reason}"
+        )
     STATE["current_task"] = None
     nxt = _find_global_next_task(proj, switch_now=True)
     if nxt:
@@ -347,11 +354,14 @@ def handle_step(data: dict) -> dict:
             log(f"🗑 Удалён [{target_proj.name}]: {rel_path}")
     elif cmd == "PATCH":
         was_truncated = False
+        STATE["last_file"] = rel_path
         ok, err = apply_patch(target_proj, rel_path, body)
         if not ok:
             STATE["retries"] += 1
+            snip = " | ".join(ln.strip() for ln in body.strip().splitlines()[:4])[:220]
+            log(f"⚠️ [{target_proj.name}] Ошибка PATCH в '{rel_path}' (попытка {STATE['retries']}/{MAX_RETRIES}): {err} | Фрагмент: {snip}")
             if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(target_proj, err)
+                return _fail_and_next(target_proj, f"PATCH({rel_path}): {err} | Фрагмент: {snip}")
             return note_sent({"action": "reply", "text": f"⚠️ Ошибка PATCH: {err}. Прочитай файл через READ и повтори точный PATCH."}, task)
         if rel_path.endswith(".py") and rel_path not in STATE.setdefault("modified_py_files", []):
             STATE["modified_py_files"].append(rel_path)
@@ -361,6 +371,7 @@ def handle_step(data: dict) -> dict:
         append = cmd == "APPEND"
         is_done = ("=== DONE ===" in source) and not was_truncated
         code_lines = code.splitlines()
+        STATE["last_file"] = rel_path
 
         if len(code_lines) > MAX_LINES:
             code = "\n".join(code_lines[:250])
@@ -370,8 +381,10 @@ def handle_step(data: dict) -> dict:
         ok, err = validate_code(rel_path, code, max_lines=MAX_LINES, check_ast=(is_done and not append))
         if not ok:
             STATE["retries"] += 1
+            snip = " | ".join(ln.strip() for ln in code.splitlines()[:3])[:200]
+            log(f"⚠️ [{target_proj.name}] Ошибка валидации {cmd} в '{rel_path}' (попытка {STATE['retries']}/{MAX_RETRIES}): {err} | Начало кода: {snip}")
             if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(target_proj, err)
+                return _fail_and_next(target_proj, f"Валидация {cmd}({rel_path}): {err} | Начало: {snip}")
             return note_sent({"action": "reply", "text": f"⚠️ {err}"}, task)
 
         write_with_backup(target_proj, rel_path, code, append=append)

@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-23 16:33:03
+ОБНОВЛЕНО: 2026-12-23 16:33:21
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
@@ -52,7 +52,7 @@
     def _is_service_alive(self, key: str) -> bool [270..274]
     def _is_autopilot_running(self) -> bool [276..277]
   ... ещё 41 элементов
-📄 engine.py (443 стр.)
+📄 engine.py (456 стр.)
   imports: code_indexer, factory_kernel, file_ops, git_export, recovery_guard, task_queue, text_codec, validator
   consts: HELPER_DIR, ACTIVE_FILE, PROJECTS_ROOT, DEFAULT_PROJECT, CRASH_LOG, BLOCK_RE, PROCESSED, LOGS, WORKERS, STATE
   def update_worker_status(data: dict, status: str=..., cooldown_sec: int=...) -> dict [65..81]
