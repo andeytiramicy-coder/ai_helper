@@ -73,24 +73,25 @@ Build multi-project software step-by-step, function by function, using free brow
 
 ---
 
-## Quickstart (2-Minute Setup)
+## Quickstart (Step-by-Step Setup)
 
-### 1. Install the Browser Bridge (1-Click Tampermonkey Setup)
+### 1. Clone the Repository & Launch the Factory
+1. Open a terminal in `C:\Projects` (or your preferred workspace directory) and clone the repository:
+   ```bash
+   git clone https://github.com/andeytiramicy-coder/ai_helper.git
+   cd ai_helper
+   ```
+2. Run **`install_and_run.bat`** (double-click in Explorer or run from terminal). It automatically creates/configures the Python environment, installs dependencies (`requirements.txt`), and launches **AI Control Center** (`desktop_hub.py` + `autopilot.py` + `task_watcher.py` + `remote_bridge.py`).
+3. To switch the interface language in **AI Control Center**, click the **⚙️ Settings** icon in the top-right corner and select **`EN`** (or **`RU`** / **`ES`** / **`PT`**).
+
+### 2. Install the Browser Bridge (Tampermonkey Setup)
 1. Install the [Tampermonkey](https://tampermonkey.net) browser extension (Chrome, Edge, or Firefox).
-2. Click the direct raw userscript link to install in one click:
-   **[Install `ai_helper_bridge.user.js`](https://githubusercontent.com)**
-3. Open an active tab in **Gemini**, **ChatGPT**, or **Qwen Chat** — the worker registers automatically with `http://localhost:8765/step`.
+2. Open the Tampermonkey Dashboard → **Utilities** (or **Create a new script**), import/paste **`userscript/ai_helper_bridge.user.js`** from the repository, and save it (or install via the [direct raw userscript link](https://githubusercontent.com)).
+3. Open an active chat tab in **Gemini**, **ChatGPT**, or **Qwen Chat** — the worker registers automatically with `http://localhost:8765/step`.
 
-### 2. Launch the Local Factory
-Clone the repository and start the unified server:
-
-```bash
-git clone https://github.com
-cd ai_helper
-python autopilot.py
-```
-
-The unified runtime starts on `http://localhost:8765/panel` (with Remote Screen at `/screen`), launches `watch_loop` in the background, and publishes the remote tunnel via `net_beacon.py`.
+### 3. Open the Web Control Panel
+1. Open **`http://localhost:8765/panel`** in your browser (or use the LAN/tunnel URL printed in the startup console).
+2. Enter the default access PIN **`1234`** (or the session PIN displayed in the startup console) to bind your device and manage tasks, files, and live desktop streaming (`/screen`).
 
 ---
 
@@ -99,15 +100,17 @@ The unified runtime starts on `http://localhost:8765/panel` (with Remote Screen 
 | Module | Responsibility |
 | :--- | :--- |
 | `autopilot.py` | Unified HTTP server (`:8765`), `/step` bridge, `/api/*` endpoints, and auto-queue daemon |
-| `engine.py` | Task queue execution, protocol parser (`READ`, `CREATE`, `PATCH`, `APPEND`), and worker tracking |
+| `engine.py` | Task queue execution, protocol parser (`READ`, `CREATE`, `PATCH`, `APPEND`, `ADD_TASKS`), and worker tracking |
 | `factory_kernel.py` | Core autonomous build loop and multi-project context management |
-| `task_watcher.py` | Background multi-repo auditor (`watch_loop`), syntax checker, and smoke test runner |
+| `task_watcher.py` | Background multi-repo auditor (`watch_loop`), syntax/import checker, `pytest` runner, and smoke test runner |
+| `code_indexer.py` | AST-based codebase map generator (`PROJECT_GUIDE.json`) and line-range file slicer (`read_file_slice`) |
+| `detailed_logger.py` | Structured step-by-step execution logger and code context formatter |
 | `remote_bridge.py` | PIN authentication, device binding, and access control for remote mobile clients |
-| `remote_screen.py` | Live desktop JPEG capture (`/api/shot`) and browser viewer (`/screen`) |
+| `remote_screen.py` | Live desktop JPEG capture (`/api/shot`) and localized browser viewer (`/screen`) |
 | `net_beacon.py` | Public tunnel launcher and endpoint publisher for off-network mobile access |
 | `validator.py` | Markdown stripping, protocol tag verification, line-count guard, and Python `ast` gate |
 | `file_ops.py` | Atomic file writes, `SEARCH / REPLACE` patching, and `.backups/` snapshots |
-| `desktop_hub.py` | Native desktop GUI hub for prompt dispatch, folder selection, and live build logs |
+| `desktop_hub.py` | Native desktop GUI hub (`hub_ui.py`, `hub_views.py`, `hub_actions.py`) with multi-language UI (`i18n.py`) |
 | `tracker_excel.py` | SQLite and Excel (`PROJECT_TRACKER.xlsx`) task synchronization |
 | `userscript/ai_helper_bridge.user.js` | Tampermonkey multi-backend client (`Gemini`, `ChatGPT`, `Qwen Chat`) |
 
@@ -115,8 +118,10 @@ The unified runtime starts on `http://localhost:8765/panel` (with Remote Screen 
 
 ## Running Tests
 
+Run the core syntax and module import integrity suite manually (also executed automatically by `task_watcher.py` whenever core files change):
+
 ```bash
-pytest -v
+pytest tests/test_integrity.py -v
 ```
 
 ---
