@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-23 16:37:34
+ОБНОВЛЕНО: 2026-12-23 16:38:43
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
@@ -56,26 +56,29 @@
     def _is_service_alive(self, key: str) -> bool [270..274]
     def _is_autopilot_running(self) -> bool [276..277]
   ... ещё 41 элементов
+📄 detailed_logger.py (129 стр.)
+  consts: BASE_DIR, RUN_LOG, VALID_LEVELS
+  def _rotate_if_needed(max_lines: int=..., keep_lines: int=...) -> None [14..25]
+  def format_code_context(file_path: Path | str, target_line: int | None=..., radius: int=...) -> str [28..47]
+  def log_event(level: str, message: str, project: str=..., file: str=..., line: int | None=..., elapsed_ms: float | None=..., snippet: str=..., also_print: bool=...) -> str [50..101]
+  def log_step(msg: str, **kw) -> str [104..105]
+  def log_http(msg: str, **kw) -> str [108..109]
+  def log_cmd(msg: str, **kw) -> str [112..113]
+  def log_patch(msg: str, **kw) -> str [116..117]
+  def log_build(msg: str, **kw) -> str [120..121]
+  def log_warn(msg: str, **kw) -> str [124..125]
+  def log_error(msg: str, **kw) -> str [128..129]
 📄 engine.py (456 стр.)
-  imports: code_indexer, factory_kernel, file_ops, git_export, recovery_guard, task_queue, text_codec, validator
-  consts: HELPER_DIR, ACTIVE_FILE, PROJECTS_ROOT, DEFAULT_PROJECT, CRASH_LOG, BLOCK_RE, PROCESSED, LOGS, WORKERS, STATE
-  def update_worker_status(data: dict, status: str=..., cooldown_sec: int=...) -> dict [65..81]
-  def get_active_workers() -> list[dict] [84..95]
-  def log(msg: str) -> None [98..106]
-  def get_project_dir() -> Path [109..123]
-  def _list_project_files(proj: Path) -> str [126..136]
-  def _get_projects_tree() -> str [139..153]
-  def _switch_active_project(target: Path, reason: str=...) -> Path [154..166]
-  def _resolve_target_project(default_proj: Path, task: str, silent: bool=...) -> Path [169..172]
-  def _find_global_next_task(current_proj: Path, switch_now: bool=
+  import
 ... (оглавление сокращено по лимиту)
-ФАЙЛЫ (48):
+ФАЙЛЫ (49):
 - api_actions.py
 - autopilot.py
 - code_indexer.py
 - crash_guard.py
 - departments.json
 - desktop_hub.py
+- detailed_logger.py
 - engine.py
 - factory_kernel.py
 - file_ops.py
