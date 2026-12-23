@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-23 16:35:28
+ОБНОВЛЕНО: 2026-12-23 16:35:55
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
@@ -7,7 +7,7 @@
   consts: STOP_FLAG
   def _clear_stop_and_wake(proj: Path) -> None [28..36]
   def dispatch_post(path: str, data: dict, handler) -> dict [39..157]
-📄 autopilot.py (152 стр.)
+📄 autopilot.py (172 стр.)
   imports: crash_guard, api_actions, engine, text_codec, file_ops, git_export, net_beacon, panel_ui, remote_bridge, i18n, remote_screen, task_watcher
   consts: STOP_FLAG
   def _render_screen_btn() -> str [22..24]
@@ -20,6 +20,7 @@
     def do_POST(self) [102..124]
     def log_message(self, *args) [126..126]
   def _auto_queue_loop() -> None [131..142]
+  def _is_port_8765_alive() -> bool [145..151]
 📄 code_indexer.py (270 стр.)
   consts: SKIP_DIRS
   def _format_func_sig(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str [9..48]
@@ -66,8 +67,7 @@
   def _get_projects_tree() -> str [139..153]
   def _switch_active_project(target: Path, reason: str=...) -> Path [154..166]
   def _resolve_target_project(default_proj: Path, task: str, silent: bool=...) -> Path [169..172]
-  def _find_global_next_task(current_proj: Path, switch_now: bool=...) -> tuple[Path, str] | None [175..197]
-  de
+  def _find_global_next_task(current_proj: Path, switch_now: bool=
 ... (оглавление сокращено по лимиту)
 ФАЙЛЫ (48):
 - api_actions.py

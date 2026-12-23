@@ -142,11 +142,31 @@ def _auto_queue_loop() -> None:
             pass
 
 
+def _is_port_8765_alive() -> bool:
+    import urllib.request
+    try:
+        with urllib.request.urlopen("http://127.0.0", timeout=1.5) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+
 if __name__ == "__main__":
+    import sys
+    if _is_port_8765_alive():
+        sys.exit(0)
     ThreadingHTTPServer.allow_reuse_address = True
     p = get_project_dir()
     threading.Thread(target=watch_loop, daemon=True).start()
     threading.Thread(target=_auto_queue_loop, daemon=True).start()
     start_tunnel_and_publish(Path(__file__).parent, log)
-    log(f"🚀 {t('autopilot.started', 'AI Factory v30 (Remote Screen Ready) started! http://localhost:8765/panel | Project: {proj}', proj=p.name)}")
-    ThreadingHTTPServer(("0.0.0.0", 8765), Handler).serve_forever()
+    started_msg = t("autopilot.started", f"AI Factory v30 (Remote Screen Ready) started! http://localhost:8765/panel | Project: {p.name}")
+    if "{proj}" in started_msg:
+        started_msg = started_msg.replace("{proj}", p.name)
+    log(f"🚀 {started_msg}")
+    try:
+        ThreadingHTTPServer(("0.0.0.0", 8765), Handler).serve_forever()
+    except OSError as exc:
+        if getattr(exc, "winerror", 0) == 10048 or getattr(exc, "errno", 0) in (98, 10048):
+            sys.exit(0)
+        raise
