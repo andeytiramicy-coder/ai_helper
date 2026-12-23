@@ -162,7 +162,7 @@ def _parse_and_save_crash(proc_name: str, target_path: Path, rc: int | None, lin
 
     proj_dir = _detect_project_dir(target_path)
     tb_matches = re.findall(r'File\s+"([^"]+)",\s+line\s+(\d+)', output)
-    crash_file = "неизвестно"
+    crash_file = tr("crash.unknown_file", "unknown")
     crash_line = "?"
     if tb_matches:
         proj_matches = [m for m in tb_matches if str(proj_dir).lower() in str(Path(m[0]).resolve()).lower()]
@@ -177,17 +177,17 @@ def _parse_and_save_crash(proc_name: str, target_path: Path, rc: int | None, lin
     if not summary and err_lines:
         summary = err_lines[-1]
     if not summary:
-        summary = f"Процесс завершился с кодом {rc}"
+        summary = tr("crash.default_reason", "Process exited with code {rc}", rc=rc)
 
     ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     tail = "".join(lines[-25:]).strip()
     report = (
         f"[{ts}] CRASH REPORT: {proc_name}\n"
-        f"Проект: {proj_dir.name} ({proj_dir})\n"
-        f"Код выхода: {rc}\n"
-        f"Файл: {crash_file} | Строка: {crash_line}\n"
-        f"Суть ошибки: {summary}\n"
-        f"--- Фрагмент вывода ---\n{tail}\n"
+        f"{tr('crash.folder', 'Project folder: {proj_dir}', proj_dir=f'{proj_dir.name} ({proj_dir})')}\n"
+        f"Exit code: {rc}\n"
+        f"{tr('crash.file', 'Broken file: {file_val}', file_val=crash_file)} | {tr('crash.line', 'Line: {line_val}', line_val=crash_line)}\n"
+        f"{tr('crash.reason', 'Reason: {reason_val}', reason_val=summary)}\n"
+        f"--- Output tail ---\n{tail}\n"
         f"{'=' * 60}\n"
     )
     try:
