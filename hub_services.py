@@ -59,21 +59,23 @@ def start_single_service(app, key: str, is_auto_restart: bool = False) -> None:
             app.after(wait_ms, lambda k=key: start_single_service(app, k, is_auto_restart=True))
             return
     last_ts_map[key] = now
-    lbl, scr = CORE_SERVICES[key]
+    _, scr = CORE_SERVICES[key]
+    lbl = get_service_label(key)
     sp = HELPER_DIR / scr
     if not sp.exists():
         return
-    app._log(f"🚀 Запуск [{lbl}]...")
+    app._log(f"🚀 {tr('svc.starting', 'Starting [{lbl}]...', lbl=lbl)}")
     app.svc_procs[key] = spawn_logged_process(
         key, sp, f"{key}.log",
         lambda l: app.after(0, lambda x=l: app._log(x)),
-        lambda rc, report=None, k=key, lb=lbl: app.after(0, lambda: app._on_service_exit(k, lb, rc, report)),
+        lambda rc, report=None, k=key: app.after(0, lambda: app._on_service_exit(k, get_service_label(k), rc, report)),
     )
 
 def stop_single_service(app, key: str) -> None:
     app.__dict__.setdefault("_svc_stopped", {})[key] = True
     app._svc_alive_cache[key] = False
-    lbl, scr = CORE_SERVICES[key]
+    _, scr = CORE_SERVICES[key]
+    lbl = get_service_label(key)
     if key in app.svc_procs and app.svc_procs[key].poll() is None:
         try:
             app.svc_procs[key].terminate()
@@ -81,7 +83,7 @@ def stop_single_service(app, key: str) -> None:
             pass
     app.svc_procs.pop(key, None)
     stop_external_process(scr)
-    app._log(f"⏹ Служба [{lbl}] остановлена.")
+    app._log(f"⏹ {tr('svc.stopped', 'Service [{lbl}] stopped.', lbl=lbl)}")
 
 def call_autopilot_api(endpoint: str, payload: dict | None = None) -> dict | None:
     url = f"http://127.0.0.1:8765{endpoint}"
