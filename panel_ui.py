@@ -1,5 +1,8 @@
-PANEL_HTML = """<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+import json
+from i18n import get_lang, t
+
+_PANEL_TEMPLATE = """<!doctype html>
+<html lang="__LANG__"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f1115"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json"><title>AI Code Factory</title>
 <style>
@@ -15,70 +18,70 @@ button{cursor:pointer;font-weight:600}
 .logs{background:#090b0e;border:1px solid #21262d;border-radius:8px;padding:10px;height:190px;overflow-y:auto;font-family:monospace;font-size:12px;white-space:pre-wrap;color:#7ee787}
 .badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
 </style></head><body>
-<h2>🏭 AI Code Factory v20 — Мобильная студия</h2>
+<h2>🏭 __PANEL_TITLE__</h2>
 <div class="card">
   <div class="row">
     <select id="projSelect" onchange="switchProj()"></select>
-    <input id="newProjName" placeholder="Новый проект..." style="flex:1;min-width:120px">
-    <button class="btn-blue" onclick="createProj()">+ Создать</button>
+    <input id="newProjName" placeholder="__NEW_PROJ_PH__" style="flex:1;min-width:120px">
+    <button class="btn-blue" onclick="createProj()">+ __BTN_CREATE__</button>
   </div>
   <div class="row">
     <span id="statusBadge" class="badge">...</span>
-    <button class="btn-go" onclick="api('resume')">▶️ Старт</button>
-    <button class="btn-stop" onclick="api('pause')">⏸ Пауза</button>
-    <button class="btn-warn" onclick="api('reset_task')">🔄 Сброс</button>
-    <button onclick="api('git_undo')">↩️ Откат</button>
-    <button onclick="api('restart')">⚡ Рестарт</button>
-    <button onclick="api('reset_device')" title="Сбросить привязку iPhone">🔓 Сброс iPhone</button>
+    <button class="btn-go" onclick="api('resume')">▶️ __BTN_START__</button>
+    <button class="btn-stop" onclick="api('pause')">⏸ __BTN_PAUSE__</button>
+    <button class="btn-warn" onclick="api('reset_task')">🔄 __BTN_RESET__</button>
+    <button onclick="api('git_undo')">↩️ __BTN_UNDO__</button>
+    <button onclick="api('restart')">⚡ __BTN_RESTART__</button>
+    <button onclick="api('reset_device')" title="__RESET_DEV_TITLE__">🔓 __BTN_RESET_DEV__</button>
   </div>
   <div class="row">
-    <input id="gitRemote" placeholder="GitHub URL (один раз для нового репо)..." style="flex:2;min-width:160px">
+    <input id="gitRemote" placeholder="__GIT_REMOTE_PH__" style="flex:2;min-width:160px">
     <button class="btn-blue" onclick="gitPush()">☁️ Git Push</button>
-    <button class="btn-warn" onclick="api('git_push_all')">🚀 Закоммитить ВСЁ</button>
-    <a id="zipLink" href="/api/zip" style="text-decoration:none"><button type="button" class="btn-go">📦 ZIP клиенту</button></a>
+    <button class="btn-warn" onclick="api('git_push_all')">🚀 __BTN_COMMIT_ALL__</button>
+    <a id="zipLink" href="/api/zip" style="text-decoration:none"><button type="button" class="btn-go">📦 __BTN_ZIP__</button></a>
   </div>
   <div id="curTask" style="font-size:12.5px;color:#ffa657;margin-top:4px"></div>
   <div id="workersBar" class="row" style="margin-top:8px;font-size:12px"></div>
 </div>
 
 <div class="card">
-  <div style="margin-bottom:6px;font-weight:600">💬 ИИ-Менеджер клиентов (ответы + план задач):</div>
-  <textarea id="clientMsg" rows="3" placeholder="Вставь сюда сообщение или ТЗ от клиента..."></textarea>
+  <div style="margin-bottom:6px;font-weight:600">💬 __MANAGER_HDR__</div>
+  <textarea id="clientMsg" rows="3" placeholder="__CLIENT_MSG_PH__"></textarea>
   <div class="row" style="margin-top:6px">
-    <button class="btn-blue" onclick="askManager()">✨ Сгенерировать ответ и план</button>
-    <button onclick="copyManager()">📋 Скопировать ответ</button>
+    <button class="btn-blue" onclick="askManager()">✨ __BTN_ASK_MGR__</button>
+    <button onclick="copyManager()">📋 __BTN_COPY_ANS__</button>
   </div>
-  <textarea id="managerOut" rows="5" placeholder="Здесь появится готовый ответ клиенту и список задач..." style="margin-top:6px;color:#a5d6ff"></textarea>
+  <textarea id="managerOut" rows="5" placeholder="__MGR_OUT_PH__" style="margin-top:6px;color:#a5d6ff"></textarea>
 </div>
 
 <div id="tasksCard" class="card">
-  <div style="margin-bottom:6px;font-weight:600">📋 Очередь задач (только для ai_helper):</div>
-  <textarea id="tasksBox" rows="5" placeholder="Впиши задачи..."></textarea>
+  <div style="margin-bottom:6px;font-weight:600">📋 __TASKS_HDR__</div>
+  <textarea id="tasksBox" rows="5" placeholder="__TASKS_PH__"></textarea>
   <div class="row" style="margin-top:8px">
-    <button id="saveTasksBtn" class="btn-go" onclick="saveTasks()">💾 Сохранить очередь</button>
-    <button class="btn-blue" onclick="loadState()">🔃 Обновить</button>
+    <button id="saveTasksBtn" class="btn-go" onclick="saveTasks()">💾 __BTN_SAVE_QUEUE__</button>
+    <button class="btn-blue" onclick="loadState()">🔃 __BTN_REFRESH__</button>
   </div>
 </div>
 
 <div class="card">
-  <div style="margin-bottom:6px;font-weight:600">♻️ Оптимизация / Ручная правка файла:</div>
+  <div style="margin-bottom:6px;font-weight:600">♻️ __OPT_HDR__</div>
   <div class="row">
     <select id="fileSelect" style="flex:1;min-width:150px"></select>
-    <button class="btn-blue" onclick="openFile()">👁 Код</button>
-    <input id="improveNote" placeholder="Что оптимизировать..." style="flex:2;min-width:150px">
-    <button class="btn-warn" onclick="queueImprove()">♻️ Переписать ИИ</button>
+    <button class="btn-blue" onclick="openFile()">👁 __BTN_CODE__</button>
+    <input id="improveNote" placeholder="__OPT_PH__" style="flex:2;min-width:150px">
+    <button class="btn-warn" onclick="queueImprove()">♻️ __BTN_REWRITE__</button>
   </div>
   <div id="editorWrap" style="display:none;margin-top:8px">
     <textarea id="fileEditor" rows="9"></textarea>
     <div class="row" style="margin-top:6px">
-      <button class="btn-go" onclick="saveFile()">💾 Сохранить файл</button>
-      <button onclick="document.getElementById('editorWrap').style.display='none'">✖ Закрыть</button>
+      <button class="btn-go" onclick="saveFile()">💾 __BTN_SAVE_FILE__</button>
+      <button onclick="document.getElementById('editorWrap').style.display='none'">✖ __BTN_CLOSE__</button>
     </div>
   </div>
 </div>
 
 <div class="card">
-  <div style="margin-bottom:6px;font-weight:600">📟 Логи выполнения:</div>
+  <div style="margin-bottom:6px;font-weight:600">📟 __LOGS_HDR__</div>
   <div id="logsBox" class="logs"></div>
 </div>
 
