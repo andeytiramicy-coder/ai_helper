@@ -1,12 +1,52 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import threading
+import time
 import tkinter as tk
+from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, scrolledtext
+
+RUN_LOG_PATH = Path(__file__).parent / "run.log"
+_COMPILER_ERR_RE = re.compile(
+    r"(?:^|\s)([^\s:]+\.java):(\d+)(?::\d+)?:\s*(?:error|ошибка|\[ERROR\])?:?\s*(.+)",
+    re.IGNORECASE,
+)
+
+
+def _append_run_log(lines: list[str]) -> None:
+    try:
+        ts = datetime.now().strftime("%H:%M:%S")
+        formatted = "\n".join(f"[{ts}] {ln}" for ln in lines if ln.strip()) + "\n"
+        with RUN_LOG_PATH.open("a", encoding="utf-8") as fh:
+            fh.write(formatted)
+    except Exception:
+        pass
+
+
+def _count_compiled_classes(proj: Path) -> int:
+    total = 0
+    for rel_dir in ("build/classes", "target/classes"):
+        d = proj / rel_dir
+        if d.exists():
+            total += sum(1 for _ in d.rglob("*.class"))
+    return total
+
+
+def _extract_compiler_errors(output_lines: list[str]) -> list[str]:
+    parsed: list[str] = []
+    for raw in output_lines:
+        clean = raw.strip()
+        m = _COMPILER_ERR_RE.search(clean)
+        if m:
+            parsed.append(f"{m.group(1)}:{m.group(2)} -> {m.group(3).strip()}")
+        elif "[ERROR]" in clean or "error:" in clean.lower() or "FAILURE:" in clean:
+            parsed.append(clean)
+    return list(dict.fromkeys(parsed))
 
 CONFIG_PATH = Path(__file__).parent / "jar_builder_cfg.json"
 PROJECTS_ROOT = Path(r"C:\Projects")
@@ -78,12 +118,16 @@ def detect_build_command(proj: Path) -> tuple[list[str], Path] | None:
 
 def build_jar_project(proj: Path, log_fn=print, open_dir: bool = False) -> bool:
     if not proj.exists() or not proj.is_dir():
-        log_fn(f"❌ Папка не найдена: {proj}")
+        msg = f"❌ [{proj.name}] Папка не найдена: {proj}"
+        log_fn(msg)
+        _append_run_log([msg])
         return False
 
     detected = detect_build_command(proj)
     if not detected:
-        log_fn("❌ В выбранной папке не найден build.gradle(.kts) или pom.xml!")
+        msg = f"❌ [{proj.name}] В папке не найден build.gradle(.kts) или pom.xml!"
+        log_fn(msg)
+        _append_run_log([msg])
         return False
 
     env = os.environ.copy()
@@ -96,14 +140,17 @@ def build_jar_project(proj: Path, log_fn=print, open_dir: bool = False) -> bool:
         log_fn("⚠️ JDK не найден автоматически, пробую системный PATH...")
 
     cmd, out_dir = detected
-    log_fn(f"🚀 Запуск сборки в {proj}...")
-    log_fn(f"▶ Команда: {' '.join(cmd[2:])}\n")
+    cmd_str = " ".join(cmd[2:])
+    log_fn(f"🚀 Запуск сборки [{proj.name}] в {proj}...")
+    log_fn(f"▶ Команда: {cmd_str}\n")
+    _append_run_log([f"🔨 [{proj.name}] Старт компиляции JAR | Команда: {cmd_str} | CWD: {proj}"])
 
     si = subprocess.STARTUPINFO() if os.name == "nt" else None
     if si is not None:
         si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         si.wShowWindow = 0
 
+    t0 = time.perf_counter()
     proc = subprocess.Popen(
         cmd,
         cwd=str(proj),
@@ -111,19 +158,37 @@ def build_jar_project(proj: Path, log_fn=print, open_dir: bool = False) -> bool:
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        encoding="cp866",
+        encoding="utf-8",
         errors="replace",
         startupinfo=si,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 
     assert proc.stdout is not None
+    output_lines: list[str] = []
     for line in proc.stdout:
-        log_fn(line.rstrip())
+        clean_line = line.rstrip()
+        output_lines.append(clean_line)
+        log_fn(clean_line)
 
     code = proc.wait()
+    elapsed = time.perf_counter() - t0
+    class_count = _count_compiled_classes(proj)
+
     if code != 0:
-        log_fn(f"\n💥 ОШИБКА СБОРКИ (код выхода: {code}). Проверь лог выше!")
+        err_details = _extract_compiler_errors(output_lines)
+        log_fn(f"\n💥 ОШИБКА СБОРКИ [{proj.name}] (код: {code}, время: {elapsed:.2f}с). Проверь лог выше!")
+        run_entries = [
+            f"💥 [{proj.name}] ОШИБКА КОМПИЛЯЦИИ JAR (код выхода: {code}, время: {elapsed:.2f}с, .class: {class_count})",
+            f"   Команда: {cmd_str}",
+        ]
+        if err_details:
+            run_entries.append("   Обнаруженные ошибки компилятора:")
+            for ed in err_details[:30]:
+                run_entries.append(f"     • {ed}")
+        tail_dump = "\n".join(output_lines[-60:])
+        run_entries.append(f"   --- Полный вывод компилятора (stdout/stderr) ---\n{tail_dump}\n   --- Конец вывода ---")
+        _append_run_log(run_entries)
         return False
 
     jars = [
@@ -132,16 +197,22 @@ def build_jar_project(proj: Path, log_fn=print, open_dir: bool = False) -> bool:
     ] if out_dir.exists() else []
 
     if not jars:
-        log_fn(f"\n⚠️ Сборка завершилась, но .jar не найден в {out_dir}")
+        msg = f"⚠️ [{proj.name}] Сборка завершилась за {elapsed:.2f}с (.class: {class_count}), но .jar не найден в {out_dir}"
+        log_fn(f"\n{msg}")
+        _append_run_log([msg])
         return False
 
     newest_jar = max(jars, key=lambda f: f.stat().st_mtime)
     READY_DIR.mkdir(parents=True, exist_ok=True)
     dest = READY_DIR / newest_jar.name
     shutil.copy2(newest_jar, dest)
+    size_kb = dest.stat().st_size / 1024.0
 
-    log_fn(f"\n✅ ГОТОВО! Собран плагин: {newest_jar.name}")
+    log_fn(f"\n✅ ГОТОВО! Собран плагин: {newest_jar.name} ({size_kb:.1f} КБ, .class: {class_count}, время: {elapsed:.2f}с)")
     log_fn(f"📦 Скопировано в: {dest}")
+    _append_run_log([
+        f"✅ [{proj.name}] JAR успешно собран за {elapsed:.2f}с | .class файлов: {class_count} | Размер: {size_kb:.1f} КБ | Путь: {dest}"
+    ])
     if open_dir:
         os.startfile(str(READY_DIR))
     return True
