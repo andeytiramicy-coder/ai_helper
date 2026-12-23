@@ -3,6 +3,7 @@ import os
 import socket
 import subprocess
 import threading
+import time
 import urllib.request
 from pathlib import Path
 from hub_runners import HELPER_DIR, find_running_pids, spawn_logged_process, stop_external_process
@@ -40,10 +41,19 @@ def check_service_alive_sync(app, key: str) -> bool:
     _, scr = CORE_SERVICES[key]
     return len(find_running_pids(scr)) > 0
 
-def start_single_service(app, key: str) -> None:
+def start_single_service(app, key: str, is_auto_restart: bool = False) -> None:
     app.__dict__.setdefault("_svc_stopped", {})[key] = False
     if app._is_service_alive(key):
         return
+    now = time.monotonic()
+    last_ts_map = app.__dict__.setdefault("_svc_last_start_ts", {})
+    if is_auto_restart:
+        elapsed = now - last_ts_map.get(key, 0.0)
+        if elapsed < 15.0:
+            wait_ms = int((15.0 - elapsed) * 1000) + 100
+            app.after(wait_ms, lambda k=key: start_single_service(app, k, is_auto_restart=True))
+            return
+    last_ts_map[key] = now
     lbl, scr = CORE_SERVICES[key]
     sp = HELPER_DIR / scr
     if not sp.exists():
@@ -52,7 +62,7 @@ def start_single_service(app, key: str) -> None:
     app.svc_procs[key] = spawn_logged_process(
         key, sp, f"{key}.log",
         lambda l: app.after(0, lambda x=l: app._log(x)),
-        lambda rc, k=key, lb=lbl: app.after(0, lambda: app._on_service_exit(k, lb, rc)),
+        lambda rc, report=None, k=key, lb=lbl: app.after(0, lambda: app._on_service_exit(k, lb, rc, report)),
     )
 
 def stop_single_service(app, key: str) -> None:
