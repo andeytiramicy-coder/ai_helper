@@ -232,7 +232,7 @@ def build_hub_widgets(app, core_services: dict) -> None:
                 app.select_project(proj_name, force=True)
 
         def _pick_existing() -> None:
-            chosen = filedialog.askdirectory(title=f"Выберите папку проекта для «{cur_dept}»", initialdir=str(base_dir), parent=dlg)
+            chosen = filedialog.askdirectory(title=tr("proj.pick_dir", "Select project folder for \"{dept}\"", dept=cur_dept), initialdir=str(base_dir), parent=dlg)
             if not chosen:
                 return
             proj_name = add_project_to_department(cur_dept, chosen, create_if_missing=True)
@@ -247,8 +247,8 @@ def build_hub_widgets(app, core_services: dict) -> None:
         ent.bind("<Return>", _create_new)
         brow = tk.Frame(dlg, bg="#1e293b")
         brow.pack(fill=tk.X, padx=12, pady=(0, 12))
-        make_btn(brow, "✨ Создать новый", "#16a34a", _create_new).pack(side=tk.LEFT, padx=(0, 6))
-        make_btn(brow, "📂 Выбрать папку...", "#2563eb", _pick_existing).pack(side=tk.LEFT)
+        make_btn(brow, f"✨ {tr('proj.create_new', 'Create new')}", "#16a34a", _create_new).pack(side=tk.LEFT, padx=(0, 6))
+        make_btn(brow, f"📂 {tr('proj.select_folder', 'Select folder...')}", "#2563eb", _pick_existing).pack(side=tk.LEFT)
 
     app.btn_add_project = make_btn(phead, "+", "#16a34a", _on_add_project)
     app.btn_add_project.configure(font=("Segoe UI", 10, "bold"), padx=8, pady=1)
