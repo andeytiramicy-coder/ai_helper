@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import sys
 from code_indexer import build_project_guide
+from detailed_logger import format_code_context, log_cmd, log_error, log_step
 from factory_kernel import KERNEL
 import file_ops
 from file_ops import (
@@ -245,11 +246,16 @@ def _fail_and_next(proj: Path, reason: str) -> dict:
 
 
 def handle_step(data: dict) -> dict:
+    import time as _time
+    t_step_start = _time.perf_counter()
     base_proj = get_project_dir()
     raw_text = fix_mojibake(str(data.get("codeBlock") or data.get("text") or data.get("response") or data.get("answer") or ""))
     req_status = str(data.get("status") or ("busy" if raw_text.strip() else "online")).lower()
     cd_sec = int(data.get("cooldown_sec") or (60 if req_status == "cooldown" else 0))
     w_info = update_worker_status(data, status=req_status, cooldown_sec=cd_sec)
+    wid = str(w_info.get("worker_id") or data.get("worker_id") or "tab")
+    if raw_text.strip():
+        log_step(f"Входящий ответ от {wid} (len={len(raw_text)} симв., status={req_status})", project=base_proj.name, also_print=False)
     if w_info.get("status") == "cooldown":
         return {"action": "wait"}
 
