@@ -1,3 +1,5 @@
+﻿[![AST & Integrity Check](https://github.com/andeytiramicy-coder/ai_helper/actions/workflows/ci.yml/badge.svg)](https://github.com/andeytiramicy-coder/ai_helper/actions/workflows/ci.yml)
+
 # AI Code Factory (`ai_helper`)
 
 # AI Code Factory — Deterministic AI Coding That Never Breaks Your Working Files
@@ -129,3 +131,4 @@ pytest tests/test_integrity.py -v
 ## License
 
 MIT License — feel free to explore, fork, and adapt for your own local AI workflows.
+
