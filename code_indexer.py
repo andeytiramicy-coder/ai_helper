@@ -225,6 +225,70 @@ def build_project_guide(project_dir: Path, target_files: list[str] | None = None
     return out
 
 
+def sync_project_guide(project_dir: Path) -> bool:
+    if not project_dir.exists() or not project_dir.is_dir():
+        return False
+
+    guide_file = project_dir / "PROJECT_GUIDE.json"
+    saved_meta: dict = {}
+    if guide_file.exists():
+        try:
+            raw = json.loads(guide_file.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                saved_meta = raw
+        except Exception:
+            saved_meta = {}
+
+    actual_files: dict[str, Path] = {}
+    for f in sorted(project_dir.rglob("*.py")):
+        rel_parts = f.relative_to(project_dir).parts
+        if any(part in SKIP_DIRS or part.startswith(".") for part in rel_parts):
+            continue
+        actual_files[f.relative_to(project_dir).as_posix()] = f
+
+    new_meta: dict = {}
+    for rel, f in actual_files.items():
+        mod_doc, entries = _extract_ast_map(f, project_dir)
+        existing = saved_meta.get(rel) or saved_meta.get(f.name)
+        if isinstance(existing, str):
+            desc = existing
+            old_items: dict = {}
+        elif isinstance(existing, dict):
+            desc = str(existing.get("description") or existing.get("summary") or "")
+            old_items = existing.get("items") if isinstance(existing.get("items"), dict) else {}
+        else:
+            desc, old_items = "", {}
+
+        if not desc:
+            desc = mod_doc or f"Модуль {f.name}"
+
+        merged_items: dict = dict(old_items)
+        for entry in entries:
+            s = entry.strip()
+            if s.startswith(("local_imports:", "constants:")):
+                continue
+            name_part = s.split("[")[0].strip()
+            sig_clean = re.sub(r"^(?:async\s+def|def|class)\s+", "", name_part).strip()
+            short_name = sig_clean.split("(")[0].strip()
+            if not short_name:
+                continue
+            already = any(k == short_name or k.startswith(short_name + "(") for k in merged_items)
+            if not already:
+                doc_hint = s.split("—", 1)[1].strip() if "—" in s else ""
+                merged_items[sig_clean] = doc_hint
+
+        new_meta[rel] = {
+            "description": desc,
+            "items": merged_items,
+        }
+
+    if new_meta == saved_meta:
+        return False
+
+    guide_file.write_text(json.dumps(new_meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return True
+
+
 def read_file_slice(file_path: Path, raw_target: str, default_window: int = 55, max_chars: int = 2400) -> str:
     """
     Поддерживает форматы:

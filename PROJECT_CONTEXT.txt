@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-23 16:42:01
+ОБНОВЛЕНО: 2026-12-23 16:47:07
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (168 стр.)
@@ -21,7 +21,7 @@
     def log_message(self, *args) [127..127]
   def _auto_queue_loop() -> None [132..150]
   def _is_port_8765_alive() -> bool [153..159]
-📄 code_indexer.py (270 стр.)
+📄 code_indexer.py (334 стр.)
   consts: SKIP_DIRS
   def _format_func_sig(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str [9..48]
   def _extract_globals_and_imports(tree: ast.Module, project_dir: Path | None=...) -> tuple[list[str], list[str]] [51..76]
@@ -30,7 +30,8 @@
   def _first_doc_line(node: ast.AST, max_len: int=...) -> str [137..140]
   def _extract_ast_map(py_path: Path, project_dir: Path | None=...) -> tuple[str, list[str]] [143..174]
   def build_project_guide(project_dir: Path, target_files: list[str] | None=..., max_chars: int=...) -> str [177..225]
-  def read_file_slice(file_path: Path, raw_target: str, default_window: int=..., max_chars: int=...) -> str [228..270]
+  def sync_project_guide(project_dir: Path) -> bool [228..289]
+  def read_file_slice(file_path: Path, raw_target: str, default_window: int=..., max_chars: int=...) -> str [292..334]
 📄 crash_guard.py (49 стр.)
   consts: BASE_DIR
   def write_crash_details(source_label: str, err_text: str) -> None [10..25]
@@ -66,9 +67,7 @@
   def log_cmd(msg: str, **kw) -> str [112..113]
   def log_patch(msg: str, **kw) -> str [116..117]
   def log_build(msg: str, **kw) -> str [120..121]
-  def log_warn(msg: str, **kw) -> str [124..125]
-  def log_error(msg: str, **kw) -> str [128..129]
-📄 engine.py
+  def log_warn(msg: str, **kw) -> str [124..125
 ... (оглавление сокращено по лимиту)
 ФАЙЛЫ (49):
 - api_actions.py
