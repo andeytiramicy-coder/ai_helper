@@ -221,6 +221,9 @@ def scan_once() -> dict:
             "verify": verify_info,
         }
 
+    prev_digests = _load_saved_digests()
+    if prev_digests:
+        report["last_digests"] = prev_digests
     REPORT_FILE.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
 
@@ -327,10 +330,30 @@ def _project_digest(pdata: dict) -> str:
     )
 
 
+def _load_saved_digests() -> dict[str, str]:
+    if not REPORT_FILE.exists():
+        return {}
+    try:
+        data = json.loads(REPORT_FILE.read_text("utf-8"))
+        saved = data.get("last_digests")
+        return dict(saved) if isinstance(saved, dict) else {}
+    except Exception:
+        return {}
+
+def _save_digests(digests: dict[str, str]) -> None:
+    try:
+        data: dict = {}
+        if REPORT_FILE.exists():
+            data = json.loads(REPORT_FILE.read_text("utf-8"))
+        data["last_digests"] = digests
+        REPORT_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
 def watch_loop() -> None:
     _rotate_run_log()
     print(f"[{datetime.now().strftime('%H:%M:%S')}] 🔍 Task Watcher запущен по конфигу {CONFIG_FILE.name}", flush=True)
-    last_digests: dict[str, str] = {}
+    last_digests: dict[str, str] = _load_saved_digests()
     cycle_count = 0
     while True:
         cfg = load_config()
@@ -349,6 +372,7 @@ def watch_loop() -> None:
                 _wake_autopilot_bg()
 
             ts = datetime.now().strftime("%H:%M:%S")
+            digests_changed = False
             for pname, pdata in rep["projects"].items():
                 if not pdata.get("exists"):
                     continue
@@ -356,6 +380,7 @@ def watch_loop() -> None:
                 if last_digests.get(pname) == digest:
                     continue
                 last_digests[pname] = digest
+                digests_changed = True
 
                 t = pdata["tasks"]
                 v = pdata["verify"]
