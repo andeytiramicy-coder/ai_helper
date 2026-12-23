@@ -36,7 +36,8 @@ DEFAULT_CONFIG = {
         "smoke_timeout_sec": 20,
         "ignored_dirs": [
             ".git", ".venv", "venv", "__pycache__",
-            ".backups", ".godot", "Library", "Temp"
+            ".backups", ".godot", "Library", "Temp",
+            "_archive", "_archive_trash"
         ],
         "smoke_entry_candidates": ["check_api.py", "test.py", "verify.py"],
     },
