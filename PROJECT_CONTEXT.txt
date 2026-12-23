@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-23 16:33:21
+ОБНОВЛЕНО: 2026-12-23 16:35:28
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
@@ -30,8 +30,11 @@
   def _extract_ast_map(py_path: Path, project_dir: Path | None=...) -> tuple[str, list[str]] [143..174]
   def build_project_guide(project_dir: Path, target_files: list[str] | None=..., max_chars: int=...) -> str [177..225]
   def read_file_slice(file_path: Path, raw_target: str, default_window: int=..., max_chars: int=...) -> str [228..270]
-📄 crash_guard.py (13 стр.)
-  def _log_crash(exc_type, exc_value, exc_tb) [5..11]
+📄 crash_guard.py (49 стр.)
+  consts: BASE_DIR
+  def write_crash_details(source_label: str, err_text: str) -> None [10..25]
+  def _log_crash(exc_type, exc_value, exc_tb) [28..37]
+  def _log_thread_crash(args: threading.ExceptHookArgs) -> None [40..45]
 📄 desktop_hub.py (819 стр.)
   imports: crash_guard, i18n, git_export, hub_runners, hub_ui, tracker_excel
   consts: ACTIVE_FILE, ENTRY_SCRIPTS, CORE_SERVICES
@@ -64,8 +67,7 @@
   def _switch_active_project(target: Path, reason: str=...) -> Path [154..166]
   def _resolve_target_project(default_proj: Path, task: str, silent: bool=...) -> Path [169..172]
   def _find_global_next_task(current_proj: Path, switch_now: bool=...) -> tuple[Path, str] | None [175..197]
-  def start_task_prompt(proj: Path, task: str) -> str [200..215]
-  def _mark_done_everywhere(target_proj: Path, task: str, status: str=..., reason: str=...) -> None [218..224
+  de
 ... (оглавление сокращено по лимиту)
 ФАЙЛЫ (48):
 - api_actions.py
