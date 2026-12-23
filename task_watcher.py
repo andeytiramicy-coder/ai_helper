@@ -251,6 +251,7 @@ def _check_project_imports(proj: Path, ignored: set[str], local_modules: set[str
                                 )
                     except Exception:
                         pass
+    return errs
 
 
 def _run_integrity_pytest(proj: Path) -> tuple[bool, list[str]]:

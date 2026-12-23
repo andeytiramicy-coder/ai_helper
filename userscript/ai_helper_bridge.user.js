@@ -194,8 +194,17 @@
 
             const answer = await waitForCompletion(adapter, prevText);
             if (answer && answer !== lastSentAnswer) {
+                const hasAddTasks = /===\s*ADD_TASKS\s*:[\s\S]*?===\s*END\s*===/i.test(answer);
                 lastSentAnswer = answer;
-                await postStep({ action: 'result', answer });
+                const stepReply = await postStep({
+                    action: 'result',
+                    answer,
+                    command_type: hasAddTasks ? 'ADD_TASKS' : 'STANDARD',
+                    cancel_heavy_task: hasAddTasks,
+                });
+                if (hasAddTasks && stepReply && stepReply.text) {
+                    console.log('[AI Bridge] ADD_TASKS detected: heavy task cancelled, sub-tasks queued.');
+                }
             }
         } catch (err) {
             console.error('[AI Bridge] Error:', err);
