@@ -335,7 +335,13 @@ def build_hub_widgets(app, core_services: dict) -> None:
     hf = ttk.Frame(paned)
     paned.add(hf, height=340)
     app.tree = ttk.Treeview(hf, columns=("id", "status", "task", "fin", "err"), show="headings")
-    for c, t, w in [("id", "ID", 45), ("status", "Статус", 100), ("task", "Задача", 440), ("fin", "Время", 125), ("err", "Ошибка / Лог", 230)]:
+    for c, t, w in [
+        ("id", tr("col_id"), 45),
+        ("status", tr("col_status"), 100),
+        ("task", tr("col_task"), 440),
+        ("fin", tr("col_time"), 125),
+        ("err", tr("col_err"), 230),
+    ]:
         app.tree.heading(c, text=t)
         app.tree.column(c, width=w, anchor=tk.CENTER if c in ("id", "status", "fin") else tk.W)
     for tag, bg, fg in [("ГОТОВО", "#14532d", "#dcfce7"), ("ОШИБКА", "#7f1d1d", "#fee2e2"), ("В ОЧЕРЕДИ", "#1e293b", "#fde047")]:
@@ -347,10 +353,10 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.tree.bind("<<TreeviewSelect>>", app.on_row_sel)
 
     app.tree_menu = tk.Menu(app.tree, tearoff=0, bg="#1e293b", fg="#f8fafc", activebackground="#2563eb", activeforeground="#ffffff")
-    app.tree_menu.add_command(label="🔄 Повторить задачу", command=app.retry_selected_task)
-    app.tree_menu.add_command(label="🗑 Удалить задачу", command=app.delete_selected_task)
+    app.tree_menu.add_command(label=tr("menu_retry"), command=app.retry_selected_task)
+    app.tree_menu.add_command(label=tr("menu_delete"), command=app.delete_selected_task)
     app.tree_menu.add_separator()
-    app.tree_menu.add_command(label="📋 Копировать текст задачи", command=app.copy_selected_task)
+    app.tree_menu.add_command(label=tr("menu_copy"), command=app.copy_selected_task)
     app.tree.bind("<Button-3>", app.show_tree_menu)
     app.tree.bind("<Delete>", lambda _e: app.delete_selected_task())
 
