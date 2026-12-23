@@ -381,8 +381,9 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.term_entry.bind("<Up>", lambda _e: app.term_history_nav(-1))
     app.term_entry.bind("<Down>", lambda _e: app.term_history_nav(1))
     app.term_entry.bind("<Control-KeyPress>", app.on_term_ctrl_key)
-    make_btn(tbar, "▶ Выполнить", "#16a34a", app.run_terminal_command).pack(side=tk.LEFT, padx=(6, 0))
-    app.btn_term_stop = make_btn(tbar, "⏹ Стоп", "#dc2626", app.stop_terminal_command)
+    app.btn_term_run = make_btn(tbar, f"▶ {tr('term.run', 'Run')}", "#16a34a", app.run_terminal_command)
+    app.btn_term_run.pack(side=tk.LEFT, padx=(6, 0))
+    app.btn_term_stop = make_btn(tbar, tr("btn_stop"), "#dc2626", app.stop_terminal_command)
     app.btn_term_stop.pack(side=tk.LEFT, padx=(4, 0))
 
     app.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=6)
