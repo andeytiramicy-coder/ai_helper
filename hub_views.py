@@ -181,11 +181,19 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
     yview = app.tree.yview()
     app.tree.delete(*app.tree.get_children())
     target = None
+    status_display_map = {
+        "ГОТОВО": tr("filter_done"),
+        "В ОЧЕРЕДИ": tr("filter_queued"),
+        "ОШИБКА": tr("filter_error"),
+    }
     for r in recs:
-        status = r[1]
-        if status == "В ОЧЕРЕДИ" and cur_t and (cur_t in str(r[4]) or str(r[4]) in cur_t):
-            status = "⚡ В РАБОТЕ"
-        iid = app.tree.insert("", tk.END, values=(r[0], status, r[2], r[4], r[6]), tags=(status,))
+        raw_status = r[1]
+        tag_status = raw_status
+        if raw_status == "В ОЧЕРЕДИ" and cur_t and (cur_t in str(r[4]) or str(r[4]) in cur_t):
+            disp_status = tr("status_in_progress")
+        else:
+            disp_status = status_display_map.get(raw_status, raw_status)
+        iid = app.tree.insert("", tk.END, values=(r[0], disp_status, r[2], r[4], r[6]), tags=(tag_status,))
         if sel_tid and str(r[0]) == sel_tid:
             target = iid
     if target:
