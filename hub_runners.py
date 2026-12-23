@@ -228,17 +228,36 @@ def launch_godot_project(proj: str, on_log: Callable[[str], None], on_exit: Call
 
 def spawn_logged_process(name: str, script_path: Path, log_name: str, on_line: Callable[[str], None], on_exit: Callable) -> subprocess.Popen:
     log_file = script_path.parent / log_name
+    run_log_file = HELPER_DIR / "run.log"
     env = os.environ.copy()
     env["PYTHONUNBUFFERED"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
-    proc = subprocess.Popen([sys.executable, "-u", str(script_path)], cwd=str(script_path.parent), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=env)
+    si = subprocess.STARTUPINFO() if os.name == "nt" else None
+    if si is not None:
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0
+    proc = subprocess.Popen(
+        [sys.executable, "-u", str(script_path)],
+        cwd=str(script_path.parent),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        startupinfo=si,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        env=env,
+    )
     def _reader() -> None:
         captured: list[str] = []
-        with open(log_file, "a", encoding="utf-8") as lf:
+        with open(log_file, "a", encoding="utf-8") as lf, open(run_log_file, "a", encoding="utf-8") as rlf:
             if proc.stdout:
                 for line in proc.stdout:
                     captured.append(line)
-                    lf.write(line); lf.flush(); on_line(line)
+                    lf.write(line); lf.flush()
+                    if script_path.parent == HELPER_DIR and log_name != "run.log":
+                        rlf.write(line); rlf.flush()
+                    on_line(line)
         proc.wait()
         rc = proc.returncode
         crash_report = _parse_and_save_crash(name, script_path, rc, captured)
