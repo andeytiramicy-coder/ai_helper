@@ -2,13 +2,24 @@
   "api_actions.py": {
     "description": "REST API handlers for queue, projects, logs, and control. Depends on: engine, task_queue, file_ops, git_export",
     "items": {
-      "dispatch_post": "Routes incoming POST requests (/add_task, /control, /switch_project, /git_push) to action handlers"
+      "dispatch_post": "Routes incoming POST requests (/add_task, /control, /switch_project, /git_push) to action handlers",
+      "_clear_stop_and_wake(proj: Path) -> None": ""
     }
   },
   "autopilot.py": {
     "description": "HTTP server (port 8765) and autonomous background loop driving task execution and recovery. Depends on: engine, api_actions, remote_bridge, panel_ui",
     "items": {
-      "_auto_queue_loop": "Background polling loop waking up worker queue and driving idle recovery"
+      "_auto_queue_loop": "Background polling loop waking up worker queue and driving idle recovery",
+      "_render_screen_btn() -> str": "",
+      "Handler": "",
+      "_cors(self)": "",
+      "_send_raw(self, raw_bytes: bytes, content_type: str, extra_headers: list": "",
+      "_json(self, obj: dict)": "",
+      "do_OPTIONS(self)": "",
+      "do_GET(self)": "",
+      "do_POST(self)": "",
+      "log_message(self, *args)": "",
+      "_is_port_8765_alive() -> bool": ""
     }
   },
   "code_indexer.py": {
@@ -16,33 +27,129 @@
     "items": {
       "build_project_guide": "Generates full AST line map merged with PROJECT_GUIDE.json metadata",
       "build_project_outline": "Builds compact AST outline with signatures, constants, and local imports",
-      "read_file_slice": "Reads up to 350 lines or targeted line ranges with AST header"
+      "read_file_slice": "Reads up to 350 lines or targeted line ranges with AST header",
+      "_format_func_sig(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str": "",
+      "_extract_globals_and_imports(tree: ast.Module, project_dir: Path | None=...) -> tuple": "",
+      "_parse_py_outline(py_path: Path, project_dir: Path | None=...) -> tuple": "",
+      "_first_doc_line(node: ast.AST, max_len: int=...) -> str": "",
+      "_extract_ast_map(py_path: Path, project_dir: Path | None=...) -> tuple": "",
+      "sync_project_guide(project_dir: Path) -> bool": ""
     }
   },
   "crash_guard.py": {
     "description": "Low-level crash logger writing unhandled exception tracebacks to disk. Depends on: traceback, datetime",
     "items": {
-      "_log_crash": "Appends formatted crash diagnostics and stack traces to crash log file"
+      "_log_crash": "Appends formatted crash diagnostics and stack traces to crash log file",
+      "write_crash_details(source_label: str, err_text: str) -> None": "",
+      "_log_thread_crash(args: threading.ExceptHookArgs) -> None": ""
     }
   },
   "desktop_hub.py": {
     "description": "Main Tkinter desktop UI (AIControlCenter), integrated terminal, service coordinator, and background workers. Depends on: hub_core, hub_ui, hub_views, hub_actions, hub_services, hub_runners, i18n",
     "items": {
       "AIControlCenter": "Primary desktop control center window managing projects, services, logs, and terminal",
-      "run_terminal_command": "Executes shell commands inside embedded hub terminal with streaming output"
+      "run_terminal_command": "Executes shell commands inside embedded hub terminal with streaming output",
+      "create_desktop_shortcut() -> None": "",
+      "__init__(self) -> None": "",
+      "_close_legacy_mini_window(self) -> None": "",
+      "_log(self, text: str) -> None": "",
+      "_ensure_log_visible(self) -> None": "",
+      "_log_crash_diagnostic(self, title: str, proj_dir: Path, rc: int | None, crash_report: str | None) -> None": "",
+      "clear_log(self) -> None": "",
+      "on_term_ctrl_key(self, event) -> str | None": "",
+      "term_history_nav(self, delta: int) -> str": "",
+      "stop_terminal_command(self) -> None": "",
+      "copy_ai_system_prompt(self) -> None": "",
+      "copy_log_to_clipboard(self) -> None": "",
+      "_is_service_alive(self, key: str) -> bool": "",
+      "_is_autopilot_running(self) -> bool": "",
+      "_is_factory_mode_project(self, proj: str) -> bool": "",
+      "_start_single_service(self, key: str) -> None": "",
+      "_stop_single_service(self, key: str) -> None": "",
+      "_schedule_stall_watchdog(self, delay_ms: int=...) -> None": "",
+      "_run_stall_watchdog(self) -> None": "",
+      "_show_watchdog_alert(self, reason: str) -> None": "",
+      "set_factory_running(self, should_run: bool) -> None": "",
+      "_call_autopilot_api(self, endpoint: str, payload: dict | None=...) -> dict": "",
+      "reset_factory_step(self) -> None": "",
+      "restart_factory(self) -> None": "",
+      "_update_svc_btns(self) -> None": "",
+      "_on_service_exit(self, key: str, lbl: str, rc: int | None, crash_report: str | None=...) -> None": "",
+      "toggle_core_service(self, key: str) -> None": "",
+      "push_current_git(self) -> None": "",
+      "push_all_git(self) -> None": "",
+      "select_department(self, dept: str) -> None": "",
+      "set_scope_filter(self, scope: str) -> None": "",
+      "set_status_filter(self, status: str) -> None": "",
+      "select_project(self, proj: str, force: bool=...) -> None": "",
+      "_get_selected_task_text(self) -> str | None": "",
+      "show_tree_menu(self, event) -> None": "",
+      "retry_selected_task(self) -> None": "",
+      "delete_selected_task(self) -> None": "",
+      "copy_selected_task(self) -> None": "",
+      "on_row_sel(self, _e=...) -> None": "",
+      "_show_rec(self, r: tuple) -> None": "",
+      "add_task(self) -> None": "",
+      "_is_proj_running(self, proj: str) -> bool": "",
+      "_stop_proj_process(self, proj: str) -> None": "",
+      "_on_proc_exit(self, proj: str, rc: int | None, crash_report: str | None=...) -> None": "",
+      "_start_proj_process(self, proj: str) -> None": "",
+      "toggle_proc(self) -> None": "",
+      "restart_proc(self) -> None": "",
+      "show_jar_build_log(self) -> None": "",
+      "build_artifact(self) -> None": "",
+      "build_all_twilight_jars(self) -> None": "",
+      "restart_helper_app(self) -> None": "",
+      "open_excel(self) -> None": "",
+      "refresh_all(self) -> None": "",
+      "_auto_tick(self) -> None": "",
+      "run_factory_stress_test(self) -> None": ""
+    }
+  },
+  "detailed_logger.py": {
+    "description": "Модуль detailed_logger.py",
+    "items": {
+      "_rotate_if_needed(max_lines: int=..., keep_lines: int=...) -> None": "",
+      "format_code_context(file_path: Path | str, target_line: int | None=..., radius: int=...) -> str": "",
+      "log_event(level: str, message: str, project: str=..., file: str=..., line: int | None=..., elapsed_ms: float | None=..., snippet: str=..., also_print: bool=...) -> str": "",
+      "log_step(msg: str, **kw) -> str": "",
+      "log_http(msg: str, **kw) -> str": "",
+      "log_cmd(msg: str, **kw) -> str": "",
+      "log_patch(msg: str, **kw) -> str": "",
+      "log_build(msg: str, **kw) -> str": "",
+      "log_warn(msg: str, **kw) -> str": "",
+      "log_error(msg: str, **kw) -> str": ""
     }
   },
   "engine.py": {
     "description": "Core step state machine, command parser, and AST gate managing tasks.txt and worker state. Depends on: file_ops, validator, task_queue, recovery_guard, code_indexer, text_codec",
     "items": {
       "handle_step": "Processes worker responses, executes READ/PATCH/CREATE/ADD_TASKS, validates AST, and handles DONE",
-      "start_task_prompt": "Builds initial task prompt with project context, stack, and protocol rules"
+      "start_task_prompt": "Builds initial task prompt with project context, stack, and protocol rules",
+      "update_worker_status(data: dict, status: str=..., cooldown_sec: int=...) -> dict": "",
+      "get_active_workers() -> list": "",
+      "log(msg: str) -> None": "",
+      "get_project_dir() -> Path": "",
+      "_list_project_files(proj: Path) -> str": "",
+      "_get_projects_tree() -> str": "",
+      "_switch_active_project(target: Path, reason: str=...) -> Path": "",
+      "_resolve_target_project(default_proj: Path, task: str, silent: bool=...) -> Path": "",
+      "_find_global_next_task(current_proj: Path, switch_now: bool=...) -> tuple": "",
+      "_mark_done_everywhere(target_proj: Path, task: str, status: str=..., reason: str=...) -> None": "",
+      "_fail_and_next(proj: Path, reason: str) -> dict": ""
     }
   },
   "factory_kernel.py": {
     "description": "Pipeline kernel managing task lifecycle events, project switching, and dynamic plugins. Depends on: importlib, plugins/",
     "items": {
-      "FactoryKernel": "Event bus and plugin loader coordinating lifecycle hooks across subsystems"
+      "FactoryKernel": "Event bus and plugin loader coordinating lifecycle hooks across subsystems",
+      "__init__(self) -> None": "",
+      "_log_error(self, source: str, err_text: str) -> None": "",
+      "resolve_project_from_task(self, task: str, default_proj: Path | None=...) -> tuple": "",
+      "switch_project(self, proj: Path | str) -> Path": "",
+      "on(self, event: str, handler: Callable": "",
+      "emit(self, event: str, *args, **kwargs) -> list": "",
+      "load_plugins(self, app_context: Any=...) -> dict": ""
     }
   },
   "file_ops.py": {
@@ -50,14 +157,33 @@
     "items": {
       "apply_patch": "Applies <<< FIND / === REPLACE blocks safely with backup creation",
       "write_with_backup": "Writes files atomically while saving timestamped .backups snapshots",
-      "smart_delete": "Safely removes files or directories inside project boundaries"
+      "smart_delete": "Safely removes files or directories inside project boundaries",
+      "parse_project_task(task: str, default_proj: Path | None=...) -> tuple": "",
+      "ensure_project_cwd(proj: Path) -> Path": "",
+      "auto_close_unclosed_blocks(source: str) -> str": "",
+      "_safe_target(proj: Path, rel_path: str) -> Path": "",
+      "_backup_file(proj: Path, target: Path) -> None": "",
+      "_silent_startupinfo()": "",
+      "init_git_repo(proj: Path) -> bool": "",
+      "git_commit(proj: Path, msg: str) -> None": "",
+      "detect_stack(proj: Path) -> str": "",
+      "export_context_doc(proj: Path) -> Path": "",
+      "ensure_all_projects_context(root: Path=...) -> None": ""
     }
   },
   "git_export.py": {
     "description": "Asynchronous Git push, README architecture tree generator, and ZIP repository export helpers. Depends on: github_whitelist, subprocess, zipfile",
     "items": {
       "git_push_repo_async": "Pushes committed changes to GitHub remote repository in background thread",
-      "build_project_zip": "Packages clean project snapshot into downloadable ZIP archive"
+      "build_project_zip": "Packages clean project snapshot into downloadable ZIP archive",
+      "_run_silent(cmd: list": "",
+      "_ensure_gitignore(proj: Path) -> None": "",
+      "_ensure_git_identity(proj: Path) -> None": "",
+      "_build_ascii_tree(root: Path, prefix: str=...) -> list": "",
+      "_update_readme_architecture(proj: Path) -> None": "",
+      "_ensure_github_remote(proj: Path) -> tuple": "",
+      "git_push_repo(proj: Path, remote: str=...) -> str": "",
+      "git_push_all_projects(projects_root: Path) -> str": ""
     }
   },
   "github_whitelist.py": {
@@ -65,7 +191,9 @@
     "items": {
       "is_project_allowed": "Checks if project name is whitelisted for git push",
       "toggle_project_allowed": "Adds or removes project from github_whitelist.json",
-      "clean_and_prepare_repo": "Sanitizes sensitive files and prepares repository before push"
+      "clean_and_prepare_repo": "Sanitizes sensitive files and prepares repository before push",
+      "load_whitelist() -> set": "",
+      "save_whitelist(allowed: set": ""
     }
   },
   "hub_actions.py": {
@@ -73,87 +201,283 @@
     "items": {
       "open_add_task_dialog": "Opens modal dialog to enqueue new tasks into tasks.txt",
       "wake_autopilot_after_add": "Sends HTTP wake signal to autopilot server (port 8765) after adding tasks",
-      "build_all_twilight_jars_action": "Triggers batch compilation of Java/PaperMC plugin JARs"
+      "build_all_twilight_jars_action": "Triggers batch compilation of Java/PaperMC plugin JARs",
+      "is_proj_running(app, proj: str) -> bool": "",
+      "stop_proj_process(app, proj: str) -> None": "",
+      "start_proj_process(app, proj: str) -> None": "",
+      "run_stress_test_action(app) -> None": "",
+      "open_excel_action() -> None": ""
     }
   },
   "hub_builders.py": {
     "description": "Build utilities for packaging project archives and compiling Twilight PaperMC plugin JARs. Depends on: jar_builder, shutil, subprocess",
     "items": {
       "build_twilight_jar": "Compiles Java plugin sources and packages .jar into ready_plugins",
-      "build_project_archive": "Creates compressed archive of target project directory"
+      "build_project_archive": "Creates compressed archive of target project directory",
+      "find_archiver() -> tuple": ""
     }
   },
   "hub_core.py": {
     "description": "Base control center class, desktop shortcut creation, and shared UI state primitives. Depends on: tkinter, pathlib",
     "items": {
       "BaseControlCenter": "Foundation class providing window geometry, state persistence, and helper utilities",
-      "create_desktop_shortcut": "Generates Windows .lnk shortcut for launching AI Control Center"
+      "create_desktop_shortcut": "Generates Windows .lnk shortcut for launching AI Control Center",
+      "__init__(self) -> None": "",
+      "_sync_add_task_btn_visibility(self) -> None": "",
+      "_close_legacy_mini_window(self) -> None": "",
+      "_log(self, text: str) -> None": "",
+      "clear_log(self) -> None": "",
+      "_is_service_alive(self, key: str) -> bool": "",
+      "_update_svc_btns(self) -> None": "",
+      "start_service(self, key: str) -> None": "",
+      "stop_service(self, key: str) -> None": "",
+      "_on_service_exit(self, key: str, lbl: str, rc: int) -> None": "",
+      "reset_factory_step(self) -> None": "",
+      "select_department(self, dept: str) -> None": "",
+      "select_project(self, project: str, force: bool=...) -> None": "",
+      "refresh_all(self) -> None": "",
+      "push_git(self) -> None": "",
+      "restart_helper_app(self) -> None": ""
     }
   },
   "hub_runners.py": {
     "description": "Subprocess runners and background execution wrappers for project scripts and tests. Depends on: subprocess, threading",
-    "items": {}
+    "items": {
+      "find_running_pids(pattern: str) -> list": "",
+      "_kill_pid_tree(pid: int) -> bool": "",
+      "trigger_stop_signal() -> None": "",
+      "clear_stop_signal() -> None": "",
+      "stop_external_process(pattern: str) -> int": "",
+      "restart_ai_helper() -> None": "",
+      "find_godot_exe(proj_dir: Path) -> str | None": "",
+      "_detect_project_dir(target_path: Path) -> Path": "",
+      "_parse_and_save_crash(proc_name: str, target_path: Path, rc: int | None, lines: list": "",
+      "_invoke_exit_callback(on_exit: Callable, rc: int | None, crash_report: str | None) -> None": "",
+      "launch_godot_project(proj: str, on_log: Callable": "",
+      "spawn_logged_process(name: str, script_path: Path, log_name: str, on_line: Callable": ""
+    }
   },
   "hub_services.py": {
     "description": "Background service lifecycle manager monitoring autopilot, watcher, and tunnel processes. Depends on: psutil, subprocess, net_beacon",
-    "items": {}
+    "items": {
+      "check_service_alive_sync(app, key: str) -> bool": "",
+      "start_single_service(app, key: str, is_auto_restart: bool=...) -> None": "",
+      "stop_single_service(app, key: str) -> None": "",
+      "call_autopilot_api(endpoint: str, payload: dict | None=...) -> dict | None": "",
+      "reset_factory_step_action(app) -> None": "",
+      "poll_autopilot_loop(app) -> None": ""
+    }
   },
   "hub_ui.py": {
     "description": "Web UI layout, CSS styles, and frontend assets for browser AI Control Center. Depends on: i18n",
-    "items": {}
+    "items": {
+      "make_btn(p, t: str, bg: str, cmd) -> tk.Button": "",
+      "build_hub_widgets(app, core_services: dict) -> None": ""
+    }
   },
   "hub_views.py": {
     "description": "HTML view templates and dashboard panels for operator web interface. Depends on: hub_ui, i18n",
-    "items": {}
+    "items": {
+      "apply_language_view(app, core_services: dict | None=...) -> None": "",
+      "update_svc_btns_view(app, core_services: dict) -> None": "",
+      "select_department_view(app, dept: str) -> None": "",
+      "select_project_view(app, proj: str, force: bool=...) -> None": "",
+      "toggle_gh_whitelist_view(app) -> None": "",
+      "push_git_view(app, push_all: bool=...) -> None": ""
+    }
   },
   "i18n.py": {
     "description": "Multilingual UI localization engine loading locales/*.json with persistent language config. Depends on: locales/ru.json, locales/en.json",
-    "items": {}
+    "items": {
+      "_load_locale(lang: str) -> dict": "",
+      "get_all_translations() -> dict": "",
+      "_read_config() -> dict": "",
+      "_write_config(data: dict) -> None": "",
+      "get_lang() -> str": "",
+      "set_lang(lang: str) -> str": "",
+      "toggle_lang() -> str": "",
+      "t(key: str, default: str | None=...) -> str": ""
+    }
   },
   "jar_builder.py": {
     "description": "Automated Java/PaperMC plugin compiler outputting .jar artifacts to C:\\Projects\\ready_plugins. Depends on: jar_builder_cfg.json, twilight_templates, subprocess",
-    "items": {}
+    "items": {
+      "_append_run_log(lines: list": "",
+      "_count_compiled_classes(proj: Path) -> int": "",
+      "_extract_compiler_errors(output_lines: list": "",
+      "find_java_home() -> str | None": "",
+      "find_gradle_exe() -> str": "",
+      "detect_build_command(proj: Path) -> tuple": "",
+      "build_jar_project(proj: Path, log_fn=..., open_dir: bool=...) -> bool": "",
+      "JarBuilderApp": "",
+      "__init__(self)": "",
+      "_build_ui(self)": "",
+      "_load_config(self)": "",
+      "_save_config(self, path: str)": "",
+      "_browse_folder(self)": "",
+      "_log(self, text: str)": "",
+      "_append_log(self, text: str)": "",
+      "_open_output_dir(self)": "",
+      "_start_build(self)": "",
+      "_build_worker(self, proj: Path)": "",
+      "_resolve_cli_project(arg: str) -> Path": ""
+    }
   },
   "net_beacon.py": {
     "description": "Network status beacon and local/LAN IP discovery for mobile remote bridge connectivity. Depends on: socket, urllib",
-    "items": {}
+    "items": {
+      "get_local_ip() -> str": "",
+      "_publish_links(proj_dir: Path, public_url: str, local_url: str, log_fn) -> None": "",
+      "start_tunnel_and_publish(proj_dir: Path, log_fn) -> None": ""
+    }
   },
   "nudge_guard.py": {
     "description": "Monitors stalled browser workers and triggers recovery nudges when generation hangs. Depends on: time, threading",
-    "items": {}
+    "items": {
+      "track_reply(resp: dict, task: str | None) -> dict": "",
+      "reset_nudge() -> None": "",
+      "maybe_nudge(task: str | None, timeout: float=..., max_nudges: int=...) -> dict | None": ""
+    }
   },
   "panel_ui.py": {
     "description": "Mobile and web operator control panel HTML/JS renderer for /panel endpoint. Depends on: i18n",
     "items": {}
   },
+  "plugins/system_health.py": {
+    "description": "Модуль system_health.py",
+    "items": {
+      "check_environment(app=...) -> dict": "",
+      "register(kernel, app=...) -> None": ""
+    }
+  },
   "recovery_guard.py": {
     "description": "Detects duplicate, stalled, or truncated LLM responses and enforces retry limits. Depends on: time",
     "items": {
-      "check_stalled_or_broken": "Guards against empty responses, infinite loops, and max retry thresholds"
+      "check_stalled_or_broken": "Guards against empty responses, infinite loops, and max retry thresholds",
+      "note_sent(resp: dict, task: str | None) -> dict": ""
     }
   },
   "remote_bridge.py": {
     "description": "Mobile remote control HTTP bridge serving /panel and /screen endpoints. Depends on: panel_ui, remote_screen",
-    "items": {}
+    "items": {
+      "is_local_req(handler) -> bool": "",
+      "is_allowed_req(handler) -> bool": "",
+      "try_bind_device(handler, log_fn) -> str | None": ""
+    }
   },
   "remote_screen.py": {
     "description": "Screen capture and remote desktop streaming helper for mobile /screen view. Depends on: PIL, io",
-    "items": {}
+    "items": {
+      "render_screen_html() -> str": "",
+      "_DynamicScreenHTML": "",
+      "__new__(cls)": "",
+      "encode(self, encoding: str=..., errors: str=...) -> bytes": "",
+      "capture_jpeg(hd: bool=...) -> bytes": "",
+      "handle_input(data: dict) -> None": ""
+    }
   },
   "safe_boot.py": {
     "description": "Safe startup wrapper with dependency/environment checks and crash auto-restart loop. Depends on: crash_guard, subprocess",
-    "items": {}
+    "items": {
+      "open_crash_log_in_explorer(log_path: Path) -> None": "",
+      "write_crash_report(title: str, details: str) -> None": "",
+      "ensure_first_boot_defaults() -> str": "",
+      "main() -> int": ""
+    }
+  },
+  "stress_test/big_module.py": {
+    "description": "Модуль big_module.py",
+    "items": {
+      "func_001() -> int": "",
+      "func_002() -> int": "",
+      "func_003() -> int": "",
+      "func_004() -> int": "",
+      "func_005() -> int": "",
+      "func_006() -> int": "",
+      "func_007() -> int": "",
+      "func_008() -> int": "",
+      "func_009() -> int": "",
+      "func_010() -> int": "",
+      "func_011() -> int": "",
+      "func_012() -> int": "",
+      "func_013() -> int": "",
+      "func_014() -> int": "",
+      "func_015() -> int": "",
+      "func_016() -> int": "",
+      "func_017() -> int": "",
+      "func_018() -> int": "",
+      "func_019() -> int": "",
+      "func_020() -> int": "",
+      "func_021() -> int": "",
+      "func_022() -> int": "",
+      "func_023() -> int": "",
+      "func_024() -> int": "",
+      "func_025() -> int": "",
+      "func_026() -> int": "",
+      "func_027() -> int": "",
+      "func_028() -> int": "",
+      "func_029() -> int": "",
+      "func_030() -> int": "",
+      "func_031() -> int": "",
+      "func_032() -> int": "",
+      "func_033() -> int": "",
+      "func_034() -> int": "",
+      "func_035() -> int": "",
+      "func_036() -> int": "",
+      "func_037() -> int": "",
+      "func_038() -> int": "",
+      "func_039() -> int": "",
+      "func_040() -> int": "",
+      "func_041() -> int": "",
+      "func_042() -> int": "",
+      "func_043() -> int": "",
+      "func_044() -> int": "",
+      "func_045() -> int": "",
+      "func_046() -> int": "",
+      "func_047() -> int": "",
+      "func_048() -> int": "",
+      "func_049() -> int": "",
+      "func_050() -> int": ""
+    }
   },
   "task_queue.py": {
     "description": "Task queue parser, deduplicator, and status updater for tasks.txt across projects. Depends on: file_ops, tracker_excel",
     "items": {
       "get_next_task": "Fetches next pending task from project queue",
-      "mark_task_in_files": "Updates task status markers ([DONE], [FAILED]) across queue files and tracker"
+      "mark_task_in_files": "Updates task status markers ([DONE], [FAILED]) across queue files and tracker",
+      "normalize_task_key(line: str) -> str": "",
+      "append_unique_tasks(tf: Path, raw_lines: list": "",
+      "find_global_next_task(current_proj: Path, ignore_dirs: set": ""
     }
   },
   "task_watcher.py": {
     "description": "Background daemon auditing project files, AST syntax, and updating watcher_status.json. Depends on: code_indexer, validator, watcher_config.json",
-    "items": {}
+    "items": {
+      "load_config() -> dict": "",
+      "autoconfigure_project(proj: Path, cfg: dict) -> list": "",
+      "_append_run_log(lines: list": "",
+      "_latest_core_py_mtime(proj: Path, ignored: set": "",
+      "_check_project_imports(proj: Path, ignored: set": "",
+      "_run_integrity_pytest(proj: Path) -> tuple": "",
+      "verify_project_files(proj: Path, cfg: dict) -> dict": "",
+      "parse_tasks_summary(proj: Path) -> dict": "",
+      "scan_once() -> dict": "",
+      "_enqueue_autofix_tasks(proj_name: str, verify_info: dict) -> None": "",
+      "diagnose_stall_reason() -> str": "",
+      "_wake_autopilot_bg() -> None": "",
+      "_rotate_run_log(max_lines: int=..., keep_lines: int=...) -> None": "",
+      "_project_digest(pdata: dict) -> str": "",
+      "_load_saved_digests() -> dict": "",
+      "_save_digests(digests: dict": "",
+      "watch_loop() -> None": ""
+    }
+  },
+  "tests/test_integrity.py": {
+    "description": "Модуль test_integrity.py",
+    "items": {
+      "test_core_files_valid_syntax()": "",
+      "test_core_modules_importable()": ""
+    }
   },
   "text_codec.py": {
     "description": "Encoding normalizer fixing UTF-8/CP1251 mojibake artifacts in incoming worker text. Depends on: codecs",
@@ -163,16 +487,38 @@
   },
   "tracker_excel.py": {
     "description": "Synchronizes task execution history with SQLite (tracker.db) and Excel (PROJECT_TRACKER.xlsx). Depends on: sqlite3, openpyxl",
-    "items": {}
+    "items": {
+      "_save_departments_store() -> None": "",
+      "load_departments() -> dict": "",
+      "get_department_dir(dept: str) -> Path": "",
+      "get_project_path(project_name: str, dept: str | None=...) -> Path": "",
+      "add_department(name: str, root_dir: str | Path | None=...) -> bool": "",
+      "add_project_to_department(dept: str, project_path_or_name: str | Path, create_if_missing: bool=...) -> str": "",
+      "get_department(project_name: str) -> str": "",
+      "_connect() -> sqlite3.Connection": "",
+      "record_task_event(project: str, task_text: str, status: str, started_at: str=..., finished_at: str=..., changed_files: str=..., error_log: str=...) -> None": "",
+      "_parse_crash_logs() -> dict": "",
+      "sync_all_history() -> Path": "",
+      "export_tracker_excel(conn: sqlite3.Connection | None=...) -> Path": "",
+      "get_project_records(project: str, include_all: bool=...) -> list": "",
+      "_strip_task_prefix(line: str) -> str": "",
+      "_resolve_task_targets(project: str, clean_task: str) -> tuple": "",
+      "delete_task_record(project: str, task_text: str) -> None": "",
+      "reset_task_record(project: str, task_text: str) -> None": ""
+    }
   },
   "twilight_templates.py": {
     "description": "Code and plugin.yml templates for scaffolding PaperMC/Spigot Java plugins. Depends on: jar_builder_cfg.json",
-    "items": {}
+    "items": {
+      "render_readme(plugins_meta: list) -> str": ""
+    }
   },
   "validator.py": {
     "description": "Validates protocol tags, line limits, markdown cleanup, and Python AST syntax before saving. Depends on: ast, re",
     "items": {
-      "validate_code": "Checks code length, strips markdown fences, and verifies syntax via ast.parse"
+      "validate_code": "Checks code length, strips markdown fences, and verifies syntax via ast.parse",
+      "clean_markdown(text: str) -> str": "",
+      "check_unclosed_tags(source: str, task: str) -> str | None": ""
     }
   }
 }

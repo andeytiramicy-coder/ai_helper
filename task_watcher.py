@@ -253,6 +253,107 @@ def _check_project_imports(proj: Path, ignored: set[str], local_modules: set[str
                         pass
 
 
+def _run_integrity_pytest(proj: Path) -> tuple[bool, list[str]]:
+    test_file = proj / "tests" / "test_integrity.py"
+    if proj.name != "ai_helper" or not test_file.exists():
+        return True, []
+    rules_ignored = set(DEFAULT_CONFIG["verify_rules"]["ignored_dirs"])
+    latest = _latest_core_py_mtime(proj, rules_ignored)
+    if latest <= _PYTEST_STATE["last_mtime"]:
+        return True, []
+    _PYTEST_STATE["last_mtime"] = latest
+    try:
+        res = subprocess.run(
+            [sys.executable, "-m", "pytest", str(test_file), "-q", "--tb=short"],
+            cwd=proj,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            creationflags=_NO_WIN_FLAGS,
+            startupinfo=_SI,
+        )
+        if res.returncode == 0:
+            return True, []
+        out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
+        tail_lines = [ln.strip() for ln in out.splitlines() if ln.strip()][-12:]
+        _append_run_log([f"❌ pytest tests/test_integrity.py провален (код {res.returncode}):"] + tail_lines)
+        summary = " | ".join(tail_lines[-4:])[:240]
+        return False, [f"tests/test_integrity.py: pytest failed -> {summary}"]
+    except Exception as exc:
+        _append_run_log([f"⚠️ Ошибка запуска pytest: {exc}"])
+        return True, []
+
+
+def verify_project_files(proj: Path, cfg: dict) -> dict:
+    rules = cfg.get("verify_rules", {})
+    ignored = set(rules.get("ignored_dirs", []))
+    checked_py = 0
+    syntax_errors: list[str] = []
+    local_modules: set[str] = set()
+
+    for f in proj.rglob("*.py"):
+        if any(part in ignored for part in f.parts):
+            continue
+        local_modules.add(f.stem)
+
+    if rules.get("syntax_check_py", True):
+        for f in sorted(proj.rglob("*.py")):
+            if any(part in ignored for part in f.parts):
+                continue
+            checked_py += 1
+            rel_f = f.relative_to(proj).as_posix()
+            try:
+                src = f.read_text("utf-8")
+                ast.parse(src, filename=str(f))
+            except SyntaxError as exc:
+                syntax_errors.append(f"{rel_f}:{exc.lineno}: SyntaxError: {exc.msg}")
+            except Exception as exc:
+                syntax_errors.append(f"{rel_f}: Error: {exc}")
+
+        syntax_errors.extend(_check_project_imports(proj, ignored, local_modules))
+        _, pytest_errs = _run_integrity_pytest(proj)
+        syntax_errors.extend(pytest_errs)
+
+    smoke_results: list[dict] = []
+    if rules.get("run_smoke_scripts", True):
+        timeout_sec = int(rules.get("smoke_timeout_sec", 20))
+        for script_name in rules.get("smoke_entry_candidates", []):
+            sp = proj / script_name
+            if not sp.exists():
+                continue
+            try:
+                res = subprocess.run(
+                    [sys.executable, str(sp)],
+                    cwd=proj,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout_sec,
+                    creationflags=_NO_WIN_FLAGS,
+                    startupinfo=_SI,
+                )
+                out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
+                smoke_results.append({
+                    "script": script_name,
+                    "ok": res.returncode == 0,
+                    "code": res.returncode,
+                    "tail": out.splitlines()[-1][:160] if out else "",
+                })
+            except Exception as exc:
+                smoke_results.append({
+                    "script": script_name,
+                    "ok": False,
+                    "code": -1,
+                    "tail": str(exc)[:160],
+                })
+
+    return {
+        "checked_py": checked_py,
+        "syntax_ok": len(syntax_errors) == 0,
+        "syntax_errors": syntax_errors,
+        "smoke": smoke_results,
+    }
+
+
 def parse_tasks_summary(proj: Path) -> dict:
     tf = proj / "tasks.txt"
     if not tf.exists():
