@@ -210,7 +210,7 @@ def launch_godot_project(proj: str, on_log: Callable[[str], None], on_exit: Call
     p_dir = PROJECTS_ROOT / proj
     exe = find_godot_exe(p_dir)
     if not exe:
-        on_log(f"❌ Godot*.exe не найден для {proj}.\n")
+        on_log(f"❌ {tr('dlg.no_script_msg', 'Not found: {sp}', sp=f'Godot*.exe ({proj})')}\n")
         return None
     proc = subprocess.Popen([exe, "--path", str(p_dir)], cwd=str(p_dir), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     def _reader() -> None:
