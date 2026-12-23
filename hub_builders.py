@@ -42,8 +42,11 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
             si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             si.wShowWindow = 0
 
+        run_log = HELPER_DIR / "run.log"
+        t0 = datetime.now()
+        cmd = [sys.executable, str(builder), proj]
         res = subprocess.run(
-            [sys.executable, str(builder), proj],
+            cmd,
             cwd=str(HELPER_DIR),
             capture_output=True,
             text=True,
@@ -52,16 +55,24 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
             startupinfo=si,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
+        elapsed = (datetime.now() - t0).total_seconds()
         out = ((res.stdout or "") + "\n" + (res.stderr or "")).strip()
         ok = res.returncode == 0
         status_label = "ГОТОВО" if ok else "ОШИБКА"
-        header = f"\n=== [{build_id}] {stamp} | {proj} | {status_label} ===\n"
+        header = f"\n=== [{build_id}] {stamp} | {proj} | {status_label} ({elapsed:.2f}с) ===\n"
         try:
             with open(jar_log_file, "a", encoding="utf-8") as jf:
                 jf.write(header + out + "\n")
         except Exception:
             pass
         on_log(out + "\n")
+        ts_now = datetime.now().strftime("%H:%M:%S")
+        class_cnt = sum(
+            1
+            for sub in ("build/classes", "target/classes")
+            if (p_dir / sub).exists()
+            for _ in (p_dir / sub).rglob("*.class")
+        )
         if ok:
             ready_dir = PROJECTS_ROOT.joinpath("ready_plugins")
             ready_dir.mkdir(parents=True, exist_ok=True)
@@ -70,12 +81,32 @@ def build_twilight_jar(proj: str, on_log: Callable[[str], None], on_done: Callab
                 key=lambda f: f.stat().st_mtime,
                 reverse=True,
             )
+            jar_dest_str = "не найден"
             if jars:
                 target_jar = ready_dir / jars[0].name
                 if jars[0].resolve() != target_jar.resolve():
                     shutil.copy2(jars[0], target_jar)
+                jar_dest_str = str(target_jar)
                 on_log(f"📦 [{build_id}] JAR скопирован: {target_jar}\n")
                 os.startfile(str(ready_dir))
+            try:
+                with open(run_log, "a", encoding="utf-8") as rl:
+                    rl.write(
+                        f"[{ts_now}] ✅ [{build_id}] [{proj}] Сборка завершена за {elapsed:.2f}с | "
+                        f".class: {class_cnt} | JAR: {jar_dest_str}\n"
+                    )
+            except Exception:
+                pass
+        else:
+            try:
+                with open(run_log, "a", encoding="utf-8") as rl:
+                    rl.write(
+                        f"[{ts_now}] 💥 [{build_id}] [{proj}] Сборка провалена (код: {res.returncode}, время: {elapsed:.2f}с, .class: {class_cnt})\n"
+                        f"[{ts_now}]    Команда: {' '.join(cmd)}\n"
+                        f"[{ts_now}]    Лог ошибок:\n{out[-3000:]}\n"
+                    )
+            except Exception:
+                pass
         record_task_event(
             proj,
             f"[{build_id}] Сборка JAR ({proj})",
