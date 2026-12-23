@@ -105,137 +105,126 @@ def autoconfigure_project(proj: Path, cfg: dict) -> list[str]:
 
 
 _PYTEST_STATE: dict[str, float] = {"last_mtime": 0.0}
+_CORE_AI_HELPER_MODULES = {
+    "engine.py",
+    "file_ops.py",
+    "task_queue.py",
+    "task_watcher.py",
+    "code_indexer.py",
+    "validator.py",
+    "recovery_guard.py",
+    "detailed_logger.py",
+    "factory_kernel.py",
+    "autopilot.py",
+    "hub_core.py",
+    "hub_runners.py",
+    "hub_services.py",
+    "hub_actions.py",
+    "desktop_hub.py",
+    "tests/test_integrity.py",
+}
 
-def _latest_py_mtime(proj: Path, ignored: set[str]) -> float:
+
+def _append_run_log(lines: list[str]) -> None:
+    try:
+        log_path = BASE_DIR / "run.log"
+        ts = datetime.now().strftime("%H:%M:%S")
+        formatted = "\n".join(f"[{ts}] {ln}" for ln in lines if ln.strip()) + "\n"
+        with log_path.open("a", encoding="utf-8") as fh:
+            fh.write(formatted)
+    except Exception:
+        pass
+
+
+def _latest_core_py_mtime(proj: Path, ignored: set[str]) -> float:
     latest = 0.0
-    for f in proj.rglob("*.py"):
+    for rel in _CORE_AI_HELPER_MODULES:
+        f = proj / rel
+        if f.exists():
+            try:
+                mt = f.stat().st_mtime
+                if mt > latest:
+                    latest = mt
+            except Exception:
+                pass
+    if latest == 0.0:
+        for f in proj.glob("*.py"):
+            if any(part in ignored for part in f.parts):
+                continue
+            try:
+                mt = f.stat().st_mtime
+                if mt > latest:
+                    latest = mt
+            except Exception:
+                pass
+    return latest
+
+
+def _check_project_imports(proj: Path, ignored: set[str], local_modules: set[str]) -> list[str]:
+    import importlib.util
+
+    errs: list[str] = []
+    stdlib_names = set(getattr(sys, "stdlib_module_names", set())) | set(sys.builtin_module_names)
+    checked_cache: dict[str, bool] = {}
+
+    def _module_exists(mod_name: str) -> bool:
+        if mod_name in checked_cache:
+            return checked_cache[mod_name]
+        if mod_name in local_modules or mod_name in stdlib_names:
+            checked_cache[mod_name] = True
+            return True
+        if (proj / f"{mod_name}.py").exists() or (proj / mod_name / "__init__.py").exists():
+            checked_cache[mod_name] = True
+            return True
+        try:
+            found = importlib.util.find_spec(mod_name) is not None
+        except Exception:
+            found = False
+        checked_cache[mod_name] = found
+        return found
+
+    for f in sorted(proj.rglob("*.py")):
         if any(part in ignored for part in f.parts):
             continue
         try:
-            mt = f.stat().st_mtime
-            if mt > latest:
-                latest = mt
+            tree = ast.parse(f.read_text("utf-8"), filename=str(f))
         except Exception:
-            pass
-    return latest
-
-def _run_integrity_pytest(proj: Path) -> dict | None:
-    test_file = proj / "tests" / "test_integrity.py"
-    if not test_file.exists():
-        return None
-    try:
-        proc = subprocess.run(
-            [sys.executable, "-m", "pytest", str(test_file), "-q", "--tb=short"],
-            cwd=proj,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=30,
-            creationflags=_NO_WIN_FLAGS,
-            startupinfo=_SI,
-        )
-        out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
-        return {
-            "script": "pytest tests/test_integrity.py",
-            "ok": proc.returncode == 0,
-            "code": proc.returncode,
-            "tail": out[-600:],
-        }
-    except subprocess.TimeoutExpired:
-        return {
-            "script": "pytest tests/test_integrity.py",
-            "ok": False,
-            "code": -1,
-            "tail": "таймаут pytest 30с",
-        }
-    except Exception as exc:
-        return {
-            "script": "pytest tests/test_integrity.py",
-            "ok": False,
-            "code": -1,
-            "tail": f"ошибка запуска pytest: {exc}",
-        }
-
-def verify_project_files(proj: Path, cfg: dict) -> dict:
-    rules = cfg.get("verify_rules", {})
-    ignored = set(rules.get("ignored_dirs", []))
-    py_errors = []
-    checked_count = 0
-    local_modules = {p.stem for p in proj.glob("*.py")}
-
-    if rules.get("syntax_check_py", True):
-        for f in sorted(proj.rglob("*.py")):
-            if any(part in ignored for part in f.parts):
-                continue
-            checked_count += 1
-            try:
-                src = f.read_text("utf-8")
-                tree = ast.parse(src, filename=str(f))
-                for node in tree.body:
-                    if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-                        mod_root = node.module.split(".")[0]
-                        if mod_root in local_modules and not (proj / f"{mod_root}.py").exists():
-                            py_errors.append(f"{f.relative_to(proj).as_posix()}:{node.lineno}: ImportError: модуль '{mod_root}' не найден")
-            except SyntaxError as se:
-                line_snip = (se.text or "").strip()
-                detail = f" | код: {line_snip}" if line_snip else ""
-                py_errors.append(f"{f.relative_to(proj).as_posix()}:{se.lineno}: SyntaxError: {se.msg}{detail}")
-            except Exception as exc:
-                py_errors.append(f"{f.relative_to(proj).as_posix()}: {type(exc).__name__}: {exc}")
-
-    if not py_errors and checked_count > 0:
-        try:
-            sync_project_guide(proj)
-        except Exception:
-            pass
-
-    smoke_results = []
-    if rules.get("run_smoke_scripts", True) and not py_errors:
-        timeout = rules.get("smoke_timeout_sec", 20)
-        for cand in rules.get("smoke_entry_candidates", []):
-            script = proj / cand
-            if script.exists():
-                try:
-                    proc = subprocess.run(
-                        [sys.executable, str(script)],
-                        cwd=proj,
-                        capture_output=True,
-                        text=True,
-                        errors="replace",
-                        timeout=timeout,
-                        creationflags=_NO_WIN_FLAGS,
-                        startupinfo=_SI,
-                    )
-                    smoke_results.append({
-                        "script": cand,
-                        "ok": proc.returncode == 0,
-                        "code": proc.returncode,
-                        "tail": (proc.stderr or proc.stdout or "").strip()[-200:],
-                    })
-                except subprocess.TimeoutExpired:
-                    smoke_results.append({
-                        "script": cand,
-                        "ok": False,
-                        "code": -1,
-                        "tail": f"таймаут {timeout}с",
-                    })
-
-        if proj.resolve() == BASE_DIR.resolve():
-            cur_mt = _latest_py_mtime(proj, ignored)
-            if cur_mt > _PYTEST_STATE["last_mtime"]:
-                _PYTEST_STATE["last_mtime"] = cur_mt
-                pt_res = _run_integrity_pytest(proj)
-                if pt_res is not None:
-                    smoke_results.append(pt_res)
-                    if not pt_res["ok"]:
-                        _enqueue_autofix_tasks(proj.name, {"syntax_errors": [f"pytest tests/test_integrity.py: {pt_res['tail'][:240]}"]})
-
-    return {
-        "checked_py": checked_count,
-        "syntax_ok": len(py_errors) == 0,
-        "syntax_errors": py_errors,
-        "smoke": smoke_results,
-    }
+            continue
+        rel_f = f.relative_to(proj).as_posix()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    root_mod = alias.name.split(".")[0]
+                    if not _module_exists(root_mod):
+                        errs.append(f"{rel_f}:{node.lineno}: ImportError: модуль '{alias.name}' не найден")
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                root_mod = node.module.split(".")[0]
+                if not _module_exists(root_mod):
+                    errs.append(f"{rel_f}:{node.lineno}: ImportError: модуль '{node.module}' не найден")
+                elif root_mod in local_modules and (proj / f"{root_mod}.py").exists():
+                    target_py = proj / f"{root_mod}.py"
+                    try:
+                        t_tree = ast.parse(target_py.read_text("utf-8"))
+                        exported = set()
+                        for tnode in t_tree.body:
+                            if isinstance(tnode, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                                exported.add(tnode.name)
+                            elif isinstance(tnode, ast.Assign):
+                                for tgt in tnode.targets:
+                                    if isinstance(tgt, ast.Name):
+                                        exported.add(tgt.id)
+                            elif isinstance(tnode, ast.AnnAssign) and isinstance(tnode.target, ast.Name):
+                                exported.add(tnode.target.id)
+                            elif isinstance(tnode, (ast.Import, ast.ImportFrom)):
+                                for al in tnode.names:
+                                    exported.add(al.asname or al.name.split(".")[0])
+                        for alias in node.names:
+                            if alias.name != "*" and alias.name not in exported:
+                                errs.append(
+                                    f"{rel_f}:{node.lineno}: ImportError: cannot import name '{alias.name}' from '{node.module}'"
+                                )
+                    except Exception:
+                        pass
 
 
 def parse_tasks_summary(proj: Path) -> dict:
