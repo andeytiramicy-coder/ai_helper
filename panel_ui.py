@@ -178,3 +178,8 @@ def render_panel_html() -> str:
         "__CLIENT_MSG_PH__": t("panel.client_msg_ph", "Paste client message or spec here..."),
         "__BTN_ASK_MGR__": t("panel.btn_ask_mgr", "Generate reply & plan"),
         "__BTN_COPY_ANS__": t("panel.btn_copy_ans", "Copy reply"),
+        "__JS_I18N__": json.dumps(js_i18n, ensure_ascii=False),
+    }
+    for k, v in repl.items():
+        html = html.replace(k, str(v))
+    return html
