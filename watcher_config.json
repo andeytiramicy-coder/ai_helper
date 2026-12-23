@@ -18,7 +18,9 @@
       ".backups",
       ".godot",
       "Library",
-      "Temp"
+      "Temp",
+      "_archive",
+      "_archive_trash"
     ],
     "smoke_entry_candidates": [
       "check_api.py",
