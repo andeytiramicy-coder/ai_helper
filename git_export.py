@@ -146,9 +146,16 @@ def git_push_all_projects(projects_root: Path) -> str:
     return "\n".join(results) if results else "ℹ️ Нет разрешённых проектов для отправки на GitHub."
 
 
-def git_push_repo_async(proj: Path, log_fn=print) -> None:
+_WARNED_NOT_ALLOWED: set[str] = set()
+
+def git_push_repo_async(proj: Path, log_fn=print, silent_skip: bool = True) -> None:
     def _worker() -> None:
         try:
+            if silent_skip and not is_project_allowed(proj.name):
+                if proj.name not in _WARNED_NOT_ALLOWED:
+                    _WARNED_NOT_ALLOWED.add(proj.name)
+                    log_fn(f"🚫 [{proj.name}] Пропущен авто-push (не в белом списке GitHub — далее без повторов).")
+                return
             log_fn(git_push_repo(proj))
         except Exception as exc:
             log_fn(f"⚠️ [{proj.name}] Ошибка фонового Git Push: {exc}")
