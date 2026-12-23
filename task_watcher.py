@@ -15,6 +15,7 @@ if _SI is not None:
     _SI.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     _SI.wShowWindow = 0
 
+from code_indexer import sync_project_guide
 from file_ops import ensure_all_projects_context
 
 BASE_DIR = Path(__file__).parent
@@ -103,11 +104,64 @@ def autoconfigure_project(proj: Path, cfg: dict) -> list[str]:
     return actions
 
 
+_PYTEST_STATE: dict[str, float] = {"last_mtime": 0.0}
+
+def _latest_py_mtime(proj: Path, ignored: set[str]) -> float:
+    latest = 0.0
+    for f in proj.rglob("*.py"):
+        if any(part in ignored for part in f.parts):
+            continue
+        try:
+            mt = f.stat().st_mtime
+            if mt > latest:
+                latest = mt
+        except Exception:
+            pass
+    return latest
+
+def _run_integrity_pytest(proj: Path) -> dict | None:
+    test_file = proj / "tests" / "test_integrity.py"
+    if not test_file.exists():
+        return None
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", str(test_file), "-q", "--tb=short"],
+            cwd=proj,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=30,
+            creationflags=_NO_WIN_FLAGS,
+            startupinfo=_SI,
+        )
+        out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
+        return {
+            "script": "pytest tests/test_integrity.py",
+            "ok": proc.returncode == 0,
+            "code": proc.returncode,
+            "tail": out[-600:],
+        }
+    except subprocess.TimeoutExpired:
+        return {
+            "script": "pytest tests/test_integrity.py",
+            "ok": False,
+            "code": -1,
+            "tail": "таймаут pytest 30с",
+        }
+    except Exception as exc:
+        return {
+            "script": "pytest tests/test_integrity.py",
+            "ok": False,
+            "code": -1,
+            "tail": f"ошибка запуска pytest: {exc}",
+        }
+
 def verify_project_files(proj: Path, cfg: dict) -> dict:
     rules = cfg.get("verify_rules", {})
     ignored = set(rules.get("ignored_dirs", []))
     py_errors = []
     checked_count = 0
+    local_modules = {p.stem for p in proj.glob("*.py")}
 
     if rules.get("syntax_check_py", True):
         for f in sorted(proj.rglob("*.py")):
@@ -116,13 +170,24 @@ def verify_project_files(proj: Path, cfg: dict) -> dict:
             checked_count += 1
             try:
                 src = f.read_text("utf-8")
-                ast.parse(src, filename=str(f))
+                tree = ast.parse(src, filename=str(f))
+                for node in tree.body:
+                    if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                        mod_root = node.module.split(".")[0]
+                        if mod_root in local_modules and not (proj / f"{mod_root}.py").exists():
+                            py_errors.append(f"{f.relative_to(proj).as_posix()}:{node.lineno}: ImportError: модуль '{mod_root}' не найден")
             except SyntaxError as se:
                 line_snip = (se.text or "").strip()
                 detail = f" | код: {line_snip}" if line_snip else ""
                 py_errors.append(f"{f.relative_to(proj).as_posix()}:{se.lineno}: SyntaxError: {se.msg}{detail}")
             except Exception as exc:
                 py_errors.append(f"{f.relative_to(proj).as_posix()}: {type(exc).__name__}: {exc}")
+
+    if not py_errors and checked_count > 0:
+        try:
+            sync_project_guide(proj)
+        except Exception:
+            pass
 
     smoke_results = []
     if rules.get("run_smoke_scripts", True) and not py_errors:
@@ -136,6 +201,7 @@ def verify_project_files(proj: Path, cfg: dict) -> dict:
                         cwd=proj,
                         capture_output=True,
                         text=True,
+                        errors="replace",
                         timeout=timeout,
                         creationflags=_NO_WIN_FLAGS,
                         startupinfo=_SI,
@@ -153,6 +219,16 @@ def verify_project_files(proj: Path, cfg: dict) -> dict:
                         "code": -1,
                         "tail": f"таймаут {timeout}с",
                     })
+
+        if proj.resolve() == BASE_DIR.resolve():
+            cur_mt = _latest_py_mtime(proj, ignored)
+            if cur_mt > _PYTEST_STATE["last_mtime"]:
+                _PYTEST_STATE["last_mtime"] = cur_mt
+                pt_res = _run_integrity_pytest(proj)
+                if pt_res is not None:
+                    smoke_results.append(pt_res)
+                    if not pt_res["ok"]:
+                        _enqueue_autofix_tasks(proj.name, {"syntax_errors": [f"pytest tests/test_integrity.py: {pt_res['tail'][:240]}"]})
 
     return {
         "checked_py": checked_count,
