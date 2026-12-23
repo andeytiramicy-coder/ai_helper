@@ -1,12 +1,12 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-23 16:38:43
+ОБНОВЛЕНО: 2026-12-23 16:40:25
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
-📄 api_actions.py (157 стр.)
-  imports: engine, file_ops, git_export, remote_bridge, remote_screen, task_queue
+📄 api_actions.py (168 стр.)
+  imports: detailed_logger, engine, file_ops, git_export, remote_bridge, remote_screen, task_queue
   consts: STOP_FLAG
-  def _clear_stop_and_wake(proj: Path) -> None [28..36]
-  def dispatch_post(path: str, data: dict, handler) -> dict [39..157]
+  def _clear_stop_and_wake(proj: Path) -> None [29..37]
+  def dispatch_post(path: str, data: dict, handler) -> dict [40..168]
 📄 autopilot.py (172 стр.)
   imports: crash_guard, api_actions, engine, text_codec, file_ops, git_export, net_beacon, panel_ui, remote_bridge, i18n, remote_screen, task_watcher
   consts: STOP_FLAG
@@ -68,8 +68,7 @@
   def log_build(msg: str, **kw) -> str [120..121]
   def log_warn(msg: str, **kw) -> str [124..125]
   def log_error(msg: str, **kw) -> str [128..129]
-📄 engine.py (456 стр.)
-  import
+📄 engine.py (4
 ... (оглавление сокращено по лимиту)
 ФАЙЛЫ (49):
 - api_actions.py

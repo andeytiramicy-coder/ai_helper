@@ -6,6 +6,7 @@ import threading
 import time
 import traceback
 from pathlib import Path
+from detailed_logger import log_error, log_http, log_step
 from engine import (
     ACTIVE_FILE,
     PROCESSED,
@@ -38,6 +39,10 @@ def _clear_stop_and_wake(proj: Path) -> None:
 
 def dispatch_post(path: str, data: dict, handler) -> dict:
     proj = get_project_dir()
+    client_ip = getattr(handler, "client_address", ("?", 0))[0] if handler else "?"
+    if path not in ("/api/input", "/api/read_file"):
+        safe_keys = {k: (str(v)[:140] if not isinstance(v, (dict, list)) else f"len={len(v)}") for k, v in (data or {}).items()}
+        log_http(f"POST {path} от {client_ip}", project=proj.name, snippet=f"payload={safe_keys}" if safe_keys else "", also_print=False)
 
     if path == "/api/input":
         handle_input(data)
@@ -46,10 +51,12 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         STATE["manual_stop"] = True
         STATE["idle_paused"] = False
         STATE["paused"] = True
+        log_step("STATE -> paused=True, manual_stop=True", project=proj.name, also_print=False)
         log("⏸ Ручной стоп")
         return {"ok": True}
     if path == "/api/resume":
         _clear_stop_and_wake(proj)
+        log_step("STATE -> paused=False, manual_stop=False (пробуждение)", project=proj.name, also_print=False)
         log("▶️ Запуск")
         return {"ok": True}
     if path == "/api/reset_task":
@@ -59,6 +66,7 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
         STATE["task_proj"] = None
         STATE["retries"] = 0
         _clear_stop_and_wake(proj)
+        log_step(f"STATE -> reset_task (была задача: {cur_t or 'нет'})", project=proj.name, also_print=False)
         if cur_t:
             log(f"🔄 Перезапуск текущей задачи с нуля: {cur_t}")
         else:
@@ -85,6 +93,7 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
     if path == "/api/switch_proj":
         ACTIVE_FILE.write_text(str(PROJECTS_ROOT / data["name"]), encoding="utf-8")
         get_project_dir()
+        log_step(f"STATE -> переключение активного проекта на '{data['name']}'", project=data["name"], also_print=False)
         log(f"📂 Проект: {data['name']}")
         return {"ok": True}
     if path == "/api/create_proj":
@@ -153,5 +162,7 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
     try:
         return handle_step(data)
     except Exception:
-        log(f"💥 ОШИБКА:\n{traceback.format_exc()}")
+        tb = traceback.format_exc()
+        log_error(f"Неперехваченная ошибка при обработке {path}", project=proj.name, snippet=tb, also_print=False)
+        log(f"💥 ОШИБКА:\n{tb}")
         return {"action": "wait"}
