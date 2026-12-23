@@ -7,14 +7,19 @@ import time
 import urllib.request
 from pathlib import Path
 from hub_runners import HELPER_DIR, find_running_pids, spawn_logged_process, stop_external_process
+from i18n import t as tr
 from tracker_excel import PROJECTS_ROOT, sync_all_history
 
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 CORE_SERVICES = {
-    "autopilot": ("Автопилот", "autopilot.py"),
-    "watcher": ("Наблюдатель", "task_watcher.py"),
-    "bridge": ("Мобильный мост", "remote_bridge.py"),
+    "autopilot": ("Autopilot", "autopilot.py"),
+    "watcher": ("Watcher", "task_watcher.py"),
+    "bridge": ("Mobile Bridge", "remote_bridge.py"),
 }
+
+def get_service_label(key: str) -> str:
+    default_lbl = CORE_SERVICES.get(key, (key, ""))[0]
+    return tr(f"svc.{key}", default_lbl)
 
 def check_service_alive_sync(app, key: str) -> bool:
     if getattr(app, "_svc_stopped", {}).get(key): return False

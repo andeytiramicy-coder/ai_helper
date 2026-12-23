@@ -265,7 +265,8 @@
       "stop_single_service(app, key: str) -> None": "",
       "call_autopilot_api(endpoint: str, payload: dict | None=...) -> dict | None": "",
       "reset_factory_step_action(app) -> None": "",
-      "poll_autopilot_loop(app) -> None": ""
+      "poll_autopilot_loop(app) -> None": "",
+      "get_service_label(key: str) -> str": ""
     }
   },
   "hub_ui.py": {
