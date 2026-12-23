@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-22 16:41:26
+ОБНОВЛЕНО: 2026-12-23 16:23:00
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (157 стр.)
@@ -16,13 +16,15 @@
     def do_POST() [102..124]
     def log_message() [126..126]
   def _auto_queue_loop() [131..142]
-📄 code_indexer.py (200 стр.)
-  def _parse_py_outline() [9..38]
-  def build_project_outline() [41..58]
-  def _first_doc_line() [61..64]
-  def _extract_ast_map() [67..104]
-  def build_project_guide() [107..155]
-  def read_file_slice() [158..200]
+📄 code_indexer.py (270 стр.)
+  def _format_func_sig() [9..48]
+  def _extract_globals_and_imports() [51..76]
+  def _parse_py_outline() [79..114]
+  def build_project_outline() [117..134]
+  def _first_doc_line() [137..140]
+  def _extract_ast_map() [143..174]
+  def build_project_guide() [177..225]
+  def read_file_slice() [228..270]
 📄 crash_guard.py (13 стр.)
   def _log_crash() [5..11]
 📄 desktop_hub.py (819 стр.)
@@ -113,10 +115,7 @@
   def find_archiver() [17..24]
   def build_twilight_jar() [27..89]
   def build_project_archive() [92..127]
-📄 hub_core.py (150 стр.)
-  def create_desktop_shortcut() [31..42]
-  class BaseControlCenter [44..150]
- 
+📄 hub_core.py (15
 ... (оглавление сокращено по лимиту)
 ФАЙЛЫ (48):
 - api_actions.py

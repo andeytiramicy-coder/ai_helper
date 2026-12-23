@@ -6,7 +6,77 @@ from pathlib import Path
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", ".backups", "_archive_trash", ".idea", "node_modules"}
 
 
-def _parse_py_outline(py_path: Path) -> tuple[str, list[str]]:
+def _format_func_sig(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
+    args_list: list[str] = []
+    all_args = list(node.args.posonlyargs) + list(node.args.args)
+    defaults_offset = len(all_args) - len(node.args.defaults)
+    for idx, arg in enumerate(all_args):
+        if arg.arg in ("self", "cls"):
+            args_list.append(arg.arg)
+            continue
+        part = arg.arg
+        if arg.annotation is not None:
+            try:
+                part += f": {ast.unparse(arg.annotation)}"
+            except Exception:
+                pass
+        if idx >= defaults_offset:
+            part += "=..."
+        args_list.append(part)
+    if node.args.vararg:
+        args_list.append(f"*{node.args.vararg.arg}")
+    for kw_idx, kw in enumerate(node.args.kwonlyargs):
+        part = kw.arg
+        if kw.annotation is not None:
+            try:
+                part += f": {ast.unparse(kw.annotation)}"
+            except Exception:
+                pass
+        if kw_idx < len(node.args.kw_defaults) and node.args.kw_defaults[kw_idx] is not None:
+            part += "=..."
+        args_list.append(part)
+    if node.args.kwarg:
+        args_list.append(f"**{node.args.kwarg.arg}")
+
+    ret = ""
+    if node.returns is not None:
+        try:
+            ret = f" -> {ast.unparse(node.returns)}"
+        except Exception:
+            pass
+    prefix = "async def" if isinstance(node, ast.AsyncFunctionDef) else "def"
+    return f"{prefix} {node.name}({', '.join(args_list)}){ret}"
+
+
+def _extract_globals_and_imports(tree: ast.Module, project_dir: Path | None = None) -> tuple[list[str], list[str]]:
+    local_imports: list[str] = []
+    constants: list[str] = []
+    local_stems = {p.stem for p in project_dir.glob("*.py")} if project_dir and project_dir.exists() else set()
+
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                mod = alias.name.split(".")[0]
+                if not local_stems or mod in local_stems:
+                    local_imports.append(mod)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            mod = node.module.split(".")[0]
+            if node.level > 0 or not local_stems or mod in local_stems:
+                local_imports.append(mod)
+        elif isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id.isupper() and not target.id.startswith("_"):
+                    constants.append(target.id)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            if node.target.id.isupper() and not node.target.id.startswith("_"):
+                constants.append(node.target.id)
+
+    seen_imp: list[str] = list(dict.fromkeys(local_imports))
+    seen_const: list[str] = list(dict.fromkeys(constants))
+    return seen_imp, seen_const
+
+
+def _parse_py_outline(py_path: Path, project_dir: Path | None = None) -> tuple[str, list[str]]:
     try:
         src = py_path.read_text(encoding="utf-8", errors="replace")
         tree = ast.parse(src, filename=str(py_path))
@@ -23,6 +93,12 @@ def _parse_py_outline(py_path: Path) -> tuple[str, list[str]]:
                 break
 
     items: list[str] = []
+    local_imports, constants = _extract_globals_and_imports(tree, project_dir)
+    if local_imports:
+        items.append(f"  imports: {', '.join(local_imports[:12])}")
+    if constants:
+        items.append(f"  consts: {', '.join(constants[:12])}")
+
     for node in tree.body:
         if isinstance(node, ast.ClassDef):
             end_ln = getattr(node, "end_lineno", node.lineno)
@@ -30,10 +106,10 @@ def _parse_py_outline(py_path: Path) -> tuple[str, list[str]]:
             for sub in node.body:
                 if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     s_end = getattr(sub, "end_lineno", sub.lineno)
-                    items.append(f"    def {sub.name}() [{sub.lineno}..{s_end}]")
+                    items.append(f"    {_format_func_sig(sub)} [{sub.lineno}..{s_end}]")
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             end_ln = getattr(node, "end_lineno", node.lineno)
-            items.append(f"  def {node.name}() [{node.lineno}..{end_ln}]")
+            items.append(f"  {_format_func_sig(node)} [{node.lineno}..{end_ln}]")
 
     return summary, items
 
@@ -45,7 +121,7 @@ def build_project_outline(project_dir: Path, max_chars: int = 3200) -> str:
             continue
         rel = f.relative_to(project_dir).as_posix()
         total_lines = len(f.read_text(encoding="utf-8", errors="ignore").splitlines())
-        summary, items = _parse_py_outline(f)
+        summary, items = _parse_py_outline(f, project_dir)
         header = f"📄 {rel} ({total_lines} стр.)" + (f" — {summary}" if summary else "")
         lines.append(header)
         lines.extend(items[:18])
@@ -64,7 +140,7 @@ def _first_doc_line(node: ast.AST, max_len: int = 80) -> str:
     return first[:max_len]
 
 
-def _extract_ast_map(py_path: Path) -> tuple[str, list[str]]:
+def _extract_ast_map(py_path: Path, project_dir: Path | None = None) -> tuple[str, list[str]]:
     try:
         src = py_path.read_text(encoding="utf-8", errors="replace")
         tree = ast.parse(src, filename=str(py_path))
@@ -74,16 +150,13 @@ def _extract_ast_map(py_path: Path) -> tuple[str, list[str]]:
     mod_doc = _first_doc_line(tree)
     entries: list[str] = []
 
-    imp_start, imp_end = None, None
-    for node in tree.body:
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            if imp_start is None:
-                imp_start = node.lineno
-            imp_end = getattr(node, "end_lineno", node.lineno)
-        elif imp_start is not None:
-            entries.append(f"  imports [{imp_start}..{imp_end}]")
-            imp_start, imp_end = None, None
+    local_imports, constants = _extract_globals_and_imports(tree, project_dir)
+    if local_imports:
+        entries.append(f"  local_imports: {', '.join(local_imports[:12])}")
+    if constants:
+        entries.append(f"  constants: {', '.join(constants[:12])}")
 
+    for node in tree.body:
         if isinstance(node, ast.ClassDef):
             c_end = getattr(node, "end_lineno", node.lineno)
             c_doc = _first_doc_line(node)
@@ -92,14 +165,11 @@ def _extract_ast_map(py_path: Path) -> tuple[str, list[str]]:
                 if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     s_end = getattr(sub, "end_lineno", sub.lineno)
                     s_doc = _first_doc_line(sub)
-                    entries.append(f"    def {sub.name}() [{sub.lineno}..{s_end}]" + (f" — {s_doc}" if s_doc else ""))
+                    entries.append(f"    {_format_func_sig(sub)} [{sub.lineno}..{s_end}]" + (f" — {s_doc}" if s_doc else ""))
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             f_end = getattr(node, "end_lineno", node.lineno)
             f_doc = _first_doc_line(node)
-            entries.append(f"  def {node.name}() [{node.lineno}..{f_end}]" + (f" — {f_doc}" if f_doc else ""))
-
-    if imp_start is not None:
-        entries.append(f"  imports [{imp_start}..{imp_end}]")
+            entries.append(f"  {_format_func_sig(node)} [{node.lineno}..{f_end}]" + (f" — {f_doc}" if f_doc else ""))
 
     return mod_doc, entries
 
@@ -123,7 +193,7 @@ def build_project_guide(project_dir: Path, target_files: list[str] | None = None
             continue
         rel = f.relative_to(project_dir).as_posix()
         total_lines = len(f.read_text(encoding="utf-8", errors="ignore").splitlines())
-        mod_doc, entries = _extract_ast_map(f)
+        mod_doc, entries = _extract_ast_map(f, project_dir)
 
         meta = saved_meta.get(rel) or saved_meta.get(f.name) or {}
         if isinstance(meta, str):
