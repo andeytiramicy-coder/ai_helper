@@ -72,7 +72,8 @@ def apply_language_view(app, core_services: dict | None = None) -> None:
 
 def update_svc_btns_view(app, core_services: dict) -> None:
     ap_alive = app._is_autopilot_running()
-    for k, (lbl, _) in core_services.items():
+    for k, (default_lbl, _) in core_services.items():
+        lbl = tr(f"svc.{k}", default_lbl)
         alive = ap_alive if k == "autopilot" else app._is_service_alive(k)
         _sb = app.svc_btns.get(k)
         if _sb and _sb.winfo_exists():
