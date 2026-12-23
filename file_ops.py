@@ -233,20 +233,24 @@ def git_commit(proj: Path, msg: str) -> None:
 
 
 def detect_stack(proj: Path) -> str:
+    from i18n import get_lang
+    is_en = get_lang() == "EN"
     if (proj / "Assets").exists():
-        return "Unity (C# / XR, складывай скрипты в Assets/Scripts/)"
+        return "Unity (C# / XR, place scripts in Assets/Scripts/)" if is_en else "Unity (C# / XR, складывай скрипты в Assets/Scripts/)"
     if (proj / "project.godot").exists():
-        return "Godot 4 (GDScript со строгой типизацией)"
+        return "Godot 4 (strictly typed GDScript)" if is_en else "Godot 4 (GDScript со строгой типизацией)"
     if (proj / "build.gradle").exists() or (proj / "build.gradle.kts").exists() or (proj / "pom.xml").exists():
         return "Java / PaperMC Plugin (Gradle / Maven)"
     if (proj / "CMakeLists.txt").exists() or any(proj.rglob("*.cpp")) or any(proj.rglob("*.hpp")):
-        return "C++ (современный C++17/20, разделяй на .hpp и .cpp)"
+        return "C++ (modern C++17/20, split into .hpp and .cpp)" if is_en else "C++ (современный C++17/20, разделяй на .hpp и .cpp)"
     if any(proj.glob("*.html")):
         return "Web (HTML / CSS / JS / Python)"
-    return "Python (чистый модульный код)"
+    return "Python (clean modular code)" if is_en else "Python (чистый модульный код)"
 
 
 def export_context_doc(proj: Path) -> Path:
+    from i18n import get_lang
+    is_en = get_lang() == "EN"
     ensure_project_cwd(proj)
     files = [
         f.relative_to(proj).as_posix()
@@ -260,12 +264,20 @@ def export_context_doc(proj: Path) -> Path:
     except Exception:
         pass
 
-    ctx = (
-        f"ПРОЕКТ: {proj} | СТЕК: {detect_stack(proj)}\n"
-        f"ОБНОВЛЕНО: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
-        f"{outline_section}"
-        f"ФАЙЛЫ ({len(files)}):\n" + "\n".join(f"- {f}" for f in files) + "\n"
-    )
+    if is_en:
+        ctx = (
+            f"PROJECT: {proj} | STACK: {detect_stack(proj)}\n"
+            f"UPDATED: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+            f"{outline_section}"
+            f"FILES ({len(files)}):\n" + "\n".join(f"- {f}" for f in files) + "\n"
+        )
+    else:
+        ctx = (
+            f"ПРОЕКТ: {proj} | СТЕК: {detect_stack(proj)}\n"
+            f"ОБНОВЛЕНО: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+            f"{outline_section}"
+            f"ФАЙЛЫ ({len(files)}):\n" + "\n".join(f"- {f}" for f in files) + "\n"
+        )
     out = proj / "PROJECT_CONTEXT.txt"
     out.write_text(ctx, encoding="utf-8")
     return out
