@@ -1,105 +1,178 @@
 {
   "api_actions.py": {
-    "description": "REST API handlers for queue, projects, logs, and control",
+    "description": "REST API handlers for queue, projects, logs, and control. Depends on: engine, task_queue, file_ops, git_export",
     "items": {
-      "dispatch_post": "Routes incoming POST requests to action handlers"
+      "dispatch_post": "Routes incoming POST requests (/add_task, /control, /switch_project, /git_push) to action handlers"
     }
   },
   "autopilot.py": {
-    "description": "Autonomous loop driving task execution and background recovery",
-    "items": {}
+    "description": "HTTP server (port 8765) and autonomous background loop driving task execution and recovery. Depends on: engine, api_actions, remote_bridge, panel_ui",
+    "items": {
+      "_auto_queue_loop": "Background polling loop waking up worker queue and driving idle recovery"
+    }
   },
   "code_indexer.py": {
-    "description": "AST code indexer building line maps and module guides",
+    "description": "AST code indexer building detailed line maps, function signatures, constants, imports, and module guides. Depends on: ast, PROJECT_GUIDE.json",
     "items": {
-      "build_project_guide": "Generates AST line map merged with PROJECT_GUIDE.json",
-      "build_project_outline": "Builds compact AST outline of Python project files",
-      "read_file_slice": "Reads targeted line ranges or file summary"
+      "build_project_guide": "Generates full AST line map merged with PROJECT_GUIDE.json metadata",
+      "build_project_outline": "Builds compact AST outline with signatures, constants, and local imports",
+      "read_file_slice": "Reads up to 350 lines or targeted line ranges with AST header"
+    }
+  },
+  "crash_guard.py": {
+    "description": "Low-level crash logger writing unhandled exception tracebacks to disk. Depends on: traceback, datetime",
+    "items": {
+      "_log_crash": "Appends formatted crash diagnostics and stack traces to crash log file"
     }
   },
   "desktop_hub.py": {
-    "description": "Main HTTP server and background worker coordinator",
-    "items": {}
+    "description": "Main Tkinter desktop UI (AIControlCenter), integrated terminal, service coordinator, and background workers. Depends on: hub_core, hub_ui, hub_views, hub_actions, hub_services, hub_runners, i18n",
+    "items": {
+      "AIControlCenter": "Primary desktop control center window managing projects, services, logs, and terminal",
+      "run_terminal_command": "Executes shell commands inside embedded hub terminal with streaming output"
+    }
   },
   "engine.py": {
-    "description": "Core step state machine, command parser, and AST gate",
+    "description": "Core step state machine, command parser, and AST gate managing tasks.txt and worker state. Depends on: file_ops, validator, task_queue, recovery_guard, code_indexer, text_codec",
     "items": {
-      "handle_step": "Processes worker responses, applies file edits, validates DONE",
-      "start_task_prompt": "Builds initial task prompt with module passport"
+      "handle_step": "Processes worker responses, executes READ/PATCH/CREATE/ADD_TASKS, validates AST, and handles DONE",
+      "start_task_prompt": "Builds initial task prompt with project context, stack, and protocol rules"
     }
   },
   "factory_kernel.py": {
-    "description": "Pipeline kernel managing task cycles and subsystem hooks",
-    "items": {}
+    "description": "Pipeline kernel managing task lifecycle events, project switching, and dynamic plugins. Depends on: importlib, plugins/",
+    "items": {
+      "FactoryKernel": "Event bus and plugin loader coordinating lifecycle hooks across subsystems"
+    }
   },
   "file_ops.py": {
-    "description": "Atomic file operations, backups, patching, and git commits",
+    "description": "Atomic file operations, .backups snapshots, SEARCH/REPLACE patching, and git commits. Depends on: subprocess, shutil, ast",
     "items": {
-      "apply_patch": "Applies SEARCH/REPLACE blocks safely to target files",
-      "write_with_backup": "Writes files atomically while saving .backups snapshots"
+      "apply_patch": "Applies <<< FIND / === REPLACE blocks safely with backup creation",
+      "write_with_backup": "Writes files atomically while saving timestamped .backups snapshots",
+      "smart_delete": "Safely removes files or directories inside project boundaries"
     }
   },
   "git_export.py": {
-    "description": "Asynchronous Git push and repository export helpers",
+    "description": "Asynchronous Git push, README architecture tree generator, and ZIP repository export helpers. Depends on: github_whitelist, subprocess, zipfile",
     "items": {
-      "git_push_repo_async": "Pushes committed changes to remote repository asynchronously"
+      "git_push_repo_async": "Pushes committed changes to GitHub remote repository in background thread",
+      "build_project_zip": "Packages clean project snapshot into downloadable ZIP archive"
     }
   },
+  "github_whitelist.py": {
+    "description": "Manages github_whitelist.json controlling which projects are permitted for GitHub export. Depends on: github_whitelist.json",
+    "items": {
+      "is_project_allowed": "Checks if project name is whitelisted for git push",
+      "toggle_project_allowed": "Adds or removes project from github_whitelist.json",
+      "clean_and_prepare_repo": "Sanitizes sensitive files and prepares repository before push"
+    }
+  },
+  "hub_actions.py": {
+    "description": "UI action callbacks for adding tasks, starting/stopping project processes, stress tests, and Excel tracker. Depends on: autopilot, hub_builders, tracker_excel",
+    "items": {
+      "open_add_task_dialog": "Opens modal dialog to enqueue new tasks into tasks.txt",
+      "wake_autopilot_after_add": "Sends HTTP wake signal to autopilot server (port 8765) after adding tasks",
+      "build_all_twilight_jars_action": "Triggers batch compilation of Java/PaperMC plugin JARs"
+    }
+  },
+  "hub_builders.py": {
+    "description": "Build utilities for packaging project archives and compiling Twilight PaperMC plugin JARs. Depends on: jar_builder, shutil, subprocess",
+    "items": {
+      "build_twilight_jar": "Compiles Java plugin sources and packages .jar into ready_plugins",
+      "build_project_archive": "Creates compressed archive of target project directory"
+    }
+  },
+  "hub_core.py": {
+    "description": "Base control center class, desktop shortcut creation, and shared UI state primitives. Depends on: tkinter, pathlib",
+    "items": {
+      "BaseControlCenter": "Foundation class providing window geometry, state persistence, and helper utilities",
+      "create_desktop_shortcut": "Generates Windows .lnk shortcut for launching AI Control Center"
+    }
+  },
+  "hub_runners.py": {
+    "description": "Subprocess runners and background execution wrappers for project scripts and tests. Depends on: subprocess, threading",
+    "items": {}
+  },
+  "hub_services.py": {
+    "description": "Background service lifecycle manager monitoring autopilot, watcher, and tunnel processes. Depends on: psutil, subprocess, net_beacon",
+    "items": {}
+  },
   "hub_ui.py": {
-    "description": "Web UI layout and assets for AI Control Center",
+    "description": "Web UI layout, CSS styles, and frontend assets for browser AI Control Center. Depends on: i18n",
     "items": {}
   },
   "hub_views.py": {
-    "description": "HTML view templates and panels for operator dashboard",
+    "description": "HTML view templates and dashboard panels for operator web interface. Depends on: hub_ui, i18n",
     "items": {}
   },
   "i18n.py": {
-    "description": "Bilingual UI localization engine with persistent language config",
+    "description": "Multilingual UI localization engine loading locales/*.json with persistent language config. Depends on: locales/ru.json, locales/en.json",
+    "items": {}
+  },
+  "jar_builder.py": {
+    "description": "Automated Java/PaperMC plugin compiler outputting .jar artifacts to C:\\Projects\\ready_plugins. Depends on: jar_builder_cfg.json, twilight_templates, subprocess",
+    "items": {}
+  },
+  "net_beacon.py": {
+    "description": "Network status beacon and local/LAN IP discovery for mobile remote bridge connectivity. Depends on: socket, urllib",
     "items": {}
   },
   "nudge_guard.py": {
-    "description": "Monitors stalled browser workers and triggers recovery nudges",
+    "description": "Monitors stalled browser workers and triggers recovery nudges when generation hangs. Depends on: time, threading",
+    "items": {}
+  },
+  "panel_ui.py": {
+    "description": "Mobile and web operator control panel HTML/JS renderer for /panel endpoint. Depends on: i18n",
     "items": {}
   },
   "recovery_guard.py": {
-    "description": "Detects duplicate, stalled, or broken LLM responses",
+    "description": "Detects duplicate, stalled, or truncated LLM responses and enforces retry limits. Depends on: time",
     "items": {
-      "check_stalled_or_broken": "Guards against empty responses, loops, and retry limits"
+      "check_stalled_or_broken": "Guards against empty responses, infinite loops, and max retry thresholds"
     }
   },
   "remote_bridge.py": {
-    "description": "Mobile remote control bridge for /panel and /screen",
+    "description": "Mobile remote control HTTP bridge serving /panel and /screen endpoints. Depends on: panel_ui, remote_screen",
+    "items": {}
+  },
+  "remote_screen.py": {
+    "description": "Screen capture and remote desktop streaming helper for mobile /screen view. Depends on: PIL, io",
     "items": {}
   },
   "safe_boot.py": {
-    "description": "Safe startup wrapper with environment checks and auto-restart",
+    "description": "Safe startup wrapper with dependency/environment checks and crash auto-restart loop. Depends on: crash_guard, subprocess",
     "items": {}
   },
   "task_queue.py": {
-    "description": "Task queue parser, deduplicator, and status updater",
+    "description": "Task queue parser, deduplicator, and status updater for tasks.txt across projects. Depends on: file_ops, tracker_excel",
     "items": {
       "get_next_task": "Fetches next pending task from project queue",
-      "mark_task_in_files": "Updates task status markers across queue files"
+      "mark_task_in_files": "Updates task status markers ([DONE], [FAILED]) across queue files and tracker"
     }
   },
   "task_watcher.py": {
-    "description": "Background watcher syncing task files and project state",
+    "description": "Background daemon auditing project files, AST syntax, and updating watcher_status.json. Depends on: code_indexer, validator, watcher_config.json",
     "items": {}
   },
   "text_codec.py": {
-    "description": "Encoding normalizer fixing mojibake in incoming text",
+    "description": "Encoding normalizer fixing UTF-8/CP1251 mojibake artifacts in incoming worker text. Depends on: codecs",
     "items": {
-      "fix_mojibake": "Repairs corrupted UTF-8/CP1251 text artifacts"
+      "fix_mojibake": "Repairs corrupted UTF-8/CP1251 character sequences"
     }
   },
   "tracker_excel.py": {
-    "description": "Syncs task progress with SQLite and Excel tracker",
+    "description": "Synchronizes task execution history with SQLite (tracker.db) and Excel (PROJECT_TRACKER.xlsx). Depends on: sqlite3, openpyxl",
+    "items": {}
+  },
+  "twilight_templates.py": {
+    "description": "Code and plugin.yml templates for scaffolding PaperMC/Spigot Java plugins. Depends on: jar_builder_cfg.json",
     "items": {}
   },
   "validator.py": {
-    "description": "Validates protocol tags, line limits, and Python AST syntax",
+    "description": "Validates protocol tags, line limits, markdown cleanup, and Python AST syntax before saving. Depends on: ast, re",
     "items": {
-      "validate_code": "Checks code length, markdown cleanup, and ast.parse"
+      "validate_code": "Checks code length, strips markdown fences, and verifies syntax via ast.parse"
     }
   }
 }
