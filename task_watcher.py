@@ -284,6 +284,9 @@ def _run_integrity_pytest(proj: Path) -> tuple[bool, list[str]]:
         return True, []
 
 
+__all__ = ["load_config", "autoconfigure_project", "verify_project_files", "parse_tasks_summary", "scan_once", "diagnose_stall_reason", "watch_loop"]
+
+
 def verify_project_files(proj: Path, cfg: dict) -> dict:
     rules = cfg.get("verify_rules", {})
     ignored = set(rules.get("ignored_dirs", []))
