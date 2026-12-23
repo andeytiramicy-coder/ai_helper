@@ -57,8 +57,14 @@ def apply_language_view(app, core_services: dict | None = None) -> None:
         app.btn_clear_log.configure(text=tr("btn_clear"))
     if hasattr(app, "btn_copy_log"):
         app.btn_copy_log.configure(text=tr("btn_copy_log"))
+    if hasattr(app, "btn_term_run"):
+        app.btn_term_run.configure(text=f"▶ {tr('term.run', 'Run')}")
     if hasattr(app, "btn_term_stop"):
         app.btn_term_stop.configure(text=tr("btn_stop"))
+    if hasattr(app, "tree_menu"):
+        app.tree_menu.entryconfigure(0, label=tr("menu_retry"))
+        app.tree_menu.entryconfigure(1, label=tr("menu_delete"))
+        app.tree_menu.entryconfigure(3, label=tr("menu_copy"))
     if core_services is not None:
         update_svc_btns_view(app, core_services)
     if getattr(app, "current_project", None):
