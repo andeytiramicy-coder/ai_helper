@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-23 17:11:28
+ОБНОВЛЕНО: 2026-12-23 17:12:28
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (168 стр.)
@@ -69,7 +69,8 @@
   def log_build(msg: str, **kw) -> str [120..121]
   def log_warn(msg: str, **kw) -> str [124..125
 ... (оглавление сокращено по лимиту)
-ФАЙЛЫ (49):
+ФАЙЛЫ (50):
+- .pytest_cache/README.md
 - api_actions.py
 - autopilot.py
 - code_indexer.py
