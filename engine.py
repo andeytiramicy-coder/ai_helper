@@ -38,8 +38,10 @@ DEFAULT_PROJECT = PROJECTS_ROOT / "godot_souls"
 CRASH_LOG = HELPER_DIR / "crash_log.txt"
 MAX_LINES, MAX_RETRIES = 180, 3
 
+MAX_READ_FILE_CHARS = 12000
+
 BLOCK_RE = re.compile(
-    r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):\s*([a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+(?:\s*\[[^\]]+\])?)\s*===\s*\n((?:(?!===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ):).)*?)\s*===\s*END\s*===",
+    r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS):\s*([^\n=]+?)\s*===\s*\n((?:(?!===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS):).)*?)\s*===\s*END\s*===",
     re.DOTALL,
 )
 
