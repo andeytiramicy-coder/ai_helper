@@ -86,6 +86,7 @@ button{cursor:pointer;font-weight:600}
 </div>
 
 <script>
+const P_I18N = __JS_I18N__;
 const _p = new URLSearchParams(location.search);
 const _urlPin = _p.get('pin') || _p.get('dev');
 if (_urlPin) localStorage.setItem('auth_pin', _urlPin);
@@ -113,9 +114,9 @@ async function loadState() {
   const mo = document.getElementById('managerOut');
   if (d.manager_ans && document.activeElement !== mo) mo.value = d.manager_ans;
   const sb = document.getElementById('statusBadge');
-  sb.textContent = d.paused ? '⏸ ПАУЗА' : (d.current_task ? '⚡ РАБОТАЕТ' : '🟢 ГОТОВ');
+  sb.textContent = d.paused ? P_I18N.paused : (d.current_task ? P_I18N.working : P_I18N.ready);
   sb.style.background = d.paused ? '#da3633' : (d.current_task ? '#1f6feb' : '#238636');
-  document.getElementById('curTask').textContent = d.current_task ? 'В работе: ' + d.current_task : 'Очередь свободна';
+  document.getElementById('curTask').textContent = d.current_task ? (P_I18N.in_progress + ': ' + d.current_task) : P_I18N.queue_free;
   const wb = document.getElementById('workersBar');
   const ws = d.workers || [];
   wb.innerHTML = ws.length
@@ -123,7 +124,7 @@ async function loadState() {
         const ico = w.status === 'busy' ? '⚡' : (w.status === 'cooldown' ? '⏳' : '🟢');
         return `<span class="badge" style="background:#21262d;border:1px solid #30363d">${ico} ${w.provider} (${w.status})</span>`;
       }).join('')
-    : '<span style="color:#8b949e">Браузерные воркеры не подключены</span>';
+    : `<span style="color:#8b949e">${P_I18N.no_workers}</span>`;
   const lb = document.getElementById('logsBox');
   lb.textContent = d.logs.join('\\n'); lb.scrollTop = lb.scrollHeight;
 }
@@ -135,7 +136,7 @@ function askManager(){ const t = document.getElementById('clientMsg').value.trim
 function copyManager(){ navigator.clipboard.writeText(document.getElementById('managerOut').value); }
 function queueImprove(){
   const f = document.getElementById('fileSelect').value;
-  const note = document.getElementById('improveNote').value.trim() || 'оптимизируй код, убери дублирование, ускорь работу и сделай чище';
+  const note = document.getElementById('improveNote').value.trim() || P_I18N.default_opt;
   if(f){ api('improve_file', {file: f, note: note}); document.getElementById('improveNote').value=''; }
 }
 async function openFile(){
@@ -146,3 +147,34 @@ async function openFile(){
 async function saveFile(){ await api('write_file', {file: document.getElementById('fileSelect').value, content: document.getElementById('fileEditor').value}); }
 loadState(); setInterval(loadState, 2000);
 </script></body></html>"""
+
+def render_panel_html() -> str:
+    html = _PANEL_TEMPLATE
+    js_i18n = {
+        "paused": t("panel.js_paused", "⏸ PAUSED"),
+        "working": t("panel.js_working", "⚡ WORKING"),
+        "ready": t("panel.js_ready", "🟢 READY"),
+        "in_progress": t("panel.js_in_progress", "In progress"),
+        "queue_free": t("panel.js_queue_free", "Queue is empty"),
+        "no_workers": t("panel.js_no_workers", "No browser workers connected"),
+        "default_opt": t("panel.js_default_opt", "optimize code, remove duplication, speed up execution, and make it cleaner"),
+    }
+    repl = {
+        "__LANG__": get_lang().lower(),
+        "__PANEL_TITLE__": t("panel.title", "AI Code Factory v20 — Mobile Studio"),
+        "__NEW_PROJ_PH__": t("panel.new_proj_ph", "New project..."),
+        "__BTN_CREATE__": t("panel.btn_create", "Create"),
+        "__BTN_START__": t("panel.btn_start", "Start"),
+        "__BTN_PAUSE__": t("panel.btn_pause", "Pause"),
+        "__BTN_RESET__": t("panel.btn_reset", "Reset"),
+        "__BTN_UNDO__": t("panel.btn_undo", "Undo"),
+        "__BTN_RESTART__": t("panel.btn_restart", "Restart"),
+        "__RESET_DEV_TITLE__": t("panel.reset_dev_title", "Reset iPhone device binding"),
+        "__BTN_RESET_DEV__": t("panel.btn_reset_dev", "Reset iPhone"),
+        "__GIT_REMOTE_PH__": t("panel.git_remote_ph", "GitHub URL (once for a new repo)..."),
+        "__BTN_COMMIT_ALL__": t("panel.btn_commit_all", "Commit ALL"),
+        "__BTN_ZIP__": t("panel.btn_zip", "Client ZIP"),
+        "__MANAGER_HDR__": t("panel.manager_hdr", "AI Client Manager (replies + task plan):"),
+        "__CLIENT_MSG_PH__": t("panel.client_msg_ph", "Paste client message or spec here..."),
+        "__BTN_ASK_MGR__": t("panel.btn_ask_mgr", "Generate reply & plan"),
+        "__BTN_COPY_ANS__": t("panel.btn_copy_ans", "Copy reply"),
