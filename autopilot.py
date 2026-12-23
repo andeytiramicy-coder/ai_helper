@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urlparse
 import threading
 import time
 from api_actions import dispatch_post
+from detailed_logger import log_error, log_event, log_http, log_step
 from engine import LOGS, PROJECTS_ROOT, STATE, _find_global_next_task, _get_projects_tree, get_active_workers, get_project_dir, log, start_task_prompt
 from text_codec import fix_mojibake
 from file_ops import CODE_EXTS
@@ -129,17 +130,24 @@ class Handler(BaseHTTPRequestHandler):
 STOP_FLAG = Path(__file__).parent / "STOP.flag"
 
 def _auto_queue_loop() -> None:
+    was_stopped = False
     while True:
         time.sleep(2)
         if STOP_FLAG.exists():
+            if not was_stopped:
+                was_stopped = True
+                log_step("STATE -> обнаружен STOP.flag, автопилот переведён на паузу", also_print=False)
             STATE["paused"] = True
             STATE["current_task"] = None
             continue
+        if was_stopped:
+            was_stopped = False
+            log_step("STATE -> STOP.flag удалён, возобновление проверки очереди", also_print=False)
         try:
             if not STATE.get("current_task") and not STATE.get("paused"):
                 _find_global_next_task(get_project_dir())
-        except Exception:
-            pass
+        except Exception as exc:
+            log_error(f"Сбой в фоновом цикле _auto_queue_loop: {exc}", also_print=False)
 
 
 def _is_port_8765_alive() -> bool:
@@ -152,9 +160,29 @@ def _is_port_8765_alive() -> bool:
 
 
 if __name__ == "__main__":
+    import atexit
+    import signal
     import sys
-    if _is_port_8765_alive():
+    import traceback
+
+    _exit_reason = ["нормальное завершение процесса"]
+
+    def _on_signal(signum, _frame):
+        _exit_reason[0] = f"получен системный сигнал {signum}"
         sys.exit(0)
+
+    for _sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            signal.signal(_sig, _on_signal)
+        except Exception:
+            pass
+
+    atexit.register(lambda: log_event("INFO", f"Завершение работы сервера autopilot.py | Причина: {_exit_reason[0]}", also_print=False))
+
+    if _is_port_8765_alive():
+        _exit_reason[0] = "порт 8765 уже занят живым сервером AI Factory (выход дубликата)"
+        sys.exit(0)
+
     ThreadingHTTPServer.allow_reuse_address = True
     p = get_project_dir()
     threading.Thread(target=watch_loop, daemon=True).start()
@@ -163,10 +191,18 @@ if __name__ == "__main__":
     started_msg = t("autopilot.started", f"AI Factory v30 (Remote Screen Ready) started! http://localhost:8765/panel | Project: {p.name}")
     if "{proj}" in started_msg:
         started_msg = started_msg.replace("{proj}", p.name)
+    log_event("INFO", f"Старт сервера HTTP 0.0.0.0:8765 (активный проект: {p.name})", project=p.name, also_print=False)
     log(f"🚀 {started_msg}")
     try:
         ThreadingHTTPServer(("0.0.0.0", 8765), Handler).serve_forever()
     except OSError as exc:
         if getattr(exc, "winerror", 0) == 10048 or getattr(exc, "errno", 0) in (98, 10048):
+            _exit_reason[0] = f"WinError 10048 / Address already in use на порту 8765 ({exc})"
             sys.exit(0)
+        _exit_reason[0] = f"OSError сервера: {exc}"
+        log_error(f"Критическая ошибка сокета HTTPServer: {exc}", snippet=traceback.format_exc(), also_print=False)
+        raise
+    except Exception as exc:
+        _exit_reason[0] = f"исключение {type(exc).__name__}: {exc}"
+        log_error(f"Необработанное падение сервера autopilot.py: {exc}", snippet=traceback.format_exc(), also_print=False)
         raise

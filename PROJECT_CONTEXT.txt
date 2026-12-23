@@ -1,5 +1,5 @@
 ПРОЕКТ: C:\Projects\ai_helper | СТЕК: Python (чистый модульный код)
-ОБНОВЛЕНО: 2026-12-23 16:40:25
+ОБНОВЛЕНО: 2026-12-23 16:40:43
 
 === КАРТА МОДУЛЕЙ (ai_helper) ===
 📄 api_actions.py (168 стр.)
@@ -7,20 +7,20 @@
   consts: STOP_FLAG
   def _clear_stop_and_wake(proj: Path) -> None [29..37]
   def dispatch_post(path: str, data: dict, handler) -> dict [40..168]
-📄 autopilot.py (172 стр.)
-  imports: crash_guard, api_actions, engine, text_codec, file_ops, git_export, net_beacon, panel_ui, remote_bridge, i18n, remote_screen, task_watcher
+📄 autopilot.py (208 стр.)
+  imports: crash_guard, api_actions, detailed_logger, engine, text_codec, file_ops, git_export, net_beacon, panel_ui, remote_bridge, i18n, remote_screen
   consts: STOP_FLAG
-  def _render_screen_btn() -> str [22..24]
-  class Handler [27..126]
-    def _cors(self) [30..34]
-    def _send_raw(self, raw_bytes: bytes, content_type: str, extra_headers: list[tuple[str, str]] | None=...) [36..45]
-    def _json(self, obj: dict) [47..49]
-    def do_OPTIONS(self) [51..52]
-    def do_GET(self) [54..100]
-    def do_POST(self) [102..124]
-    def log_message(self, *args) [126..126]
-  def _auto_queue_loop() -> None [131..142]
-  def _is_port_8765_alive() -> bool [145..151]
+  def _render_screen_btn() -> str [23..25]
+  class Handler [28..127]
+    def _cors(self) [31..35]
+    def _send_raw(self, raw_bytes: bytes, content_type: str, extra_headers: list[tuple[str, str]] | None=...) [37..46]
+    def _json(self, obj: dict) [48..50]
+    def do_OPTIONS(self) [52..53]
+    def do_GET(self) [55..101]
+    def do_POST(self) [103..125]
+    def log_message(self, *args) [127..127]
+  def _auto_queue_loop() -> None [132..150]
+  def _is_port_8765_alive() -> bool [153..159]
 📄 code_indexer.py (270 стр.)
   consts: SKIP_DIRS
   def _format_func_sig(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str [9..48]
@@ -68,7 +68,7 @@
   def log_build(msg: str, **kw) -> str [120..121]
   def log_warn(msg: str, **kw) -> str [124..125]
   def log_error(msg: str, **kw) -> str [128..129]
-📄 engine.py (4
+📄 engine.py
 ... (оглавление сокращено по лимиту)
 ФАЙЛЫ (49):
 - api_actions.py
