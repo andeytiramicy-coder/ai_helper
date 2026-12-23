@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 import re
 import sys
-from code_indexer import build_project_guide
+from code_indexer import build_project_guide, sync_project_guide
 from detailed_logger import format_code_context, log_cmd, log_error, log_step
 from factory_kernel import KERNEL
 import file_ops
@@ -369,8 +369,10 @@ def handle_step(data: dict) -> dict:
             if STATE["retries"] >= MAX_RETRIES:
                 return _fail_and_next(target_proj, f"PATCH({rel_path}): {err} | Фрагмент: {snip}")
             return note_sent({"action": "reply", "text": f"⚠️ Ошибка PATCH: {err}. Прочитай файл через READ и повтори точный PATCH."}, task)
-        if rel_path.endswith(".py") and rel_path not in STATE.setdefault("modified_py_files", []):
-            STATE["modified_py_files"].append(rel_path)
+        if rel_path.endswith(".py"):
+            if rel_path not in STATE.setdefault("modified_py_files", []):
+                STATE["modified_py_files"].append(rel_path)
+            sync_project_guide(target_proj)
         log(f"🩹 Патч применён [{target_proj.name}]: {rel_path}")
     elif cmd in ("CREATE", "REPLACE_ALL", "OVERWRITE", "UPDATE", "APPEND"):
         code = clean_markdown(body)
@@ -395,8 +397,10 @@ def handle_step(data: dict) -> dict:
 
         write_with_backup(target_proj, rel_path, code, append=append)
         STATE["last_file"] = rel_path
-        if rel_path.endswith(".py") and rel_path not in STATE.setdefault("modified_py_files", []):
-            STATE["modified_py_files"].append(rel_path)
+        if rel_path.endswith(".py"):
+            if rel_path not in STATE.setdefault("modified_py_files", []):
+                STATE["modified_py_files"].append(rel_path)
+            sync_project_guide(target_proj)
 
         if was_truncated:
             tail_preview = "\n".join(code.splitlines()[-3:])
