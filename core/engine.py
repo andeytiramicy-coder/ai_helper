@@ -40,6 +40,10 @@ MAX_LINES, MAX_RETRIES = 180, 3
 
 MAX_READ_FILE_CHARS = 12000
 
+_EQ3 = "=" * 3
+_END_TAG = f"{_EQ3} END {_EQ3}"
+_DONE_TAG = f"{_EQ3} DONE {_EQ3}"
+
 BLOCK_RE = re.compile(
     r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS):\s*([^\n=]+?)\s*===\s*\n((?:(?!===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS):).)*?)\s*===\s*END\s*===",
     re.DOTALL,
@@ -48,28 +52,38 @@ BLOCK_RE = re.compile(
 SUPPORTED_CMDS = ("READ", "CREATE", "REPLACE_ALL", "PATCH", "APPEND", "UPDATE", "OVERWRITE", "DELETE", "ADD_TASKS")
 
 
-def validate_ai_response_format(raw_text: str, source: str, task: str) -> str | None:
+def validate_ai_response_format(raw_text: str, source: str, task: str, from_code_block: bool = False) -> str | None:
     bt = chr(96) * 3
-    has_fence = bt in raw_text
-    has_hdr = bool(re.search(r'===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS):\s*[^\r\n=]+?\s*===', source))
-    has_end = bool(re.search(r'===\s*END\s*===', source))
-    has_ftr = bool(re.search(r'===\s*(?:NEXT\s*:[^\r\n=]+|DONE)\s*===', source))
+    eq3 = "=" * 3
+    end_tag = f"{eq3} END {eq3}"
+    done_tag = f"{eq3} DONE {eq3}"
+    has_fence = from_code_block or (bt in raw_text)
+    has_hdr = bool(re.search(r"===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS):\s*[^\r\n=]+?\s*===", source))
+    end_m = re.search(r"===\s*END\s*===", source)
+    has_end = bool(end_m)
+    tail_after = source[end_m.end():] if end_m else ""
+    has_ftr = bool(re.search(r"===\s*(?:NEXT\s*:[^\r\n=]+|DONE)\s*===", tail_after if has_end else source))
+    if has_end and not has_ftr:
+        return (
+            f"?????? ???????: ?????? {end_tag}, ?? ??????????? ??????????? ??? {eq3} NEXT: ... {eq3} ??? {done_tag}. ??????: {task}\n"
+            f"{bt}python\n{eq3} READ: ????/????.py {eq3}\n{end_tag}\n{eq3} NEXT: ?????? {eq3}\n{bt}"
+        )
     reasons = []
     if not has_fence:
-        reasons.append('??? ????? ' + bt + 'python')
+        reasons.append("??? ????? " + bt + "python")
     if not has_hdr:
-        reasons.append('??? ????????? === ???????: ???? ===')
+        reasons.append(f"??? ????????? {eq3} ???????: ???? {eq3}")
     if not has_end:
-        reasons.append('??? === END ===')
+        reasons.append(f"??? {end_tag}")
     if not has_ftr:
-        reasons.append('??? === NEXT: ?????? === ??? === DONE ===')
+        reasons.append(f"??? {eq3} NEXT: ... {eq3} ??? {done_tag}")
     if not reasons and BLOCK_RE.search(source):
         return None
     if not reasons:
-        reasons.append('???????? ????????? ?????')
+        reasons.append("???????? ????????? ?????")
     return (
-        f'?????? ???????: {"; ".join(reasons)}. ??????: {task}\n'
-        f'{bt}python\n=== READ: ????/????.py ===\n\n=== END ===\n=== NEXT: ?????? ===\n{bt}'
+        f"?????? ???????: {'; '.join(reasons)}. ??????: {task}\n"
+        f"{bt}python\n{eq3} READ: ????/????.py {eq3}\n{end_tag}\n{eq3} NEXT: ?????? {eq3}\n{bt}"
     )
 
 PROCESSED = set()
@@ -134,8 +148,6 @@ def log(msg: str) -> None:
         LOGS.pop(0)
     with open(CRASH_LOG, "a", encoding="utf-8") as f:
         f.write(line + "\n")
-
-
 def get_project_dir() -> Path:
     if not ACTIVE_FILE.exists():
         ACTIVE_FILE.write_text(str(DEFAULT_PROJECT), encoding="utf-8")
@@ -181,6 +193,8 @@ def _get_projects_tree() -> str:
             preview = ", ".join(files[:12]) + (" ..." if len(files) > 12 else "")
             lines.append(f"- {d.name}/ ({len(files)} файлов): {preview}")
     return "\n".join(lines) or "пусто"
+
+
 def _switch_active_project(target: Path, reason: str = "") -> Path:
     ensure_project_cwd(target)
     KERNEL.switch_project(target)
@@ -240,8 +254,8 @@ def start_task_prompt(proj: Path, task: str) -> str:
         f"Стек: {detect_stack(target_proj)}\n"
         f"Файлы проекта: {_list_project_files(target_proj)}\n"
         f"Задача: {clean_task}\n"
-        "Отвечай строго 1 командой в блоке ```python ... ``` (READ / CREATE / REPLACE_ALL / APPEND / PATCH), "
-        "закрывай === END === и ставь === NEXT: дальше === или === DONE ===."
+        f"Отвечай строго 1 командой в блоке ```python ... ``` (READ / CREATE / REPLACE_ALL / APPEND / PATCH), "
+        f"закрывай {_END_TAG} и ставь {_EQ3} NEXT: дальше {_EQ3} или {_DONE_TAG}."
     )
 
 
@@ -274,11 +288,32 @@ def _fail_and_next(proj: Path, reason: str) -> dict:
     return {"action": "wait"}
 
 
+def _build_truncation_advice(rel_path: str | None = None, saved_lines: int = 0, tail_preview: str = "") -> str:
+    target_hint = f"{rel_path}" if rel_path else "путь/файл.py"
+    bt = chr(96) * 3
+    header = (
+        f"✅ Первая часть {rel_path} сохранена ({saved_lines} строк), но блок оборвался по длине (нет {_END_TAG} или превышен лимит {MAX_LINES} строк).\n"
+        f"Последние строки файла:\n{bt}\n{tail_preview}\n{bt}\n"
+        if rel_path and saved_lines > 0
+        else f"⚠️ Ответ оборвался по длине (нет {_END_TAG} или превышен лимит {MAX_LINES} строк).\n"
+    )
+    return (
+        f"{header}"
+        f"Чтобы уложиться в лимит, выбери один из вариантов:\n"
+        f"1) Разбей код на два отдельных файла (вынеси часть логики в отдельный модуль через {_EQ3} CREATE: новый_модуль.py {_EQ3} и импортируй его);\n"
+        f"2) Пиши файл по частям через {_EQ3} CREATE: {target_hint} {_EQ3} + {_EQ3} APPEND: {target_hint} {_EQ3} (порциями до 140 строк);\n"
+        f"3) Для небольших изменений существующего файла используй точечный {_EQ3} PATCH: {target_hint} {_EQ3}.\n"
+        f"Когда работа будет полностью завершена — поставь {_DONE_TAG}."
+    )
 def handle_step(data: dict) -> dict:
     import time as _time
     t_step_start = _time.perf_counter()
     base_proj = get_project_dir()
-    raw_text = fix_mojibake(str(data.get("codeBlock") or data.get("text") or data.get("response") or data.get("answer") or ""))
+    code_block_raw = str(data.get("codeBlock") or "")
+    from_code_block = bool(code_block_raw.strip())
+    code_block_raw = str(data.get("codeBlock") or "")
+    from_code_block = bool(code_block_raw.strip())
+    raw_text = fix_mojibake(code_block_raw or str(data.get("text") or data.get("response") or data.get("answer") or ""))
     req_status = str(data.get("status") or ("busy" if raw_text.strip() else "online")).lower()
     cd_sec = int(data.get("cooldown_sec") or (60 if req_status == "cooldown" else 0))
     w_info = update_worker_status(data, status=req_status, cooldown_sec=cd_sec)
@@ -320,23 +355,61 @@ def handle_step(data: dict) -> dict:
         stalled = check_stalled_or_broken("", STATE, PROCESSED, MAX_RETRIES, log, lambda r: _fail_and_next(target_proj, r))
         return stalled or {"action": "wait"}
 
+    has_raw_end = bool(re.search(r"===\s*END\s*===", raw_text))
+    if has_raw_end:
+        fmt_err = validate_ai_response_format(raw_text, raw_text, task, from_code_block=from_code_block)
+        if fmt_err:
+            sig_raw = hash((task, raw_text.strip()))
+            PROCESSED.add(sig_raw)
+            STATE["retries"] += 1
+            if STATE["retries"] >= MAX_RETRIES:
+                return _fail_and_next(target_proj, fmt_err.splitlines()[0])
+            return note_sent({"action": "reply", "text": fmt_err}, task)
+
+    eq3 = "=" * 3
+    end_tag = f"{eq3} END {eq3}"
+    done_tag = f"{eq3} DONE {eq3}"
+    trunc_advice = (
+        f"????? ????????? ? ?????, ?????? ???? ?? ?????????:\n"
+        f"1) ?????? ??? ?? ??? ????????? ????? (?????? ????? ?????? ? ????? ?????? ????? {eq3} CREATE: ?????_??????.py {eq3} ? ?????????? ???);\n"
+        f"2) ???? ???? ?? ?????? ????? {eq3} CREATE: ????/????.py {eq3} + {eq3} APPEND: ????/????.py {eq3} (???????? ?? 140 ?????);\n"
+        f"3) ??? ????????? ????????? ????????????? ????? ????????? ???????? {eq3} PATCH: ????/????.py {eq3}."
+    )
+    has_raw_end = bool(re.search(r"===\s*END\s*===", raw_text))
+    if has_raw_end:
+        fmt_err = validate_ai_response_format(raw_text, raw_text, task, from_code_block=from_code_block)
+        if fmt_err:
+            PROCESSED.add(hash((task, raw_text.strip())))
+            STATE["retries"] += 1
+            if STATE["retries"] >= MAX_RETRIES:
+                return _fail_and_next(target_proj, fmt_err.splitlines()[0])
+            return note_sent({"action": "reply", "text": fmt_err}, task)
+
     source = auto_close_unclosed_blocks(raw_text)
     sig = hash((task, source.strip()))
     if sig in PROCESSED:
         stalled = check_stalled_or_broken(source, STATE, PROCESSED, MAX_RETRIES, log, lambda r: _fail_and_next(target_proj, r), is_duplicate=True)
         return stalled or {"action": "wait"}
 
+    if not has_raw_end and done_tag not in raw_text:
+        fmt_err = validate_ai_response_format(raw_text, source, task, from_code_block=from_code_block)
+        if fmt_err:
+            PROCESSED.add(sig)
+            STATE["retries"] += 1
+            if STATE["retries"] >= MAX_RETRIES:
+                return _fail_and_next(target_proj, f"????? ????????? ?? ????? (??? {end_tag})")
+            return note_sent({"action": "reply", "text": f"?? ????? ????????? ?? ????? (??? {end_tag}).\n{trunc_advice}\n\n{fmt_err}"}, task)
+
     unclosed_err = check_unclosed_tags(source, task)
     if unclosed_err:
         PROCESSED.add(sig)
         STATE["retries"] += 1
         if STATE["retries"] >= MAX_RETRIES:
-            return _fail_and_next(target_proj, "ответ обрезался до === END ===")
-        return note_sent({"action": "reply", "text": unclosed_err}, task)
-
+            return _fail_and_next(target_proj, f"????? ????????? ?? {end_tag}")
+        return note_sent({"action": "reply", "text": f"{unclosed_err}\n\n{trunc_advice}"}, task)
     matches = BLOCK_RE.findall(source)
     if not matches:
-        if "=== DONE ===" in source:
+        if _DONE_TAG in source:
             PROCESSED.add(sig)
             _mark_done_everywhere(target_proj, task, "DONE")
             STATE["current_task"] = None
@@ -356,10 +429,9 @@ def handle_step(data: dict) -> dict:
     cmd = cmd.upper().strip()
     rel_path = rel_path.strip()
     ensure_project_cwd(target_proj)
-    was_truncated = "=== END ===" not in raw_text
+    was_truncated = not has_raw_end
 
     if cmd == "READ":
-        import re
         from code_indexer import read_file_slice
 
         clean_rel = re.sub(r"\s*[\[\(:]\s*\d+.*$", "", rel_path).strip()
@@ -375,8 +447,8 @@ def handle_step(data: dict) -> dict:
                 "text": (
                     f"{slice_out}\n\n"
                     f"Задача: {task}\n"
-                    f"• Чтобы прочитать нужный диапазон строк, пиши: === READ: {clean_rel} [start, end] ===\n"
-                    f"• Когда нужный кусок прочитан, вноси точечную правку через: === PATCH: {clean_rel} ==="
+                    f"• Чтобы прочитать нужный диапазон строк, пиши: {_EQ3} READ: {clean_rel} [start, end] {_EQ3}\n"
+                    f"• Когда нужный кусок прочитан, вноси точечную правку через: {_EQ3} PATCH: {clean_rel} {_EQ3}"
                 ),
             },
             task,
@@ -388,63 +460,21 @@ def handle_step(data: dict) -> dict:
             f.unlink()
             log(f"🗑 Удалён [{target_proj.name}]: {rel_path}")
     elif cmd == "PATCH":
-        was_truncated = False
-        STATE["last_file"] = rel_path
-        ok, err = apply_patch(target_proj, rel_path, body)
-        if not ok:
-            STATE["retries"] += 1
-            snip = " | ".join(ln.strip() for ln in body.strip().splitlines()[:4])[:220]
-            log(f"⚠️ [{target_proj.name}] Ошибка PATCH в '{rel_path}' (попытка {STATE['retries']}/{MAX_RETRIES}): {err} | Фрагмент: {snip}")
-            if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(target_proj, f"PATCH({rel_path}): {err} | Фрагмент: {snip}")
-            return note_sent({"action": "reply", "text": f"⚠️ Ошибка PATCH: {err}. Прочитай файл через READ и повтори точный PATCH."}, task)
-        if rel_path.endswith(".py"):
-            if rel_path not in STATE.setdefault("modified_py_files", []):
-                STATE["modified_py_files"].append(rel_path)
-            sync_project_guide(target_proj)
-        log(f"🩹 Патч применён [{target_proj.name}]: {rel_path}")
-    elif cmd in ("CREATE", "REPLACE_ALL", "OVERWRITE", "UPDATE", "APPEND"):
-        code = clean_markdown(body)
-        append = cmd == "APPEND"
-        is_done = ("=== DONE ===" in source) and not was_truncated
-        code_lines = code.splitlines()
-        STATE["last_file"] = rel_path
-
-        if len(code_lines) > MAX_LINES:
-            code = "\n".join(code_lines[:250])
-            was_truncated = True
-            is_done = False
-
-        ok, err = validate_code(rel_path, code, max_lines=MAX_LINES, check_ast=(is_done and not append))
-        if not ok:
-            STATE["retries"] += 1
-            snip = " | ".join(ln.strip() for ln in code.splitlines()[:3])[:200]
-            log(f"⚠️ [{target_proj.name}] Ошибка валидации {cmd} в '{rel_path}' (попытка {STATE['retries']}/{MAX_RETRIES}): {err} | Начало кода: {snip}")
-            if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(target_proj, f"Валидация {cmd}({rel_path}): {err} | Начало: {snip}")
-            return note_sent({"action": "reply", "text": f"⚠️ {err}"}, task)
-
-        write_with_backup(target_proj, rel_path, code, append=append)
-        STATE["last_file"] = rel_path
-        if rel_path.endswith(".py"):
-            if rel_path not in STATE.setdefault("modified_py_files", []):
-                STATE["modified_py_files"].append(rel_path)
-            sync_project_guide(target_proj)
-
         if was_truncated:
+            saved_cnt = len(code.splitlines())
             tail_preview = "\n".join(code.splitlines()[-3:])
-            log(f"✂️ Сохранена часть [{target_proj.name}]: {rel_path} ({len(code.splitlines())} строк), запрашиваю APPEND...")
+            bt = chr(96) * 3
+            log(f"?? ????????? ????? [{target_proj.name}]: {rel_path} ({saved_cnt} ?????), ????????? ???????? ???????????...")
             export_context_doc(target_proj)
             return note_sent({
                 "action": "reply",
                 "text": (
-                    f"✅ Первая часть {rel_path} сохранена ({len(code.splitlines())} строк), ответ оборвался по длине.\n"
-                    f"Последние строки файла:\n```\n{tail_preview}\n```\n"
-                    f"Допиши ОСТАТОК файла через === APPEND: {rel_path} === (порцией до 140 строк). "
-                    f"Когда файл будет дописан полностью — поставь === DONE ===."
+                    f"? ?????? ????? {rel_path} ????????? ({saved_cnt} ?????), ?? ???? ????????? ?? ????? (??? {end_tag} ??? ???????? ????? {MAX_LINES} ?????).\n"
+                    f"????????? ?????? ?????:\n{bt}\n{tail_preview}\n{bt}\n"
+                    f"{trunc_advice}\n"
+                    f"????? ???? ????? ????? ????????? ? ??????? {done_tag}."
                 ),
             }, task)
-
         if is_done and rel_path.endswith(".py"):
             full_code = (target_proj / rel_path).read_text("utf-8", errors="ignore")
             ok_full, err_full = validate_code(rel_path, full_code, max_lines=9999, check_ast=True)
@@ -456,7 +486,7 @@ def handle_step(data: dict) -> dict:
     export_context_doc(target_proj)
     git_commit(target_proj, f"ai: {cmd} {rel_path}")
 
-    if "=== DONE ===" in source and not was_truncated:
+    if _DONE_TAG in source and not was_truncated:
         py_files = list(dict.fromkeys(STATE.get("modified_py_files", [])))
         if rel_path.endswith(".py") and cmd != "DELETE" and rel_path not in py_files:
             py_files.append(rel_path)
@@ -474,7 +504,7 @@ def handle_step(data: dict) -> dict:
                 return note_sent(
                     {
                         "action": "reply",
-                        "text": f"⚠️ DONE отклонён: синтаксическая ошибка в {err_hint}. Исправь файл через PATCH или REPLACE_ALL и повтори === DONE ===.",
+                        "text": f"⚠️ DONE отклонён: синтаксическая ошибка в {err_hint}. Исправь файл через PATCH или REPLACE_ALL и повтори {_DONE_TAG}.",
                     },
                     task,
                 )
@@ -492,4 +522,4 @@ def handle_step(data: dict) -> dict:
         log("🏁 Очередь пуста — все задачи выполнены (ожидание новых задач)!")
         return {"action": "reply", "text": "🏁 Очередь пуста (0 задач) — все задачи успешно выполнены! Добавляйте следующие и жмите Старт."}
 
-    return note_sent({"action": "reply", "text": f"✅ {cmd} {rel_path} выполнен. Продолжай задачу ({task}) или завершай с === DONE ===."}, task)
+    return note_sent({"action": "reply", "text": f"✅ {cmd} {rel_path} выполнен. Продолжай задачу ({task}) или завершай с {_DONE_TAG}."}, task)
