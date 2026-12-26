@@ -13,9 +13,83 @@ from hub_runners import (
     HELPER_DIR,
     build_project_archive,
     build_twilight_jar,
+    clear_stop_signal,
     launch_godot_project,
+    stop_all_autopilot_instances,
     stop_external_process,
+    wait_port_free,
 )
+=== END
+<<< FIND
+def stop_proj_process(app, proj: str) -> None:
+    pr = app.procs.pop(proj, None)
+    if pr and pr.poll() is None:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pr.pid)], capture_output=True)
+    if proj in app.procs and app.procs[proj].poll() is None:
+        try:
+            app.procs[proj].terminate()
+        except Exception:
+            pass
+    target_pattern = str(PROJECTS_ROOT / proj)
+    stop_external_process(target_pattern)
+
+
+def start_proj_process(app, proj: str) -> None:
+    on_line = lambda l: app.after(0, lambda x=l: app._log(x)) if app.current_project == proj else None
+    on_exit = lambda rc: app.after(0, lambda: (app._log(f"⏹ {t('proc.exited', '[{proj}] exited ({rc}).', proj=proj, rc=rc)}"), app.select_project(app.current_project, force=True)))
+    if app.current_dept in ("Игровой отдел", "Game Dept"):
+        app._log(f"🎮 {t('proc.godot_start', 'Starting Godot for {proj}...', proj=proj)}")
+        proc = launch_godot_project(proj, on_line, on_exit)
+        if proc:
+            app.procs[proj] = proc
+        return
+    sp = PROJECTS_ROOT / proj / ENTRY_SCRIPTS.get(proj, "main.py")
+    if not sp.exists():
+        messagebox.showwarning(t("dlg.no_script_title", "Missing script"), t("dlg.no_script_msg", "Not found: {sp}", sp=sp))
+        return
+    app._log(f"🚀 {t('proc.starting', 'Starting {name} (log: {proj}/run.log)...', name=sp.name, proj=proj)}")
+    from hub_runners import spawn_logged_process
+    app.procs[proj] = spawn_logged_process(proj, sp, "run.log", on_line, on_exit)
+=== REPLACE
+def stop_proj_process(app, proj: str) -> None:
+    pr = app.procs.pop(proj, None)
+    if pr and pr.poll() is None:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pr.pid)], capture_output=True)
+    if proj in app.procs and app.procs[proj].poll() is None:
+        try:
+            app.procs[proj].terminate()
+        except Exception:
+            pass
+    if proj == "ai_helper":
+        stop_all_autopilot_instances(8765)
+        return
+    target_pattern = str(PROJECTS_ROOT / proj)
+    stop_external_process(target_pattern)
+
+
+def start_proj_process(app, proj: str) -> None:
+    on_line = lambda l: app.after(0, lambda x=l: app._log(x)) if app.current_project == proj else None
+    on_exit = lambda rc: app.after(0, lambda: (app._log(f"⏹ {t('proc.exited', '[{proj}] exited ({rc}).', proj=proj, rc=rc)}"), app.select_project(app.current_project, force=True)))
+    if proj == "ai_helper":
+        clear_stop_signal()
+        stop_all_autopilot_instances(8765)
+        if not wait_port_free(8765, timeout_sec=4.0):
+            app._log("⚠️ Порт 8765 всё ещё занят — повторная принудительная очистка...")
+            stop_all_autopilot_instances(8765)
+            wait_port_free(8765, timeout_sec=2.0)
+    if app.current_dept in ("Игровой отдел", "Game Dept"):
+        app._log(f"🎮 {t('proc.godot_start', 'Starting Godot for {proj}...', proj=proj)}")
+        proc = launch_godot_project(proj, on_line, on_exit)
+        if proc:
+            app.procs[proj] = proc
+        return
+    sp = PROJECTS_ROOT / proj / ENTRY_SCRIPTS.get(proj, "main.py")
+    if not sp.exists():
+        messagebox.showwarning(t("dlg.no_script_title", "Missing script"), t("dlg.no_script_msg", "Not found: {sp}", sp=sp))
+        return
+    app._log(f"🚀 {t('proc.starting', 'Starting {name} (log: {proj}/run.log)...', name=sp.name, proj=proj)}")
+    from hub_runners import spawn_logged_process
+    app.procs[proj] = spawn_logged_process(proj, sp, "run.log", on_line, on_exit)
 from tracker_excel import (
     DEPARTMENTS,
     PROJECTS_ROOT,
