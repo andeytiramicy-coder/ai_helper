@@ -45,6 +45,33 @@ BLOCK_RE = re.compile(
     re.DOTALL,
 )
 
+SUPPORTED_CMDS = ("READ", "CREATE", "REPLACE_ALL", "PATCH", "APPEND", "UPDATE", "OVERWRITE", "DELETE", "ADD_TASKS")
+
+
+def validate_ai_response_format(raw_text: str, source: str, task: str) -> str | None:
+    """Проверяет строгий протокол ответа ИИ и возвращает диагностику при нарушении."""
+    has_code_fence = "```python" in raw_text or "```" in raw_text
+    cmd_header_re = re.compile(
+        r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS):\s*([^\n=]+?)\s*==="
+    )
+    bare_cmd_re = re.compile(
+        r"(?m)^\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS)(?:\s*:\s*|\s+)([^\n=]+)\s*\$"
+    )
+    has_header = bool(cmd_header_re.search(source))
+    has_end = bool(re.search(r"===\s*END\s*===", source))
+    has_footer = bool(re.search(r"===\s*(?:NEXT\s*:[^\n=]+|DONE)\s*===", source))
+
+    reasons: list[str] = []
+    if not has_code_fence:
+        reasons.append("ответ не обёрнут в блок ```python ... ```")
+    if not has_header:
+        if bare_cmd_re.search(source):
+            reasons.append("заголовок команды записан без обрамления `=== КОМАНДА: путь/файл ===`")
+        else:
+            reasons.append("не найдена команда в формате `=== КОМАНДА: путь/файл ===`")
+    if not has_end:
+        reasons.append("отсутствует закрывающий маркер `
+
 PROCESSED = set()
 LOGS: list[str] = []
 WORKERS: dict[str, dict] = {}

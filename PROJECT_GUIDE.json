@@ -439,6 +439,17 @@
       "handle_input(data: dict) -> None": ""
     }
   },
+  "scripts/hover_link_hook.py": {
+    "description": "Модуль hover_link_hook.py",
+    "items": {
+      "show_toast(x: int, y: int, text: str=...) -> None": "",
+      "lookup_chrome_bookmark_url(title: str) -> str | None": "",
+      "extract_url_from_control(el) -> str | None": "",
+      "get_url_under_cursor() -> tuple": "",
+      "on_copy()": "",
+      "open_terminal()": ""
+    }
+  },
   "sitecustomize.py": {
     "description": "Модуль sitecustomize.py",
     "items": {}
