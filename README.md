@@ -132,3 +132,149 @@ pytest tests/test_integrity.py -v
 
 MIT License — feel free to explore, fork, and adapt for your own local AI workflows.
 
+## 📂 Архитектура проекта
+
+```text
+ai_helper/
+├── _archive/
+├── _archive_trash/
+│   ├── _fix_hunterjob_db.py
+│   ├── _fix_hunterjob_parsers.py
+│   ├── _inspect_hunterjob.py
+│   ├── _readme_p1.py
+│   ├── _readme_p2.py
+│   ├── _readme_profile.py
+│   ├── _sync_gh_descriptions.py
+│   ├── _translate_readmes.py
+│   ├── _write_builders_readme.py
+│   ├── _write_chaosvale_readme.py
+│   ├── _write_exchange_readme.py
+│   ├── _write_godot_souls_readme.py
+│   ├── _write_my_bot_readme.py
+│   ├── _write_swordtest_readme.py
+│   ├── _write_twilightfox_readme.py
+│   ├── _write_verblume_readme.py
+│   ├── _write_verblume_v1_readme.py
+│   ├── _write_wb_stocks_readme.py
+│   ├── autopilot.py.bak2
+│   ├── boot_crash.log
+│   ├── browser_driver.py
+│   ├── check_games.py
+│   ├── engine.py.bak2
+│   ├── fix_and_push_all.py
+│   ├── fix_hub.py
+│   ├── fix_twilight_java_version.py
+│   ├── games_and_plugins_report.json
+│   ├── gen_hunterjob_rm.py
+│   ├── gen_swordtest_rm.py
+│   ├── github_radar.py
+│   ├── main.py
+│   ├── multi_radar.py
+│   ├── pitch_gen.py
+│   ├── push_all_readmes.py
+│   ├── push_big.log
+│   ├── push_big_readmes.py
+│   ├── push_readmes.log
+│   ├── run_twilight_build.py
+│   ├── setup_twilight_bundle.py
+│   └── ui_html.py
+├── _link_repo/
+│   └── url.txt
+├── config/
+├── core/
+│   ├── active_project.txt
+│   ├── autopilot.log
+│   ├── autopilot.py
+│   ├── code_indexer.py
+│   ├── crash_log.txt
+│   ├── engine.py
+│   ├── factory_kernel.py
+│   ├── file_ops.py
+│   ├── iphone_link.txt
+│   ├── mobile_url.txt
+│   ├── run.log
+│   ├── task_queue.py
+│   ├── task_watcher.py
+│   ├── text_codec.py
+│   ├── validator.py
+│   ├── watcher.log
+│   ├── watcher_config.json
+│   └── watcher_status.json
+├── guards/
+│   ├── boot_crash.log
+│   ├── crash_guard.py
+│   ├── crash_log.txt
+│   ├── nudge_guard.py
+│   ├── recovery_guard.py
+│   ├── run.log
+│   ├── safe_boot.py
+│   └── session_pin.txt
+├── hub/
+├── locales/
+│   ├── en.json
+│   ├── es.json
+│   ├── pt.json
+│   └── ru.json
+├── plugins/
+│   └── system_health.py
+├── scripts/
+├── stress_test/
+│   └── big_module.py
+├── tests/
+│   ├── conftest.py
+│   └── test_integrity.py
+├── userscript/
+│   └── ai_helper_bridge.user.js
+├── active_project.txt
+├── api_actions.py
+├── auto_start.vbs
+├── autopilot.log
+├── boot_crash.log
+├── bridge.log
+├── crash_log.txt
+├── departments.json
+├── desktop_hub.py
+├── detailed_logger.py
+├── device_lock.txt
+├── devtunnel.exe
+├── git_export.py
+├── github_whitelist.json
+├── github_whitelist.py
+├── hub_actions.py
+├── hub_builders.py
+├── hub_core.py
+├── hub_runners.py
+├── hub_services.py
+├── hub_ui.py
+├── hub_views.py
+├── i18n.py
+├── install_and_run.bat
+├── iphone_link.txt
+├── jar_builder.py
+├── jar_builder_cfg.json
+├── mobile_url.txt
+├── net_beacon.py
+├── panel_ui.py
+├── paths.py
+├── PROJECT_GUIDE.json
+├── README.md
+├── README.ru.md
+├── remote_bridge.py
+├── remote_screen.py
+├── requirements.txt
+├── run.log
+├── run_factory.bat
+├── session_pin.txt
+├── sitecustomize.py
+├── Start_AI_Control_Center.bat
+├── start_worker.bat
+├── strict_project.lock
+├── tracker_excel.py
+├── tunnel.log
+├── tunnel.pid
+├── tunnel_err.log
+├── twilight_templates.py
+├── watcher.log
+├── watcher_config.json
+└── watcher_status.json
+```
