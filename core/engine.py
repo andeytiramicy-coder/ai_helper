@@ -49,28 +49,28 @@ SUPPORTED_CMDS = ("READ", "CREATE", "REPLACE_ALL", "PATCH", "APPEND", "UPDATE", 
 
 
 def validate_ai_response_format(raw_text: str, source: str, task: str) -> str | None:
-    """Проверяет строгий протокол ответа ИИ и возвращает диагностику при нарушении."""
-    has_code_fence = "```python" in raw_text or "```" in raw_text
-    cmd_header_re = re.compile(
-        r"===\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS):\s*([^\n=]+?)\s*==="
-    )
-    bare_cmd_re = re.compile(
-        r"(?m)^\s*(CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS)(?:\s*:\s*|\s+)([^\n=]+)\s*\$"
-    )
-    has_header = bool(cmd_header_re.search(source))
-    has_end = bool(re.search(r"===\s*END\s*===", source))
-    has_footer = bool(re.search(r"===\s*(?:NEXT\s*:[^\n=]+|DONE)\s*===", source))
-
-    reasons: list[str] = []
-    if not has_code_fence:
-        reasons.append("ответ не обёрнут в блок ```python ... ```")
-    if not has_header:
-        if bare_cmd_re.search(source):
-            reasons.append("заголовок команды записан без обрамления `=== КОМАНДА: путь/файл ===`")
-        else:
-            reasons.append("не найдена команда в формате `=== КОМАНДА: путь/файл ===`")
+    bt = chr(96) * 3
+    has_fence = bt in raw_text
+    has_hdr = bool(re.search(r'===\s*(?:CREATE|APPEND|UPDATE|PATCH|REPLACE_ALL|OVERWRITE|DELETE|READ|ADD_TASKS):\s*[^\r\n=]+?\s*===', source))
+    has_end = bool(re.search(r'===\s*END\s*===', source))
+    has_ftr = bool(re.search(r'===\s*(?:NEXT\s*:[^\r\n=]+|DONE)\s*===', source))
+    reasons = []
+    if not has_fence:
+        reasons.append('??? ????? ' + bt + 'python')
+    if not has_hdr:
+        reasons.append('??? ????????? === ???????: ???? ===')
     if not has_end:
-        reasons.append("отсутствует закрывающий маркер `
+        reasons.append('??? === END ===')
+    if not has_ftr:
+        reasons.append('??? === NEXT: ?????? === ??? === DONE ===')
+    if not reasons and BLOCK_RE.search(source):
+        return None
+    if not reasons:
+        reasons.append('???????? ????????? ?????')
+    return (
+        f'?????? ???????: {"; ".join(reasons)}. ??????: {task}\n'
+        f'{bt}python\n=== READ: ????/????.py ===\n\n=== END ===\n=== NEXT: ?????? ===\n{bt}'
+    )
 
 PROCESSED = set()
 LOGS: list[str] = []

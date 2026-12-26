@@ -61,6 +61,74 @@ def _kill_pid_tree(pid: int) -> bool:
         return False
 
 
+def find_pids_by_port(port: int = 8765) -> list[int]:
+    pids: list[int] = []
+    my_pid = os.getpid()
+    no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    try:
+        res = subprocess.run(
+            ["netstat", "-ano", "-p", "TCP"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            creationflags=no_win,
+        )
+        suffix = f":{port}"
+        for line in (res.stdout or "").splitlines():
+            parts = line.split()
+            if len(parts) >= 5 and parts[1].endswith(suffix):
+                raw_pid = parts[-1].strip()
+                if raw_pid.isdigit():
+                    pid = int(raw_pid)
+                    if pid > 0 and pid != my_pid and pid not in pids:
+                        pids.append(pid)
+    except Exception:
+        pass
+    return pids
+
+
+def kill_port_processes(port: int = 8765) -> int:
+    killed = 0
+    for pid in find_pids_by_port(port):
+        if _kill_pid_tree(pid):
+            killed += 1
+    return killed
+
+
+def wait_port_free(port: int = 8765, timeout_sec: float = 5.0) -> bool:
+    import socket
+    import time
+
+    deadline = time.monotonic() + timeout_sec
+    while time.monotonic() < deadline:
+        if not find_pids_by_port(port):
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.settimeout(0.25)
+                if s.connect_ex(("127.0.0.1", port)) != 0:
+                    return True
+        time.sleep(0.2)
+    return False
+
+
+def stop_all_autopilot_instances(port: int = 8765) -> int:
+    killed = 0
+    try:
+        if STATUS_JSON_PATH.exists():
+            import json
+            data = json.loads(STATUS_JSON_PATH.read_text(encoding="utf-8", errors="ignore") or "{}")
+            if _kill_pid_tree(int(data.get("pid") or 0)):
+                killed += 1
+    except Exception:
+        pass
+    for pat in ("run_factory.bat", "autopilot.py", "task_watcher.py", "remote_bridge.py"):
+        for pid in find_running_pids(pat):
+            if _kill_pid_tree(pid):
+                killed += 1
+    killed += kill_port_processes(port)
+    wait_port_free(port, timeout_sec=3.0)
+    return killed
+
+
 def trigger_stop_signal() -> None:
     try:
         STOP_FLAG_PATH.write_text(f"STOP {datetime.now().isoformat()}", encoding="utf-8")
@@ -80,16 +148,7 @@ def trigger_stop_signal() -> None:
             pf.unlink()
         except Exception:
             pass
-    try:
-        if STATUS_JSON_PATH.exists():
-            import json
-            data = json.loads(STATUS_JSON_PATH.read_text(encoding="utf-8", errors="ignore") or "{}")
-            _kill_pid_tree(int(data.get("pid") or 0))
-    except Exception:
-        pass
-    for pat in ("run_factory.bat", "core/autopilot.py", "core/task_watcher.py", "remote_bridge.py"):
-        for pid in find_running_pids(pat):
-            _kill_pid_tree(pid)
+    stop_all_autopilot_instances(8765)
 
 
 def clear_stop_signal() -> None:
@@ -109,8 +168,9 @@ def stop_external_process(pattern: str) -> int:
 
 
 def restart_ai_helper() -> None:
-    for script in ("core/autopilot.py", "core/task_watcher.py", "remote_bridge.py"):
-        stop_external_process(script)
+    clear_stop_signal()
+    stop_all_autopilot_instances(8765)
+    wait_port_free(8765, timeout_sec=4.0)
     bat = HELPER_DIR / "Start_AI_Control_Center.bat"
     if bat.exists():
         subprocess.Popen(

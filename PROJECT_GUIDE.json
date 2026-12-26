@@ -51,7 +51,8 @@
       "_resolve_target_project(default_proj: Path, task: str, silent: bool=...) -> Path": "",
       "_find_global_next_task(current_proj: Path, switch_now: bool=...) -> tuple": "",
       "_mark_done_everywhere(target_proj: Path, task: str, status: str=..., reason: str=...) -> None": "",
-      "_fail_and_next(proj: Path, reason: str) -> dict": ""
+      "_fail_and_next(proj: Path, reason: str) -> dict": "",
+      "validate_ai_response_format(raw_text: str, source: str, task: str) -> str | None": ""
     }
   },
   "core/factory_kernel.py": {
@@ -325,7 +326,11 @@
       "_parse_and_save_crash(proc_name: str, target_path: Path, rc: int | None, lines: list": "",
       "_invoke_exit_callback(on_exit: Callable, rc: int | None, crash_report: str | None) -> None": "",
       "launch_godot_project(proj: str, on_log: Callable": "",
-      "spawn_logged_process(name: str, script_path: Path, log_name: str, on_line: Callable": ""
+      "spawn_logged_process(name: str, script_path: Path, log_name: str, on_line: Callable": "",
+      "find_pids_by_port(port: int=...) -> list": "",
+      "kill_port_processes(port: int=...) -> int": "",
+      "wait_port_free(port: int=..., timeout_sec: float=...) -> bool": "",
+      "stop_all_autopilot_instances(port: int=...) -> int": ""
     }
   },
   "hub_services.py": {
