@@ -550,9 +550,17 @@ def _save_digests(digests: dict[str, str]) -> None:
     except Exception:
         pass
 
+def safe_print(*args: object, **kwargs: object) -> None:
+    kwargs.setdefault("flush", True)
+    try:
+        print(*args, **kwargs)
+    except OSError:
+        pass
+
+
 def watch_loop() -> None:
     _rotate_run_log()
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] 🔍 Task Watcher запущен по конфигу {CONFIG_FILE.name}", flush=True)
+    safe_print(f"[{datetime.now().strftime('%H:%M:%S')}] 🔍 Task Watcher запущен по конфигу {CONFIG_FILE.name}")
     last_digests: dict[str, str] = _load_saved_digests()
     cycle_count = 0
     while True:
@@ -600,22 +608,20 @@ def watch_loop() -> None:
 
                 status_icon = "✅" if (v["syntax_ok"] and t["failed"] == 0 and not smoke_fails) else "⚠️"
                 extra = f" | автонастройка: {', '.join(ac)}" if ac else ""
-                print(
+                safe_print(
                     f"[{ts}] {status_icon} [{pname}] В очереди: {t['pending']}, "
                     f"Готово: {t['done']}, Провалено: {t['failed']} | "
                     f"Проверено .py: {v['checked_py']}{extra}",
-                    flush=True,
                 )
                 for err in v.get("syntax_errors") or []:
-                    print(f"[{ts}] ❌ [{pname}] AST/Синтаксис -> {err}", flush=True)
+                    safe_print(f"[{ts}] ❌ [{pname}] AST/Синтаксис -> {err}")
                 for sf in smoke_fails:
-                    print(
+                    safe_print(
                         f"[{ts}] ❌ [{pname}] Smoke-тест {sf.get('script')} (код {sf.get('code')}): {sf.get('tail')}",
-                        flush=True,
                     )
         except Exception as e:
             import traceback
-            print(f"[WATCHER] Ошибка цикла проверки: {e}\n{traceback.format_exc()}", flush=True)
+            safe_print(f"[WATCHER] Ошибка цикла проверки: {e}\n{traceback.format_exc()}")
         time.sleep(interval)
 
 

@@ -6,7 +6,7 @@
       "_clear_stop_and_wake(proj: Path) -> None": ""
     }
   },
-  "autopilot.py": {
+  "core/autopilot.py": {
     "description": "HTTP server (port 8765) and autonomous background loop driving task execution and recovery. Depends on: engine, api_actions, remote_bridge, panel_ui",
     "items": {
       "_auto_queue_loop": "Background polling loop waking up worker queue and driving idle recovery",
@@ -22,7 +22,7 @@
       "_is_port_8765_alive() -> bool": ""
     }
   },
-  "code_indexer.py": {
+  "core/code_indexer.py": {
     "description": "AST code indexer building detailed line maps, function signatures, constants, imports, and module guides. Depends on: ast, PROJECT_GUIDE.json",
     "items": {
       "build_project_guide": "Generates full AST line map merged with PROJECT_GUIDE.json metadata",
@@ -36,12 +36,101 @@
       "sync_project_guide(project_dir: Path) -> bool": ""
     }
   },
-  "crash_guard.py": {
-    "description": "Low-level crash logger writing unhandled exception tracebacks to disk. Depends on: traceback, datetime",
+  "core/engine.py": {
+    "description": "Core step state machine, command parser, and AST gate managing tasks.txt and worker state. Depends on: file_ops, validator, task_queue, recovery_guard, code_indexer, text_codec",
     "items": {
-      "_log_crash": "Appends formatted crash diagnostics and stack traces to crash log file",
-      "write_crash_details(source_label: str, err_text: str) -> None": "",
-      "_log_thread_crash(args: threading.ExceptHookArgs) -> None": ""
+      "handle_step": "Processes worker responses, executes READ/PATCH/CREATE/ADD_TASKS, validates AST, and handles DONE",
+      "start_task_prompt": "Builds initial task prompt with project context, stack, and protocol rules",
+      "update_worker_status(data: dict, status: str=..., cooldown_sec: int=...) -> dict": "",
+      "get_active_workers() -> list": "",
+      "log(msg: str) -> None": "",
+      "get_project_dir() -> Path": "",
+      "_list_project_files(proj: Path) -> str": "",
+      "_get_projects_tree() -> str": "",
+      "_switch_active_project(target: Path, reason: str=...) -> Path": "",
+      "_resolve_target_project(default_proj: Path, task: str, silent: bool=...) -> Path": "",
+      "_find_global_next_task(current_proj: Path, switch_now: bool=...) -> tuple": "",
+      "_mark_done_everywhere(target_proj: Path, task: str, status: str=..., reason: str=...) -> None": "",
+      "_fail_and_next(proj: Path, reason: str) -> dict": ""
+    }
+  },
+  "core/factory_kernel.py": {
+    "description": "Pipeline kernel managing task lifecycle events, project switching, and dynamic plugins. Depends on: importlib, plugins/",
+    "items": {
+      "FactoryKernel": "Event bus and plugin loader coordinating lifecycle hooks across subsystems",
+      "__init__(self) -> None": "",
+      "_log_error(self, source: str, err_text: str) -> None": "",
+      "resolve_project_from_task(self, task: str, default_proj: Path | None=...) -> tuple": "",
+      "switch_project(self, proj: Path | str) -> Path": "",
+      "on(self, event: str, handler: Callable": "",
+      "emit(self, event: str, *args, **kwargs) -> list": "",
+      "load_plugins(self, app_context: Any=...) -> dict": ""
+    }
+  },
+  "core/file_ops.py": {
+    "description": "Atomic file operations, .backups snapshots, SEARCH/REPLACE patching, and git commits. Depends on: subprocess, shutil, ast",
+    "items": {
+      "apply_patch": "Applies <<< FIND / === REPLACE blocks safely with backup creation",
+      "write_with_backup": "Writes files atomically while saving timestamped .backups snapshots",
+      "smart_delete": "Safely removes files or directories inside project boundaries",
+      "parse_project_task(task: str, default_proj: Path | None=...) -> tuple": "",
+      "ensure_project_cwd(proj: Path) -> Path": "",
+      "auto_close_unclosed_blocks(source: str) -> str": "",
+      "_safe_target(proj: Path, rel_path: str) -> Path": "",
+      "_backup_file(proj: Path, target: Path) -> None": "",
+      "_silent_startupinfo()": "",
+      "init_git_repo(proj: Path) -> bool": "",
+      "git_commit(proj: Path, msg: str) -> None": "",
+      "detect_stack(proj: Path) -> str": "",
+      "export_context_doc(proj: Path) -> Path": "",
+      "ensure_all_projects_context(root: Path=...) -> None": ""
+    }
+  },
+  "core/task_queue.py": {
+    "description": "Task queue parser, deduplicator, and status updater for tasks.txt across projects. Depends on: file_ops, tracker_excel",
+    "items": {
+      "get_next_task": "Fetches next pending task from project queue",
+      "mark_task_in_files": "Updates task status markers ([DONE], [FAILED]) across queue files and tracker",
+      "normalize_task_key(line: str) -> str": "",
+      "append_unique_tasks(tf: Path, raw_lines: list": "",
+      "find_global_next_task(current_proj: Path, ignore_dirs: set": ""
+    }
+  },
+  "core/task_watcher.py": {
+    "description": "Background daemon auditing project files, AST syntax, and updating watcher_status.json. Depends on: code_indexer, validator, watcher_config.json",
+    "items": {
+      "load_config() -> dict": "",
+      "autoconfigure_project(proj: Path, cfg: dict) -> list": "",
+      "_append_run_log(lines: list": "",
+      "_latest_core_py_mtime(proj: Path, ignored: set": "",
+      "_check_project_imports(proj: Path, ignored: set": "",
+      "_run_integrity_pytest(proj: Path) -> tuple": "",
+      "verify_project_files(proj: Path, cfg: dict) -> dict": "",
+      "parse_tasks_summary(proj: Path) -> dict": "",
+      "scan_once() -> dict": "",
+      "_enqueue_autofix_tasks(proj_name: str, verify_info: dict) -> None": "",
+      "diagnose_stall_reason() -> str": "",
+      "_wake_autopilot_bg() -> None": "",
+      "_rotate_run_log(max_lines: int=..., keep_lines: int=...) -> None": "",
+      "_project_digest(pdata: dict) -> str": "",
+      "_load_saved_digests() -> dict": "",
+      "_save_digests(digests: dict": "",
+      "watch_loop() -> None": "",
+      "safe_print(*args, **kwargs) -> None": ""
+    }
+  },
+  "core/text_codec.py": {
+    "description": "Encoding normalizer fixing UTF-8/CP1251 mojibake artifacts in incoming worker text. Depends on: codecs",
+    "items": {
+      "fix_mojibake": "Repairs corrupted UTF-8/CP1251 character sequences"
+    }
+  },
+  "core/validator.py": {
+    "description": "Validates protocol tags, line limits, markdown cleanup, and Python AST syntax before saving. Depends on: ast, re",
+    "items": {
+      "validate_code": "Checks code length, strips markdown fences, and verifies syntax via ast.parse",
+      "clean_markdown(text: str) -> str": "",
+      "check_unclosed_tags(source: str, task: str) -> str | None": ""
     }
   },
   "desktop_hub.py": {
@@ -121,56 +210,6 @@
       "log_error(msg: str, **kw) -> str": ""
     }
   },
-  "engine.py": {
-    "description": "Core step state machine, command parser, and AST gate managing tasks.txt and worker state. Depends on: file_ops, validator, task_queue, recovery_guard, code_indexer, text_codec",
-    "items": {
-      "handle_step": "Processes worker responses, executes READ/PATCH/CREATE/ADD_TASKS, validates AST, and handles DONE",
-      "start_task_prompt": "Builds initial task prompt with project context, stack, and protocol rules",
-      "update_worker_status(data: dict, status: str=..., cooldown_sec: int=...) -> dict": "",
-      "get_active_workers() -> list": "",
-      "log(msg: str) -> None": "",
-      "get_project_dir() -> Path": "",
-      "_list_project_files(proj: Path) -> str": "",
-      "_get_projects_tree() -> str": "",
-      "_switch_active_project(target: Path, reason: str=...) -> Path": "",
-      "_resolve_target_project(default_proj: Path, task: str, silent: bool=...) -> Path": "",
-      "_find_global_next_task(current_proj: Path, switch_now: bool=...) -> tuple": "",
-      "_mark_done_everywhere(target_proj: Path, task: str, status: str=..., reason: str=...) -> None": "",
-      "_fail_and_next(proj: Path, reason: str) -> dict": ""
-    }
-  },
-  "factory_kernel.py": {
-    "description": "Pipeline kernel managing task lifecycle events, project switching, and dynamic plugins. Depends on: importlib, plugins/",
-    "items": {
-      "FactoryKernel": "Event bus and plugin loader coordinating lifecycle hooks across subsystems",
-      "__init__(self) -> None": "",
-      "_log_error(self, source: str, err_text: str) -> None": "",
-      "resolve_project_from_task(self, task: str, default_proj: Path | None=...) -> tuple": "",
-      "switch_project(self, proj: Path | str) -> Path": "",
-      "on(self, event: str, handler: Callable": "",
-      "emit(self, event: str, *args, **kwargs) -> list": "",
-      "load_plugins(self, app_context: Any=...) -> dict": ""
-    }
-  },
-  "file_ops.py": {
-    "description": "Atomic file operations, .backups snapshots, SEARCH/REPLACE patching, and git commits. Depends on: subprocess, shutil, ast",
-    "items": {
-      "apply_patch": "Applies <<< FIND / === REPLACE blocks safely with backup creation",
-      "write_with_backup": "Writes files atomically while saving timestamped .backups snapshots",
-      "smart_delete": "Safely removes files or directories inside project boundaries",
-      "parse_project_task(task: str, default_proj: Path | None=...) -> tuple": "",
-      "ensure_project_cwd(proj: Path) -> Path": "",
-      "auto_close_unclosed_blocks(source: str) -> str": "",
-      "_safe_target(proj: Path, rel_path: str) -> Path": "",
-      "_backup_file(proj: Path, target: Path) -> None": "",
-      "_silent_startupinfo()": "",
-      "init_git_repo(proj: Path) -> bool": "",
-      "git_commit(proj: Path, msg: str) -> None": "",
-      "detect_stack(proj: Path) -> str": "",
-      "export_context_doc(proj: Path) -> Path": "",
-      "ensure_all_projects_context(root: Path=...) -> None": ""
-    }
-  },
   "git_export.py": {
     "description": "Asynchronous Git push, README architecture tree generator, and ZIP repository export helpers. Depends on: github_whitelist, subprocess, zipfile",
     "items": {
@@ -194,6 +233,38 @@
       "clean_and_prepare_repo": "Sanitizes sensitive files and prepares repository before push",
       "load_whitelist() -> set": "",
       "save_whitelist(allowed: set": ""
+    }
+  },
+  "guards/crash_guard.py": {
+    "description": "Low-level crash logger writing unhandled exception tracebacks to disk. Depends on: traceback, datetime",
+    "items": {
+      "_log_crash": "Appends formatted crash diagnostics and stack traces to crash log file",
+      "write_crash_details(source_label: str, err_text: str) -> None": "",
+      "_log_thread_crash(args: threading.ExceptHookArgs) -> None": ""
+    }
+  },
+  "guards/nudge_guard.py": {
+    "description": "Monitors stalled browser workers and triggers recovery nudges when generation hangs. Depends on: time, threading",
+    "items": {
+      "track_reply(resp: dict, task: str | None) -> dict": "",
+      "reset_nudge() -> None": "",
+      "maybe_nudge(task: str | None, timeout: float=..., max_nudges: int=...) -> dict | None": ""
+    }
+  },
+  "guards/recovery_guard.py": {
+    "description": "Detects duplicate, stalled, or truncated LLM responses and enforces retry limits. Depends on: time",
+    "items": {
+      "check_stalled_or_broken": "Guards against empty responses, infinite loops, and max retry thresholds",
+      "note_sent(resp: dict, task: str | None) -> dict": ""
+    }
+  },
+  "guards/safe_boot.py": {
+    "description": "Safe startup wrapper with dependency/environment checks and crash auto-restart loop. Depends on: crash_guard, subprocess",
+    "items": {
+      "open_crash_log_in_explorer(log_path: Path) -> None": "",
+      "write_crash_report(title: str, details: str) -> None": "",
+      "ensure_first_boot_defaults() -> str": "",
+      "main() -> int": ""
     }
   },
   "hub_actions.py": {
@@ -332,16 +403,14 @@
       "start_tunnel_and_publish(proj_dir: Path, log_fn) -> None": ""
     }
   },
-  "nudge_guard.py": {
-    "description": "Monitors stalled browser workers and triggers recovery nudges when generation hangs. Depends on: time, threading",
-    "items": {
-      "track_reply(resp: dict, task: str | None) -> dict": "",
-      "reset_nudge() -> None": "",
-      "maybe_nudge(task: str | None, timeout: float=..., max_nudges: int=...) -> dict | None": ""
-    }
-  },
   "panel_ui.py": {
     "description": "Mobile and web operator control panel HTML/JS renderer for /panel endpoint. Depends on: i18n",
+    "items": {
+      "render_panel_html() -> str": ""
+    }
+  },
+  "paths.py": {
+    "description": "Модуль paths.py",
     "items": {}
   },
   "plugins/system_health.py": {
@@ -349,13 +418,6 @@
     "items": {
       "check_environment(app=...) -> dict": "",
       "register(kernel, app=...) -> None": ""
-    }
-  },
-  "recovery_guard.py": {
-    "description": "Detects duplicate, stalled, or truncated LLM responses and enforces retry limits. Depends on: time",
-    "items": {
-      "check_stalled_or_broken": "Guards against empty responses, infinite loops, and max retry thresholds",
-      "note_sent(resp: dict, task: str | None) -> dict": ""
     }
   },
   "remote_bridge.py": {
@@ -377,14 +439,9 @@
       "handle_input(data: dict) -> None": ""
     }
   },
-  "safe_boot.py": {
-    "description": "Safe startup wrapper with dependency/environment checks and crash auto-restart loop. Depends on: crash_guard, subprocess",
-    "items": {
-      "open_crash_log_in_explorer(log_path: Path) -> None": "",
-      "write_crash_report(title: str, details: str) -> None": "",
-      "ensure_first_boot_defaults() -> str": "",
-      "main() -> int": ""
-    }
+  "sitecustomize.py": {
+    "description": "Модуль sitecustomize.py",
+    "items": {}
   },
   "stress_test/big_module.py": {
     "description": "Модуль big_module.py",
@@ -441,49 +498,15 @@
       "func_050() -> int": ""
     }
   },
-  "task_queue.py": {
-    "description": "Task queue parser, deduplicator, and status updater for tasks.txt across projects. Depends on: file_ops, tracker_excel",
-    "items": {
-      "get_next_task": "Fetches next pending task from project queue",
-      "mark_task_in_files": "Updates task status markers ([DONE], [FAILED]) across queue files and tracker",
-      "normalize_task_key(line: str) -> str": "",
-      "append_unique_tasks(tf: Path, raw_lines: list": "",
-      "find_global_next_task(current_proj: Path, ignore_dirs: set": ""
-    }
-  },
-  "task_watcher.py": {
-    "description": "Background daemon auditing project files, AST syntax, and updating watcher_status.json. Depends on: code_indexer, validator, watcher_config.json",
-    "items": {
-      "load_config() -> dict": "",
-      "autoconfigure_project(proj: Path, cfg: dict) -> list": "",
-      "_append_run_log(lines: list": "",
-      "_latest_core_py_mtime(proj: Path, ignored: set": "",
-      "_check_project_imports(proj: Path, ignored: set": "",
-      "_run_integrity_pytest(proj: Path) -> tuple": "",
-      "verify_project_files(proj: Path, cfg: dict) -> dict": "",
-      "parse_tasks_summary(proj: Path) -> dict": "",
-      "scan_once() -> dict": "",
-      "_enqueue_autofix_tasks(proj_name: str, verify_info: dict) -> None": "",
-      "diagnose_stall_reason() -> str": "",
-      "_wake_autopilot_bg() -> None": "",
-      "_rotate_run_log(max_lines: int=..., keep_lines: int=...) -> None": "",
-      "_project_digest(pdata: dict) -> str": "",
-      "_load_saved_digests() -> dict": "",
-      "_save_digests(digests: dict": "",
-      "watch_loop() -> None": ""
-    }
+  "tests/conftest.py": {
+    "description": "Модуль conftest.py",
+    "items": {}
   },
   "tests/test_integrity.py": {
     "description": "Модуль test_integrity.py",
     "items": {
       "test_core_files_valid_syntax()": "",
       "test_core_modules_importable()": ""
-    }
-  },
-  "text_codec.py": {
-    "description": "Encoding normalizer fixing UTF-8/CP1251 mojibake artifacts in incoming worker text. Depends on: codecs",
-    "items": {
-      "fix_mojibake": "Repairs corrupted UTF-8/CP1251 character sequences"
     }
   },
   "tracker_excel.py": {
@@ -512,14 +535,6 @@
     "description": "Code and plugin.yml templates for scaffolding PaperMC/Spigot Java plugins. Depends on: jar_builder_cfg.json",
     "items": {
       "render_readme(plugins_meta: list) -> str": ""
-    }
-  },
-  "validator.py": {
-    "description": "Validates protocol tags, line limits, markdown cleanup, and Python AST syntax before saving. Depends on: ast, re",
-    "items": {
-      "validate_code": "Checks code length, strips markdown fences, and verifies syntax via ast.parse",
-      "clean_markdown(text: str) -> str": "",
-      "check_unclosed_tags(source: str, task: str) -> str | None": ""
     }
   }
 }

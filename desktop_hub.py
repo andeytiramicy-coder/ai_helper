@@ -334,7 +334,7 @@ class AIControlCenter(tk.Tk):
             import urllib.request
             from task_watcher import diagnose_stall_reason
             try:
-                raw = urllib.request.urlopen("http://localhost:8765/api/state", timeout=2).read().decode("utf-8")
+                raw = urllib.request.urlopen("http://127.0.0.1:8765/api/state", timeout=2).read().decode("utf-8")
                 st = json.loads(raw)
                 logs = st.get("logs") or []
                 recent_step = any(any(m in ln for m in ("Прочитан", "Сохранён", "Патч применён", "Переписан", "Выполнено")) for ln in logs[-4:])
