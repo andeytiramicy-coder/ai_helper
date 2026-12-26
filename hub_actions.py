@@ -28,7 +28,7 @@ from tracker_excel import (
 )
 
 ENTRY_SCRIPTS = {
-    "ai_helper": "autopilot.py",
+    "ai_helper": "core/autopilot.py",
     "builders_parser": "main.py",
     "Hunterjob": "app.py",
     "mc_server_launcher": "launcher_ui.py",

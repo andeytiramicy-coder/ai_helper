@@ -167,7 +167,7 @@ def select_project_view(app, proj: str, force: bool = False) -> None:
     else:
         if not app.btn_proc.winfo_ismapped(): app.btn_proc.pack(side=tk.LEFT, padx=5)
         if not app.btn_restart_proc.winfo_ismapped(): app.btn_restart_proc.pack(side=tk.LEFT, padx=5)
-        run = app._is_autopilot_running() if (app._is_factory_mode_project(proj) and proj != "mc_server_launcher") else app._is_proj_running(proj)
+        run = app._is_autopilot_running() if (proj == "ai_helper" or (app._is_factory_mode_project(proj) and proj != "mc_server_launcher")) else app._is_proj_running(proj)
         app.btn_proc.configure(text=tr("btn_stop") if run else tr("btn_launch"), bg="#dc2626" if run else "#0d9488")
     include_all = (proj == "ai_helper" and app.scope_filter == "ALL")
     cur_t = ((getattr(app, "_ap_state", None) or {}).get("current_task") or "").strip()

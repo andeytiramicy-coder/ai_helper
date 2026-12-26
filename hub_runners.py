@@ -87,7 +87,7 @@ def trigger_stop_signal() -> None:
             _kill_pid_tree(int(data.get("pid") or 0))
     except Exception:
         pass
-    for pat in ("run_factory.bat", "autopilot.py", "task_watcher.py", "remote_bridge.py"):
+    for pat in ("run_factory.bat", "core/autopilot.py", "core/task_watcher.py", "remote_bridge.py"):
         for pid in find_running_pids(pat):
             _kill_pid_tree(pid)
 
@@ -109,7 +109,7 @@ def stop_external_process(pattern: str) -> int:
 
 
 def restart_ai_helper() -> None:
-    for script in ("autopilot.py", "task_watcher.py", "remote_bridge.py"):
+    for script in ("core/autopilot.py", "core/task_watcher.py", "remote_bridge.py"):
         stop_external_process(script)
     bat = HELPER_DIR / "Start_AI_Control_Center.bat"
     if bat.exists():

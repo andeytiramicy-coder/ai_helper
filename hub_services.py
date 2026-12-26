@@ -12,8 +12,8 @@ from tracker_excel import PROJECTS_ROOT, sync_all_history
 
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 CORE_SERVICES = {
-    "autopilot": ("Autopilot", "autopilot.py"),
-    "watcher": ("Watcher", "task_watcher.py"),
+    "autopilot": ("Autopilot", "core/autopilot.py"),
+    "watcher": ("Watcher", "core/task_watcher.py"),
     "bridge": ("Mobile Bridge", "remote_bridge.py"),
 }
 

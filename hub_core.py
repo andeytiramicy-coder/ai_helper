@@ -19,7 +19,7 @@ from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, sync_all_history
 
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 ENTRY_SCRIPTS = {
-    "ai_helper": "autopilot.py",
+    "ai_helper": "core/autopilot.py",
     "builders_parser": "main.py",
     "Hunterjob": "app.py",
     "my_bot": "main.py",

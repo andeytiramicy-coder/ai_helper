@@ -183,3 +183,5 @@ def render_panel_html() -> str:
     for k, v in repl.items():
         html = html.replace(k, str(v))
     return html
+
+PANEL_HTML = render_panel_html()

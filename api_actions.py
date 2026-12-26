@@ -81,7 +81,7 @@ def dispatch_post(path: str, data: dict, handler) -> dict:
             if bat.exists():
                 subprocess.Popen(["cmd.exe", "/c", str(bat)], cwd=str(bat.parent), creationflags=no_win)
             else:
-                subprocess.Popen([sys.executable, str(Path(__file__).parent / "autopilot.py")], cwd=str(Path(__file__).parent), creationflags=no_win)
+                subprocess.Popen([sys.executable, str(Path(__file__).parent / "core/autopilot.py")], cwd=str(Path(__file__).parent), creationflags=no_win)
             os._exit(42)
         threading.Thread(target=_do_restart, daemon=True).start()
         return {"ok": True}

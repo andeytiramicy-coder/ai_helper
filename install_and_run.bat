@@ -1,4 +1,4 @@
-@echo off
+﻿@echo off
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
@@ -47,7 +47,7 @@ if exist "session_pin.txt" (
 echo [INFO] Web Panel: http://localhost:8765/panel ^| PIN: !CURRENT_PIN!
 
 echo [3/3] Starting AI Code Factory (Desktop Hub + Autopilot Server)...
-start "AI Autopilot Server" cmd /c ".venv\Scripts\python.exe autopilot.py"
+start "AI Autopilot Server" cmd /c ".venv\Scripts\python.exe core/autopilot.py"
 timeout /t 2 /nobreak >nul
 .venv\Scripts\python.exe safe_boot.py
 

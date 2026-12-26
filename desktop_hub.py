@@ -32,10 +32,10 @@ from tracker_excel import (
 )
 
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
-ENTRY_SCRIPTS = {"ai_helper": "autopilot.py", "lead_radar": "main.py", "builders_parser": "main.py", "Hunterjob": "app.py", "my_bot": "main.py", "wb_stocks_service": "main.py", "сайт": "main.py"}
+ENTRY_SCRIPTS = {"ai_helper": "core/autopilot.py", "lead_radar": "main.py", "builders_parser": "main.py", "Hunterjob": "app.py", "my_bot": "main.py", "wb_stocks_service": "main.py", "сайт": "main.py"}
 CORE_SERVICES = {
-    "autopilot": (t("svc.autopilot", "Autopilot"), "autopilot.py"),
-    "watcher": (t("svc.watcher", "Watcher"), "task_watcher.py"),
+    "autopilot": (t("svc.autopilot", "Autopilot"), "core/autopilot.py"),
+    "watcher": (t("svc.watcher", "Watcher"), "core/task_watcher.py"),
     "bridge": (t("svc.bridge", "Mobile Bridge"), "remote_bridge.py"),
 }
 
@@ -361,6 +361,7 @@ class AIControlCenter(tk.Tk):
             for k in CORE_SERVICES:
                 self._stop_single_service(k)
         self._update_svc_btns()
+        if getattr(self, "current_project", None) == "ai_helper": self.select_project("ai_helper", force=True)
 
     def _call_autopilot_api(self, endpoint: str, payload: dict | None = None) -> dict:
         import json
