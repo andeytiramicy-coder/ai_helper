@@ -87,6 +87,13 @@
       "ensure_all_projects_context(root: Path=...) -> None": ""
     }
   },
+  "core/response_guard.py": {
+    "description": "Модуль response_guard.py",
+    "items": {
+      "build_split_advice(task: str, rel_path: str=..., line_count: int=..., max_lines: int=...) -> str": "",
+      "check_strict_response_format(raw_text: str, source: str, task: str, block_re: re.Pattern": ""
+    }
+  },
   "core/task_queue.py": {
     "description": "Task queue parser, deduplicator, and status updater for tasks.txt across projects. Depends on: file_ops, tracker_excel",
     "items": {
