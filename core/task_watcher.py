@@ -435,14 +435,20 @@ def _enqueue_autofix_tasks(proj_name: str, verify_info: dict) -> None:
     try:
         from engine import STATE, log
         from task_queue import append_unique_tasks
-        tasks_to_add = [
-            f"Проект: {proj_name} | Исправь синтаксическую ошибку в файле ({err})"
-            for err in errs[:3]
-        ]
-        added = append_unique_tasks(BASE_DIR, tasks_to_add)
+        tasks_to_add: list[str] = []
+        for raw_err in errs[:5]:
+            err = str(raw_err).strip()
+            if "pytest failed" in err or "Smoke-тест" in err or "test_" in err:
+                tasks_to_add.append(f"Проект: {proj_name} | Исправь падение тестов/проверки: {err[:260]}")
+            else:
+                tasks_to_add.append(f"Проект: {proj_name} | Исправь ошибку в файле: {err[:260]}")
+        queue_dir = BASE_DIR.parent if (BASE_DIR.parent / "tasks.txt").exists() else BASE_DIR
+        added = append_unique_tasks(queue_dir, tasks_to_add)
         if added > 0:
+            STATE["idle_paused"] = False
             STATE["paused"] = False
-            log(f"🛠️ Watcher поставил {added} задач(и) автопочинки для {proj_name}")
+            _wake_autopilot_bg()
+            log(f"🛠️ Watcher поставил {added} задач(и) автопочинки для {proj_name} и разбудил конвейер")
     except Exception:
         pass
 
