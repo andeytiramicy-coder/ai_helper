@@ -192,6 +192,7 @@ ai_helper/
 │   ├── file_ops.py
 │   ├── iphone_link.txt
 │   ├── mobile_url.txt
+│   ├── response_guard.py
 │   ├── run.log
 │   ├── task_queue.py
 │   ├── task_watcher.py
@@ -218,6 +219,7 @@ ai_helper/
 ├── plugins/
 │   └── system_health.py
 ├── scripts/
+│   └── hover_link_hook.py
 ├── stress_test/
 │   └── big_module.py
 ├── tests/
