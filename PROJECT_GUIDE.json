@@ -250,7 +250,9 @@
     "items": {
       "_log_crash": "Appends formatted crash diagnostics and stack traces to crash log file",
       "write_crash_details(source_label: str, err_text: str) -> None": "",
-      "_log_thread_crash(args: threading.ExceptHookArgs) -> None": ""
+      "_log_thread_crash(args: threading.ExceptHookArgs) -> None": "",
+      "_extract_project_and_location(source_label: str, err_text: str) -> tuple": "",
+      "_enqueue_crash_autofix(source_label: str, err_text: str) -> None": ""
     }
   },
   "guards/nudge_guard.py": {
