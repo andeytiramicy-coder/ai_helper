@@ -1,12 +1,14 @@
 // ==UserScript==
 // @name         AI Code Factory Bridge (Multi-Backend)
 // @namespace    https://github.com
-// @version      3.1.0
-// @description  Autonomous browser bridge connecting Gemini, ChatGPT, and Qwen Chat to the local AI Code Factory server (port 8765).
+// @version      3.2.0
+// @description  Autonomous browser bridge connecting Google AI Mode, Gemini, ChatGPT, and Qwen Chat to local AI Code Factory (port 8765).
 // @author       andeytiramicy-coder
-// @match        https://google.com*
-// @match        https://chatgpt.com*
-// @match        https://qwen.ai*
+// @match        https://www.google.com/search*
+// @match        https://gemini.google.com/*
+// @match        https://aistudio.google.com/*
+// @match        https://chatgpt.com/*
+// @match        https://chat.qwen.ai/*
 // @grant        GM_xmlhttpRequest
 // @connect      127.0.0.1
 // @connect      localhost
@@ -15,15 +17,21 @@
 (function () {
     'use strict';
 
-    const SERVER_URLS = ['http://127.0.0', 'http://localhost:8765/step'];
+    const SERVER_URLS = ['http://' + '127.0.0.1:8765/step', 'http://localhost:8765/step'];
     const WORKER_ID = `${location.hostname}_${Math.random().toString(36).slice(2, 7)}`;
     let isBusy = false;
     let lastSentAnswer = '';
 
     const ADAPTERS = {
-        'https://google.com': {
+        'www.google.com': {
+            inputSelector: 'textarea[name="q"], textarea[aria-label], div[contenteditable="true"][role="textbox"], div.ql-editor[contenteditable="true"]',
+            sendBtnSelector: 'button[aria-label*="Send"], button[aria-label*="?????????"], button[type="submit"], button.send-button',
+            stopBtnSelector: 'button[aria-label*="Stop"], button[aria-label*="??????????"], mat-icon[data-mat-icon-name="stop"]',
+            responseSelector: '[data-container-id] [data-attrid], model-response message-content, .model-response-text, div[data-md], .markdown'
+        },
+        'gemini.google.com': {
             inputSelector: 'div.ql-editor[contenteditable="true"], rich-textarea div[contenteditable="true"]',
-            sendBtnSelector: 'button.send-button, button[aria-label*="Send"], button[aria-label*="Отправить"]',
+            sendBtnSelector: 'button.send-button, button[aria-label*="Send"], button[aria-label*="?????????"]',
             stopBtnSelector: 'button[aria-label*="Stop"], mat-icon[data-mat-icon-name="stop"]',
             responseSelector: 'model-response message-content, .model-response-text'
         },
@@ -134,31 +142,44 @@
                 resolve(result);
             };
 
+            const hasCompleteProtocol = (txt) => {
+                if (!txt || txt === prevText) return false;
+                if (!/===\s*(?:NEXT\s*:[\(^\\)n=]+|DONE)\s*===/.test(txt)) return false;
+                const fences = (txt.match(/```/g) || []).length;
+                return fences === 0 || fences % 2 === 0;
+            };
+
             const timer = setInterval(() => {
                 const current = getLatestResponseText(adapter);
                 const generating = isGenerating(adapter);
-                const idleMs = Date.now() - lastMutationAt;
 
-                if (!generating && current && current !== prevText && idleMs >= 1200) {
+                if (hasCompleteProtocol(current) && (!generating || current === lastText)) {
+                    cleanup(current);
+                    return;
+                }
+
+                if (!generating && current && current !== prevText) {
                     if (current === lastText) {
                         stableTicks++;
                     } else {
                         stableTicks = 0;
                         lastText = current;
                     }
-                    if (stableTicks >= 3) {
+                    if (stableTicks >= 2 && (Date.now() - lastMutationAt >= 500 || stableTicks >= 3)) {
                         cleanup(current);
                         return;
                     }
-                } else if (generating) {
-                    stableTicks = 0;
-                    lastText = current;
+                } else {
+                    if (current !== lastText) {
+                        stableTicks = 0;
+                        lastText = current;
+                    }
                 }
 
                 if (Date.now() - startedAt >= timeoutMs) {
                     cleanup(current && current !== prevText ? current : '');
                 }
-            }, 800);
+            }, 400);
         });
     }
 
@@ -168,51 +189,49 @@
 
         isBusy = true;
         try {
-            const stepData = await postStep({ action: 'poll' });
-            const prompt = (stepData.prompt || '').trim();
-            if (!prompt) {
-                isBusy = false;
-                return;
-            }
+            let stepData = await postStep({ action: 'poll' });
+            let prompt = ((stepData.action === 'reply' ? stepData.text : '') || stepData.prompt || stepData.text || '').trim();
 
-            const inputEl = document.querySelector(adapter.inputSelector);
-            if (!inputEl) {
-                isBusy = false;
-                return;
-            }
+            while (prompt) {
+                const inputEl = document.querySelector(adapter.inputSelector);
+                if (!inputEl) break;
 
-            const prevText = getLatestResponseText(adapter);
-            setPromptText(inputEl, prompt);
+                const prevText = getLatestResponseText(adapter);
+                setPromptText(inputEl, prompt);
 
-            await new Promise((r) => setTimeout(r, 400));
-            const sendBtn = document.querySelector(adapter.sendBtnSelector);
-            if (sendBtn && !sendBtn.disabled) {
-                sendBtn.click();
-            } else {
-                inputEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
-            }
+                await new Promise((r) => setTimeout(r, 300));
+                const sendBtn = document.querySelector(adapter.sendBtnSelector);
+                if (sendBtn && !sendBtn.disabled) {
+                    sendBtn.click();
+                } else {
+                    inputEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+                }
 
-            const answer = await waitForCompletion(adapter, prevText);
-            if (answer && answer !== lastSentAnswer) {
+                const answer = await waitForCompletion(adapter, prevText);
+                if (!answer || answer === lastSentAnswer) break;
+
                 const hasAddTasks = /===\s*ADD_TASKS\s*:[\s\S]*?===\s*END\s*===/i.test(answer);
                 lastSentAnswer = answer;
-                const stepReply = await postStep({
+                stepData = await postStep({
                     action: 'result',
                     answer,
                     command_type: hasAddTasks ? 'ADD_TASKS' : 'STANDARD',
                     cancel_heavy_task: hasAddTasks,
                 });
-                if (hasAddTasks && stepReply && stepReply.text) {
-                    console.log('[AI Bridge] ADD_TASKS detected: heavy task cancelled, sub-tasks queued.');
+
+                if (stepData && stepData.action === 'wait') {
+                    prompt = '';
+                } else {
+                    prompt = ((stepData && stepData.action === 'reply' ? stepData.text : '') || (stepData && (stepData.prompt || stepData.text)) || '').trim();
                 }
             }
         } catch (err) {
-            console.error('[AI Bridge] Error:', err);
+            console.warn('[AI Bridge] pollLoop error:', err);
         } finally {
             isBusy = false;
         }
     }
 
     console.log(`[AI Bridge] Active on ${location.hostname} (worker: ${WORKER_ID})`);
-    setInterval(pollLoop, 2000);
+    setInterval(pollLoop, 1000);
 })();

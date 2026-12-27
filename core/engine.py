@@ -1,9 +1,13 @@
 import ast
 from datetime import datetime
+import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
-from code_indexer import build_project_guide, sync_project_guide
+import time
+from code_indexer import build_project_guide, read_file_slice, sync_project_guide
 from detailed_logger import format_code_context, log_cmd, log_error, log_step
 from factory_kernel import KERNEL
 import file_ops
@@ -31,13 +35,12 @@ if hasattr(sys.stdout, "reconfigure"):
     except Exception:
         pass
 
-HELPER_DIR = Path(__file__).parent
+HELPER_DIR = Path(__file__).resolve().parent.parent
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 PROJECTS_ROOT = Path(r"C:\Projects")
 DEFAULT_PROJECT = PROJECTS_ROOT / "godot_souls"
 CRASH_LOG = HELPER_DIR / "crash_log.txt"
 MAX_LINES, MAX_RETRIES = 180, 3
-
 MAX_READ_FILE_CHARS = 12000
 
 _EQ3 = "=" * 3
@@ -65,26 +68,27 @@ def validate_ai_response_format(raw_text: str, source: str, task: str, from_code
     has_ftr = bool(re.search(r"===\s*(?:NEXT\s*:[^\r\n=]+|DONE)\s*===", tail_after if has_end else source))
     if has_end and not has_ftr:
         return (
-            f"?????? ???????: ?????? {end_tag}, ?? ??????????? ??????????? ??? {eq3} NEXT: ... {eq3} ??? {done_tag}. ??????: {task}\n"
-            f"{bt}python\n{eq3} READ: ????/????.py {eq3}\n{end_tag}\n{eq3} NEXT: ?????? {eq3}\n{bt}"
+            f"Ошибка формата: найден {end_tag}, но отсутствует завершающий тег {eq3} NEXT: дальше {eq3} или {done_tag}. Задача: {task}\n"
+            f"{bt}python\n{eq3} READ: путь/файл.py {eq3}\n{end_tag}\n{eq3} NEXT: дальше {eq3}\n{bt}"
         )
     reasons = []
     if not has_fence:
-        reasons.append("??? ????? " + bt + "python")
+        reasons.append("нет блока " + bt + "python")
     if not has_hdr:
-        reasons.append(f"??? ????????? {eq3} ???????: ???? {eq3}")
+        reasons.append(f"нет заголовка {eq3} КОМАНДА: файл {eq3}")
     if not has_end:
-        reasons.append(f"??? {end_tag}")
+        reasons.append(f"нет {end_tag}")
     if not has_ftr:
-        reasons.append(f"??? {eq3} NEXT: ... {eq3} ??? {done_tag}")
+        reasons.append(f"нет {eq3} NEXT: дальше {eq3} или {done_tag}")
     if not reasons and BLOCK_RE.search(source):
         return None
     if not reasons:
-        reasons.append("???????? ????????? ?????")
+        reasons.append("неверная структура блока")
     return (
-        f"?????? ???????: {'; '.join(reasons)}. ??????: {task}\n"
-        f"{bt}python\n{eq3} READ: ????/????.py {eq3}\n{end_tag}\n{eq3} NEXT: ?????? {eq3}\n{bt}"
+        f"Ошибка формата: {'; '.join(reasons)}. Задача: {task}\n"
+        f"{bt}python\n{eq3} READ: путь/файл.py {eq3}\n{end_tag}\n{eq3} NEXT: дальше {eq3}\n{bt}"
     )
+
 
 PROCESSED = set()
 LOGS: list[str] = []
@@ -104,8 +108,6 @@ STATE = {
     "manager_ans": "",
     "workers": WORKERS,
 }
-
-
 def update_worker_status(data: dict, status: str = "online", cooldown_sec: int = 0) -> dict:
     wid = str(data.get("worker_id") or "default_worker").strip()
     provider = str(data.get("provider") or "unknown").strip()
@@ -148,6 +150,8 @@ def log(msg: str) -> None:
         LOGS.pop(0)
     with open(CRASH_LOG, "a", encoding="utf-8") as f:
         f.write(line + "\n")
+
+
 def get_project_dir() -> Path:
     if not ACTIVE_FILE.exists():
         ACTIVE_FILE.write_text(str(DEFAULT_PROJECT), encoding="utf-8")
@@ -164,20 +168,6 @@ def get_project_dir() -> Path:
         export_context_doc(p)
     return p
 
-
-def _list_project_files(proj: Path) -> str:
-    skip = {".git", ".venv", "venv", ".backups", "__pycache__", ".godot", "_archive_trash"}
-    files = [
-        f.relative_to(proj).as_posix()
-        for f in sorted(proj.rglob("*"))
-        if f.is_file()
-        and not any(part in skip for part in f.parts)
-        and f.suffix in CODE_EXTS
-        and f.name != "PROJECT_CONTEXT.txt"
-    ]
-    return ", ".join(files[:40]) or "пока пусто"
-
-
 def _get_projects_tree() -> str:
     if not PROJECTS_ROOT.exists():
         return "пусто"
@@ -193,6 +183,18 @@ def _get_projects_tree() -> str:
             preview = ", ".join(files[:12]) + (" ..." if len(files) > 12 else "")
             lines.append(f"- {d.name}/ ({len(files)} файлов): {preview}")
     return "\n".join(lines) or "пусто"
+
+def _list_project_files(proj: Path) -> str:
+    skip = {".git", ".venv", "venv", ".backups", "__pycache__", ".godot", "_archive_trash"}
+    files = [
+        f.relative_to(proj).as_posix()
+        for f in sorted(proj.rglob("*"))
+        if f.is_file()
+        and not any(part in skip for part in f.parts)
+        and f.suffix in CODE_EXTS
+        and f.name != "PROJECT_CONTEXT.txt"
+    ]
+    return ", ".join(files[:40]) or "пока пусто"
 
 
 def _switch_active_project(target: Path, reason: str = "") -> Path:
@@ -286,6 +288,89 @@ def _fail_and_next(proj: Path, reason: str) -> dict:
         t_proj, t_txt = nxt
         return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
     return {"action": "wait"}
+def _run_project_post_test(target_proj: Path, modified_py: list[str]) -> tuple[bool, str]:
+    t0 = time.perf_counter()
+    stack = (detect_stack(target_proj) or "").lower()
+    checks: list[tuple[str, list[str]]] = []
+
+    has_py = (
+        "python" in stack
+        or bool(modified_py)
+        or any(target_proj.glob("*.py"))
+        or (target_proj / "core").is_dir()
+    )
+    if has_py:
+        for py_rel in modified_py:
+            py_path = (target_proj / py_rel).resolve()
+            if py_path.is_file():
+                try:
+                    ast.parse(py_path.read_text("utf-8", errors="ignore"), filename=py_rel)
+                except SyntaxError as exc:
+                    err_hint = f"{py_rel}:{exc.lineno or '?'}:{exc.offset or '?'} — {exc.msg}"
+                    ctx = format_code_context(py_path, exc.lineno)
+                    return False, f"SyntaxError в {err_hint}\n{ctx}"
+        has_tests = (target_proj / "tests").is_dir() or any(target_proj.rglob("test_*.py"))
+        if has_tests:
+            checks.append(("pytest", [sys.executable, "-m", "pytest", "-q", "--tb=short"]))
+        elif modified_py:
+            checks.append(("py_compile", [sys.executable, "-m", "py_compile", *modified_py]))
+
+    if (target_proj / "pom.xml").is_file() and shutil.which("mvn"):
+        checks.append(("maven", ["mvn", "-q", "test-compile"]))
+    elif (target_proj / "build.gradle").is_file() or (target_proj / "build.gradle.kts").is_file():
+        gradle_cmd = "gradlew.bat" if (target_proj / "gradlew.bat").is_file() else shutil.which("gradle")
+        if gradle_cmd:
+            checks.append(("gradle", [str(gradle_cmd), "compileJava", "--quiet"]))
+
+    pkg_json = target_proj / "package.json"
+    if pkg_json.is_file() and shutil.which("npm"):
+        try:
+            pkg = json.loads(pkg_json.read_text("utf-8", errors="ignore"))
+            scripts = pkg.get("scripts") or {}
+            if "test" in scripts and "no test specified" not in str(scripts["test"]):
+                checks.append(("npm test", ["npm", "test", "--", "--watchAll=false"]))
+            elif "build" in scripts:
+                checks.append(("npm build", ["npm", "run", "build"]))
+        except Exception as exc:
+            return False, f"Ошибка чтения package.json: {exc}"
+
+    if not checks:
+        return True, ""
+
+    for name, cmd_args in checks:
+        log_cmd(f"Пост-тест [{name}]: {' '.join(cmd_args)}", project=target_proj.name, also_print=True)
+        try:
+            proc = subprocess.run(
+                cmd_args,
+                cwd=str(target_proj),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=90,
+            )
+        except subprocess.TimeoutExpired:
+            elapsed = (time.perf_counter() - t0) * 1000
+            log_error(f"Пост-тест [{name}] превысил таймаут 90с", project=target_proj.name, elapsed_ms=elapsed, also_print=True)
+            return False, f"Пост-тест '{name}' завис и был прерван по таймауту 90 секунд."
+        except Exception as exc:
+            elapsed = (time.perf_counter() - t0) * 1000
+            log_error(f"Сбой запуска пост-теста [{name}]: {exc}", project=target_proj.name, elapsed_ms=elapsed, also_print=True)
+            return False, f"Ошибка запуска проверки '{name}': {exc}"
+
+        if proc.returncode != 0:
+            raw_out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
+            if name == "pytest" and "No module named pytest" in raw_out:
+                continue
+            lines = [ln for ln in raw_out.splitlines() if ln.strip()]
+            tail = "\n".join(lines[-35:]) if lines else f"Код возврата {proc.returncode}"
+            elapsed = (time.perf_counter() - t0) * 1000
+            log_error(f"Пост-тест [{name}] провален (rc={proc.returncode})", project=target_proj.name, elapsed_ms=elapsed, snippet=tail, also_print=True)
+            return False, f"Проверка '{name}' упала (код {proc.returncode}):\n{tail}"
+
+    elapsed = (time.perf_counter() - t0) * 1000
+    log_step(f"Пост-тест пройден ({', '.join(n for n, _ in checks)})", project=target_proj.name, elapsed_ms=elapsed, also_print=True)
+    return True, ""
 
 
 def _build_truncation_advice(rel_path: str | None = None, saved_lines: int = 0, tail_preview: str = "") -> str:
@@ -306,11 +391,8 @@ def _build_truncation_advice(rel_path: str | None = None, saved_lines: int = 0, 
         f"Когда работа будет полностью завершена — поставь {_DONE_TAG}."
     )
 def handle_step(data: dict) -> dict:
-    import time as _time
-    t_step_start = _time.perf_counter()
+    t_step_start = time.perf_counter()
     base_proj = get_project_dir()
-    code_block_raw = str(data.get("codeBlock") or "")
-    from_code_block = bool(code_block_raw.strip())
     code_block_raw = str(data.get("codeBlock") or "")
     from_code_block = bool(code_block_raw.strip())
     raw_text = fix_mojibake(code_block_raw or str(data.get("text") or data.get("response") or data.get("answer") or ""))
@@ -318,8 +400,11 @@ def handle_step(data: dict) -> dict:
     cd_sec = int(data.get("cooldown_sec") or (60 if req_status == "cooldown" else 0))
     w_info = update_worker_status(data, status=req_status, cooldown_sec=cd_sec)
     wid = str(w_info.get("worker_id") or data.get("worker_id") or "tab")
+
     if raw_text.strip():
-        log_step(f"Входящий ответ от {wid} (len={len(raw_text)} симв., status={req_status})", project=base_proj.name, also_print=False)
+        preview = raw_text.strip().splitlines()[0][:90]
+        log_step(f"Входящий шаг от {wid} (len={len(raw_text)}, head='{preview}')", project=base_proj.name, also_print=True)
+
     if w_info.get("status") == "cooldown":
         return {"action": "wait"}
 
@@ -359,26 +444,7 @@ def handle_step(data: dict) -> dict:
     if has_raw_end:
         fmt_err = validate_ai_response_format(raw_text, raw_text, task, from_code_block=from_code_block)
         if fmt_err:
-            sig_raw = hash((task, raw_text.strip()))
-            PROCESSED.add(sig_raw)
-            STATE["retries"] += 1
-            if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(target_proj, fmt_err.splitlines()[0])
-            return note_sent({"action": "reply", "text": fmt_err}, task)
-
-    eq3 = "=" * 3
-    end_tag = f"{eq3} END {eq3}"
-    done_tag = f"{eq3} DONE {eq3}"
-    trunc_advice = (
-        f"????? ????????? ? ?????, ?????? ???? ?? ?????????:\n"
-        f"1) ?????? ??? ?? ??? ????????? ????? (?????? ????? ?????? ? ????? ?????? ????? {eq3} CREATE: ?????_??????.py {eq3} ? ?????????? ???);\n"
-        f"2) ???? ???? ?? ?????? ????? {eq3} CREATE: ????/????.py {eq3} + {eq3} APPEND: ????/????.py {eq3} (???????? ?? 140 ?????);\n"
-        f"3) ??? ????????? ????????? ????????????? ????? ????????? ???????? {eq3} PATCH: ????/????.py {eq3}."
-    )
-    has_raw_end = bool(re.search(r"===\s*END\s*===", raw_text))
-    if has_raw_end:
-        fmt_err = validate_ai_response_format(raw_text, raw_text, task, from_code_block=from_code_block)
-        if fmt_err:
+            log_error(f"Отклонено по формату: {fmt_err.splitlines()[0]}", project=target_proj.name, also_print=True)
             PROCESSED.add(hash((task, raw_text.strip())))
             STATE["retries"] += 1
             if STATE["retries"] >= MAX_RETRIES:
@@ -388,25 +454,28 @@ def handle_step(data: dict) -> dict:
     source = auto_close_unclosed_blocks(raw_text)
     sig = hash((task, source.strip()))
     if sig in PROCESSED:
+        log_step(f"Отклонено как дубликат от {wid}", project=target_proj.name, also_print=True)
         stalled = check_stalled_or_broken(source, STATE, PROCESSED, MAX_RETRIES, log, lambda r: _fail_and_next(target_proj, r), is_duplicate=True)
         return stalled or {"action": "wait"}
 
-    if not has_raw_end and done_tag not in raw_text:
-        fmt_err = validate_ai_response_format(raw_text, source, task, from_code_block=from_code_block)
-        if fmt_err:
-            PROCESSED.add(sig)
-            STATE["retries"] += 1
-            if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(target_proj, f"????? ????????? ?? ????? (??? {end_tag})")
-            return note_sent({"action": "reply", "text": f"?? ????? ????????? ?? ????? (??? {end_tag}).\n{trunc_advice}\n\n{fmt_err}"}, task)
-
-    unclosed_err = check_unclosed_tags(source, task)
-    if unclosed_err:
+    trunc_advice = _build_truncation_advice()
+    if not has_raw_end and _DONE_TAG not in raw_text:
+        log_error("Отклонено: ответ оборван (нет === END ===)", project=target_proj.name, also_print=True)
         PROCESSED.add(sig)
         STATE["retries"] += 1
         if STATE["retries"] >= MAX_RETRIES:
-            return _fail_and_next(target_proj, f"????? ????????? ?? {end_tag}")
+            return _fail_and_next(target_proj, f"Ответ оборвался по длине (нет {_END_TAG})")
+        return note_sent({"action": "reply", "text": f"⚠️ Ответ оборвался по длине (нет {_END_TAG}).\n{trunc_advice}"}, task)
+
+    unclosed_err = check_unclosed_tags(source, task)
+    if unclosed_err:
+        log_error(f"Отклонено (незакрытые теги): {unclosed_err.splitlines()[0]}", project=target_proj.name, also_print=True)
+        PROCESSED.add(sig)
+        STATE["retries"] += 1
+        if STATE["retries"] >= MAX_RETRIES:
+            return _fail_and_next(target_proj, f"Ответ оборвался до {_END_TAG}")
         return note_sent({"action": "reply", "text": f"{unclosed_err}\n\n{trunc_advice}"}, task)
+
     matches = BLOCK_RE.findall(source)
     if not matches:
         if _DONE_TAG in source:
@@ -428,12 +497,12 @@ def handle_step(data: dict) -> dict:
     cmd, rel_path, body = matches[-1]
     cmd = cmd.upper().strip()
     rel_path = rel_path.strip()
+    is_done = bool(_DONE_TAG in source and has_raw_end)
+    STATE["last_file"] = rel_path
     ensure_project_cwd(target_proj)
-    was_truncated = not has_raw_end
+    log_cmd(f"Команда {cmd} -> {rel_path} (done={is_done})", project=target_proj.name, file=rel_path, also_print=True)
 
     if cmd == "READ":
-        from code_indexer import read_file_slice
-
         clean_rel = re.sub(r"\s*[\[\(:]\s*\d+.*$", "", rel_path).strip()
         f = (target_proj / clean_rel).resolve()
         if not f.is_relative_to(target_proj.resolve()) or not f.exists():
@@ -454,60 +523,84 @@ def handle_step(data: dict) -> dict:
             task,
         )
 
+    if cmd == "ADD_TASKS":
+        new_lines = [ln.strip() for ln in body.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+        added = append_unique_tasks(target_proj, new_lines, default_project=rel_path or target_proj.name)
+        _mark_done_everywhere(target_proj, task, "SKIPPED", f"разбита на {added} подзадач")
+        STATE["current_task"] = None
+        log(f"🧩 Задача разбита на {added} подзадач [{target_proj.name}]")
+        nxt = _find_global_next_task(target_proj, switch_now=True)
+        if nxt:
+            t_proj, t_txt = nxt
+            return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
+        return {"action": "wait"}
+
     if cmd == "DELETE":
         f = (target_proj / rel_path).resolve()
         if f.is_relative_to(target_proj.resolve()) and f.exists():
             f.unlink()
             log(f"🗑 Удалён [{target_proj.name}]: {rel_path}")
     elif cmd == "PATCH":
-        if was_truncated:
-            saved_cnt = len(code.splitlines())
-            tail_preview = "\n".join(code.splitlines()[-3:])
-            bt = chr(96) * 3
-            log(f"?? ????????? ????? [{target_proj.name}]: {rel_path} ({saved_cnt} ?????), ????????? ???????? ???????????...")
-            export_context_doc(target_proj)
-            return note_sent({
-                "action": "reply",
-                "text": (
-                    f"? ?????? ????? {rel_path} ????????? ({saved_cnt} ?????), ?? ???? ????????? ?? ????? (??? {end_tag} ??? ???????? ????? {MAX_LINES} ?????).\n"
-                    f"????????? ?????? ?????:\n{bt}\n{tail_preview}\n{bt}\n"
-                    f"{trunc_advice}\n"
-                    f"????? ???? ????? ????? ????????? ? ??????? {done_tag}."
-                ),
-            }, task)
-        if is_done and rel_path.endswith(".py"):
+        ok_p, msg_p = apply_patch(target_proj, rel_path, body)
+        if not ok_p:
+            log_error(f"Ошибка PATCH в '{rel_path}': {msg_p}", project=target_proj.name, file=rel_path, also_print=True)
+            STATE["retries"] += 1
+            if STATE["retries"] >= MAX_RETRIES:
+                return _fail_and_next(target_proj, f"Ошибка PATCH в {rel_path}")
+            return note_sent({"action": "reply", "text": msg_p}, task)
+        log(f"🩹 Патч применён [{target_proj.name}]: {rel_path}")
+    elif cmd in ("CREATE", "REPLACE_ALL", "OVERWRITE", "APPEND", "UPDATE"):
+        mode = "append" if cmd == "APPEND" else "write"
+        ok_w, msg_w = write_with_backup(target_proj, rel_path, body, mode=mode)
+        if not ok_w:
+            log_error(f"Ошибка {cmd} в '{rel_path}': {msg_w}", project=target_proj.name, file=rel_path, also_print=True)
+            STATE["retries"] += 1
+            if STATE["retries"] >= MAX_RETRIES:
+                return _fail_and_next(target_proj, f"Ошибка {cmd} в {rel_path}")
+            return note_sent({"action": "reply", "text": msg_w}, task)
+        log(f"✅ Сохранён [{target_proj.name}]: {rel_path}")
+
+    if rel_path.endswith(".py") and cmd != "DELETE":
+        if rel_path not in STATE["modified_py_files"]:
+            STATE["modified_py_files"].append(rel_path)
+        if is_done:
             full_code = (target_proj / rel_path).read_text("utf-8", errors="ignore")
             ok_full, err_full = validate_code(rel_path, full_code, max_lines=9999, check_ast=True)
             if not ok_full:
+                log_error(f"Ошибка AST в {rel_path}: {err_full}", project=target_proj.name, file=rel_path, also_print=True)
                 return note_sent({"action": "reply", "text": f"⚠️ Итоговый файл {rel_path} содержит ошибку: {err_full}"}, task)
+        try:
+            sync_project_guide(target_proj)
+        except Exception:
+            pass
 
-        log(f"✅ Сохранён [{target_proj.name}]: {rel_path}")
-
+    t_doc = time.perf_counter()
     export_context_doc(target_proj)
-    git_commit(target_proj, f"ai: {cmd} {rel_path}")
+    log_step("export_context_doc", project=target_proj.name, elapsed_ms=(time.perf_counter() - t_doc) * 1000, also_print=True)
 
-    if _DONE_TAG in source and not was_truncated:
+    t_git = time.perf_counter()
+    git_commit(target_proj, f"ai: {cmd} {rel_path}")
+    log_step(f"git_commit ({cmd} {rel_path})", project=target_proj.name, elapsed_ms=(time.perf_counter() - t_git) * 1000, also_print=True)
+
+    if is_done:
         py_files = list(dict.fromkeys(STATE.get("modified_py_files", [])))
-        if rel_path.endswith(".py") and cmd != "DELETE" and rel_path not in py_files:
-            py_files.append(rel_path)
-        for py_rel in py_files:
-            py_path = (target_proj / py_rel).resolve()
-            if not py_path.is_file():
-                continue
-            try:
-                ast.parse(py_path.read_text("utf-8", errors="ignore"), filename=py_rel)
-            except SyntaxError as exc:
-                err_hint = f"{py_rel}:{exc.lineno or '?'}:{exc.offset or '?'} — {exc.msg}"
-                STATE["retries"] += 1
-                if STATE["retries"] >= MAX_RETRIES:
-                    return _fail_and_next(target_proj, f"SyntaxError в {err_hint}")
-                return note_sent(
-                    {
-                        "action": "reply",
-                        "text": f"⚠️ DONE отклонён: синтаксическая ошибка в {err_hint}. Исправь файл через PATCH или REPLACE_ALL и повтори {_DONE_TAG}.",
-                    },
-                    task,
-                )
+        ok_test, test_err = _run_project_post_test(target_proj, py_files)
+        if not ok_test:
+            STATE["retries"] += 1
+            if STATE["retries"] >= MAX_RETRIES:
+                return _fail_and_next(target_proj, test_err.splitlines()[0])
+            bt = chr(96) * 3
+            return note_sent(
+                {
+                    "action": "reply",
+                    "text": (
+                        f"⚠️ DONE отклонён — пост-тест проекта {target_proj.name} упал:\n"
+                        f"{bt}\n{test_err}\n{bt}\n"
+                        f"Прочитай проблемный файл (через {_EQ3} READ: путь/файл [start, end] {_EQ3}), исправь ошибку через {_EQ3} PATCH: ... {_EQ3} и повтори {_DONE_TAG}."
+                    ),
+                },
+                task,
+            )
         STATE["modified_py_files"] = []
         _mark_done_everywhere(target_proj, task, "DONE")
         STATE["current_task"] = None
@@ -522,4 +615,6 @@ def handle_step(data: dict) -> dict:
         log("🏁 Очередь пуста — все задачи выполнены (ожидание новых задач)!")
         return {"action": "reply", "text": "🏁 Очередь пуста (0 задач) — все задачи успешно выполнены! Добавляйте следующие и жмите Старт."}
 
+    elapsed_step = (time.perf_counter() - t_step_start) * 1000
+    log_step(f"Шаг завершён: {cmd} {rel_path}", project=target_proj.name, elapsed_ms=elapsed_step, also_print=True)
     return note_sent({"action": "reply", "text": f"✅ {cmd} {rel_path} выполнен. Продолжай задачу ({task}) или завершай с {_DONE_TAG}."}, task)

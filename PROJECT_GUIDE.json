@@ -52,7 +52,9 @@
       "_find_global_next_task(current_proj: Path, switch_now: bool=...) -> tuple": "",
       "_mark_done_everywhere(target_proj: Path, task: str, status: str=..., reason: str=...) -> None": "",
       "_fail_and_next(proj: Path, reason: str) -> dict": "",
-      "validate_ai_response_format(raw_text: str, source: str, task: str) -> str | None": ""
+      "validate_ai_response_format(raw_text: str, source: str, task: str) -> str | None": "",
+      "_run_project_post_test(target_proj: Path, modified_py: list": "",
+      "_build_truncation_advice(rel_path: str | None=..., saved_lines: int=..., tail_preview: str=...) -> str": ""
     }
   },
   "core/factory_kernel.py": {
@@ -529,7 +531,8 @@
     "description": "Модуль test_integrity.py",
     "items": {
       "test_core_files_valid_syntax()": "",
-      "test_core_modules_importable()": ""
+      "test_core_modules_importable()": "",
+      "test_validate_ai_response_format_and_truncation()": ""
     }
   },
   "tracker_excel.py": {

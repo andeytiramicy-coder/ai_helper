@@ -447,18 +447,43 @@ def _enqueue_autofix_tasks(proj_name: str, verify_info: dict) -> None:
         pass
 
 
-def diagnose_stall_reason() -> str:
+def diagnose_stall_reason(max_age_sec: int = 120) -> str:
+    import re
     import urllib.request
 
     if (BASE_DIR / "STOP.flag").exists():
         return "Активен файл STOP.flag (ручной стоп)."
+
+    now = datetime.now()
+    now_ts = now.timestamp()
+
     for log_name in ("crash_log.txt", "boot_crash.log", "autopilot.log", "run.log"):
         lf = BASE_DIR / log_name
-        if lf.exists():
+        if not lf.exists():
+            continue
+        try:
+            # 1. Игнорируем файлы, которые не менялись дольше max_age_sec
+            if (now_ts - lf.stat().st_mtime) > max_age_sec:
+                continue
             tail = lf.read_text("utf-8", errors="ignore").splitlines()[-25:]
-            for line in reversed(tail):
-                if any(k in line for k in ("SyntaxError", "Traceback", "ValueError", "ImportError", "NameError", "IndentationError")):
-                    return f"Сбой в {log_name}: {line.strip()[:160]}"
+        except Exception:
+            continue
+
+        for line in reversed(tail):
+            # 2. Если в строке есть [HH:MM:SS], проверяем, что запись свежая
+            m = re.match(r"^\[(\d{2}):(\d{2}):(\d{2})\]", line.strip())
+            if m:
+                hh, mm, ss = map(int, m.groups())
+                line_dt = now.replace(hour=hh, minute=mm, second=ss, microsecond=0)
+                age = (now - line_dt).total_seconds()
+                if age < -43200:  # переход через полночь
+                    age += 86400
+                if age > max_age_sec or age < -10:
+                    continue
+
+            if any(k in line for k in ("SyntaxError", "Traceback", "ValueError", "ImportError", "NameError", "IndentationError")):
+                return f"Сбой в {log_name}: {line.strip()[:160]}"
+
     try:
         raw = urllib.request.urlopen("http://127.0.0", timeout=2).read().decode("utf-8")
         st = json.loads(raw)
