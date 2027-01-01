@@ -105,6 +105,15 @@
       "extract_command(raw_text: str, code_block: str | None=...) -> dict": "Извлекает одну команду автопилота из ответа ИИ без внешних зависимостей."
     }
   },
+  "core/plugin_bus.py": {
+    "description": "Модуль plugin_bus.py",
+    "items": {
+      "PluginBus": "Безопасный загрузчик и диспетчер хуков для модулей в plugins/*.py.",
+      "__init__(self, plugins_dir: Path | str | None=...) -> None": "",
+      "load_plugins(self) -> list": "Загружает все .py файлы из папки плагинов с изоляцией ошибок.",
+      "run_hook(self, hook_name: str, ctx: dict": "Вызывает функцию hook_name(ctx) у всех загруженных плагинов без падения ядра."
+    }
+  },
   "core/response_guard.py": {
     "description": "Модуль response_guard.py",
     "items": {
