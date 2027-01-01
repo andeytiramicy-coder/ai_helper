@@ -117,6 +117,7 @@ def build_hub_widgets(app, core_services: dict) -> None:
     tools_cfg = [
         ("btn_push_all", tr("push_all"), "#7c3aed", lambda: (_close_settings_drawer(), app.push_all_git()), tr("tool.push_all_desc", "Pushes changes of all whitelisted projects to GitHub")),
         ("btn_excel", tr("excel_tracker"), "#0284c7", lambda: (_close_settings_drawer(), app.open_excel()), tr("tool.excel_desc", "Opens the Excel spreadsheet with full task history")),
+        ("btn_tokens", "📊 Токены", "#0f766e", lambda: (_close_settings_drawer(), __import__("hub_actions").open_token_stats_dialog(app)), "Показывает расход токенов за 1ч/3ч, мысли и топ просадок"),
         ("btn_ai_prompt", tr("ai_prompt"), "#0d9488", lambda: (app.copy_ai_system_prompt(), _close_settings_drawer()), tr("tool.prompt_desc", "Copies the system prompt for a new AI chat session")),
         ("btn_crash_log", "📄 Crash Log", "#b91c1c", lambda: (_close_settings_drawer(), _show_crash_log_in_terminal()), tr("tool.crash_desc", "Prints recent startup errors into the bottom log")),
     ]

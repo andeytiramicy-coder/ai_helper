@@ -340,7 +340,9 @@
       "start_proj_process(app, proj: str) -> None": "",
       "run_stress_test_action(app) -> None": "",
       "open_excel_action() -> None": "",
-      "retry_task_from_ui(app, project: str, task_text: str) -> None": ""
+      "retry_task_from_ui(app, project: str, task_text: str) -> None": "",
+      "_collect_token_report(usage_file: Path) -> tuple": "",
+      "open_token_stats_dialog(app) -> None": ""
     }
   },
   "hub_builders.py": {

@@ -244,3 +244,79 @@ def open_excel_action() -> None:
     export_tracker_excel()
     if TRACKER_XLSX.exists():
         os.startfile(str(TRACKER_XLSX))
+
+
+def _collect_token_report(usage_file: Path) -> tuple[str, str]:
+    import json
+    import time
+
+    now_ts = time.time()
+    win_1h = win_3h = total_b = think_t = read_t = patch_t = err_t = 0
+    summaries: list[dict] = []
+    alerts: list[str] = []
+    if usage_file.exists():
+        for raw in usage_file.read_text("utf-8", errors="replace").splitlines():
+            if not raw.strip():
+                continue
+            try:
+                rec = json.loads(raw)
+            except Exception:
+                continue
+            if rec.get("event") == "TASK_SUMMARY":
+                summaries.append(rec)
+                continue
+            sb = int(rec.get("step_burned") or 0)
+            ep = float(rec.get("epoch") or 0)
+            total_b += sb
+            win_1h += sb if ep >= now_ts - 3600 else 0
+            win_3h += sb if ep >= now_ts - 10800 else 0
+            think_t += int(rec.get("thinking_tokens") or 0)
+            cat = str(rec.get("category") or "OTHER")
+            direct = int(rec.get("input_tokens") or 0) + int(rec.get("thinking_tokens") or 0) + int(rec.get("output_tokens") or 0)
+            if cat == "FILE_READ":
+                read_t += direct
+            elif cat == "PATCH_CODE":
+                patch_t += direct
+            elif cat == "ERRORS":
+                err_t += direct
+            for al in rec.get("alerts") or []:
+                alerts.append(f"[{rec.get('ts', '')}] {rec.get('project', '')}: {al}")
+    summaries.sort(key=lambda x: int(x.get("total_burned") or 0), reverse=True)
+    hdr_txt = (
+        f"⏱ 1ч: {win_1h:,} tok | 3ч: {win_3h:,} tok | Всего: {total_b:,} tok\n"
+        f"🧠 Мысли: ~{think_t:,} | 📖 Чтение: {read_t:,} | 🩹 Код: {patch_t:,} | ⚠️ Ошибки: {err_t:,}"
+    )
+    body = ["=== 🔥 ТОП САМЫХ ДОРОГИХ ЗАДАЧ ==="]
+    for i, s in enumerate(summaries[:10], 1):
+        body.append(
+            f"  {i}. [{s.get('project', '?')}] {int(s.get('total_burned', 0)):,} tok "
+            f"(Мысли ~{int(s.get('thinking_tokens', 0)):,}, READ: {s.get('read_count', 0)}, Пик: {s.get('top_sink', 'OTHER')}) — {s.get('task', '')}"
+        )
+    if not summaries:
+        body.append("  (Пока нет завершённых задач в token_usage.jsonl)")
+    body.append("\n=== 🚨 ПОСЛЕДНИЕ АЛЕРТЫ ПРОСАДОК ===")
+    body.extend([f"  • {a}" for a in alerts[-12:][::-1]] or ["  (Просадок пока нет)"])
+    return hdr_txt, "\n".join(body)
+
+
+def open_token_stats_dialog(app) -> None:
+    usage_file = HELPER_DIR / "token_usage.jsonl"
+    hdr_txt, body_txt = _collect_token_report(usage_file)
+    app.update_idletasks()
+    dlg = tk.Toplevel(app)
+    dlg.title("📊 Статистика токенов (token_usage.jsonl)")
+    w, h = 720, 460
+    x = app.winfo_rootx() + max(0, (app.winfo_width() - w) // 2)
+    y = app.winfo_rooty() + max(0, (app.winfo_height() - h) // 2)
+    dlg.geometry(f"{w}x{h}+{x}+{y}")
+    dlg.configure(bg="#0f172a")
+    dlg.transient(app)
+    tk.Label(dlg, text=hdr_txt, bg="#1e293b", fg="#38bdf8", font=("Segoe UI", 9, "bold"), justify=tk.LEFT, padx=10, pady=8).pack(fill=tk.X, padx=10, pady=(10, 6))
+    txt = tk.Text(dlg, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, wrap=tk.WORD, padx=10, pady=8)
+    txt.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 8))
+    txt.insert("1.0", body_txt)
+    txt.configure(state=tk.DISABLED)
+    bar = tk.Frame(dlg, bg="#0f172a")
+    bar.pack(fill=tk.X, padx=10, pady=(0, 10))
+    tk.Button(bar, text="🗑 Очистить", bg="#991b1b", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=4, command=lambda: (usage_file.write_text("", encoding="utf-8") if usage_file.exists() else None, dlg.destroy(), open_token_stats_dialog(app))).pack(side=tk.LEFT)
+    tk.Button(bar, text="Закрыть", bg="#334155", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=4, command=dlg.destroy).pack(side=tk.RIGHT)
