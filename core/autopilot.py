@@ -25,7 +25,8 @@ import threading
 import time
 from api_actions import dispatch_post
 from detailed_logger import log_error, log_event, log_http, log_step
-from engine import LOGS, PROJECTS_ROOT, STATE, _find_global_next_task, _get_projects_tree, get_active_workers, get_project_dir, log, start_task_prompt
+from engine import LOGS, PROJECTS_ROOT, STATE, _fail_and_next, _find_global_next_task, _get_projects_tree, get_active_workers, get_project_dir, log, start_task_prompt
+from nudge_guard import maybe_nudge, reset_nudge
 from text_codec import fix_mojibake
 from file_ops import CODE_EXTS
 from git_export import build_project_zip
@@ -161,13 +162,30 @@ def _auto_queue_loop() -> None:
                 log_step("STATE -> обнаружен STOP.flag, автопилот переведён на паузу", also_print=False)
             STATE["paused"] = True
             STATE["current_task"] = None
+            reset_nudge()
             continue
         if was_stopped:
             was_stopped = False
             log_step("STATE -> STOP.flag удалён, возобновление проверки очереди", also_print=False)
+        if STATE.get("manual_stop"):
+            continue
         try:
-            if not STATE.get("current_task") and not STATE.get("paused"):
-                _find_global_next_task(get_project_dir())
+            base_proj = get_project_dir()
+            cur_task = STATE.get("current_task")
+            if not cur_task:
+                if not STATE.get("paused") or STATE.get("idle_paused"):
+                    nxt = _find_global_next_task(base_proj, switch_now=True)
+                    if nxt:
+                        STATE["paused"] = False
+                        STATE["idle_paused"] = False
+                        log("⚡ Автопилот обнаружил задачи при простое — пробуждение конвейера!")
+            elif not STATE.get("paused"):
+                nudge_res = maybe_nudge(cur_task)
+                if isinstance(nudge_res, dict) and nudge_res.get("action") == "fail_task":
+                    reason = str(nudge_res.get("reason") or "Превышен лимит пинков (3)")
+                    log(f"⏭️ {reason} — перевод задачи в FAILED и переход к следующей")
+                    reset_nudge()
+                    _fail_and_next(base_proj, reason)
         except Exception as exc:
             log_error(f"Сбой в фоновом цикле _auto_queue_loop: {exc}", also_print=False)
 
