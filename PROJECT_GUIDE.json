@@ -66,7 +66,8 @@
       "validate_ai_response_format(raw_text: str, source: str, task: str) -> str | None": "",
       "_run_project_post_test(target_proj: Path, modified_py: list": "",
       "_build_truncation_advice(rel_path: str | None=..., saved_lines: int=..., tail_preview: str=...) -> str": "",
-      "_strip_err_tail(t: str) -> str": ""
+      "_strip_err_tail(t: str) -> str": "",
+      "_extract_mentioned_files_context(target_proj: Path, clean_task: str) -> str": ""
     }
   },
   "core/executor.py": {

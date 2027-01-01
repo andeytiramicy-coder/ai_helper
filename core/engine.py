@@ -262,6 +262,31 @@ def _find_global_next_task(current_proj: Path, switch_now: bool = False) -> tupl
     return None
 
 
+def _extract_mentioned_files_context(target_proj: Path, clean_task: str) -> str:
+    found_paths: list[str] = []
+    seen: set[str] = set()
+    root_resolved = target_proj.resolve()
+    for m in re.finditer(r"([A-Za-z0-9_./\\-]+\.(?:py|js|json|html|css))\b", clean_task, re.IGNORECASE):
+        raw_rel = m.group(1).replace("\\", "/").lstrip("./")
+        if raw_rel in seen:
+            continue
+        seen.add(raw_rel)
+        cand = (target_proj / raw_rel).resolve()
+        if cand.is_relative_to(root_resolved) and cand.is_file():
+            found_paths.append(raw_rel)
+    if not found_paths:
+        return ""
+    blocks: list[str] = []
+    budget = 14000
+    for rel in found_paths[:4]:
+        if budget <= 500:
+            break
+        slice_txt = read_file_slice(target_proj / rel, rel, default_window=260, max_chars=min(7000, budget))
+        blocks.append(slice_txt)
+        budget -= len(slice_txt)
+    return "\n\n".join(blocks)
+
+
 def start_task_prompt(proj: Path, task: str) -> str:
     target_proj, clean_task = parse_project_task(task, proj)
     _switch_active_project(target_proj, reason="🔄 Переключение на указанный проект")
@@ -276,12 +301,16 @@ def start_task_prompt(proj: Path, task: str) -> str:
     except Exception:
         pass
     arch_brief = build_architecture_brief(target_proj, stack_str=stack_str)
+    preloaded_files = _extract_mentioned_files_context(target_proj, clean_task)
+    if preloaded_files:
+        files_section = f"Предзагруженные файлы из задачи:\n{preloaded_files}"
+    else:
+        files_section = f"Файлы проекта: {_list_project_files(target_proj)}"
     prompt_out = (
         f"Проект: {target_proj.name} ({target_proj})\n"
         f"Стек: {stack_str}\n"
         f"{arch_brief}\n"
-        f"Подсказка: для изучения сигнатур классов и функций запроси {_EQ3} READ: PROJECT_GUIDE.json {_EQ3}\n"
-        f"Файлы проекта: {_list_project_files(target_proj)}\n"
+        f"{files_section}\n"
         f"Задача: {clean_task}\n"
         f"Отвечай строго 1 командой в блоке ```python ... ``` (READ / CREATE / REPLACE_ALL / APPEND / PATCH), "
         f"закрывай {_END_TAG} и ставь {_EQ3} NEXT: дальше {_EQ3} или {_DONE_TAG}."
