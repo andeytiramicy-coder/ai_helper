@@ -589,9 +589,10 @@ class AIControlCenter(tk.Tk):
         task = self._get_selected_task_text()
         if not task:
             return
-        reset_task_record(self.current_project, task)
-        sync_all_history()
-        self.select_project(self.current_project, force=True)
+        from hub_actions import retry_task_from_ui
+        retry_task_from_ui(self, self.current_project, task)
+        if hasattr(self, "set_factory_running"):
+            self.set_factory_running(True)
         self._log(f"🔄 Задача возвращена в очередь [{self.current_project}]: {task}")
 
     def delete_selected_task(self) -> None:
