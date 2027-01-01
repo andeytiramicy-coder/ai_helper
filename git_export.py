@@ -148,6 +148,36 @@ def git_push_all_projects(projects_root: Path) -> str:
 
 _WARNED_NOT_ALLOWED: set[str] = set()
 
+def auto_commit_verified(target_proj: Path | str, task_text: str) -> tuple[bool, str]:
+    """Безопасный git add -A && git commit с текстом задачи только при наличии изменений."""
+    proj = Path(target_proj).resolve()
+    if not proj.exists() or not proj.is_dir():
+        return False, "Проект не найден"
+
+    _ensure_gitignore(proj)
+    if not (proj / ".git").exists():
+        _run_silent(["git", "init"], cwd=proj)
+    _ensure_git_identity(proj)
+
+    status_res = _run_silent(["git", "status", "--porcelain"], cwd=proj)
+    if status_res.returncode != 0:
+        return False, (status_res.stderr or status_res.stdout or "git status error").strip()
+    if not status_res.stdout.strip():
+        return False, "Нет изменений для коммита"
+
+    _run_silent(["git", "add", "-A"], cwd=proj)
+    clean_task = " ".join((task_text or "").strip().split())
+    if len(clean_task) > 160:
+        clean_task = clean_task[:157] + "..."
+    commit_msg = f"verified({proj.name}): {clean_task}" if clean_task else f"verified({proj.name}): task completed"
+
+    commit_res = _run_silent(["git", "commit", "-m", commit_msg], cwd=proj)
+    if commit_res.returncode == 0:
+        return True, commit_msg
+    err = (commit_res.stderr or commit_res.stdout or "").strip()
+    return False, err or f"git commit exit code {commit_res.returncode}"
+
+
 def git_push_repo_async(proj: Path, log_fn=print, silent_skip: bool = True) -> None:
     def _worker() -> None:
         try:

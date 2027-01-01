@@ -275,7 +275,8 @@
       "_update_readme_architecture(proj: Path) -> None": "",
       "_ensure_github_remote(proj: Path) -> tuple": "",
       "git_push_repo(proj: Path, remote: str=...) -> str": "",
-      "git_push_all_projects(projects_root: Path) -> str": ""
+      "git_push_all_projects(projects_root: Path) -> str": "",
+      "auto_commit_verified(target_proj: Path | str, task_text: str) -> tuple": "Безопасный git add -A && git commit с текстом задачи только при наличии изменени"
     }
   },
   "github_whitelist.py": {
