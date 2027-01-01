@@ -334,7 +334,8 @@
       "stop_proj_process(app, proj: str) -> None": "",
       "start_proj_process(app, proj: str) -> None": "",
       "run_stress_test_action(app) -> None": "",
-      "open_excel_action() -> None": ""
+      "open_excel_action() -> None": "",
+      "retry_task_from_ui(app, project: str, task_text: str) -> None": ""
     }
   },
   "hub_builders.py": {

@@ -41,9 +41,10 @@ ENTRY_SCRIPTS = {
 
 def wake_autopilot_after_add() -> None:
     try:
-        stop_flag = HELPER_DIR / "STOP.flag"
-        if stop_flag.exists():
-            stop_flag.unlink()
+        for flag_name in ("STOP.flag", "PAUSE.flag", "pause.flag"):
+            flag_path = HELPER_DIR / flag_name
+            if flag_path.exists():
+                flag_path.unlink()
         import urllib.request
         url = "http://127.0.0.1" + ":8765/api/resume"
         req = urllib.request.Request(
@@ -55,6 +56,14 @@ def wake_autopilot_after_add() -> None:
         urllib.request.urlopen(req, timeout=1.5)
     except Exception:
         pass
+
+
+def retry_task_from_ui(app, project: str, task_text: str) -> None:
+    reset_task_record(project, task_text)
+    wake_autopilot_after_add()
+    threading.Thread(target=sync_all_history, daemon=True).start()
+    if app is not None and hasattr(app, "select_project"):
+        app.select_project(project, force=True)
 
 
 def open_add_task_dialog(app) -> None:
@@ -100,28 +109,22 @@ def open_add_task_dialog(app) -> None:
     def _save() -> None:
         raw_lines = [ln.strip() for ln in box.get("1.0", tk.END).splitlines() if ln.strip()]
         if raw_lines:
-            seen, unique_tagged = set(), []
-            for ln in raw_lines:
-                full = ln if ln.lower().startswith("проект:") else f"Проект: {app.current_project} | {ln}"
-                norm_key = re.sub(r"\s+", " ", full.lower())
-                if norm_key not in seen:
-                    seen.add(norm_key)
-                    unique_tagged.append(full)
+            tagged_lines = [
+                ln if ln.lower().startswith("проект:") else f"Проект: {app.current_project} | {ln}"
+                for ln in raw_lines
+            ]
             unified_dir = PROJECTS_ROOT / "ai_helper"
             unified_dir.mkdir(parents=True, exist_ok=True)
             tf = unified_dir / "tasks.txt"
             old = tf.read_text("utf-8") if tf.exists() else ""
-            existing_keys = {re.sub(r"\s+", " ", l.strip().lower()) for l in old.splitlines() if l.strip()}
-            to_add = [c for c in unique_tagged if re.sub(r"\s+", " ", c.lower()) not in existing_keys]
-            if to_add:
-                tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "\n".join(to_add) + "\n", encoding="utf-8")
-                for c in to_add:
-                    m = re.match(r"^Проект\s*:\s*([A-Za-z0-9_.-]+)\s*\|", c, re.IGNORECASE)
-                    target_p = m.group(1) if m else app.current_project
-                    record_task_event(target_p, c, "В ОЧЕРЕДИ")
-                threading.Thread(target=sync_all_history, daemon=True).start()
-                threading.Thread(target=wake_autopilot_after_add, daemon=True).start()
-                app.select_project(app.current_project, force=True)
+            tf.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "\n".join(tagged_lines) + "\n", encoding="utf-8")
+            for c in tagged_lines:
+                m = re.match(r"^Проект\s*:\s*([A-Za-z0-9_.-]+)\s*\|", c, re.IGNORECASE)
+                target_p = m.group(1) if m else app.current_project
+                record_task_event(target_p, c, "В ОЧЕРЕДИ")
+            threading.Thread(target=sync_all_history, daemon=True).start()
+            threading.Thread(target=wake_autopilot_after_add, daemon=True).start()
+            app.select_project(app.current_project, force=True)
         dlg.destroy()
 
     bar = tk.Frame(dlg, bg="#0f172a")
