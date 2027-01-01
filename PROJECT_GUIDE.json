@@ -33,7 +33,8 @@
       "_parse_py_outline(py_path: Path, project_dir: Path | None=...) -> tuple": "",
       "_first_doc_line(node: ast.AST, max_len: int=...) -> str": "",
       "_extract_ast_map(py_path: Path, project_dir: Path | None=...) -> tuple": "",
-      "sync_project_guide(project_dir: Path) -> bool": ""
+      "sync_project_guide(project_dir: Path) -> bool": "",
+      "build_architecture_brief(project_dir: Path, stack_str: str=...) -> str": "Формирует компактную архитектурную сводку проекта (стек, точки входа, ключевые м"
     }
   },
   "core/core_sandbox.py": {

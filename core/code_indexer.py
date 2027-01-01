@@ -225,6 +225,42 @@ def build_project_guide(project_dir: Path, target_files: list[str] | None = None
     return out
 
 
+def build_architecture_brief(project_dir: Path, stack_str: str = "") -> str:
+    """Формирует компактную архитектурную сводку проекта (стек, точки входа, ключевые модули)."""
+    if not project_dir.exists() or not project_dir.is_dir():
+        return "Архитектура: каталог проекта не найден."
+
+    entry_names = {
+        "main.py", "app.py", "run.py", "manage.py", "server.py", "index.py",
+        "autopilot.py", "desktop_hub.py", "index.js", "server.js", "main.ts", "Main.java",
+    }
+    entries: list[str] = []
+    key_modules: list[str] = []
+
+    for f in sorted(project_dir.rglob("*")):
+        if not f.is_file():
+            continue
+        rel_parts = f.relative_to(project_dir).parts
+        if any(part in SKIP_DIRS or part.startswith(".") for part in rel_parts):
+            continue
+        rel = f.relative_to(project_dir).as_posix()
+        if f.name in entry_names:
+            entries.append(rel)
+        if f.suffix in {".py", ".js", ".ts", ".java", ".cs", ".go", ".rs"} and len(key_modules) < 12:
+            key_modules.append(rel)
+
+    has_guide = (project_dir / "PROJECT_GUIDE.json").exists()
+    guide_status = "доступен" if has_guide else "будет создан при анализе"
+    lines = [
+        f"Архитектурная сводка ({project_dir.name}):",
+        f"• Стек: {stack_str or 'не определён'}",
+        f"• Точки входа: {', '.join(entries[:6]) if entries else 'не выделены'}",
+        f"• Ключевые модули: {', '.join(key_modules) if key_modules else 'нет'}",
+        f"• Карта PROJECT_GUIDE.json ({guide_status}) — перед сложными правками запроси карту модулей.",
+    ]
+    return "\n".join(lines)
+
+
 def sync_project_guide(project_dir: Path) -> bool:
     if not project_dir.exists() or not project_dir.is_dir():
         return False
