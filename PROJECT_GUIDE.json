@@ -320,6 +320,14 @@
       "atomic_write_py(target_path: Path, new_content: str) -> None": "Атомарно записывает валидный Python-файл через временный .py.tmp и os.replace()."
     }
   },
+  "guards/module_isolator.py": {
+    "description": "Модуль module_isolator.py",
+    "items": {
+      "_module_to_rel_path(module_name: str) -> str": "",
+      "_append_repair_task_to_end(rel_path: str, err: Exception) -> None": "",
+      "safe_import_or_fallback(module_name: str, fallback_obj: Any, queue_repair_fn: Callable": "Безопасно импортирует модуль; при сбое возвращает fallback_obj и ставит ремонт в"
+    }
+  },
   "guards/nudge_guard.py": {
     "description": "Monitors stalled browser workers and triggers recovery nudges when generation hangs. Depends on: time, threading",
     "items": {
