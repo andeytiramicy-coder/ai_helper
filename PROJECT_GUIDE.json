@@ -102,7 +102,8 @@
     "description": "Модуль parser.py",
     "items": {
       "_select_source(raw_text: str, code_block: str | None) -> str": "",
-      "extract_command(raw_text: str, code_block: str | None=...) -> dict": "Извлекает одну команду автопилота из ответа ИИ без внешних зависимостей."
+      "extract_command(raw_text: str, code_block: str | None=...) -> dict": "Извлекает одну команду автопилота из ответа ИИ без внешних зависимостей.",
+      "_pick_source(raw_text: str, code_block: str | None) -> str": ""
     }
   },
   "core/plugin_bus.py": {
