@@ -1,6 +1,8 @@
 from pathlib import Path
 import re
 
+from core.task_sanitizer import validate_task_sanity
+
 HELPER_DIR = Path(__file__).parent
 ACTIVE_FILE = HELPER_DIR / "active_project.txt"
 PROJECTS_ROOT = Path(r"C:\Projects")
@@ -23,6 +25,9 @@ def append_unique_tasks(tf: Path, raw_lines: list[str], max_batch: int = 8) -> i
     for raw in raw_lines:
         s = raw.strip()
         if not s or s.startswith("#"):
+            continue
+        is_sane, _reason = validate_task_sanity(s)
+        if not is_sane:
             continue
         key = normalize_task_key(s)
         if not key or key in seen:
