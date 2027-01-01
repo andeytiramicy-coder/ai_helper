@@ -186,6 +186,7 @@ ai_helper/
 │   ├── autopilot.log
 │   ├── autopilot.py
 │   ├── code_indexer.py
+│   ├── core_sandbox.py
 │   ├── crash_log.txt
 │   ├── engine.py
 │   ├── executor.py
