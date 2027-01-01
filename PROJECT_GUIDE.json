@@ -621,6 +621,12 @@
       "test_start_task_prompt_includes_architecture_and_guide(tmp_path: Path)": ""
     }
   },
+  "token_report.py": {
+    "description": "Модуль token_report.py",
+    "items": {
+      "build_token_report_text(log_path: Path | None=..., session_burned: int | None=...) -> str": "Формирует читаемый текстовый отчёт по расходу токенов (1ч, 3ч, сеанс, категории,"
+    }
+  },
   "token_tracker.py": {
     "description": "Модуль token_tracker.py",
     "items": {
@@ -666,6 +672,13 @@
     "description": "Code and plugin.yml templates for scaffolding PaperMC/Spigot Java plugins. Depends on: jar_builder_cfg.json",
     "items": {
       "render_readme(plugins_meta: list) -> str": ""
+    }
+  },
+  "worker_chat_rotator.py": {
+    "description": "Модуль worker_chat_rotator.py",
+    "items": {
+      "reset_worker_rotation(worker_id: str | None=...) -> None": "",
+      "apply_chat_rotation(data: dict": "Считает завершённые задачи на worker_id и каждые 2 задачи выставляет reset_chat="
     }
   }
 }

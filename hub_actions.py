@@ -316,7 +316,18 @@ def open_token_stats_dialog(app) -> None:
     txt.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 8))
     txt.insert("1.0", body_txt)
     txt.configure(state=tk.DISABLED)
+    def _copy_report() -> None:
+        from token_tracker import build_token_report_text
+        report = build_token_report_text(usage_file)
+        dlg.clipboard_clear()
+        dlg.clipboard_append(report)
+        dlg.update()
+        btn_copy.configure(text="✅ Скопировано!", bg="#15803d")
+        dlg.after(1500, lambda: btn_copy.winfo_exists() and btn_copy.configure(text="📋 Копировать отчёт", bg="#0284c7"))
+
     bar = tk.Frame(dlg, bg="#0f172a")
     bar.pack(fill=tk.X, padx=10, pady=(0, 10))
     tk.Button(bar, text="🗑 Очистить", bg="#991b1b", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=4, command=lambda: (usage_file.write_text("", encoding="utf-8") if usage_file.exists() else None, dlg.destroy(), open_token_stats_dialog(app))).pack(side=tk.LEFT)
+    btn_copy = tk.Button(bar, text="📋 Копировать отчёт", bg="#0284c7", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=4, cursor="hand2", command=_copy_report)
+    btn_copy.pack(side=tk.LEFT, padx=(8, 0))
     tk.Button(bar, text="Закрыть", bg="#334155", fg="#fff", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=12, pady=4, command=dlg.destroy).pack(side=tk.RIGHT)
