@@ -67,7 +67,8 @@
       "_run_project_post_test(target_proj: Path, modified_py: list": "",
       "_build_truncation_advice(rel_path: str | None=..., saved_lines: int=..., tail_preview: str=...) -> str": "",
       "_strip_err_tail(t: str) -> str": "",
-      "_extract_mentioned_files_context(target_proj: Path, clean_task: str) -> str": ""
+      "_extract_mentioned_files_context(target_proj: Path, clean_task: str) -> str": "",
+      "_find_large_mentioned_py(target_proj: Path, clean_task: str, limit: int=...) -> list": ""
     }
   },
   "core/executor.py": {
@@ -117,6 +118,13 @@
       "_select_source(raw_text: str, code_block: str | None) -> str": "",
       "extract_command(raw_text: str, code_block: str | None=...) -> dict": "Извлекает одну команду автопилота из ответа ИИ без внешних зависимостей.",
       "_pick_source(raw_text: str, code_block: str | None) -> str": ""
+    }
+  },
+  "core/patch_guard.py": {
+    "description": "Модуль patch_guard.py",
+    "items": {
+      "build_oversized_file_warning(target_proj: Path, clean_task: str, max_lines: int=...) -> str": "Возвращает предупреждение для промпта, если целевой файл превышает max_lines стр",
+      "check_patch_shrink_guard(filename: str, old_code: str, new_code: str, task: str=..., max_shrink_ratio: float=...) -> tuple": "Блокирует PATCH при потере >20% строк без явного намерения удалить код."
     }
   },
   "core/plugin_bus.py": {
@@ -612,7 +620,8 @@
       "finish_task(self, project: str, task: str, status: str=...) -> dict": "",
       "window_usage(self, minutes: int=...) -> int": "",
       "format_step_line(self, rec: dict": "",
-      "_append_jsonl(self, payload: dict": ""
+      "_append_jsonl(self, payload: dict": "",
+      "get_live_token_stats(current_task_id: str | None=...) -> dict": "Возвращает живую сводку расхода токенов за сеанс, час и текущую задачу."
     }
   },
   "tracker_excel.py": {

@@ -262,6 +262,29 @@ def _find_global_next_task(current_proj: Path, switch_now: bool = False) -> tupl
     return None
 
 
+MAX_PATCH_LINES = 220
+
+
+def _find_large_mentioned_py(target_proj: Path, clean_task: str, limit: int = MAX_PATCH_LINES) -> list[tuple[str, int]]:
+    large: list[tuple[str, int]] = []
+    seen: set[str] = set()
+    root_resolved = target_proj.resolve()
+    for m in re.finditer(r"([A-Za-z0-9_./\\-]+\.py)\b", clean_task, re.IGNORECASE):
+        raw_rel = m.group(1).replace("\\", "/").lstrip("./")
+        if raw_rel in seen:
+            continue
+        seen.add(raw_rel)
+        cand = (target_proj / raw_rel).resolve()
+        if cand.is_relative_to(root_resolved) and cand.is_file():
+            try:
+                line_cnt = len(cand.read_text(encoding="utf-8", errors="ignore").splitlines())
+            except Exception:
+                line_cnt = 0
+            if line_cnt > limit:
+                large.append((raw_rel, line_cnt))
+    return large
+
+
 def _extract_mentioned_files_context(target_proj: Path, clean_task: str) -> str:
     found_paths: list[str] = []
     seen: set[str] = set()
@@ -306,6 +329,14 @@ def start_task_prompt(proj: Path, task: str) -> str:
         files_section = f"Предзагруженные файлы из задачи:\n{preloaded_files}"
     else:
         files_section = f"Файлы проекта: {_list_project_files(target_proj)}"
+    large_py = _find_large_mentioned_py(target_proj, clean_task)
+    size_guard_note = ""
+    if large_py:
+        files_info = ", ".join(f"{rel} ({cnt} стр.)" for rel, cnt in large_py)
+        size_guard_note = (
+            f"\n⚠️ Файл > {MAX_PATCH_LINES} строк ({files_info}): запрещено дописывать в него новые функции/классы, "
+            "вынеси новый код в отдельный модуль через CREATE и подключи одной строкой импорта."
+        )
     prompt_out = (
         f"Проект: {target_proj.name} ({target_proj})\n"
         f"Стек: {stack_str}\n"
@@ -314,6 +345,7 @@ def start_task_prompt(proj: Path, task: str) -> str:
         f"Задача: {clean_task}\n"
         f"Отвечай строго 1 командой в блоке ```python ... ``` (READ / CREATE / REPLACE_ALL / APPEND / PATCH), "
         f"закрывай {_END_TAG} и ставь {_EQ3} NEXT: дальше {_EQ3} или {_DONE_TAG}."
+        f"{size_guard_note}"
     )
     STATE["last_prompt_text"] = prompt_out
     return prompt_out
