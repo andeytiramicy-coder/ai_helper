@@ -450,6 +450,27 @@ def handle_step(data: dict) -> dict:
         return {"action": "wait"}
 
     if not STATE.get("current_task"):
+        if raw_text.strip():
+            idle_src = auto_close_unclosed_blocks(raw_text)
+            idle_matches = BLOCK_RE.findall(idle_src)
+            if idle_matches:
+                i_cmd, i_rel, i_body = idle_matches[-1]
+                i_cmd = i_cmd.upper().strip()
+                if i_cmd == "ADD_TASKS":
+                    new_lines = [ln.strip() for ln in i_body.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+                    added = append_unique_tasks(base_proj, new_lines, default_project=i_rel.strip() or base_proj.name)
+                    if added > 0:
+                        STATE["idle_paused"] = False
+                        STATE["paused"] = False
+                        log(f"🧩 Принято {added} задач из чата — автопробуждение конвейера!")
+                        nxt_added = _find_global_next_task(base_proj, switch_now=True)
+                        if nxt_added:
+                            t_proj, t_txt = nxt_added
+                            return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
+                elif i_cmd in ("CREATE", "PATCH", "APPEND", "REPLACE_ALL", "OVERWRITE", "UPDATE", "DELETE"):
+                    log_step(f"Игнорирована команда {i_cmd} ({i_rel.strip()}): нет активной задачи", project=base_proj.name, also_print=True)
+                    return {"action": "wait"}
+
         nxt = _find_global_next_task(base_proj, switch_now=True)
         if not nxt:
             STATE["idle_paused"] = True
