@@ -280,6 +280,7 @@ ai_helper/
 ├── Start_AI_Control_Center.bat
 ├── start_worker.bat
 ├── strict_project.lock
+├── token_report.py
 ├── token_tracker.py
 ├── token_usage.jsonl
 ├── tracker_excel.py
@@ -289,5 +290,6 @@ ai_helper/
 ├── twilight_templates.py
 ├── watcher.log
 ├── watcher_config.json
-└── watcher_status.json
+├── watcher_status.json
+└── worker_chat_rotator.py
 ```
