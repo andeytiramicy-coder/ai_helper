@@ -17,7 +17,7 @@ import shutil
 import subprocess
 import sys
 import time
-from code_indexer import build_project_guide, read_file_slice, sync_project_guide
+from code_indexer import build_architecture_brief, build_project_guide, read_file_slice, sync_project_guide
 from core.core_sandbox import CoreTransactionError, core_safe_transaction
 from detailed_logger import format_code_context, log_cmd, log_error, log_step
 from factory_kernel import KERNEL
@@ -265,9 +265,17 @@ def start_task_prompt(proj: Path, task: str) -> str:
     STATE["retries"] = 0
     STATE["modified_py_files"] = []
     log(f"▶️ [{target_proj.name}] Старт: {task}")
+    stack_str = detect_stack(target_proj)
+    try:
+        sync_project_guide(target_proj)
+    except Exception:
+        pass
+    arch_brief = build_architecture_brief(target_proj, stack_str=stack_str)
     return (
         f"Проект: {target_proj.name} ({target_proj})\n"
-        f"Стек: {detect_stack(target_proj)}\n"
+        f"Стек: {stack_str}\n"
+        f"{arch_brief}\n"
+        f"Подсказка: для изучения сигнатур классов и функций запроси {_EQ3} READ: PROJECT_GUIDE.json {_EQ3}\n"
         f"Файлы проекта: {_list_project_files(target_proj)}\n"
         f"Задача: {clean_task}\n"
         f"Отвечай строго 1 командой в блоке ```python ... ``` (READ / CREATE / REPLACE_ALL / APPEND / PATCH), "
