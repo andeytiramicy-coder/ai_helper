@@ -278,6 +278,7 @@ ai_helper/
 ├── start_worker.bat
 ├── strict_project.lock
 ├── token_tracker.py
+├── token_usage.jsonl
 ├── tracker_excel.py
 ├── tunnel.log
 ├── tunnel.pid
