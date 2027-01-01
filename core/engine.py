@@ -437,6 +437,11 @@ def handle_step(data: dict) -> dict:
         return {"action": "wait"}
 
     if raw_text.strip():
+        from core.response_guard import is_echoed_format_error
+        if is_echoed_format_error(raw_text, code_block_raw):
+            log_step(f"Игнорировано эхо собственной ошибки формата от {wid}", project=base_proj.name, also_print=True)
+            update_worker_status(data, status="online")
+            return {"action": "wait"}
         preview = raw_text.strip().splitlines()[0][:90]
         log_step(f"Входящий шаг от {wid} (len={len(raw_text)}, head='{preview}')", project=base_proj.name, also_print=True)
 
