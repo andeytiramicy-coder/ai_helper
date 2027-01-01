@@ -195,6 +195,7 @@ ai_helper/
 │   ├── iphone_link.txt
 │   ├── mobile_url.txt
 │   ├── parser.py
+│   ├── patch_guard.py
 │   ├── plugin_bus.py
 │   ├── response_guard.py
 │   ├── run.log
