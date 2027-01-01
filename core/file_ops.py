@@ -5,6 +5,7 @@ import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from guards.iron_shield import atomic_write_py
 from text_codec import fix_mojibake
 
 PROJECTS_ROOT = Path(r"C:\Projects")
@@ -93,9 +94,14 @@ def write_with_backup(proj: Path, rel_path: str, content: str, append: bool = Fa
     if append and target.exists():
         old = target.read_text("utf-8", errors="ignore")
         sep = "\n" if old and not old.endswith("\n") else ""
-        target.write_text(old + sep + content, encoding="utf-8")
+        final_content = old + sep + content
     else:
-        target.write_text(content, encoding="utf-8")
+        final_content = content
+
+    if target.suffix.lower() == ".py":
+        atomic_write_py(target, final_content)
+    else:
+        target.write_text(final_content, encoding="utf-8")
     return target
 
 
@@ -116,7 +122,10 @@ def smart_delete(proj: Path, raw_target: str, body: str = "") -> tuple[bool, str
             return False, f"Неверный диапазон строк [{start}, {end}] для `{target.name}` (всего строк: {total})."
         _backup_file(proj, target)
         updated = "".join(lines[: start - 1] + lines[end:])
-        target.write_text(updated, encoding="utf-8")
+        if target.suffix.lower() == ".py":
+            atomic_write_py(target, updated)
+        else:
+            target.write_text(updated, encoding="utf-8")
         return True, f"Удалены строки {start}..{end} из {target.name}"
 
     if not clean_body or clean_body.lower() in ("пусто", "empty"):
@@ -142,7 +151,10 @@ def smart_delete(proj: Path, raw_target: str, body: str = "") -> tuple[bool, str
 
     _backup_file(proj, target)
     updated = src.replace(clean_body + "\n", "", 1) if (clean_body + "\n") in src else src.replace(clean_body, "", 1)
-    target.write_text(updated, encoding="utf-8")
+    if target.suffix.lower() == ".py":
+        atomic_write_py(target, updated)
+    else:
+        target.write_text(updated, encoding="utf-8")
     return True, f"Фрагмент удалён из {target.name}"
 
 
