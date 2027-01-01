@@ -491,7 +491,7 @@ def diagnose_stall_reason(max_age_sec: int = 120) -> str:
                 return f"Сбой в {log_name}: {line.strip()[:160]}"
 
     try:
-        raw = urllib.request.urlopen("http://127.0.0", timeout=2).read().decode("utf-8")
+        raw = urllib.request.urlopen("http://localhost:8765/api/state", timeout=2).read().decode("utf-8")
         st = json.loads(raw)
         if st.get("manual_stop"):
             return "Включён ручной стоп (manual_stop)."
@@ -515,7 +515,7 @@ def _wake_autopilot_bg() -> None:
     def _run() -> None:
         try:
             req = urllib.request.Request(
-                "http://127.0.0",
+                "http://localhost:8765",
                 data=b'{"action":"watcher_ping","status":"online"}',
                 headers={"Content-Type": "application/json"},
                 method="POST",

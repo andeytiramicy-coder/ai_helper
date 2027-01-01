@@ -1,3 +1,19 @@
+
+# --- SAFE_STDIO_FIX ---
+import os as _os, sys as _sys
+for _sn in ('stdout', 'stderr'):
+    try:
+        getattr(_sys, _sn).write(' \b')
+        getattr(_sys, _sn).flush()
+    except Exception:
+        setattr(_sys, _sn, open(_os.devnull, 'w', encoding='utf-8', errors='replace'))
+# --- END_SAFE_STDIO_FIX ---
+import os, sys
+for _s in ('stdout', 'stderr'):
+    try:
+        getattr(sys, _s).write('')
+    except Exception:
+        setattr(sys, _s, open(os.devnull, 'w', encoding='utf-8'))
 import crash_guard  # noqa: F401
 import os
 import subprocess
@@ -334,7 +350,7 @@ class AIControlCenter(tk.Tk):
             import urllib.request
             from task_watcher import diagnose_stall_reason
             try:
-                raw = urllib.request.urlopen("http://127.0.0.1:8765/api/state", timeout=2).read().decode("utf-8")
+                raw = urllib.request.urlopen("http://localhost:8765/api/state", timeout=2).read().decode("utf-8")
                 st = json.loads(raw)
                 logs = st.get("logs") or []
                 recent_step = any(any(m in ln for m in ("Прочитан", "Сохранён", "Патч применён", "Переписан", "Выполнено")) for ln in logs[-4:])
@@ -366,7 +382,7 @@ class AIControlCenter(tk.Tk):
     def _call_autopilot_api(self, endpoint: str, payload: dict | None = None) -> dict:
         import json
         import urllib.request
-        url = f"http://127.0.0.1:8765{endpoint}"
+        url = f"http://localhost:8765/{endpoint}"
         body = json.dumps(payload or {}).encode("utf-8")
         req = urllib.request.Request(
             url,

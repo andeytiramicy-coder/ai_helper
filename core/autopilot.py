@@ -1,3 +1,19 @@
+
+# --- SAFE_STDIO_FIX ---
+import os as _os, sys as _sys
+for _sn in ('stdout', 'stderr'):
+    try:
+        getattr(_sys, _sn).write(' \b')
+        getattr(_sys, _sn).flush()
+    except Exception:
+        setattr(_sys, _sn, open(_os.devnull, 'w', encoding='utf-8', errors='replace'))
+# --- END_SAFE_STDIO_FIX ---
+import os, sys
+for _s in ('stdout', 'stderr'):
+    try:
+        getattr(sys, _s).write('')
+    except Exception:
+        setattr(sys, _s, open(os.devnull, 'w', encoding='utf-8'))
 import crash_guard  # noqa: F401
 import json
 import os
@@ -105,7 +121,10 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", 0))
             raw_in = fix_mojibake(self.rfile.read(length).decode("utf-8", errors="replace")) if length else ""
             data = json.loads(raw_in) if raw_in else {}
-            from engine import handle_step
+            from engine import handle_step, STATE, PROCESSED
+            if data.get('action') == 'reset':
+                PROCESSED.clear(); STATE['current_task'] = None; STATE['retries'] = 0; STATE['paused'] = False; STATE['manual_stop'] = False
+                self._json({'ok': True, 'reset': True}); return
             for attempt in range(3):
                 try:
                     self._json(handle_step(data))
@@ -122,7 +141,10 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", 0))
         raw_in = fix_mojibake(self.rfile.read(length).decode("utf-8", errors="replace")) if length else ""
         data = json.loads(raw_in) if raw_in else {}
-        self._json(dispatch_post(path, data, self))
+        try:
+            self._json(dispatch_post(path, data, self))
+        except Exception as exc:
+            self._json({'ok': False, 'error': str(exc)})
 
     def log_message(self, *args): pass
 
@@ -184,6 +206,7 @@ if __name__ == "__main__":
         sys.exit(0)
 
     ThreadingHTTPServer.allow_reuse_address = True
+    ThreadingHTTPServer.handle_error = lambda self, req, addr: None
     p = get_project_dir()
     threading.Thread(target=watch_loop, daemon=True).start()
     threading.Thread(target=_auto_queue_loop, daemon=True).start()

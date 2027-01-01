@@ -86,7 +86,7 @@ def stop_single_service(app, key: str) -> None:
     app._log(f"⏹ {tr('svc.stopped', 'Service [{lbl}] stopped.', lbl=lbl)}")
 
 def call_autopilot_api(endpoint: str, payload: dict | None = None) -> dict | None:
-    url = f"http://127.0.0.1:8765{endpoint}"
+    url = f"http://localhost:8765/{endpoint}"
     try:
         if payload is not None:
             req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")

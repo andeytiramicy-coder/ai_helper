@@ -1,3 +1,13 @@
+
+# --- SAFE_STDIO_FIX ---
+import os as _os, sys as _sys
+for _sn in ('stdout', 'stderr'):
+    try:
+        getattr(_sys, _sn).write(' \b')
+        getattr(_sys, _sn).flush()
+    except Exception:
+        setattr(_sys, _sn, open(_os.devnull, 'w', encoding='utf-8', errors='replace'))
+# --- END_SAFE_STDIO_FIX ---
 import ast
 from datetime import datetime
 import json
@@ -144,7 +154,10 @@ def get_active_workers() -> list[dict]:
 def log(msg: str) -> None:
     clean_msg = fix_mojibake(msg)
     line = f"[{datetime.now().strftime('%H:%M:%S')}] {clean_msg}"
-    print(line, flush=True)
+    try:
+        print(line, flush=True)
+    except Exception:
+        pass
     LOGS.append(line)
     if len(LOGS) > 120:
         LOGS.pop(0)
@@ -270,7 +283,15 @@ def _mark_done_everywhere(target_proj: Path, task: str, status: str = "DONE", re
             mark_task_in_files(q_proj, STATE, task, status, reason)
 
 
+def _strip_err_tail(t: str) -> str:
+    for m in ('(?????? ???????:', '(ERROR:', '(WARNING:', '(???????:'):
+        idx = t.find(m)
+        if idx != -1:
+            t = t[:idx].rstrip()
+    return t
+
 def _fail_and_next(proj: Path, reason: str) -> dict:
+    reason = _strip_err_tail(str(reason)).split('. ??????:')[0].split('Task:')[0][:90].strip()
     cur = STATE.get("current_task")
     if cur:
         last_f = STATE.get("last_file") or "не определён"
@@ -400,6 +421,8 @@ def handle_step(data: dict) -> dict:
     cd_sec = int(data.get("cooldown_sec") or (60 if req_status == "cooldown" else 0))
     w_info = update_worker_status(data, status=req_status, cooldown_sec=cd_sec)
     wid = str(w_info.get("worker_id") or data.get("worker_id") or "tab")
+    if wid in ("default_worker", "test_worker"):
+        return {"action": "wait"}
 
     if raw_text.strip():
         preview = raw_text.strip().splitlines()[0][:90]
@@ -453,10 +476,17 @@ def handle_step(data: dict) -> dict:
 
     source = auto_close_unclosed_blocks(raw_text)
     sig = hash((task, source.strip()))
-    if sig in PROCESSED:
+    m_pre = BLOCK_RE.findall(source)
+    target_missing = False
+    if m_pre:
+        c_pre, p_pre, _ = m_pre[-1]
+        if c_pre.upper().strip() in ("CREATE", "REPLACE_ALL", "OVERWRITE"):
+            target_missing = not (target_proj / p_pre.strip()).exists()
+    if sig in PROCESSED and not target_missing:
         log_step(f"Отклонено как дубликат от {wid}", project=target_proj.name, also_print=True)
         stalled = check_stalled_or_broken(source, STATE, PROCESSED, MAX_RETRIES, log, lambda r: _fail_and_next(target_proj, r), is_duplicate=True)
         return stalled or {"action": "wait"}
+
 
     trunc_advice = _build_truncation_advice()
     if not has_raw_end and _DONE_TAG not in raw_text:
@@ -487,6 +517,7 @@ def handle_step(data: dict) -> dict:
             if nxt:
                 t_proj, t_txt = nxt
                 return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
+            STATE["idle_paused"] = True
             STATE["paused"] = True
             log("🏁 Очередь пуста — все задачи выполнены!")
             return {"action": "reply", "text": "🏁 Очередь пуста (0 задач) — все задачи успешно выполнены! Добавляйте следующие и жмите Старт."}
@@ -537,7 +568,7 @@ def handle_step(data: dict) -> dict:
 
     if cmd == "DELETE":
         f = (target_proj / rel_path).resolve()
-        if f.is_relative_to(target_proj.resolve()) and f.exists():
+        if f.is_relative_to(target_proj.resolve()) and f.is_file():
             f.unlink()
             log(f"🗑 Удалён [{target_proj.name}]: {rel_path}")
     elif cmd == "PATCH":
@@ -550,8 +581,11 @@ def handle_step(data: dict) -> dict:
             return note_sent({"action": "reply", "text": msg_p}, task)
         log(f"🩹 Патч применён [{target_proj.name}]: {rel_path}")
     elif cmd in ("CREATE", "REPLACE_ALL", "OVERWRITE", "APPEND", "UPDATE"):
-        mode = "append" if cmd == "APPEND" else "write"
-        ok_w, msg_w = write_with_backup(target_proj, rel_path, body, mode=mode)
+        try:
+            write_with_backup(target_proj, rel_path, body, append=(cmd == "APPEND"))
+            ok_w, msg_w = True, "OK"
+        except Exception as _e:
+            ok_w, msg_w = False, str(_e)
         if not ok_w:
             log_error(f"Ошибка {cmd} в '{rel_path}': {msg_w}", project=target_proj.name, file=rel_path, also_print=True)
             STATE["retries"] += 1
@@ -568,19 +602,28 @@ def handle_step(data: dict) -> dict:
             ok_full, err_full = validate_code(rel_path, full_code, max_lines=9999, check_ast=True)
             if not ok_full:
                 log_error(f"Ошибка AST в {rel_path}: {err_full}", project=target_proj.name, file=rel_path, also_print=True)
+                STATE["retries"] += 1
+                if STATE["retries"] >= MAX_RETRIES:
+                    return _fail_and_next(target_proj, f"Ошибка AST в {rel_path}: {err_full}")
                 return note_sent({"action": "reply", "text": f"⚠️ Итоговый файл {rel_path} содержит ошибку: {err_full}"}, task)
         try:
             sync_project_guide(target_proj)
         except Exception:
             pass
 
-    t_doc = time.perf_counter()
-    export_context_doc(target_proj)
-    log_step("export_context_doc", project=target_proj.name, elapsed_ms=(time.perf_counter() - t_doc) * 1000, also_print=True)
+    try:
+        t_doc = time.perf_counter()
+        export_context_doc(target_proj)
+        log_step("export_context_doc", project=target_proj.name, elapsed_ms=(time.perf_counter() - t_doc) * 1000, also_print=True)
+    except Exception as exc:
+        log_error(f"Ошибка export_context_doc: {exc}", project=target_proj.name, also_print=True)
 
-    t_git = time.perf_counter()
-    git_commit(target_proj, f"ai: {cmd} {rel_path}")
-    log_step(f"git_commit ({cmd} {rel_path})", project=target_proj.name, elapsed_ms=(time.perf_counter() - t_git) * 1000, also_print=True)
+    try:
+        t_git = time.perf_counter()
+        git_commit(target_proj, f"ai: {cmd} {rel_path}")
+        log_step(f"git_commit ({cmd} {rel_path})", project=target_proj.name, elapsed_ms=(time.perf_counter() - t_git) * 1000, also_print=True)
+    except Exception as exc:
+        log_error(f"Ошибка git_commit: {exc}", project=target_proj.name, also_print=True)
 
     if is_done:
         py_files = list(dict.fromkeys(STATE.get("modified_py_files", [])))

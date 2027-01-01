@@ -54,7 +54,8 @@
       "_fail_and_next(proj: Path, reason: str) -> dict": "",
       "validate_ai_response_format(raw_text: str, source: str, task: str) -> str | None": "",
       "_run_project_post_test(target_proj: Path, modified_py: list": "",
-      "_build_truncation_advice(rel_path: str | None=..., saved_lines: int=..., tail_preview: str=...) -> str": ""
+      "_build_truncation_advice(rel_path: str | None=..., saved_lines: int=..., tail_preview: str=...) -> str": "",
+      "_strip_err_tail(t: str) -> str": ""
     }
   },
   "core/factory_kernel.py": {
@@ -87,6 +88,13 @@
       "detect_stack(proj: Path) -> str": "",
       "export_context_doc(proj: Path) -> Path": "",
       "ensure_all_projects_context(root: Path=...) -> None": ""
+    }
+  },
+  "core/parser.py": {
+    "description": "Модуль parser.py",
+    "items": {
+      "_select_source(raw_text: str, code_block: str | None) -> str": "",
+      "extract_command(raw_text: str, code_block: str | None=...) -> dict": "Извлекает одну команду автопилота из ответа ИИ без внешних зависимостей."
     }
   },
   "core/response_guard.py": {

@@ -1,3 +1,13 @@
+
+# --- SAFE_STDIO_FIX ---
+import os as _os, sys as _sys
+for _sn in ('stdout', 'stderr'):
+    try:
+        getattr(_sys, _sn).write(' \b')
+        getattr(_sys, _sn).flush()
+    except Exception:
+        setattr(_sys, _sn, open(_os.devnull, 'w', encoding='utf-8', errors='replace'))
+# --- END_SAFE_STDIO_FIX ---
 import os
 import subprocess
 import sys
