@@ -657,18 +657,45 @@ def handle_step(data: dict) -> dict:
     log_tokens_step(_tok_rec, project=target_proj.name, also_print=True)
 
     if cmd == "READ":
-        clean_rel = re.sub(r"\s*[\[\(:]\s*\d+.*$", "", rel_path).strip()
-        f = (target_proj / clean_rel).resolve()
-        if not f.is_relative_to(target_proj.resolve()) or not f.exists():
-            return note_sent({"action": "reply", "text": f"Файл {clean_rel} не найден в {target_proj.name}. Доступные: {_list_project_files(target_proj)}"}, task)
+        read_targets = [
+            m_rel.strip()
+            for m_cmd, m_rel, _ in matches
+            if m_cmd.upper().strip() == "READ" and m_rel.strip()
+        ]
+        if not read_targets:
+            read_targets = [rel_path]
+        seen_reads: set[str] = set()
+        unique_reads: list[str] = []
+        for rt in read_targets:
+            if rt not in seen_reads:
+                seen_reads.add(rt)
+                unique_reads.append(rt)
 
-        slice_out = read_file_slice(f, rel_path, default_window=350, max_chars=16000)
-        log(f"📖 Прочитан [{target_proj.name}]: {rel_path}")
+        root_resolved = target_proj.resolve()
+        slices: list[str] = []
+        missing: list[str] = []
+        per_file_chars = max(4000, 18000 // max(1, len(unique_reads)))
+        for rt in unique_reads:
+            clean_rel = re.sub(r"\s*[\[\(:]\s*\d+.*$", "", rt).strip()
+            f = (target_proj / clean_rel).resolve()
+            if not f.is_relative_to(root_resolved) or not f.exists():
+                missing.append(clean_rel)
+                continue
+            slices.append(read_file_slice(f, rt, default_window=350, max_chars=per_file_chars))
+            log(f"📖 Прочитан [{target_proj.name}]: {rt}")
+
+        if not slices:
+            miss_str = ", ".join(missing) or rel_path
+            return note_sent(
+                {"action": "reply", "text": f"Файл(ы) {miss_str} не найдены в {target_proj.name}. Доступные: {_list_project_files(target_proj)}"},
+                task,
+            )
+
+        miss_note = f"\n⚠️ Не найдены: {', '.join(missing)}" if missing else ""
         reply_read = (
-            f"{slice_out}\n\n"
+            f"{chr(10).join(slices)}{miss_note}\n\n"
             f"Задача: {task}\n"
-            f"• Чтобы прочитать нужный диапазон строк, пиши: {_EQ3} READ: {clean_rel} [start, end] {_EQ3}\n"
-            f"• Когда нужный кусок прочитан, вноси точечную правку через: {_EQ3} PATCH: {clean_rel} {_EQ3}"
+            f"Продолжай: дочитай нужные строки ({_EQ3} READ: файл [start, end] {_EQ3}) или вноси правку ({_EQ3} PATCH/CREATE/REPLACE_ALL {_EQ3})."
         )
         STATE["last_prompt_text"] = reply_read
         return note_sent({"action": "reply", "text": reply_read}, task)
