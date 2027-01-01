@@ -212,12 +212,14 @@
                 setHud('📤 Отправляю задачу в чат...', '#38bdf8');
                 setPromptText(inputEl, prompt);
                 await new Promise(r => setTimeout(r, 400));
+                const genStartMs = Date.now();
                 clickSendOrEnter(inputEl);
                 setHud('⏳ Жду ответ от ИИ...', '#fbbf24');
                 const answer = await waitForAnswer(prevPre);
+                const genDurationMs = Math.max(0, Date.now() - genStartMs);
                 if (!answer) {
                     setHud('⚠️ Пустой ответ / таймаут ИИ — шлю пинок...', '#fbbf24');
-                    const nudgeData = await postStep({ action: 'timeout', status: 'timeout', answer: '' });
+                    const nudgeData = await postStep({ action: 'timeout', status: 'timeout', answer: '', gen_duration_ms: genDurationMs });
                     if (nudgeData && (nudgeData.text || nudgeData.prompt)) {
                         prompt = String(nudgeData.text || nudgeData.prompt || '').trim();
                         continue;
@@ -229,6 +231,7 @@
                 stepData = await postStep({
                     action: 'result',
                     answer,
+                    gen_duration_ms: genDurationMs,
                     command_type: hasAddTasks ? 'ADD_TASKS' : 'STANDARD',
                     cancel_heavy_task: hasAddTasks
                 });
