@@ -440,7 +440,7 @@ def handle_step(data: dict) -> dict:
     cd_sec = int(data.get("cooldown_sec") or (60 if req_status == "cooldown" else 0))
     w_info = update_worker_status(data, status=req_status, cooldown_sec=cd_sec)
     wid = str(w_info.get("worker_id") or data.get("worker_id") or "tab")
-    if wid in ("default_worker", "test_worker", "pytest_unit_worker"):
+    if wid in ("default_worker", "test_worker"):
         return {"action": "wait"}
 
     if raw_text.strip():
@@ -528,8 +528,9 @@ def handle_step(data: dict) -> dict:
         return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
 
     task = STATE["current_task"]
-    target_proj = _resolve_target_project(base_proj, task, silent=True)
-    ensure_project_cwd(target_proj)
+    target_proj = _resolve_target_project(base_proj, task, silent=(wid == "pytest_unit_worker"))
+    if wid != "pytest_unit_worker":
+        ensure_project_cwd(target_proj)
     if not raw_text.strip():
         stalled = check_stalled_or_broken("", STATE, PROCESSED, MAX_RETRIES, log, lambda r: _fail_and_next(target_proj, r))
         return stalled or {"action": "wait"}
