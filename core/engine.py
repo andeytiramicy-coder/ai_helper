@@ -34,7 +34,7 @@ from file_ops import (
     parse_project_task,
     write_with_backup,
 )
-from git_export import git_push_repo_async
+from git_export import auto_commit_verified, git_push_repo_async
 from recovery_guard import check_stalled_or_broken, note_sent
 from task_queue import append_unique_tasks, get_next_task, mark_task_in_files, normalize_task_key
 from text_codec import fix_mojibake
@@ -641,13 +641,6 @@ def handle_step(data: dict) -> dict:
     except Exception as exc:
         log_error(f"Ошибка export_context_doc: {exc}", project=target_proj.name, also_print=True)
 
-    try:
-        t_git = time.perf_counter()
-        git_commit(target_proj, f"ai: {cmd} {rel_path}")
-        log_step(f"git_commit ({cmd} {rel_path})", project=target_proj.name, elapsed_ms=(time.perf_counter() - t_git) * 1000, also_print=True)
-    except Exception as exc:
-        log_error(f"Ошибка git_commit: {exc}", project=target_proj.name, also_print=True)
-
     if is_done:
         py_files = list(dict.fromkeys(STATE.get("modified_py_files", [])))
         ok_test, test_err = _run_project_post_test(target_proj, py_files)
@@ -667,6 +660,13 @@ def handle_step(data: dict) -> dict:
                 },
                 task,
             )
+        try:
+            t_git = time.perf_counter()
+            ok_c, msg_c = auto_commit_verified(target_proj, task)
+            if ok_c:
+                log_step(f"auto_commit_verified: {msg_c}", project=target_proj.name, elapsed_ms=(time.perf_counter() - t_git) * 1000, also_print=True)
+        except Exception as exc:
+            log_error(f"Ошибка auto_commit_verified: {exc}", project=target_proj.name, also_print=True)
         STATE["modified_py_files"] = []
         _mark_done_everywhere(target_proj, task, "DONE")
         STATE["current_task"] = None
