@@ -31,9 +31,12 @@ from hub_runners import (
     build_twilight_jar,
     launch_godot_project,
     find_running_pids,
+    kill_all_factory_processes,
     restart_ai_helper,
     spawn_logged_process,
+    stop_all_autopilot_instances,
     stop_external_process,
+    trigger_stop_signal,
 )
 from hub_ui import build_hub_widgets
 from tracker_excel import (
@@ -89,8 +92,33 @@ class AIControlCenter(tk.Tk):
         build_hub_widgets(self, CORE_SERVICES)
         create_desktop_shortcut()
         self._close_legacy_mini_window()
+        self.protocol("WM_DELETE_WINDOW", self._on_close_window)
         self.refresh_all()
         self.after(3000, self._auto_tick)
+
+    def _on_close_window(self) -> None:
+        try:
+            self.stop_terminal_command()
+        except Exception:
+            pass
+        for p in list(self.svc_procs.values()) + list(self.procs.values()):
+            try:
+                if p and p.poll() is None:
+                    p.terminate()
+            except Exception:
+                pass
+        try:
+            trigger_stop_signal()
+            stop_all_autopilot_instances(8765)
+            kill_all_factory_processes()
+        except Exception:
+            pass
+        try:
+            self.quit()
+            self.destroy()
+        except Exception:
+            pass
+        os._exit(0)
 
     def _close_legacy_mini_window(self) -> None:
         try:
