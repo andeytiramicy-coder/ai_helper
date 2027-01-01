@@ -36,6 +36,16 @@
       "sync_project_guide(project_dir: Path) -> bool": ""
     }
   },
+  "core/core_sandbox.py": {
+    "description": "Модуль core_sandbox.py",
+    "items": {
+      "CoreTransactionError": "Исключение при провале изолированной проверки изменений ядра.",
+      "_snapshot_critical_files(proj_dir: Path, extra_files: list": "",
+      "_restore_snapshot(proj_dir: Path, snapshot: dict": "",
+      "run_isolated_pytest(proj_dir: Path, timeout_sec: int=...) -> tuple": "Запускает pytest в изолированном дочернем процессе.",
+      "core_safe_transaction(target_proj: Path | str, modified_files: list": "Делает снимок core/*.py и guards/*.py, проверяет изменения через subprocess pyte"
+    }
+  },
   "core/engine.py": {
     "description": "Core step state machine, command parser, and AST gate managing tasks.txt and worker state. Depends on: file_ops, validator, task_queue, recovery_guard, code_indexer, text_codec",
     "items": {
