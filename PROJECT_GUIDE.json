@@ -133,6 +133,12 @@
       "find_global_next_task(current_proj: Path, ignore_dirs: set": ""
     }
   },
+  "core/task_sanitizer.py": {
+    "description": "Модуль task_sanitizer.py",
+    "items": {
+      "validate_task_sanity(task_text: str) -> tuple": "Проверяет адекватность и безопасность задачи перед постановкой в очередь."
+    }
+  },
   "core/task_watcher.py": {
     "description": "Background daemon auditing project files, AST syntax, and updating watcher_status.json. Depends on: code_indexer, validator, watcher_config.json",
     "items": {
