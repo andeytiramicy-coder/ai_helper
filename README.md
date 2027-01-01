@@ -188,10 +188,13 @@ ai_helper/
 │   ├── code_indexer.py
 │   ├── crash_log.txt
 │   ├── engine.py
+│   ├── executor.py
 │   ├── factory_kernel.py
 │   ├── file_ops.py
 │   ├── iphone_link.txt
 │   ├── mobile_url.txt
+│   ├── parser.py
+│   ├── plugin_bus.py
 │   ├── response_guard.py
 │   ├── run.log
 │   ├── task_queue.py
@@ -234,6 +237,7 @@ ai_helper/
 ├── boot_crash.log
 ├── bridge.log
 ├── crash_log.txt
+├── debug_dump.txt
 ├── departments.json
 ├── desktop_hub.py
 ├── detailed_logger.py
