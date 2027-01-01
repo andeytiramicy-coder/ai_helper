@@ -58,6 +58,14 @@
       "_strip_err_tail(t: str) -> str": ""
     }
   },
+  "core/executor.py": {
+    "description": "Модуль executor.py",
+    "items": {
+      "_normalize_rel_path(rel_path: str) -> str": "",
+      "is_protected_core_file(rel_path: str) -> bool": "",
+      "execute_command(target_proj: Path | str, cmd: str, rel_path: str, body: str=...) -> dict": "Выполняет файловую команду автопилота с защитой модулей ядра core/*.py."
+    }
+  },
   "core/factory_kernel.py": {
     "description": "Pipeline kernel managing task lifecycle events, project switching, and dynamic plugins. Depends on: importlib, plugins/",
     "items": {
