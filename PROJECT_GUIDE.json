@@ -587,6 +587,24 @@
       "test_start_task_prompt_includes_architecture_and_guide(tmp_path: Path)": ""
     }
   },
+  "token_tracker.py": {
+    "description": "Модуль token_tracker.py",
+    "items": {
+      "estimate_tokens(text: str | None) -> int": "Оценка количества токенов с учетом повышенного веса кириллицы.",
+      "estimate_thinking_tokens(thinking_text: str | None=..., gen_duration_ms: int | float=..., visible_output_tokens: int=..., has_error: bool=...) -> int": "Оценка скрытых токенов размышлений по тексту мыслей или времени генерации.",
+      "TaskTokenStats": "",
+      "total_burned(self) -> int": "",
+      "TokenTracker": "",
+      "__init__(self, log_path: Path=...) -> None": "",
+      "reset_worker_context(self, worker_id: str=...) -> None": "",
+      "_get_or_create_task(self, project: str, task: str) -> TaskTokenStats": "",
+      "record_step(self, worker_id: str=..., project: str=..., task: str=..., category: str=..., prompt_text: str=..., response_text: str=..., thinking_text: str=..., gen_duration_ms: int | float=..., target_file: str=..., is_read: bool=..., is_error: bool=...) -> dict": "",
+      "finish_task(self, project: str, task: str, status: str=...) -> dict": "",
+      "window_usage(self, minutes: int=...) -> int": "",
+      "format_step_line(self, rec: dict": "",
+      "_append_jsonl(self, payload: dict": ""
+    }
+  },
   "tracker_excel.py": {
     "description": "Synchronizes task execution history with SQLite (tracker.db) and Excel (PROJECT_TRACKER.xlsx). Depends on: sqlite3, openpyxl",
     "items": {
