@@ -76,7 +76,10 @@ def validate_ai_response_format(raw_text: str, source: str, task: str, from_code
     end_m = re.search(r"===\s*END\s*===", source)
     has_end = bool(end_m)
     tail_after = source[end_m.end():] if end_m else ""
-    has_ftr = bool(re.search(r"===\s*(?:NEXT\s*:[^\r\n=]+|DONE)\s*===", tail_after if has_end else source))
+    raw_end_m = re.search(r"===\s*END\s*===", raw_text or "")
+    raw_tail = (raw_text or "")[raw_end_m.end():] if raw_end_m else (raw_text or "")
+    combined_tail = f"{tail_after}\n{raw_tail}"
+    has_ftr = bool(re.search(r"===\s*(?:NEXT\s*:[^\r\n=]+|DONE)\s*===", combined_tail if has_end else f"{source}\n{raw_text or ''}"))
     if has_end and not has_ftr:
         return (
             f"Ошибка формата: найден {end_tag}, но отсутствует завершающий тег {eq3} NEXT: дальше {eq3} или {done_tag}. Задача: {task}\n"
