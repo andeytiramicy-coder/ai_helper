@@ -19,7 +19,8 @@ import sys
 import time
 from code_indexer import build_architecture_brief, build_project_guide, read_file_slice, sync_project_guide
 from core.core_sandbox import CoreTransactionError, core_safe_transaction
-from detailed_logger import format_code_context, log_cmd, log_error, log_step
+from detailed_logger import format_code_context, log_cmd, log_error, log_step, log_tokens_step, log_tokens_summary
+from token_tracker import TRACKER
 from factory_kernel import KERNEL
 import file_ops
 from file_ops import (
@@ -433,7 +434,7 @@ def handle_step(data: dict) -> dict:
     cd_sec = int(data.get("cooldown_sec") or (60 if req_status == "cooldown" else 0))
     w_info = update_worker_status(data, status=req_status, cooldown_sec=cd_sec)
     wid = str(w_info.get("worker_id") or data.get("worker_id") or "tab")
-    if wid in ("default_worker", "test_worker"):
+    if wid in ("default_worker", "test_worker", "pytest_unit_worker"):
         return {"action": "wait"}
 
     if raw_text.strip():
