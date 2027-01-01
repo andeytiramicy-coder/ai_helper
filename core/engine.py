@@ -603,6 +603,21 @@ def handle_step(data: dict) -> dict:
     STATE["last_file"] = rel_path
     ensure_project_cwd(target_proj)
     log_cmd(f"Команда {cmd} -> {rel_path} (done={is_done})", project=target_proj.name, file=rel_path, also_print=True)
+    _tok_cat = "FILE_READ" if cmd == "READ" else ("PATCH_CODE" if cmd in ("CREATE", "PATCH", "APPEND", "REPLACE_ALL", "OVERWRITE", "UPDATE", "DELETE") else "OTHER")
+    _tok_rec = TRACKER.record_step(
+        worker_id=wid,
+        project=target_proj.name,
+        task=task,
+        category=_tok_cat,
+        prompt_text=str(STATE.get("last_prompt_text") or ""),
+        response_text=raw_text,
+        thinking_text=str(data.get("thinking") or data.get("thoughts") or ""),
+        gen_duration_ms=float(data.get("gen_duration_ms") or 0),
+        target_file=rel_path,
+        is_read=(cmd == "READ"),
+        is_error=False,
+    )
+    log_tokens_step(_tok_rec, project=target_proj.name, also_print=True)
 
     if cmd == "READ":
         clean_rel = re.sub(r"\s*[\[\(:]\s*\d+.*$", "", rel_path).strip()
@@ -612,18 +627,14 @@ def handle_step(data: dict) -> dict:
 
         slice_out = read_file_slice(f, rel_path, default_window=350, max_chars=16000)
         log(f"📖 Прочитан [{target_proj.name}]: {rel_path}")
-        return note_sent(
-            {
-                "action": "reply",
-                "text": (
-                    f"{slice_out}\n\n"
-                    f"Задача: {task}\n"
-                    f"• Чтобы прочитать нужный диапазон строк, пиши: {_EQ3} READ: {clean_rel} [start, end] {_EQ3}\n"
-                    f"• Когда нужный кусок прочитан, вноси точечную правку через: {_EQ3} PATCH: {clean_rel} {_EQ3}"
-                ),
-            },
-            task,
+        reply_read = (
+            f"{slice_out}\n\n"
+            f"Задача: {task}\n"
+            f"• Чтобы прочитать нужный диапазон строк, пиши: {_EQ3} READ: {clean_rel} [start, end] {_EQ3}\n"
+            f"• Когда нужный кусок прочитан, вноси точечную правку через: {_EQ3} PATCH: {clean_rel} {_EQ3}"
         )
+        STATE["last_prompt_text"] = reply_read
+        return note_sent({"action": "reply", "text": reply_read}, task)
 
     if cmd == "ADD_TASKS":
         new_lines = [ln.strip() for ln in body.splitlines() if ln.strip() and not ln.strip().startswith("#")]
@@ -753,4 +764,6 @@ def handle_step(data: dict) -> dict:
 
     elapsed_step = (time.perf_counter() - t_step_start) * 1000
     log_step(f"Шаг завершён: {cmd} {rel_path}", project=target_proj.name, elapsed_ms=elapsed_step, also_print=True)
-    return note_sent({"action": "reply", "text": f"✅ {cmd} {rel_path} выполнен. Продолжай задачу ({task}) или завершай с {_DONE_TAG}."}, task)
+    reply_step = f"✅ {cmd} {rel_path} выполнен. Продолжай задачу ({task}) или завершай с {_DONE_TAG}."
+    STATE["last_prompt_text"] = reply_step
+    return note_sent({"action": "reply", "text": reply_step}, task)
