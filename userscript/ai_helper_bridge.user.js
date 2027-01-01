@@ -215,7 +215,15 @@
                 clickSendOrEnter(inputEl);
                 setHud('⏳ Жду ответ от ИИ...', '#fbbf24');
                 const answer = await waitForAnswer(prevPre);
-                if (!answer) { setHud('⚠️ Не удалось прочитать ответ', '#fbbf24'); break; }
+                if (!answer) {
+                    setHud('⚠️ Пустой ответ / таймаут ИИ — шлю пинок...', '#fbbf24');
+                    const nudgeData = await postStep({ action: 'timeout', status: 'timeout', answer: '' });
+                    if (nudgeData && (nudgeData.text || nudgeData.prompt)) {
+                        prompt = String(nudgeData.text || nudgeData.prompt || '').trim();
+                        continue;
+                    }
+                    break;
+                }
                 setHud('📥 Копирую и отправляю в систему...', '#38bdf8');
                 const hasAddTasks = /===\s*ADD_TASKS\s*:[\s\S]*?===\s*END\s*===/i.test(answer);
                 stepData = await postStep({
