@@ -315,7 +315,9 @@
     "description": "Detects duplicate, stalled, or truncated LLM responses and enforces retry limits. Depends on: time",
     "items": {
       "check_stalled_or_broken": "Guards against empty responses, infinite loops, and max retry thresholds",
-      "note_sent(resp: dict, task: str | None) -> dict": ""
+      "note_sent(resp: dict, task: str | None) -> dict": "",
+      "should_log_wake(task: str | None, cooldown: float=...) -> bool": "",
+      "clear_stale_dedup(task: str | None, processed: set, timeout: float=...) -> bool": ""
     }
   },
   "guards/safe_boot.py": {

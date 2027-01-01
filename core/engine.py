@@ -36,7 +36,7 @@ from file_ops import (
     write_with_backup,
 )
 from git_export import auto_commit_verified, git_push_repo_async
-from recovery_guard import check_stalled_or_broken, note_sent
+from recovery_guard import check_stalled_or_broken, clear_stale_dedup, note_sent, should_log_wake
 from task_queue import append_unique_tasks, get_next_task, mark_task_in_files, normalize_task_key
 from text_codec import fix_mojibake
 from validator import check_unclosed_tags, clean_markdown, validate_code
@@ -518,11 +518,18 @@ def handle_step(data: dict) -> dict:
             STATE["paused"] = True
             update_worker_status(data, status="online")
             return {"action": "wait"}
+        t_proj, t_txt = nxt
+        clear_stale_dedup(t_txt, PROCESSED, timeout=20.0)
         if STATE.get("idle_paused") or STATE.get("paused"):
             STATE["idle_paused"] = False
             STATE["paused"] = False
-            log("⚡ Обнаружены новые задачи — автопробуждение конвейера!")
-        t_proj, t_txt = nxt
+            if should_log_wake(t_txt, cooldown=20.0):
+                log("⚡ Обнаружены новые задачи — автопробуждение конвейера!")
+        elif str(data.get("action") or "").lower() == "watcher_ping":
+            if not should_log_wake(t_txt, cooldown=20.0):
+                update_worker_status(data, status="online")
+                return {"action": "wait"}
+            log("⚡ Обнаружены новые задачи при простое — пробуждение конвейера!")
         if raw_text.strip():
             PROCESSED.add(hash((t_txt, auto_close_unclosed_blocks(raw_text).strip())))
         return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
