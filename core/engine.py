@@ -18,6 +18,7 @@ import subprocess
 import sys
 import time
 from code_indexer import build_project_guide, read_file_slice, sync_project_guide
+from core.core_sandbox import CoreTransactionError, core_safe_transaction
 from detailed_logger import format_code_context, log_cmd, log_error, log_step
 from factory_kernel import KERNEL
 import file_ops
@@ -566,33 +567,55 @@ def handle_step(data: dict) -> dict:
             return note_sent({"action": "reply", "text": start_task_prompt(t_proj, t_txt)}, t_txt)
         return {"action": "wait"}
 
-    if cmd == "DELETE":
-        f = (target_proj / rel_path).resolve()
-        if f.is_relative_to(target_proj.resolve()) and f.is_file():
-            f.unlink()
-            log(f"🗑 Удалён [{target_proj.name}]: {rel_path}")
-    elif cmd == "PATCH":
-        ok_p, msg_p = apply_patch(target_proj, rel_path, body)
-        if not ok_p:
-            log_error(f"Ошибка PATCH в '{rel_path}': {msg_p}", project=target_proj.name, file=rel_path, also_print=True)
-            STATE["retries"] += 1
-            if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(target_proj, f"Ошибка PATCH в {rel_path}")
-            return note_sent({"action": "reply", "text": msg_p}, task)
-        log(f"🩹 Патч применён [{target_proj.name}]: {rel_path}")
-    elif cmd in ("CREATE", "REPLACE_ALL", "OVERWRITE", "APPEND", "UPDATE"):
+    norm_rel = rel_path.replace("\\", "/").lstrip("./")
+    is_core_edit = norm_rel.startswith(("core/", "guards/"))
+
+    def _apply_file_mutation() -> dict | None:
+        if cmd == "DELETE":
+            f = (target_proj / rel_path).resolve()
+            if f.is_relative_to(target_proj.resolve()) and f.is_file():
+                f.unlink()
+                log(f"🗑 Удалён [{target_proj.name}]: {rel_path}")
+        elif cmd == "PATCH":
+            ok_p, msg_p = apply_patch(target_proj, rel_path, body)
+            if not ok_p:
+                log_error(f"Ошибка PATCH в '{rel_path}': {msg_p}", project=target_proj.name, file=rel_path, also_print=True)
+                STATE["retries"] += 1
+                if STATE["retries"] >= MAX_RETRIES:
+                    return _fail_and_next(target_proj, f"Ошибка PATCH в {rel_path}")
+                return note_sent({"action": "reply", "text": msg_p}, task)
+            log(f"🩹 Патч применён [{target_proj.name}]: {rel_path}")
+        elif cmd in ("CREATE", "REPLACE_ALL", "OVERWRITE", "APPEND", "UPDATE"):
+            try:
+                write_with_backup(target_proj, rel_path, body, append=(cmd == "APPEND"))
+                ok_w, msg_w = True, "OK"
+            except Exception as _e:
+                ok_w, msg_w = False, str(_e)
+            if not ok_w:
+                log_error(f"Ошибка {cmd} в '{rel_path}': {msg_w}", project=target_proj.name, file=rel_path, also_print=True)
+                STATE["retries"] += 1
+                if STATE["retries"] >= MAX_RETRIES:
+                    return _fail_and_next(target_proj, f"Ошибка {cmd} в {rel_path}")
+                return note_sent({"action": "reply", "text": msg_w}, task)
+            log(f"✅ Сохранён [{target_proj.name}]: {rel_path}")
+        return None
+
+    if is_core_edit:
         try:
-            write_with_backup(target_proj, rel_path, body, append=(cmd == "APPEND"))
-            ok_w, msg_w = True, "OK"
-        except Exception as _e:
-            ok_w, msg_w = False, str(_e)
-        if not ok_w:
-            log_error(f"Ошибка {cmd} в '{rel_path}': {msg_w}", project=target_proj.name, file=rel_path, also_print=True)
+            with core_safe_transaction(target_proj, [norm_rel]):
+                early_err = _apply_file_mutation()
+                if early_err is not None:
+                    return early_err
+        except CoreTransactionError as tx_err:
+            log_error(f"Откат транзакции ядра ({rel_path}): {tx_err}", project=target_proj.name, file=rel_path, also_print=True)
             STATE["retries"] += 1
             if STATE["retries"] >= MAX_RETRIES:
-                return _fail_and_next(target_proj, f"Ошибка {cmd} в {rel_path}")
-            return note_sent({"action": "reply", "text": msg_w}, task)
-        log(f"✅ Сохранён [{target_proj.name}]: {rel_path}")
+                return _fail_and_next(target_proj, f"Транзакция ядра отклонена: {rel_path}")
+            return note_sent({"action": "reply", "text": f"⚠️ {tx_err}"}, task)
+    else:
+        early_err = _apply_file_mutation()
+        if early_err is not None:
+            return early_err
 
     if rel_path.endswith(".py") and cmd != "DELETE":
         if rel_path not in STATE["modified_py_files"]:
