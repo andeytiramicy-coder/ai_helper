@@ -579,7 +579,10 @@
     "items": {
       "test_core_files_valid_syntax()": "",
       "test_core_modules_importable()": "",
-      "test_validate_ai_response_format_and_truncation()": ""
+      "test_validate_ai_response_format_and_truncation()": "",
+      "test_task_sanitizer_filters_bad_tasks()": "",
+      "test_core_sandbox_rollback_on_broken_code(tmp_path: Path)": "",
+      "test_start_task_prompt_includes_architecture_and_guide(tmp_path: Path)": ""
     }
   },
   "tracker_excel.py": {
