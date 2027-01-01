@@ -1,11 +1,75 @@
+import re
 import threading
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from git_export import git_push_all_projects, git_push_repo
 from i18n import get_lang, t as tr
 from tracker_excel import DEPARTMENTS, PROJECTS_ROOT, get_project_records
 
 ACTIVE_FILE = Path(__file__).resolve().parent / "active_project.txt"
+_URL_RE = re.compile(r"https?://[^\s<>\"'\)\]]+")
+
+def bind_interactive_log_box(app) -> None:
+    box = getattr(app, "log_box", None)
+    if box is None:
+        return
+    box.configure(cursor="xterm")
+    box.tag_configure("url_link", foreground="#06b6d4", underline=True)
+    box.tag_bind("url_link", "<Enter>", lambda _e: box.configure(cursor="hand2"))
+    box.tag_bind("url_link", "<Leave>", lambda _e: box.configure(cursor="xterm"))
+
+    def _copy_selection(_event=None):
+        try:
+            sel = box.get(tk.SEL_FIRST, tk.SEL_LAST)
+        except tk.TclError:
+            sel = ""
+        if sel:
+            box.clipboard_clear()
+            box.clipboard_append(sel)
+        return "break"
+
+    def _on_key(event):
+        if (event.state & 0x4) and event.keysym.lower() in ("c", "insert"):
+            return _copy_selection()
+        if event.keysym in ("Up", "Down", "Left", "Right", "Home", "End", "Prior", "Next"):
+            return None
+        return "break"
+
+    def _open_clicked_url(event):
+        idx = box.index(f"@{event.x},{event.y}")
+        ranges = box.tag_ranges("url_link")
+        for i in range(0, len(ranges), 2):
+            start_i, end_i = ranges[i], ranges[i + 1]
+            if box.compare(start_i, "<=", idx) and box.compare(idx, "<=", end_i):
+                url = box.get(start_i, end_i).strip()
+                if url:
+                    webbrowser.open(url)
+                return "break"
+        return None
+
+    box.bind("<Button-1>", lambda _e: box.focus_set(), add="+")
+    box.bind("<Control-c>", _copy_selection)
+    box.bind("<Control-C>", _copy_selection)
+    box.bind("<Key>", _on_key)
+    box.tag_bind("url_link", "<Button-1>", _open_clicked_url)
+
+    def _highlight_urls() -> None:
+        box.tag_remove("url_link", "1.0", tk.END)
+        content = box.get("1.0", tk.END)
+        for m in _URL_RE.finditer(content):
+            s_idx = f"1.0+{m.start()}c"
+            e_idx = f"1.0+{m.end()}c"
+            box.tag_add("url_link", s_idx, e_idx)
+
+    orig_log = getattr(app, "_log", None)
+    if callable(orig_log) and not getattr(orig_log, "_url_wrapped", False):
+        def _wrapped_log(text: str) -> None:
+            orig_log(text)
+            _highlight_urls()
+        _wrapped_log._url_wrapped = True
+        app._log = _wrapped_log
+    _highlight_urls()
 
 def apply_language_view(app, core_services: dict | None = None) -> None:
     cur_lang = get_lang()

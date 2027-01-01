@@ -387,5 +387,7 @@ def build_hub_widgets(app, core_services: dict) -> None:
     app.btn_term_stop = make_btn(tbar, tr("btn_stop"), "#dc2626", app.stop_terminal_command)
     app.btn_term_stop.pack(side=tk.LEFT, padx=(4, 0))
 
-    app.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", font=("Consolas", 9), relief=tk.FLAT, height=6)
+    app.log_box = tk.Text(lf, bg="#020617", fg="#e2e8f0", insertbackground="#38bdf8", selectbackground="#2563eb", font=("Consolas", 9), relief=tk.FLAT, height=6, wrap=tk.WORD)
     app.log_box.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(4, 0))
+    from hub_views import bind_interactive_log_box
+    bind_interactive_log_box(app)

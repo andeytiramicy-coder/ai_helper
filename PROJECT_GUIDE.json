@@ -427,7 +427,8 @@
       "select_department_view(app, dept: str) -> None": "",
       "select_project_view(app, proj: str, force: bool=...) -> None": "",
       "toggle_gh_whitelist_view(app) -> None": "",
-      "push_git_view(app, push_all: bool=...) -> None": ""
+      "push_git_view(app, push_all: bool=...) -> None": "",
+      "bind_interactive_log_box(app) -> None": ""
     }
   },
   "i18n.py": {

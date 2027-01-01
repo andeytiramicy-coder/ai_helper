@@ -27,7 +27,8 @@
         "Hunterjob",
         "my_bot",
         "сайт",
-        "verblume-v2"
+        "verblume-v2",
+        "portfolio"
       ]
     },
     "Хелпер и Инфра": {
@@ -48,5 +49,7 @@
       ]
     }
   },
-  "project_paths": {}
+  "project_paths": {
+    "portfolio": "C:\\Projects\\portfolio"
+  }
 }
