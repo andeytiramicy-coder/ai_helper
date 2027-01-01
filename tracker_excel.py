@@ -328,32 +328,36 @@ def delete_task_record(project: str, task_text: str) -> None:
 def reset_task_record(project: str, task_text: str) -> None:
     clean = task_text.strip()
     real_proj, targets = _resolve_task_targets(project, clean)
-    found_anywhere = False
+    queued_line = clean if clean.lower().startswith("проект:") else f"Проект: {real_proj} | {clean}"
+    clean_norm = re.sub(r"\s+", " ", clean.lower())
+    queued_norm = re.sub(r"\s+", " ", queued_line.lower())
     for tf in targets:
         if not tf.exists():
             continue
         lines = tf.read_text("utf-8", errors="ignore").splitlines()
-        new_lines: list[str] = []
-        changed = False
-        for ln in lines:
-            if _strip_task_prefix(ln) == clean:
-                new_lines.append(clean)
-                changed = True
-                found_anywhere = True
-            else:
-                new_lines.append(ln)
-        if changed:
-            tf.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
-    if not found_anywhere:
-        unified_tf = PROJECTS_ROOT / "ai_helper" / "tasks.txt"
-        unified_tf.parent.mkdir(parents=True, exist_ok=True)
-        old = unified_tf.read_text("utf-8", errors="ignore") if unified_tf.exists() else ""
-        prefix = "\n" if old and not old.endswith("\n") else ""
-        unified_tf.write_text(old + prefix + clean + "\n", encoding="utf-8")
+        filtered = [
+            ln for ln in lines
+            if re.sub(r"\s+", " ", _strip_task_prefix(ln).lower()) not in (clean_norm, queued_norm)
+        ]
+        if len(filtered) != len(lines):
+            tf.write_text("\n".join(filtered) + ("\n" if filtered else ""), encoding="utf-8")
+    unified_tf = PROJECTS_ROOT / "ai_helper" / "tasks.txt"
+    unified_tf.parent.mkdir(parents=True, exist_ok=True)
+    old = unified_tf.read_text("utf-8", errors="ignore") if unified_tf.exists() else ""
+    prefix = "\n" if old and not old.endswith("\n") else ""
+    unified_tf.write_text(old + prefix + queued_line + "\n", encoding="utf-8")
+    helper_dir = Path(__file__).resolve().parent
+    for flag_name in ("STOP.flag", "PAUSE.flag", "pause.flag"):
+        flag_path = helper_dir / flag_name
+        if flag_path.exists():
+            try:
+                flag_path.unlink()
+            except Exception:
+                pass
     conn = _connect()
     conn.execute(
-        "UPDATE task_history SET status='В ОЧЕРЕДИ', started_at='', finished_at='', error_log='' WHERE task_text=? AND project IN (?, ?, 'ai_helper')",
-        (clean, project, real_proj),
+        "UPDATE task_history SET status='В ОЧЕРЕДИ', started_at='', finished_at='', error_log='' WHERE task_text IN (?, ?) AND project IN (?, ?, 'ai_helper')",
+        (clean, queued_line, project, real_proj),
     )
     conn.commit()
     conn.close()
