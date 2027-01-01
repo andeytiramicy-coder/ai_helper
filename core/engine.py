@@ -115,6 +115,7 @@ STATE = {
     "retries": 0,
     "last_proj": None,
     "last_file": None,
+    "last_prompt_text": "",
     "modified_py_files": [],
     "paused": False,
     "idle_paused": False,
@@ -275,7 +276,7 @@ def start_task_prompt(proj: Path, task: str) -> str:
     except Exception:
         pass
     arch_brief = build_architecture_brief(target_proj, stack_str=stack_str)
-    return (
+    prompt_out = (
         f"Проект: {target_proj.name} ({target_proj})\n"
         f"Стек: {stack_str}\n"
         f"{arch_brief}\n"
@@ -285,6 +286,8 @@ def start_task_prompt(proj: Path, task: str) -> str:
         f"Отвечай строго 1 командой в блоке ```python ... ``` (READ / CREATE / REPLACE_ALL / APPEND / PATCH), "
         f"закрывай {_END_TAG} и ставь {_EQ3} NEXT: дальше {_EQ3} или {_DONE_TAG}."
     )
+    STATE["last_prompt_text"] = prompt_out
+    return prompt_out
 
 
 def _mark_done_everywhere(target_proj: Path, task: str, status: str = "DONE", reason: str = "") -> None:
@@ -294,6 +297,9 @@ def _mark_done_everywhere(target_proj: Path, task: str, status: str = "DONE", re
         q_proj = Path(q_raw)
         if q_proj.resolve() != target_proj.resolve() and q_proj.exists():
             mark_task_in_files(q_proj, STATE, task, status, reason)
+    summary = TRACKER.finish_task(target_proj.name, task, status=status)
+    if summary:
+        log_tokens_summary(summary, project=target_proj.name, also_print=True)
 
 
 def _strip_err_tail(t: str) -> str:
