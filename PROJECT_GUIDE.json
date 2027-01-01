@@ -262,7 +262,9 @@
       "log_patch(msg: str, **kw) -> str": "",
       "log_build(msg: str, **kw) -> str": "",
       "log_warn(msg: str, **kw) -> str": "",
-      "log_error(msg: str, **kw) -> str": ""
+      "log_error(msg: str, **kw) -> str": "",
+      "log_tokens_step(rec: dict, project: str=..., also_print: bool=...) -> str": "",
+      "log_tokens_summary(summary: dict, project: str=..., also_print: bool=...) -> str": ""
     }
   },
   "git_export.py": {
