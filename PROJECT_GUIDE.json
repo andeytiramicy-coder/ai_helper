@@ -63,7 +63,8 @@
     "items": {
       "_normalize_rel_path(rel_path: str) -> str": "",
       "is_protected_core_file(rel_path: str) -> bool": "",
-      "execute_command(target_proj: Path | str, cmd: str, rel_path: str, body: str=...) -> dict": "Выполняет файловую команду автопилота с защитой модулей ядра core/*.py."
+      "execute_command(target_proj: Path | str, cmd: str, rel_path: str, body: str=...) -> dict": "Выполняет файловую команду автопилота с защитой модулей ядра core/*.py.",
+      "_norm_path(rel_path: str) -> str": ""
     }
   },
   "core/factory_kernel.py": {
