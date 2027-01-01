@@ -313,6 +313,13 @@
       "_enqueue_crash_autofix(source_label: str, err_text: str) -> None": ""
     }
   },
+  "guards/iron_shield.py": {
+    "description": "Модуль iron_shield.py",
+    "items": {
+      "sanitize_code_payload(text: str) -> str": "Очищает текст кода от BOM и служебных фраз, проверяя отсутствие маркеров патча.",
+      "atomic_write_py(target_path: Path, new_content: str) -> None": "Атомарно записывает валидный Python-файл через временный .py.tmp и os.replace()."
+    }
+  },
   "guards/nudge_guard.py": {
     "description": "Monitors stalled browser workers and triggers recovery nudges when generation hangs. Depends on: time, threading",
     "items": {
