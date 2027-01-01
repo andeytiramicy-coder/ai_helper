@@ -110,20 +110,35 @@ def wait_port_free(port: int = 8765, timeout_sec: float = 5.0) -> bool:
     return False
 
 
+def kill_all_factory_processes(extra_patterns: tuple[str, ...] = ()) -> int:
+    cur_pid = os.getpid()
+    parent_pid = os.getppid()
+    patterns = ("autopilot.py", "task_watcher.py", "remote_bridge.py", "ai_helper", "run_factory.bat") + tuple(extra_patterns)
+    targets: set[int] = set()
+    for pat in patterns:
+        for pid in find_running_pids(pat):
+            if pid > 0 and pid not in (cur_pid, parent_pid):
+                targets.add(pid)
+    killed = 0
+    for pid in sorted(targets):
+        if _kill_pid_tree(pid):
+            killed += 1
+    return killed
+
+
 def stop_all_autopilot_instances(port: int = 8765) -> int:
     killed = 0
+    cur_pid = os.getpid()
     try:
         if STATUS_JSON_PATH.exists():
             import json
             data = json.loads(STATUS_JSON_PATH.read_text(encoding="utf-8", errors="ignore") or "{}")
-            if _kill_pid_tree(int(data.get("pid") or 0)):
+            st_pid = int(data.get("pid") or 0)
+            if st_pid > 0 and st_pid != cur_pid and _kill_pid_tree(st_pid):
                 killed += 1
     except Exception:
         pass
-    for pat in ("run_factory.bat", "autopilot.py", "task_watcher.py", "remote_bridge.py"):
-        for pid in find_running_pids(pat):
-            if _kill_pid_tree(pid):
-                killed += 1
+    killed += kill_all_factory_processes()
     killed += kill_port_processes(port)
     wait_port_free(port, timeout_sec=3.0)
     return killed
@@ -288,6 +303,11 @@ def launch_godot_project(proj: str, on_log: Callable[[str], None], on_exit: Call
 
 
 def spawn_logged_process(name: str, script_path: Path, log_name: str, on_line: Callable[[str], None], on_exit: Callable) -> subprocess.Popen:
+    if script_path.parent == HELPER_DIR or script_path.name in ("autopilot.py", "task_watcher.py", "remote_bridge.py"):
+        stop_external_process(script_path.name)
+        if script_path.name == "autopilot.py":
+            kill_port_processes(8765)
+            wait_port_free(8765, timeout_sec=2.0)
     log_file = script_path.parent / log_name
     run_log_file = HELPER_DIR / "run.log"
     env = os.environ.copy()

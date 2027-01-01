@@ -394,7 +394,8 @@
       "find_pids_by_port(port: int=...) -> list": "",
       "kill_port_processes(port: int=...) -> int": "",
       "wait_port_free(port: int=..., timeout_sec: float=...) -> bool": "",
-      "stop_all_autopilot_instances(port: int=...) -> int": ""
+      "stop_all_autopilot_instances(port: int=...) -> int": "",
+      "kill_all_factory_processes(extra_patterns: tuple": ""
     }
   },
   "hub_services.py": {
