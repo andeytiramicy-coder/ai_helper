@@ -63,12 +63,29 @@ def ensure_first_boot_defaults() -> str:
     return current_pin
 
 
+def rotate_run_log() -> None:
+    run_log = HELPER_DIR / "run.log"
+    logs_dir = HELPER_DIR / "logs"
+    prev_log = logs_dir / "run_prev.log"
+    try:
+        logs_dir.mkdir(parents=True, exist_ok=True)
+        if run_log.exists():
+            os.replace(run_log, prev_log)
+    except Exception:
+        pass
+    try:
+        run_log.write_text("", encoding="utf-8")
+    except Exception:
+        pass
+
+
 def main() -> int:
     os.chdir(HELPER_DIR)
     if VENV_PYTHON.exists() and Path(sys.executable).resolve() != VENV_PYTHON.resolve():
         res = subprocess.run([str(VENV_PYTHON), str(__file__), *sys.argv[1:]])
         return res.returncode
 
+    rotate_run_log()
     ensure_first_boot_defaults()
 
     if not TARGET_SCRIPT.exists():

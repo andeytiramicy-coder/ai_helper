@@ -351,7 +351,8 @@
       "open_crash_log_in_explorer(log_path: Path) -> None": "",
       "write_crash_report(title: str, details: str) -> None": "",
       "ensure_first_boot_defaults() -> str": "",
-      "main() -> int": ""
+      "main() -> int": "",
+      "rotate_run_log() -> None": ""
     }
   },
   "hub_actions.py": {
