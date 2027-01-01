@@ -211,6 +211,7 @@ ai_helper/
 │   ├── boot_crash.log
 │   ├── crash_guard.py
 │   ├── crash_log.txt
+│   ├── iron_shield.py
 │   ├── nudge_guard.py
 │   ├── recovery_guard.py
 │   ├── run.log
