@@ -25,6 +25,7 @@ from tkinter import messagebox, simpledialog
 
 from i18n import t
 from git_export import git_push_all_projects, git_push_repo
+from static_web_runner import find_static_web_root, launch_static_web_project
 from hub_runners import (
     HELPER_DIR,
     build_project_archive,
@@ -741,8 +742,15 @@ class AIControlCenter(tk.Tk):
             if proc:
                 self.procs[proj] = proc
             return
-        sp = PROJECTS_ROOT / proj / ENTRY_SCRIPTS.get(proj, "main.py")
+        proj_dir = PROJECTS_ROOT / proj
+        sp = proj_dir / ENTRY_SCRIPTS.get(proj, "main.py")
         if not sp.exists():
+            web_root = find_static_web_root(proj_dir)
+            if web_root is not None:
+                proc, port = launch_static_web_project(proj, web_root, proj_dir / "run.log", on_line, on_exit)
+                self.procs[proj] = proc
+                self._log(f"🌐 Запуск статического сайта [{proj}] ({web_root.name}/index.html) -> http://localhost:{port}")
+                return
             messagebox.showwarning("Нет скрипта", f"Не найден: {sp}")
             return
         self._log(f"🚀 Запуск {sp.name} (лог: {proj}/run.log)...")

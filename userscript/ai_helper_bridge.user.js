@@ -95,6 +95,31 @@
         inputEl.dispatchEvent(new KeyboardEvent('keyup', opts));
     }
 
+    function clickNewChatButton() {
+        const candidates = queryAllDeep(document, 'button, a, [role="button"]').filter(el => {
+            const r = el.getBoundingClientRect();
+            if (r.width < 12 || r.height < 12) return false;
+            const s = window.getComputedStyle(el);
+            if (s.visibility === 'hidden' || s.display === 'none') return false;
+            const meta = (
+                (el.getAttribute('aria-label') || '') + ' ' +
+                (el.getAttribute('title') || '') + ' ' +
+                (el.getAttribute('data-testid') || '') + ' ' +
+                (el.innerText || '')
+            ).toLowerCase();
+            return (
+                meta.includes('новый чат') ||
+                meta.includes('начать новый чат') ||
+                meta.includes('new chat') ||
+                meta.includes('create-new-chat') ||
+                meta.includes('new-chat')
+            );
+        });
+        if (!candidates.length) return false;
+        candidates[0].click();
+        return true;
+    }
+
     function isGenerating() {
         const btns = queryAllDeep(document, 'button, [role="button"]');
         return btns.some(b => {

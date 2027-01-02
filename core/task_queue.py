@@ -14,8 +14,33 @@ def normalize_task_key(line: str) -> str:
     return re.sub(r"\s+", " ", s).lower()
 
 
-def append_unique_tasks(tf: Path, raw_lines: list[str], max_batch: int = 8) -> int:
-    existing_text = tf.read_text("utf-8") if tf.exists() else "# Очередь задач\n"
+def _ensure_project_prefix(line: str, default_project: str) -> str:
+    s = re.sub(r"^[-*•]\s+|\d+[\.\)]\s+", "", line.strip()).strip()
+    if not s:
+        return ""
+    m = re.match(r"^\s*Проект\s*:\s*([a-zA-Z0-9_.-]+)\s*(?:\|\s*(.*))?$", s, re.IGNORECASE)
+    if m:
+        proj_name = m.group(1).strip() or default_project or "ai_helper"
+        body_txt = (m.group(2) or "").strip()
+        return f"Проект: {proj_name} | {body_txt}" if body_txt else ""
+    proj = (default_project or "ai_helper").strip() or "ai_helper"
+    return f"Проект: {proj} | {s}"
+
+
+def append_unique_tasks(
+    target: Path,
+    raw_lines: list[str],
+    max_batch: int = 16,
+    default_project: str | None = None,
+) -> int:
+    if target.name.lower() == "tasks.txt":
+        proj_name = (default_project or target.parent.name or "ai_helper").strip() or "ai_helper"
+    else:
+        proj_name = (default_project or target.name or "ai_helper").strip() or "ai_helper"
+
+    unified_tf = HELPER_DIR.parent / "tasks.txt"
+    unified_tf.parent.mkdir(parents=True, exist_ok=True)
+    existing_text = unified_tf.read_text("utf-8") if unified_tf.exists() else "# Очередь задач\n"
     seen = {
         normalize_task_key(l)
         for l in existing_text.splitlines()
@@ -23,7 +48,7 @@ def append_unique_tasks(tf: Path, raw_lines: list[str], max_batch: int = 8) -> i
     }
     added: list[str] = []
     for raw in raw_lines:
-        s = raw.strip()
+        s = _ensure_project_prefix(raw, proj_name)
         if not s or s.startswith("#"):
             continue
         is_sane, _reason = validate_task_sanity(s)
@@ -38,7 +63,15 @@ def append_unique_tasks(tf: Path, raw_lines: list[str], max_batch: int = 8) -> i
             break
     if added:
         prefix = existing_text if existing_text.endswith("\n") or not existing_text else existing_text + "\n"
-        tf.write_text(prefix + "\n".join(added) + "\n", encoding="utf-8")
+        unified_tf.write_text(prefix + "\n".join(added) + "\n", encoding="utf-8")
+        try:
+            from tracker_excel import record_task_event
+            for item in added:
+                m = re.match(r"^\s*Проект\s*:\s*([a-zA-Z0-9_.-]+)\s*\|", item, re.IGNORECASE)
+                item_proj = m.group(1).strip() if m else proj_name
+                record_task_event(item_proj, item, "В ОЧЕРЕДИ")
+        except Exception:
+            pass
     return len(added)
 
 

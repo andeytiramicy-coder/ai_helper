@@ -1,4 +1,12 @@
 {
+  "ai_helper/static_web_runner.py": {
+    "description": "Модуль static_web_runner.py",
+    "items": {
+      "find_static_web_root(proj_dir: Path) -> Path | None": "Возвращает директорию со статическим сайтом (frontend/ или корень), если найден",
+      "find_free_port(preferred_port: int=...) -> int": "Находит свободный локальный TCP-порт.",
+      "launch_static_web_project(proj: str, web_root: Path, log_file: Path, on_line: Callable": "Поднимает python -m http.server на свободном порту в фоне и открывает браузер."
+    }
+  },
   "api_actions.py": {
     "description": "REST API handlers for queue, projects, logs, and control. Depends on: engine, task_queue, file_ops, git_export",
     "items": {
@@ -151,7 +159,8 @@
       "mark_task_in_files": "Updates task status markers ([DONE], [FAILED]) across queue files and tracker",
       "normalize_task_key(line: str) -> str": "",
       "append_unique_tasks(tf: Path, raw_lines: list": "",
-      "find_global_next_task(current_proj: Path, ignore_dirs: set": ""
+      "find_global_next_task(current_proj: Path, ignore_dirs: set": "",
+      "_ensure_project_prefix(line: str, default_project: str) -> str": ""
     }
   },
   "core/task_sanitizer.py": {
