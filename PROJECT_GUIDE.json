@@ -562,7 +562,11 @@
   },
   "static_web_runner.py": {
     "description": "SyntaxError: invalid non-printable character U+FEFF (static_web_runner.py, line 1)",
-    "items": {}
+    "items": {
+      "find_static_web_root(proj_dir: Path) -> Path | None": "Возвращает директорию со статическим сайтом (frontend/ или корень), если найден",
+      "find_free_port(start_port: int=..., max_tries: int=...) -> int": "",
+      "launch_static_web_project(proj: str, web_root: Path, log_file: Path, on_line: Callable": "Поднимает python -m http.server на свободном порту в фоне и открывает браузер."
+    }
   },
   "stress_test/big_module.py": {
     "description": "Модуль big_module.py",
