@@ -209,6 +209,8 @@ ai_helper/
 │   ├── watcher.log
 │   ├── watcher_config.json
 │   └── watcher_status.json
+├── frontend/
+│   └── app.js
 ├── guards/
 │   ├── boot_crash.log
 │   ├── crash_guard.py
