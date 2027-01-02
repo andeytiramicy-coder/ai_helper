@@ -560,6 +560,10 @@
     "description": "Модуль sitecustomize.py",
     "items": {}
   },
+  "static_web_runner.py": {
+    "description": "SyntaxError: invalid non-printable character U+FEFF (static_web_runner.py, line 1)",
+    "items": {}
+  },
   "stress_test/big_module.py": {
     "description": "Модуль big_module.py",
     "items": {

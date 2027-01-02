@@ -25,7 +25,7 @@ from tkinter import messagebox, simpledialog
 
 from i18n import t
 from git_export import git_push_all_projects, git_push_repo
-from static_web_runner import find_static_web_root, launch_static_web_project
+from ai_helper.static_web_runner import find_static_web_root, launch_static_web_project
 from hub_runners import (
     HELPER_DIR,
     build_project_archive,
