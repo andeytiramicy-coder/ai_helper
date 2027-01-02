@@ -180,6 +180,8 @@ ai_helper/
 │   └── ui_html.py
 ├── _link_repo/
 │   └── url.txt
+├── ai_helper/
+│   └── static_web_runner.py
 ├── config/
 ├── core/
 │   ├── active_project.txt
@@ -285,7 +287,6 @@ ai_helper/
 ├── token_usage.jsonl
 ├── tracker_excel.py
 ├── tunnel.log
-├── tunnel.pid
 ├── tunnel_err.log
 ├── twilight_templates.py
 ├── watcher.log
